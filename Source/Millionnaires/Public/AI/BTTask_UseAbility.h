@@ -46,7 +46,21 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Blackboard")
 	FBlackboardKeySelector LocationKey;
 
+	/** If true, this Task stays InProgress until the triggered Ability ends (detected via
+	 *  ActiveWhileRunningTag), rather than returning immediately once it starts. */
+	UPROPERTY(EditAnywhere, Category = "Ability")
+	bool bWaitForAbilityEnd = true;
+
+	/** Tag the triggered Ability applies to itself for its whole duration via its class defaults'
+	 *  "Activation Owned Tags" — GAS removes this tag automatically on EndAbility, so polling it
+	 *  is a reliable way to detect completion without needing to track a specific Ability
+	 *  instance/handle. Only used when bWaitForAbilityEnd is true. */
+	UPROPERTY(EditAnywhere, Category = "Ability", meta = (EditCondition = "bWaitForAbilityEnd"))
+	FGameplayTag ActiveWhileRunningTag;
+
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
+	virtual void TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
+	virtual EBTNodeResult::Type AbortTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
 
 #if WITH_EDITOR
 	virtual FString GetStaticDescription() const override;

@@ -12,6 +12,7 @@
 UBTTask_UseAbility::UBTTask_UseAbility()
 {
 	NodeName = TEXT("Use Ability");
+	bNotifyTick = true;
 
 	TargetActorKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_UseAbility, TargetActorKey), AActor::StaticClass());
 	LocationKey.AddVectorFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_UseAbility, LocationKey));
@@ -35,6 +36,7 @@ EBTNodeResult::Type UBTTask_UseAbility::ExecuteTask(UBehaviorTreeComponent& Owne
 	}
 
 	FGameplayEventData Payload;
+	Payload.EventTag = EventTag;
 	Payload.Instigator = ControlledPawn;
 
 	// An unassigned key selector already means "skip this part" — no separate toggle needed.
@@ -57,8 +59,55 @@ EBTNodeResult::Type UBTTask_UseAbility::ExecuteTask(UBehaviorTreeComponent& Owne
 	// HandleGameplayEvent returns how many Abilities actually triggered — an honest signal,
 	// unlike SendGameplayEventToActor which returns nothing and would always look like Success.
 	const int32 ActivatedCount = ASC->HandleGameplayEvent(EventTag, &Payload);
+	if (ActivatedCount <= 0)
+	{
+		return EBTNodeResult::Failed;
+	}
 
-	return ActivatedCount > 0 ? EBTNodeResult::Succeeded : EBTNodeResult::Failed;
+	if (!bWaitForAbilityEnd)
+	{
+		return EBTNodeResult::Succeeded;
+	}
+
+	// Without a valid tag to poll, HasMatchingGameplayTag would report "not found" on the very
+	// first tick — reporting Success instantly even though the Ability just started.
+	if (!ActiveWhileRunningTag.IsValid())
+	{
+		return EBTNodeResult::Failed;
+	}
+
+	// TickTask polls ActiveWhileRunningTag until the Ability's own EndAbility() clears it.
+	return EBTNodeResult::InProgress;
+}
+
+void UBTTask_UseAbility::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
+{
+	Super::TickTask(OwnerComp, NodeMemory, DeltaSeconds);
+
+	AAIController* AIController = OwnerComp.GetAIOwner();
+	APawn* ControlledPawn = AIController ? AIController->GetPawn() : nullptr;
+	UAbilitySystemComponent* ASC = ControlledPawn
+		? UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(ControlledPawn)
+		: nullptr;
+
+	if (!ASC)
+	{
+		FinishLatentTask(OwnerComp, EBTNodeResult::Failed);
+		return;
+	}
+
+	if (!ASC->HasMatchingGameplayTag(ActiveWhileRunningTag))
+	{
+		FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
+	}
+}
+
+EBTNodeResult::Type UBTTask_UseAbility::AbortTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
+{
+	// The Ability keeps running even if the BT branch is aborted — this Task just stops
+	// waiting for it. If the Ability itself needs to be cancelled on abort, that's a separate,
+	// explicit concern (e.g. ASC->CancelAbilitiesByTag) — not assumed here by default.
+	return EBTNodeResult::Aborted;
 }
 
 #if WITH_EDITOR

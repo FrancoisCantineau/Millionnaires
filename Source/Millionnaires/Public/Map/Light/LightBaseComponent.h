@@ -10,7 +10,7 @@
 #include "Map/Events/IncidentManager.h"
 #include "LightBaseComponent.generated.h"
 
-class APointLight;
+class UMeshComponent;
 
 UCLASS(BlueprintType, Blueprintable)
 class MILLIONNAIRES_API ULightBaseComponent : public UActorComponent
@@ -28,20 +28,20 @@ protected:
     UFUNCTION(BlueprintCallable, Category = "Light")
     void SetEmissiveIntensity(float Value);
 
-    // Référence manuelle au PointLight séparé
-    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "Light")
-    APointLight* LinkedPointLight;
-
-	UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "Light")
-	AActor* LinkedLightActor;
-
-    // Le StaticMesh owner (trouvé automatiquement)
+    // Auto-discovered at BeginPlay from every ULightComponent on this Actor — replaces the old
+    // manual LinkedLightActor/LinkedPointLight/LightComponent single references.
     UPROPERTY(BlueprintReadOnly, Category = "Light")
-    UStaticMeshComponent* LightMesh;
+    TArray<TObjectPtr<ULightComponent>> ControlledLights;
 
-    // Pointeur vers le LightComponent du LinkedPointLight
+    // Auto-discovered at BeginPlay from mesh components carrying EmissiveMeshTag — replaces the
+    // old single LightMesh + EmissiveMaterialSlot approach.
     UPROPERTY(BlueprintReadOnly, Category = "Light")
-    ULightComponent* LightComponent;
+    TArray<TObjectPtr<UMeshComponent>> EmissiveMeshes;
+
+    // Component Tag to look for when auto-discovering emissive meshes. Tag any mesh that should
+    // react to this light's on/off/flicker/emergency state with this tag in the editor.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light")
+    FName EmissiveMeshTag = "LightEmissive";
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lamp")
     ULightConfigAsset* LampConfigAsset;
@@ -60,6 +60,21 @@ protected:
     bool bIsPowered = true;
 
     void InitializeLight();
+
+    // Populates ControlledLights and EmissiveMeshes from this Actor's components — called once
+    // from BeginPlay.
+    void DiscoverControlledComponents();
+
+    // Re-derives the ACTUAL visual on/off state from bWantsToBeOn && bIsPowered, and applies it.
+    // TurnOn/TurnOff/OnPowerFailure/OnPowerRestore all just update their own piece of state and
+    // call this — it's the only place that ever touches ControlledLights/emissive directly for
+    // normal (non-emergency) visuals.
+    void RefreshLightState();
+
+    // Applies a raw visual on/off WITHOUT touching bWantsToBeOn or bIsPowered — for temporary,
+    // purely cosmetic overrides (e.g. a non-emergency lamp going dark during an incident) that
+    // must not corrupt the lamp's real intent, so RefreshLightState() restores correctly after.
+    void ApplyVisualState(bool bVisible);
 
 public:
     UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
@@ -96,9 +111,22 @@ public:
  
     UFUNCTION(BlueprintCallable, Category = "Light")
     void SetColor(FLinearColor NewColor);
- 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Emissive")
-    int32 EmissiveMaterialSlot = 0;
+
+    /** If true, this specific lamp's forced flicker (PlayTemporaryFlicker) can happen even
+     *  without power — e.g. the player's own flashlight, uniquely vulnerable to this monster's
+     *  influence. Most decor lamps should leave this false and respect "no power = no light". */
+    UPROPERTY(EditAnywhere, Category = "Light|Flicker")
+    bool bTemporaryFlickerIgnoresPower = false;
+
+    /** Forces a harsh, rapid flicker for Duration seconds regardless of this lamp's normal
+     *  Flicker config, then restores whatever on/off state it had before. Use for scripted
+     *  moments (e.g. the enemy's horror teleport) rather than the lamp's own ambient behavior.
+     *  Whether this can happen without power is this lamp's OWN property
+     *  (bTemporaryFlickerIgnoresPower), not something the caller decides per-call — so a caller
+     *  triggering this on several lamps at once (decor + player equipment) doesn't need to know
+     *  which ones are "special". */
+    UFUNCTION(BlueprintCallable, Category = "Light")
+    void PlayTemporaryFlicker(float Duration = 2.f, float FlickerRate = 12.f, float MinIntensityRatio = 0.1f);
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Emissive")
     FName EmissiveIntensityParamName = "EmissionMultiplicator";
@@ -110,6 +138,7 @@ public:
     bool bShouldStartOn = true;
 
 private:
+    bool bWantsToBeOn = true;
     bool bIsOn = true;
     bool bIsInEmergency = false;
     float PulseTime = 0.f;
@@ -117,17 +146,20 @@ private:
     bool bCancelFlickering = false;
     FLinearColor LightColor;
     
-    UPROPERTY()
-    UMaterialInstanceDynamic* EmissiveDMI;
-    
     FTimerHandle PulseTimerHandle;
     FTimerHandle FlickerTimerHandle;
+    FTimerHandle ForcedFlickerTimerHandle;
+    FTimerHandle ForcedFlickerEndTimerHandle;
 
-    void InitEmissiveMaterial();
+    bool bWasOnBeforeForcedFlicker = false;
+    bool bWasInEmergencyBeforeForcedFlicker = false;
+    float ForcedFlickerMinRatio = 0.1f;
+
     void StartFlicker();
     void StopFlicker();
     void TriggerFlicker();
     void UpdatePulse();
+    void ForcedFlickerTick();
 
     void SubscribeToIncidentManager();
     void UnsubscribeFromIncidentManager();

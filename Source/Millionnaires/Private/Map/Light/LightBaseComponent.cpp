@@ -4,9 +4,8 @@
 #include "Map/Light/LightBaseComponent.h"
 #include "Map/Events/IncidentManager.h"
 #include "Kismet/GameplayStatics.h"
-#include "Materials/MaterialInstanceDynamic.h"
-#include "Engine/PointLight.h"
-#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/MeshComponent.h"
+#include "Components/LightComponent.h"
 
 ULightBaseComponent::ULightBaseComponent()
 {
@@ -17,21 +16,12 @@ void ULightBaseComponent::BeginPlay()
 {
     Super::BeginPlay();
 
-    // Récupère le StaticMeshComponent de l'owner
-    LightMesh = GetOwner()->FindComponentByClass<UStaticMeshComponent>();
+    DiscoverControlledComponents();
 
-
-
-    if (IsValid(LinkedLightActor))
-        LightComponent = LinkedLightActor->FindComponentByClass<ULightComponent>();
-
-    if (LightComponent)
+    if (ControlledLights.Num() > 0)
     {
         InitializeLight();
     }
-
-    
-    InitEmissiveMaterial();
 
     if (bShouldStartOn)
         TurnOn();
@@ -47,10 +37,39 @@ void ULightBaseComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
     UnsubscribeFromIncidentManager();
 }
 
+void ULightBaseComponent::DiscoverControlledComponents()
+{
+    AActor* Owner = GetOwner();
+    if (!Owner)
+    {
+        return;
+    }
+
+    // Auto-discover every ULightComponent on this Actor — no more manual LinkedLightActor wiring
+    // per instance.
+    Owner->GetComponents<ULightComponent>(ControlledLights);
+
+    // Auto-discover only the mesh components explicitly tagged as emissive — avoids the old
+    // "first StaticMeshComponent found" guesswork when an Actor has several meshes.
+    TArray<UMeshComponent*> AllMeshes;
+    Owner->GetComponents<UMeshComponent>(AllMeshes);
+
+    EmissiveMeshes.Reset();
+    for (UMeshComponent* Mesh : AllMeshes)
+    {
+        if (Mesh && Mesh->ComponentHasTag(EmissiveMeshTag))
+        {
+            EmissiveMeshes.Add(Mesh);
+        }
+    }
+}
+
 void ULightBaseComponent::InitializeLight()
 {
-    Intensity = LightComponent->Intensity;
-    LightColor = LightComponent->LightColor;
+    // Cache the first discovered light's authored values as the shared "on" baseline applied to
+    // every controlled light on this Actor.
+    Intensity = ControlledLights[0]->Intensity;
+    LightColor = ControlledLights[0]->LightColor;
 }
 
 FLightConfigStruct ULightBaseComponent::GetActiveConfig() const
@@ -68,65 +87,108 @@ void ULightBaseComponent::OnPowerFailure_Implementation()
 {
     bIsPowered = false;
     PowerLight(false);
+    RefreshLightState();
 }
 
 void ULightBaseComponent::OnPowerRestore_Implementation()
 {
     bIsPowered = true;
     PowerLight(true);
+    RefreshLightState();
 }
 
 void ULightBaseComponent::TurnOn()
 {
-    bIsOn = true;
-
-    if (IsValid(LightComponent))
-    {
-        LightComponent->SetVisibility(true);
-        LightComponent->SetIntensity(Intensity);
-        LightComponent->SetLightColor(LightColor);
-    }
-
-    SetEmissiveIntensity(1.f);
-
-    if (IsValid(LampConfigAsset) && LampConfigAsset->LightConfig.Flicker.bShouldFlicker)
-        StartFlicker();
+    bWantsToBeOn = true;
+    RefreshLightState();
 }
 
 void ULightBaseComponent::TurnOff()
 {
-    bIsOn = false;
-    StopFlicker();
+    bWantsToBeOn = false;
+    RefreshLightState();
+}
 
-    if (IsValid(LightComponent))
-        LightComponent->SetVisibility(false);
+void ULightBaseComponent::RefreshLightState()
+{
+    if (bIsInEmergency)
+    {
+        // Emergency has its own separate visual, applied by SetEmergencyMode — don't fight it.
+        return;
+    }
 
-    SetEmissiveIntensity(0.f);
+    const bool bShouldActuallyBeOn = bWantsToBeOn && bIsPowered;
+    bIsOn = bShouldActuallyBeOn;
+
+    for (ULightComponent* Light : ControlledLights)
+    {
+        if (IsValid(Light))
+        {
+            Light->SetVisibility(bShouldActuallyBeOn);
+            if (bShouldActuallyBeOn)
+            {
+                Light->SetIntensity(Intensity);
+                Light->SetLightColor(LightColor);
+            }
+        }
+    }
+
+    SetEmissiveIntensity(bShouldActuallyBeOn ? 1.f : 0.f);
+
+    if (bShouldActuallyBeOn)
+    {
+        const FLightConfigStruct Config = GetActiveConfig();
+        if (Config.Flicker.bShouldFlicker)
+            StartFlicker();
+    }
+    else
+    {
+        StopFlicker();
+    }
+}
+
+void ULightBaseComponent::ApplyVisualState(bool bVisible)
+{
+    for (ULightComponent* Light : ControlledLights)
+    {
+        if (IsValid(Light))
+            Light->SetVisibility(bVisible);
+    }
+
+    SetEmissiveIntensity(bVisible ? 1.f : 0.f);
 }
 
 void ULightBaseComponent::SetEmergencyMode()
 {
-    if (!IsValid(LampConfigAsset) || !LampConfigAsset->LightConfig.EmergencySettings.bIsEmergencyLight)
+    const FLightConfigStruct Config = GetActiveConfig();
+
+    if (!Config.EmergencySettings.bIsEmergencyLight)
     {
+        // Not a true emergency light — this incident just dims it cosmetically, WITHOUT
+        // changing bWantsToBeOn or bIsPowered, so RefreshLightState() restores the real prior
+        // intent correctly once the incident resolves (this was the original SetNormalMode bug).
         StopFlicker();
-        TurnOff();
+        ApplyVisualState(false);
         return;
     }
     bIsInEmergency = true;
 
-    if (IsValid(LightComponent))
+    for (ULightComponent* Light : ControlledLights)
     {
-        LightComponent->SetVisibility(true);
-        LightComponent->SetLightColor(LampConfigAsset->LightConfig.EmergencySettings.EmergencyColor);
-        LightComponent->SetIntensity(LampConfigAsset->LightConfig.EmergencySettings.EmergencyIntensity);
+        if (IsValid(Light))
+        {
+            Light->SetVisibility(true);
+            Light->SetLightColor(Config.EmergencySettings.EmergencyColor);
+            Light->SetIntensity(Config.EmergencySettings.EmergencyIntensity);
 
-        if (IsValid(FlickerLightFunctionMaterial))
-            LightComponent->SetLightFunctionMaterial(FlickerLightFunctionMaterial);
+            if (IsValid(FlickerLightFunctionMaterial))
+                Light->SetLightFunctionMaterial(FlickerLightFunctionMaterial);
+        }
     }
 
     SetEmissiveIntensity(1.f);
 
-    if (LampConfigAsset->LightConfig.EmergencySettings.bShouldPulse)
+    if (Config.EmergencySettings.bShouldPulse)
     {
         GetWorld()->GetTimerManager().SetTimer(
             PulseTimerHandle,
@@ -145,49 +207,126 @@ void ULightBaseComponent::SetNormalMode()
 
     GetWorld()->GetTimerManager().ClearTimer(PulseTimerHandle);
 
-    if (bIsOn)
-        TurnOn();
-    else
-        TurnOff();
+    // Re-derives from bWantsToBeOn && bIsPowered — neither was ever touched by the emergency
+    // detour above, so this correctly restores whatever the lamp actually wanted to be.
+    RefreshLightState();
 }
 
 void ULightBaseComponent::SetIntensity(float NewIntensity)
 {
-    if (IsValid(LightComponent) && bIsOn)
-        LightComponent->SetIntensity(NewIntensity);
+    if (!bIsOn)
+        return;
+
+    for (ULightComponent* Light : ControlledLights)
+    {
+        if (IsValid(Light))
+            Light->SetIntensity(NewIntensity);
+    }
 }
 
 void ULightBaseComponent::SetColor(FLinearColor NewColor)
 {
-    if (IsValid(LightComponent) && bIsOn && !bIsInEmergency)
-        LightComponent->SetLightColor(NewColor);
+    if (!bIsOn || bIsInEmergency)
+        return;
+
+    for (ULightComponent* Light : ControlledLights)
+    {
+        if (IsValid(Light))
+            Light->SetLightColor(NewColor);
+    }
 }
 
-void ULightBaseComponent::InitEmissiveMaterial()
+void ULightBaseComponent::PlayTemporaryFlicker(float Duration, float FlickerRate, float MinIntensityRatio)
 {
-    if (!IsValid(LightMesh)) return;
+    if (!bIsPowered && !bTemporaryFlickerIgnoresPower)
+    {
+        return; // this lamp respects "no power = no light" — see bTemporaryFlickerIgnoresPower
+    }
 
-    UMaterialInterface* Mat = LightMesh->GetMaterial(EmissiveMaterialSlot);
-    if (!IsValid(Mat)) return;
+    // Suspend any ambient flicker loop first — this forced effect runs on its own timer and
+    // shouldn't fight with StartFlicker/TriggerFlicker for control of the intensity.
+    StopFlicker();
 
-    EmissiveDMI = UMaterialInstanceDynamic::Create(Mat, this);
-    LightMesh->SetMaterial(EmissiveMaterialSlot, EmissiveDMI);
+    // Save EVERY relevant piece of state, not just on/off — a lamp in Emergency mode must return
+    // to Emergency mode afterward, not just "on", or it silently loses that state for good.
+    bWasOnBeforeForcedFlicker = bIsOn;
+    bWasInEmergencyBeforeForcedFlicker = bIsInEmergency;
+    ForcedFlickerMinRatio = FMath::Clamp(MinIntensityRatio, 0.f, 1.f);
+
+    bIsOn = true;
+    bIsInEmergency = false; // suspended for the duration of the forced effect
+
+    const float TickInterval = 1.f / FMath::Max(FlickerRate, 0.1f);
+
+    GetWorld()->GetTimerManager().SetTimer(
+        ForcedFlickerTimerHandle,
+        this,
+        &ULightBaseComponent::ForcedFlickerTick,
+        TickInterval,
+        true
+    );
+
+    GetWorld()->GetTimerManager().SetTimer(
+        ForcedFlickerEndTimerHandle,
+        [this]()
+        {
+            GetWorld()->GetTimerManager().ClearTimer(ForcedFlickerTimerHandle);
+
+            // Restore exactly the state the lamp had before this forced effect started —
+            // Emergency takes priority since that's the most specific prior state.
+            if (bWasInEmergencyBeforeForcedFlicker)
+                SetEmergencyMode();
+            else if (bWasOnBeforeForcedFlicker)
+                TurnOn();
+            else
+                TurnOff();
+        },
+        Duration,
+        false
+    );
+}
+
+void ULightBaseComponent::ForcedFlickerTick()
+{
+    const bool bDim = FMath::FRand() < 0.5f;
+    const float TargetIntensity = bDim ? Intensity * ForcedFlickerMinRatio : Intensity;
+    const float NormalizedIntensity = TargetIntensity / FMath::Max(Intensity, 1.f);
+
+    for (ULightComponent* Light : ControlledLights)
+    {
+        if (IsValid(Light))
+            Light->SetIntensity(TargetIntensity);
+    }
+
+    SetEmissiveIntensity(NormalizedIntensity);
 }
 
 void ULightBaseComponent::SetEmissiveIntensity(float Value)
 {
-    if (!IsValid(EmissiveDMI)) return;
-    EmissiveDMI->SetScalarParameterValue(EmissiveIntensityParamName, Value);
+    for (UMeshComponent* Mesh : EmissiveMeshes)
+    {
+        if (!IsValid(Mesh))
+            continue;
+
+        // Materials without this parameter are silently skipped — no manual slot bookkeeping
+        // needed, and a partially-emissive mesh (e.g. a screen with a non-emissive frame in
+        // another slot) is unaffected automatically.
+        Mesh->SetScalarParameterValueOnMaterials(EmissiveIntensityParamName, Value);
+    }
 }
 
 void ULightBaseComponent::StartFlicker()
 {
-    if (!IsValid(LampConfigAsset)) return;
+    const FLightConfigStruct Config = GetActiveConfig();
 
-    float BaseDelay = 1.f / FMath::Max(LampConfigAsset->LightConfig.Flicker.FlickerSpeed, 0.1f);
+    // Was never reset after StopFlicker() before — without this, TurnOff() -> TurnOn() would
+    // silently never flicker again, since the loop guard in TriggerFlicker() stayed true forever.
+    bCancelFlickering = false;
+
+    float BaseDelay = 1.f / FMath::Max(Config.Flicker.FlickerSpeed, 0.1f);
     float RandomDelay = BaseDelay + FMath::RandRange(
-        -LampConfigAsset->LightConfig.Flicker.FlickerFrequencyVariance,
-        LampConfigAsset->LightConfig.Flicker.FlickerFrequencyVariance
+        -Config.Flicker.FlickerFrequencyVariance,
+        Config.Flicker.FlickerFrequencyVariance
     );
     RandomDelay = FMath::Max(RandomDelay, 0.05f);
 
@@ -208,39 +347,46 @@ void ULightBaseComponent::StopFlicker()
 
 void ULightBaseComponent::TriggerFlicker()
 {
-    if (!IsValid(LampConfigAsset)) return;
+    const FLightConfigStruct Config = GetActiveConfig();
 
     float Roll = FMath::FRand();
-    if (Roll < LampConfigAsset->LightConfig.Flicker.FlickerChance)
+    if (Roll < Config.Flicker.FlickerChance)
     {
-        float MinIntensity = Intensity * LampConfigAsset->LightConfig.Flicker.FlickerMinIntensityRatio;
+        float MinIntensity = Intensity * Config.Flicker.FlickerMinIntensityRatio;
         float RandomIntensity = FMath::RandRange(MinIntensity, Intensity);
         float NormalizedIntensity = RandomIntensity / FMath::Max(Intensity, 1.f);
 
-        if (IsValid(LightComponent))
-            LightComponent->SetIntensity(RandomIntensity);
+        for (ULightComponent* Light : ControlledLights)
+        {
+            if (IsValid(Light))
+                Light->SetIntensity(RandomIntensity);
+        }
 
         SetEmissiveIntensity(NormalizedIntensity);
 
-        if (LampConfigAsset->LightConfig.Sound.bSoundEnabled && IsValid(LampConfigAsset->LightConfig.Sound.FlickerSound))
+        if (Config.Sound.bSoundEnabled && IsValid(Config.Sound.FlickerSound))
         {
             UGameplayStatics::PlaySoundAtLocation(
                 this,
-                LampConfigAsset->LightConfig.Sound.FlickerSound,
-                GetOwner()->GetActorLocation(), // GetActorLocation() → GetOwner()
-                LampConfigAsset->LightConfig.Sound.FlickerVolume
+                Config.Sound.FlickerSound,
+                GetOwner()->GetActorLocation(),
+                Config.Sound.FlickerVolume
             );
         }
 
         FTimerHandle TempTimer;
         GetWorld()->GetTimerManager().SetTimer(TempTimer, [this]()
         {
-            if (IsValid(LightComponent) && bIsOn && !bIsInEmergency)
+            if (bIsOn && !bIsInEmergency)
             {
-                LightComponent->SetIntensity(Intensity);
+                for (ULightComponent* Light : ControlledLights)
+                {
+                    if (IsValid(Light))
+                        Light->SetIntensity(Intensity);
+                }
                 SetEmissiveIntensity(1.f);
             }
-        }, LampConfigAsset->LightConfig.Flicker.FlickerDuration, false);
+        }, Config.Flicker.FlickerDuration, false);
     }
 
     if (!bCancelFlickering)
@@ -249,19 +395,25 @@ void ULightBaseComponent::TriggerFlicker()
 
 void ULightBaseComponent::UpdatePulse()
 {
-    if (!IsValid(LampConfigAsset) || !IsValid(LightComponent)) return;
+    if (!IsValid(GetWorld()))
+        return;
 
-    PulseTime += 0.016f * LampConfigAsset->LightConfig.EmergencySettings.PulseSpeed;
+    const FLightConfigStruct Config = GetActiveConfig();
+
+    PulseTime += 0.016f * Config.EmergencySettings.PulseSpeed;
     float PulseValue = (FMath::Sin(PulseTime) * 0.5f) + 0.5f;
 
-    float MinI = LampConfigAsset->LightConfig.EmergencySettings.EmergencyIntensity *
-                 LampConfigAsset->LightConfig.EmergencySettings.PulseMinIntensityRatio;
-    float MaxI = LampConfigAsset->LightConfig.EmergencySettings.EmergencyIntensity *
-                 LampConfigAsset->LightConfig.EmergencySettings.PulseMaxIntensityRatio;
+    float MinI = Config.EmergencySettings.EmergencyIntensity * Config.EmergencySettings.PulseMinIntensityRatio;
+    float MaxI = Config.EmergencySettings.EmergencyIntensity * Config.EmergencySettings.PulseMaxIntensityRatio;
 
     float NewIntensity = FMath::Lerp(MinI, MaxI, PulseValue);
 
-    LightComponent->SetIntensity(NewIntensity);
+    for (ULightComponent* Light : ControlledLights)
+    {
+        if (IsValid(Light))
+            Light->SetIntensity(NewIntensity);
+    }
+
     SetEmissiveIntensity(PulseValue);
 }
 
