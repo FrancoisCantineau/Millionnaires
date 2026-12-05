@@ -23,6 +23,10 @@
 		{
 			"Name": "InventorySystem",
 			"Enabled": true
+		},
+		{
+			"Name": "InteractionContracts",
+			"Enabled": true
 		}
 	]
 }

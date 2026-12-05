@@ -31,6 +31,8 @@ public class Millionnaires : ModuleRules
 			"InventorySystem",
 			"InteractionSystem",
 			"GameInterfaces",
+			"InteractionContracts",
+			"CharacterContracts",
 			"DayNightCycleSystem",
 			"TraversalSystem",
 			

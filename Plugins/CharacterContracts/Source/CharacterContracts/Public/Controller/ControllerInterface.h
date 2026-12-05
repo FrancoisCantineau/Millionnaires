@@ -40,7 +40,7 @@ class UControllerInterface : public UInterface
 	GENERATED_BODY()
 };
 
-class GAMEINTERFACES_API IControllerInterface
+class CHARACTERCONTRACTS_API IControllerInterface
 {
 	GENERATED_BODY()
 
