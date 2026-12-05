@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MillionnairesCharacter.h"
+#include "GameplayAbilitySystem/CharacterGASSetup.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -80,41 +81,11 @@ UAbilitySystemComponent* AMillionnairesCharacter::GetAbilitySystemComponent() co
 
 void AMillionnairesCharacter::InitAttributes()
 {
-	if (!AbilitySystemComponent || !DataCharacter)
+	if (DataCharacter)
 	{
-		UE_LOG(LogTemp, Error, TEXT("ASC ou DataCharacter NULL"));
-		return;
+		InitialStatsEffect = DataCharacter->InitAttributesEffect;
 	}
-
-	InitialStatsEffect = DataCharacter->InitAttributesEffect;
-
-	if (!InitialStatsEffect)
-	{
-		UE_LOG(LogTemp, Error, TEXT("InitialStatsEffect is NULL !"));
-		return;
-	}
-
-	FGameplayEffectContextHandle Context = AbilitySystemComponent->MakeEffectContext();
-	Context.AddSourceObject(this);
-
-	FGameplayEffectSpecHandle Spec =
-		AbilitySystemComponent->MakeOutgoingSpec(InitialStatsEffect, 1.f, Context);
-
-	if (!Spec.IsValid())
-		return;
-
-	Spec.Data->SetSetByCallerMagnitude(
-		FGameplayTag::RequestGameplayTag("Data.Base.Health.Current"),
-		DataCharacter->GetMaxHealth());
-
-	Spec.Data->SetSetByCallerMagnitude(
-		FGameplayTag::RequestGameplayTag("Data.Base.Health.Max"),
-		DataCharacter->GetMaxHealth());
-
-	FActiveGameplayEffectHandle Handle =
-		AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
-
-	UE_LOG(LogTemp, Warning, TEXT("GE Handle valide: %s"), Handle.IsValid() ? TEXT("OUI") : TEXT("NON"));
+	FCharacterGASSetup::InitAttributes(AbilitySystemComponent, DataCharacter, this);
 }
 
 /**
@@ -124,59 +95,12 @@ void AMillionnairesCharacter::InitAttributes()
  */
 void AMillionnairesCharacter::OnDeadTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
-	if (NewCount <= 0)
-	{
-		return;
-	}
-
-	// The death handler is added in Blueprint, not created in C++: find it on first use.
-	if (!DeathHandler)
-	{
-		DeathHandler = FindComponentByClass<UDeathHandlerComponent>();
-	}
-
-	if (DeathHandler)
-	{
-		DeathHandler->ExecuteDeath();
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("%s has no DeathHandlerComponent: death behaviours skipped."), *GetName());
-	}
+	FCharacterGASSetup::HandleDeadTag(this, DeathHandler, NewCount);
 }
 
 void AMillionnairesCharacter::GiveAbilities()
 {
-	if (DataCharacter && AbilitySystemComponent)
-	{
-
-		AbilitiesSorted.Empty();
-        
-		for (const FAbilityInfosStruct& Entry : DataCharacter->Abilities)
-		{
-			if (!Entry.Ability || !Entry.ShouldActivate)
-			{
-				continue;
-			}
-
-			AbilitiesSorted.Add(Entry);
-
-			FGameplayAbilitySpec Spec(
-				Entry.Ability,
-				1,          
-				INDEX_NONE,
-				this      
-			);
-
-			AbilitySystemComponent->GiveAbility(Spec);
-		}
-		AbilitiesSorted.Sort([](const FAbilityInfosStruct& A, const FAbilityInfosStruct& B)
-	{
-		return A.Priority < B.Priority;
-	});
-	}
-
-    
+	FCharacterGASSetup::GiveAbilities(AbilitySystemComponent, DataCharacter, this, AbilitiesSorted);
 }
 
 void AMillionnairesCharacter::OnRep_PlayerState()
