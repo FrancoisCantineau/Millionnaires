@@ -14,7 +14,7 @@
 #include "UI/InteractionWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/FlashlightEquipmentComponent.h"
-#include "Components/Characters/CharacterStatsComponent.h"
+#include "FunctionLibrary/HealthLibrary.h"
 #include "Component/TraversalComponent.h"
 #include "System/Tags/MillionnaireGameplayTags_Actions.h"
 
@@ -39,12 +39,14 @@ static FAutoConsoleCommand CCmdDamage(
         APawn* Pawn = PC->GetPawn();
         if (!Pawn) return;
 
-        UCharacterStatsComponent* Stats = Pawn->FindComponentByClass<UCharacterStatsComponent>();
-        if (!Stats) return;
+        float HealthBefore = 0.f;
+        float MaxHealth = 0.f;
+        if (!UHealthLibrary::GetHealth(Pawn, HealthBefore, MaxHealth)) return;
 
-        float HealthBefore = Stats->GetCurrentHealth();
-        Stats->ModifyHealth(-20.0f);
-        float HealthAfter = Stats->GetCurrentHealth();
+        UHealthLibrary::ModifyHealth(Pawn, -20.0f);
+
+        float HealthAfter = 0.f;
+        UHealthLibrary::GetHealth(Pawn, HealthAfter, MaxHealth);
 
         UE_LOG(LogTemp, Warning, TEXT("DAMAGE APPLIED: %.1f -> %.1f (%.1f damage)"),
             HealthBefore, HealthAfter, HealthBefore - HealthAfter);
