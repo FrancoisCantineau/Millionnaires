@@ -1,8 +1,8 @@
 // Console commands to test a mission without the dashboard UI.
 //   mission.start /Game/Missions/DA_Mission_SubstationB.DA_Mission_SubstationB
 //   mission.complete Objective.SubstationB.Relay
-//   mission.addtime -400
-//   mission.status / mission.abort
+//   mission.advance 300   (moves the ship clock forward: escalation cues fire)
+//   mission.status / mission.fail / mission.abort
 
 #include "MissionRunSubsystem.h"
 #include "MissionDefinition.h"
@@ -32,7 +32,7 @@ namespace ShipMissionDebug
 	{
 		switch (State)
 		{
-		case EMissionRunState::Ready: return TEXT("Ready (timer waits)");
+		case EMissionRunState::Ready: return TEXT("Ready (player still in the control room)");
 		case EMissionRunState::Outbound: return TEXT("Outbound");
 		case EMissionRunState::Returning: return TEXT("Returning");
 		case EMissionRunState::Succeeded: return TEXT("Succeeded");
@@ -78,15 +78,26 @@ static FAutoConsoleCommandWithWorldAndArgs GMissionCompleteCmd(
 		ShipMissionDebug::Print(FString::Printf(TEXT("State: %s"), ShipMissionDebug::StateName(Missions->GetState())));
 	}));
 
-static FAutoConsoleCommandWithWorldAndArgs GMissionAddTimeCmd(
-	TEXT("mission.addtime"),
-	TEXT("mission.addtime <seconds>: adds (or removes, if negative) time to the running mission."),
+static FAutoConsoleCommandWithWorldAndArgs GMissionAdvanceCmd(
+	TEXT("mission.advance"),
+	TEXT("mission.advance <seconds>: moves the ship clock forward; escalation cues that are due fire."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		if (UMissionRunSubsystem* Missions = ShipMissionDebug::Get(World))
 		{
-			Missions->AddTime(Args.Num() > 0 ? FCString::Atof(*Args[0]) : 60.f);
-			ShipMissionDebug::Print(FString::Printf(TEXT("Time left: %.0f s"), Missions->GetTimeRemaining()));
+			Missions->AdvanceClock(Args.Num() > 0 ? FCString::Atof(*Args[0]) : 60.f);
+			ShipMissionDebug::Print(FString::Printf(TEXT("Elapsed: %.0f s, pressure %d"), Missions->GetElapsedTime(), Missions->GetPressureLevel()));
+		}
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GMissionFailCmd(
+	TEXT("mission.fail"),
+	TEXT("mission.fail: declares the running mission lost."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
+	{
+		if (UMissionRunSubsystem* Missions = ShipMissionDebug::Get(World))
+		{
+			Missions->FailMission();
 		}
 	}));
 
@@ -97,10 +108,11 @@ static FAutoConsoleCommandWithWorldAndArgs GMissionStatusCmd(
 	{
 		if (UMissionRunSubsystem* Missions = ShipMissionDebug::Get(World))
 		{
-			ShipMissionDebug::Print(FString::Printf(TEXT("%s | %s | %.0f s left"),
+			ShipMissionDebug::Print(FString::Printf(TEXT("%s | %s | %.0f s since the problem appeared | pressure %d"),
 				Missions->GetActiveMission() ? *Missions->GetActiveMission()->GetName() : TEXT("no mission"),
 				ShipMissionDebug::StateName(Missions->GetState()),
-				Missions->GetTimeRemaining()));
+				Missions->GetElapsedTime(),
+				Missions->GetPressureLevel()));
 		}
 	}));
 
