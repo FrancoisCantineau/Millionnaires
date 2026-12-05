@@ -1,5 +1,5 @@
-﻿#include "QuestSaveBridge.h"
-#include "SaveFramework/Public/Core/GlobalSaveableRegistrySubsystem.h"
+﻿#include "Bridges/SaveBridges/QuestSaveBridge.h"
+#include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "QuestComponent.h"
 #include "QuestSaveData.h"
 #include "GameFramework/PlayerState.h"
@@ -8,9 +8,11 @@
 
 void UQuestSaveBridge::Initialize(FSubsystemCollectionBase& Collection)
 {
+	// Make sure the registry exists before registering (subsystem init order is not guaranteed).
+	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	Super::Initialize(Collection);
  
-	if (UGlobalSaveableRegistrySubsystem* Registry = GetGameInstance()->GetSubsystem<UGlobalSaveableRegistrySubsystem>())
+	if (Registry)
 	{
 		// "Quests" must stay unique project-wide - see UGlobalSaveableRegistrySubsystem's contract.
 		Registry->RegisterGlobalSaveable(TEXT("Quests"), this);
