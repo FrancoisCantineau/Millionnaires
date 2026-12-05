@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Needs Consumables (bridge)",
+	"Description": "Bridge between NeedsSystem and the consumable interfaces: food items restore satiety. Disable it (or NeedsSystem) and food simply has no hunger effect.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "NeedsConsumables",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "NeedsSystem", "Enabled": true },
+		{ "Name": "GameInterfaces", "Enabled": true }
+	]
+}
