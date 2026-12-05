@@ -132,6 +132,10 @@
 		{
 			"Name": "CameraFeel",
 			"Enabled": true
+		},
+		{
+			"Name": "ShipWorld",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

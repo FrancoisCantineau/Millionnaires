@@ -13,7 +13,7 @@
 class UMeshComponent;
 
 UCLASS(BlueprintType, Blueprintable)
-class MILLIONNAIRES_API ULightBaseComponent : public UActorComponent
+class SHIPWORLD_API ULightBaseComponent : public UActorComponent
 {
 	GENERATED_BODY()
 	

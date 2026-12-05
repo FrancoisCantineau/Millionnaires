@@ -21,7 +21,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnOneShotRequested, USoundBase*, S
  * AMusicSpeaker instances subscribe to OnBroadcastStateChanged to know when to start/stop.
  */
 UCLASS(Config = Game)
-class MILLIONNAIRES_API UMusicBroadcastSubsystem : public UGameInstanceSubsystem
+class SHIPWORLD_API UMusicBroadcastSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 

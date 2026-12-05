@@ -2,7 +2,7 @@
 
 
 #include "Map/BaseRoomData.h"
-#include "Millionnaires.h"
+#include "ShipWorldModule.h"
 #include "UObject/ObjectSaveContext.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -20,7 +20,7 @@ ABaseRoomData::ABaseRoomData()
 void ABaseRoomData::BeginPlay()
 {
 	Super::BeginPlay();
-	UE_LOG(LogMillionnaires, Warning, TEXT("REAL RoomData BeginPlay: %s (%p)"),
+	UE_LOG(LogShipWorld, Warning, TEXT("REAL RoomData BeginPlay: %s (%p)"),
 	*GetName(),
 	this);
 
