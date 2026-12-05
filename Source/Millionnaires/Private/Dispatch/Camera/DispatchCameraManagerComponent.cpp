@@ -297,7 +297,7 @@ bool UDispatchCameraManagerComponent::ActivateMapCamera(bool bUseTransition)
     const int32 MapIndex = FindMapCameraIndex();
     if (MapIndex == INDEX_NONE)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[DispatchCamera] ActivateMapCamera failed: no camera has bIsMapCamera=true."));
+        UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchCamera] ActivateMapCamera failed: no camera has bIsMapCamera=true."));
         return false;
     }
 

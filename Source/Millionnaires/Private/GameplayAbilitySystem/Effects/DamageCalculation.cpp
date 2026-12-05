@@ -10,6 +10,7 @@
 
 
 #include "GameplayAbilitySystem/Effects/DamageCalculation.h"
+#include "Millionnaires.h"
 
 UDamageCalculation::UDamageCalculation()
 {
@@ -39,7 +40,7 @@ void UDamageCalculation::Execute_Implementation(const FGameplayEffectCustomExecu
         BaseDamage = 10.f; 
     }
 
-    UE_LOG(LogTemp, Warning, TEXT("Base Damage: %f"), BaseDamage);
+    UE_LOG(LogMillionnaires, Warning, TEXT("Base Damage: %f"), BaseDamage);
     
     FGameplayTag FrozenTag = FGameplayTag::RequestGameplayTag(FName("State.Freeze.Frozen"));
     if (TargetASC->HasMatchingGameplayTag(FrozenTag))
