@@ -33,7 +33,7 @@ struct FMetroArrivalInfo
  * their next station with doors open (never frozen mid-track) until the incident resolves.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class MILLIONNAIRES_API UMetroLineComponent : public UActorComponent
+class SHIPWORLD_API UMetroLineComponent : public UActorComponent
 {
 	GENERATED_BODY()
 

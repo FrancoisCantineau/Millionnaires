@@ -28,7 +28,7 @@ struct FDoorSlotData
 };
 
 UCLASS()
-class MILLIONNAIRES_API ABaseRoomData : public AActor
+class SHIPWORLD_API ABaseRoomData : public AActor
 {
 	GENERATED_BODY()
 	

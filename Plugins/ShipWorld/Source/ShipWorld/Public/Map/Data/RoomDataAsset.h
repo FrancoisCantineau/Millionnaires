@@ -11,7 +11,7 @@
  * 
  */
 UCLASS()
-class MILLIONNAIRES_API URoomDataAsset : public UDataAsset
+class SHIPWORLD_API URoomDataAsset : public UDataAsset
 {
 	GENERATED_BODY()
 

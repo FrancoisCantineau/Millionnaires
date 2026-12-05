@@ -11,7 +11,7 @@
  * 
  */
 UCLASS()
-class MILLIONNAIRES_API ULightConfigAsset : public UPrimaryDataAsset
+class SHIPWORLD_API ULightConfigAsset : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 

@@ -34,7 +34,7 @@ class USoundEffectSourcePresetChain;
  * with a Zone) for a whole zone; leave Zone invalid on those for every speaker on the map.
  */
 UCLASS()
-class MILLIONNAIRES_API AMusicSpeaker : public AActor
+class SHIPWORLD_API AMusicSpeaker : public AActor
 {
 	GENERATED_BODY()
 
