@@ -13,6 +13,8 @@
 UContextCameraComponent::UContextCameraComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	// Only ticks while a context drives the camera (enabled/disabled with bContextActive).
+	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
 
 void UContextCameraComponent::ConsumeLookInput(FVector2D Value)
@@ -94,7 +96,7 @@ void UContextCameraComponent::HandleContextAdded(const FActiveContext& Context)
 	Character->bUseControllerRotationYaw = false;
 
 	InputReceiver = true;
-	bContextActive = true;
+	bContextActive = true; SetComponentTickEnabled(true);
 }
 
 void UContextCameraComponent::HandleContextRemoved(const FActiveContext& Context)
@@ -130,7 +132,7 @@ void UContextCameraComponent::HandleContextRemoved(const FActiveContext& Context
 
 	CurrentCameraData = nullptr;
 	CachedFocusTarget = nullptr;
-	bContextActive = false;
+	bContextActive = false; SetComponentTickEnabled(false);
 
 	if (Camera)
 	{

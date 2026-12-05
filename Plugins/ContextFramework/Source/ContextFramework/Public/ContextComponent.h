@@ -12,7 +12,7 @@
 struct FActiveContext;
 class UContextDataAsset;
 
-UENUM()
+UENUM(BlueprintType)
 enum class EContextState : uint8
 {
 	None,
@@ -39,6 +39,12 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FOnContextStateChanged, const FActiveContex
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnContextTagChanged, const FContextTagChange&);
 
+// Blueprint versions of the events above (broadcast at the same time as the native ones).
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnContextAddedBP, const FActiveContext&, Context);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnContextRemovedBP, const FActiveContext&, Context);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnContextStateChangedBP, const FActiveContext&, Context, EContextState, NewState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnContextTagChangedBP, FGameplayTag, Tag, bool, bAdded);
+
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -56,6 +62,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool RemoveContext(FContextHandle ContextHandle);
 
+	UFUNCTION(BlueprintPure)
 	bool HasContext(UContextDataAsset* ContextData) const;
 	
 	const FActiveContext* GetTopContext() const;
@@ -65,7 +72,8 @@ public:
 
 	void SetContextState(EContextState ContextState);
 
-	EContextState GetContextState(){return CurrentState;};
+	UFUNCTION(BlueprintPure)
+	EContextState GetContextState() const { return CurrentState; }
 	
 
 protected:
@@ -86,6 +94,18 @@ public:
 	FOnContextRemoved OnContextRemoved;
 	FOnContextStateChanged OnContextStateChanged;
 	FOnContextTagChanged OnContextTagChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "Context")
+	FOnContextAddedBP OnContextAddedBP;
+
+	UPROPERTY(BlueprintAssignable, Category = "Context")
+	FOnContextRemovedBP OnContextRemovedBP;
+
+	UPROPERTY(BlueprintAssignable, Category = "Context")
+	FOnContextStateChangedBP OnContextStateChangedBP;
+
+	UPROPERTY(BlueprintAssignable, Category = "Context")
+	FOnContextTagChangedBP OnContextTagChangedBP;
 
 		
 };
