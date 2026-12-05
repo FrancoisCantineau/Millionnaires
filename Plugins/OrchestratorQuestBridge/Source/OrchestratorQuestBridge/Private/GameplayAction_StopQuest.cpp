@@ -1,4 +1,4 @@
-﻿#include "Bridges/OrchestratorBridges/Quest/GameplayAction_StopQuest.h"
+﻿#include "GameplayAction_StopQuest.h"
 #include "QuestComponent.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/Pawn.h"

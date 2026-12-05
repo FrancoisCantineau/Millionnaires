@@ -96,6 +96,42 @@
 		{
 			"Name": "DayNightCycleSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "OrchestratorQuestBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrchestratorDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "QuestSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrchestratorSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DialogueSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayOrchestrator",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
+			"Name": "SaveFramework",
+			"Enabled": true
+		},
+		{
+			"Name": "CameraFeel",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

@@ -1,16 +1,17 @@
-﻿#include "Bridges/OrchestratorBridges/Quest/GameplayAction_StartQuest.h"
-#include "Millionnaires.h"
+﻿#include "GameplayAction_StartQuest.h"
 #include "QuestComponent.h"
 #include "QuestDefinition.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/Pawn.h"
 #include "Core/GameplayEventContext.h"
 
+DEFINE_LOG_CATEGORY_STATIC(LogQuestBridge, Log, All);
+
 void UGameplayAction_StartQuest::Execute_Implementation(const FEventContext& Context)
 {
 	if (!QuestData)
 	{
-		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartQuest] QuestData not set, nothing started."));
+		UE_LOG(LogQuestBridge, Warning, TEXT("[GameplayAction_StartQuest] QuestData not set, nothing started."));
 		return;
 	}
 
@@ -20,7 +21,7 @@ void UGameplayAction_StartQuest::Execute_Implementation(const FEventContext& Con
 
 	if (!QuestComp)
 	{
-		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartQuest] No UQuestComponent found on Instigator's PlayerState."));
+		UE_LOG(LogQuestBridge, Warning, TEXT("[GameplayAction_StartQuest] No UQuestComponent found on Instigator's PlayerState."));
 		return;
 	}
 

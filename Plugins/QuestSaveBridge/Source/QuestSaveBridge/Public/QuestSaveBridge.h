@@ -16,7 +16,7 @@
  * instead of a single global one - not needed today, not built.
  */
 UCLASS()
-class MILLIONNAIRES_API UQuestSaveBridge : public UGameInstanceSubsystem, public ISaveable
+class QUESTSAVEBRIDGE_API UQuestSaveBridge : public UGameInstanceSubsystem, public ISaveable
 {
 	GENERATED_BODY()
  
