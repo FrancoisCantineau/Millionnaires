@@ -13,7 +13,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnStarvingChanged, bool, bIsStarvin
  * What starving does (damage, slower movement, sounds...) is decided by whoever listens to OnStarvingChanged,
  * so this component knows nothing about health or the rest of the game.
  */
-UCLASS(ClassGroup = (Needs), meta = (BlueprintSpawnableComponent), DisplayName = "Hunger")
+UCLASS(ClassGroup = (Needs), meta = (BlueprintSpawnableComponent, DisplayName = "Hunger"))
 class NEEDSSYSTEM_API UHungerComponent : public UActorComponent
 {
 	GENERATED_BODY()
