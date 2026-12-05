@@ -18,24 +18,25 @@ from . import common
 
 M = 100.0  # cm per metre
 
-# Lighting recipes. Intensities in candelas for the project's FIXED exposure (auto exposure off):
-# EngineRoom1, the room that renders well, has a median of ~5000 cd per light.
+# Lighting recipes. Intensities in candelas for the project's FIXED exposure (auto exposure off).
+# First test (substation_b, no PostProcessVolume): 3500 cd per light burned to white, so values
+# are ~10x lower. A spec can scale every light with "light_scale" (e.g. 0.5 or 2.0).
 LIGHTING = {
     "industrial_dim": {
-        "grid_m": 8.0, "intensity": 3500.0, "temperature": 4300.0, "radius_m": 14.0, "shadows_every": 2,
-        "accents": {"count": 4, "intensity": 900.0, "color": [1.0, 0.35, 0.08], "radius_m": 6.0, "height_m": 1.2},
+        "grid_m": 8.0, "intensity": 350.0, "temperature": 4300.0, "radius_m": 14.0, "shadows_every": 2,
+        "accents": {"count": 4, "intensity": 90.0, "color": [1.0, 0.35, 0.08], "radius_m": 6.0, "height_m": 1.2},
     },
     "crew_neutral": {
-        "grid_m": 6.0, "intensity": 4000.0, "temperature": 5200.0, "radius_m": 12.0, "shadows_every": 3,
+        "grid_m": 6.0, "intensity": 400.0, "temperature": 5200.0, "radius_m": 12.0, "shadows_every": 3,
         "accents": {"count": 0},
     },
     "luxury_warm": {
-        "grid_m": 5.0, "intensity": 2500.0, "temperature": 3000.0, "radius_m": 10.0, "shadows_every": 2,
-        "accents": {"count": 6, "intensity": 600.0, "color": [1.0, 0.7, 0.4], "radius_m": 5.0, "height_m": 1.8},
+        "grid_m": 5.0, "intensity": 250.0, "temperature": 3000.0, "radius_m": 10.0, "shadows_every": 2,
+        "accents": {"count": 6, "intensity": 60.0, "color": [1.0, 0.7, 0.4], "radius_m": 5.0, "height_m": 1.8},
     },
     "emergency": {
-        "grid_m": 10.0, "intensity": 900.0, "temperature": 6500.0, "radius_m": 10.0, "shadows_every": 1,
-        "accents": {"count": 4, "intensity": 1500.0, "color": [1.0, 0.05, 0.02], "radius_m": 9.0, "height_m": 2.5},
+        "grid_m": 10.0, "intensity": 90.0, "temperature": 6500.0, "radius_m": 10.0, "shadows_every": 1,
+        "accents": {"count": 4, "intensity": 150.0, "color": [1.0, 0.05, 0.02], "radius_m": 9.0, "height_m": 2.5},
     },
 }
 
@@ -206,8 +207,8 @@ class RoomBuilder(object):
             blocked = [d for d in doors if a < d[1] - 1 and b > d[0] + 1]
             for row in range(rows):
                 z = row * info.size.z
-                # Over a door, keep the rows above the door height.
-                if blocked and z < float(blocked[0][2].get("height_m", 3.0)) * M - 1:
+                # Over a door, keep the rows that reach above the door piece (hidden behind it).
+                if blocked and z + info.size.z <= float(blocked[0][2].get("height_m", 3.0)) * M + 1:
                     continue
                 self.place_along_wall(info, wall, yaw, a, z, group="Shell", label="Wall_" + wall)
         for (s, e, door) in doors:
@@ -273,6 +274,11 @@ class RoomBuilder(object):
     def light_recipe(self):
         recipe = dict(LIGHTING.get(self.spec.get("lighting", "industrial_dim"), LIGHTING["industrial_dim"]))
         recipe.update(self.spec.get("lighting_override", {}))
+        scale = float(self.spec.get("light_scale", 1.0))
+        recipe["intensity"] = float(recipe["intensity"]) * scale
+        if recipe.get("accents", {}).get("count"):
+            recipe["accents"] = dict(recipe["accents"])
+            recipe["accents"]["intensity"] = float(recipe["accents"]["intensity"]) * scale
         return recipe
 
     def spawn_point_light(self, pos, intensity, radius, temperature=None, color=None, shadows=True, label="Light"):
