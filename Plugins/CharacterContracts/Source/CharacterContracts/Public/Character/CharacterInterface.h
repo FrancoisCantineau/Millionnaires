@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "UObject/Interface.h"
 #include "GameplayTagContainer.h"
 #include "CharacterInterface.generated.h"
 
