@@ -26,7 +26,7 @@ struct FAbilityInfosStruct
 	float MaxRange = 0;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GAS")
-	int32 Priority;
+	int32 Priority = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "GAS")
 	bool CanBeCasted = true;
