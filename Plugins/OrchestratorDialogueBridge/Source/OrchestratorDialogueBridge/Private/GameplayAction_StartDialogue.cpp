@@ -1,11 +1,12 @@
-﻿#include "Bridges/OrchestratorBridges/Dialogue/GameplayAction_StartDialogue.h"
-#include "Millionnaires.h"
+﻿#include "GameplayAction_StartDialogue.h"
 #include "DialogueComponent.h"
 #include "DialogueDataAsset.h"
 #include "Actions/GameplayActionRuntime.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "Core/GameplayEventContext.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogDialogueBridge, Log, All);
 
 EGameplayActionExecutionType UGameplayAction_StartDialogue::GetExecutionType_Implementation()
 {
@@ -16,7 +17,7 @@ void UGameplayAction_StartDialogue::ExecuteLatent_Implementation(UGameplayAction
 {
 	if (!DialogueData)
 	{
-		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartDialogue] DialogueData not set, nothing started."));
+		UE_LOG(LogDialogueBridge, Warning, TEXT("[GameplayAction_StartDialogue] DialogueData not set, nothing started."));
 		if (ActionRuntime)
 		{
 			ActionRuntime->NotifyFinished(EGameplayActionResult::Failed);
@@ -30,7 +31,7 @@ void UGameplayAction_StartDialogue::ExecuteLatent_Implementation(UGameplayAction
 
 	if (!DialogueComp)
 	{
-		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartDialogue] No UDialogueComponent found on Instigator's PlayerController."));
+		UE_LOG(LogDialogueBridge, Warning, TEXT("[GameplayAction_StartDialogue] No UDialogueComponent found on Instigator's PlayerController."));
 		if (ActionRuntime)
 		{
 			ActionRuntime->NotifyFinished(EGameplayActionResult::Failed);

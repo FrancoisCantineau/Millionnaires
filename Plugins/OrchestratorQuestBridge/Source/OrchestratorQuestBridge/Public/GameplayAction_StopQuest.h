@@ -14,7 +14,7 @@ enum class EQuestOutcome : uint8
 };
 
 UCLASS(meta = (DisplayName = "Stop Quest"))
-class MILLIONNAIRES_API UGameplayAction_StopQuest : public UGameplayActionBase
+class ORCHESTRATORQUESTBRIDGE_API UGameplayAction_StopQuest : public UGameplayActionBase
 {
 	GENERATED_BODY()
 public:

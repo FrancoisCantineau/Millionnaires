@@ -27,15 +27,12 @@ public class Millionnaires : ModuleRules
 			"GameplayTags",
 			"GameplayAbilities",
 			"GameplayTasks",
-			"GameplayOrchestrator",
 
 			// Systems custom
 			"InventorySystem",
 			"InteractionSystem",
-			"ItemSystem",
 			"GameInterfaces",
 			"DayNightCycleSystem",
-			"QuestSystem",
 			"TraversalSystem",
 			
 			//Animtation
@@ -50,7 +47,6 @@ public class Millionnaires : ModuleRules
 			"GameplayCore",
 			
 
-			"DialogueSystem",
 		});
 		
 		if (Target.bBuildEditor)

@@ -19,7 +19,7 @@ class UDialogueComponent;
  * component, so it can't just override the event).
  */
 UCLASS(meta = (DisplayName = "Start Dialogue"))
-class MILLIONNAIRES_API UGameplayAction_StartDialogue : public UGameplayActionBase
+class ORCHESTRATORDIALOGUEBRIDGE_API UGameplayAction_StartDialogue : public UGameplayActionBase
 {
 	GENERATED_BODY()
 
