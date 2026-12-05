@@ -33,6 +33,7 @@ FContextHandle UContextComponent::AddContext(FActiveContext ContextData)
 	ActiveContexts.Add(ContextData);
 
 	OnContextAdded.Broadcast(ContextData);
+	OnContextAddedBP.Broadcast(ContextData);
 	
 	ApplyContextToInput(ContextData);
 
@@ -53,6 +54,7 @@ bool UContextComponent::RemoveContext(FContextHandle ContextHandle)
 	ActiveContexts.RemoveAt(Index);
 
 	OnContextRemoved.Broadcast(ContextData);
+	OnContextRemovedBP.Broadcast(ContextData);
 
 	if (ContextData.Definition)
 	{
@@ -64,6 +66,7 @@ bool UContextComponent::RemoveContext(FContextHandle ContextHandle)
 				TagChange.Tag = Entry.Tag;
 				TagChange.bAdded = false;
 				OnContextTagChanged.Broadcast(TagChange);
+				OnContextTagChangedBP.Broadcast(TagChange.Tag, TagChange.bAdded);
 			}
 		}
 
@@ -173,6 +176,7 @@ void UContextComponent::SetContextState(EContextState ContextState)
 			TagChange.Tag = Entry.Tag;
 			TagChange.bAdded = false;
 			OnContextTagChanged.Broadcast(TagChange);
+			OnContextTagChangedBP.Broadcast(TagChange.Tag, TagChange.bAdded);
 		}
 	}
 	if (ContextState == EContextState::Active && Top->Definition)
@@ -183,9 +187,11 @@ void UContextComponent::SetContextState(EContextState ContextState)
 			TagChange.Tag = Entry.Tag;
 			TagChange.bAdded = true;
 			OnContextTagChanged.Broadcast(TagChange);
+			OnContextTagChangedBP.Broadcast(TagChange.Tag, TagChange.bAdded);
 		}
 	}
 
 	OnContextStateChanged.Broadcast(*Top, ContextState);
+	OnContextStateChangedBP.Broadcast(*Top, ContextState);
 }
 
