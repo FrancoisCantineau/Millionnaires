@@ -1,4 +1,5 @@
 ﻿#include "Bridges/OrchestratorBridges/Quest/GameplayAction_StartQuest.h"
+#include "Millionnaires.h"
 #include "QuestComponent.h"
 #include "QuestDefinition.h"
 #include "GameFramework/PlayerState.h"
@@ -9,7 +10,7 @@ void UGameplayAction_StartQuest::Execute_Implementation(const FEventContext& Con
 {
 	if (!QuestData)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GameplayAction_StartQuest] QuestData not set, nothing started."));
+		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartQuest] QuestData not set, nothing started."));
 		return;
 	}
 
@@ -19,7 +20,7 @@ void UGameplayAction_StartQuest::Execute_Implementation(const FEventContext& Con
 
 	if (!QuestComp)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GameplayAction_StartQuest] No UQuestComponent found on Instigator's PlayerState."));
+		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartQuest] No UQuestComponent found on Instigator's PlayerState."));
 		return;
 	}
 

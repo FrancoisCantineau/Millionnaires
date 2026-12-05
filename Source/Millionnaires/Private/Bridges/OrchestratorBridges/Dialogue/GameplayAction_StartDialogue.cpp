@@ -1,4 +1,5 @@
 ﻿#include "Bridges/OrchestratorBridges/Dialogue/GameplayAction_StartDialogue.h"
+#include "Millionnaires.h"
 #include "DialogueComponent.h"
 #include "DialogueDataAsset.h"
 #include "Actions/GameplayActionRuntime.h"
@@ -15,7 +16,7 @@ void UGameplayAction_StartDialogue::ExecuteLatent_Implementation(UGameplayAction
 {
 	if (!DialogueData)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GameplayAction_StartDialogue] DialogueData not set, nothing started."));
+		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartDialogue] DialogueData not set, nothing started."));
 		if (ActionRuntime)
 		{
 			ActionRuntime->NotifyFinished(EGameplayActionResult::Failed);
@@ -29,7 +30,7 @@ void UGameplayAction_StartDialogue::ExecuteLatent_Implementation(UGameplayAction
 
 	if (!DialogueComp)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GameplayAction_StartDialogue] No UDialogueComponent found on Instigator's PlayerController."));
+		UE_LOG(LogMillionnaires, Warning, TEXT("[GameplayAction_StartDialogue] No UDialogueComponent found on Instigator's PlayerController."));
 		if (ActionRuntime)
 		{
 			ActionRuntime->NotifyFinished(EGameplayActionResult::Failed);

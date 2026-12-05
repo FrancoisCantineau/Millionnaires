@@ -6,6 +6,7 @@
  * Notes: Generates mission offers, handles time-limited acceptance, and simulates Dispatch missions.
  */
 #include "Dispatch/Missions/DispatchMissionManagerComponent.h"
+#include "Millionnaires.h"
 
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
 #include "Dispatch/Map/DispatchMissionSiteActor.h"
@@ -71,13 +72,13 @@ void UDispatchMissionManagerComponent::StartNewRun()
     FRandomStream Rng(runSeed);
     ScheduleNextOffer(Rng);
 
-    UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] StartNewRun | Day=%d | Seed=%d"), currentDay, runSeed);
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] StartNewRun | Day=%d | Seed=%d"), currentDay, runSeed);
 }
 
 void UDispatchMissionManagerComponent::AdvanceDay()
 {
     currentDay = FMath::Max(1, currentDay + 1);
-    UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] AdvanceDay | Day=%d"), currentDay);
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] AdvanceDay | Day=%d"), currentDay);
 }
 
 #pragma endregion API_RUN
@@ -94,7 +95,7 @@ void UDispatchMissionManagerComponent::SetMissionTimePaused(bool bPaused)
     bMissionTimePaused = bPaused;
     OnMissionTimePausedChanged.Broadcast(bMissionTimePaused);
 
-    UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] TimePaused=%s"), bMissionTimePaused ? TEXT("true") : TEXT("false"));
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] TimePaused=%s"), bMissionTimePaused ? TEXT("true") : TEXT("false"));
 }
 
 #pragma endregion API_TIME
@@ -136,7 +137,7 @@ bool UDispatchMissionManagerComponent::AcceptOffer(const FGuid& OfferId, const T
     // Validate agents.
     if (!Offer.definition)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (null definition)."));
+        UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (null definition)."));
         return false;
     }
 
@@ -145,7 +146,7 @@ bool UDispatchMissionManagerComponent::AcceptOffer(const FGuid& OfferId, const T
     {
         if (IsAgentBusy(P))
         {
-            UE_LOG(LogTemp, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (agent already busy). Pawn=%s"), *GetNameSafe(P));
+            UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (agent already busy). Pawn=%s"), *GetNameSafe(P));
             return false;
         }
     }
@@ -157,7 +158,7 @@ bool UDispatchMissionManagerComponent::AcceptOffer(const FGuid& OfferId, const T
     {
         if (SelectedAgents.Num() != 1)
         {
-            UE_LOG(LogTemp, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (FPS needs exactly 1 agent)."));
+            UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (FPS needs exactly 1 agent)."));
             return false;
         }
     }
@@ -168,7 +169,7 @@ bool UDispatchMissionManagerComponent::AcceptOffer(const FGuid& OfferId, const T
 
         if (SelectedAgents.Num() < MinAgents || SelectedAgents.Num() > MaxAgents)
         {
-            UE_LOG(LogTemp, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (needs %d..%d agents)."), MinAgents, MaxAgents);
+            UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchMissions] AcceptOffer rejected (needs %d..%d agents)."), MinAgents, MaxAgents);
             return false;
         }
     }
@@ -229,7 +230,7 @@ bool UDispatchMissionManagerComponent::AcceptOffer(const FGuid& OfferId, const T
     OnOfferAccepted.Broadcast(OfferId);
     OnOfferRemoved.Broadcast(OfferId);
 
-    UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] Offer accepted | OfferId=%s -> MissionId=%s"),
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] Offer accepted | OfferId=%s -> MissionId=%s"),
            *OfferId.ToString(), *Mission.missionId.ToString());
 
     // Immediately start traveling stage for Dispatch mode.
@@ -260,7 +261,7 @@ bool UDispatchMissionManagerComponent::AcceptOffer(const FGuid& OfferId, const T
     }
 
     OnOfferRemoved.Broadcast(OfferId);
-    UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] Offer declined | OfferId=%s"), *OfferId.ToString());
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] Offer declined | OfferId=%s"), *OfferId.ToString());
     return true;
 }
 
@@ -444,7 +445,7 @@ void UDispatchMissionManagerComponent::GenerateOffer()
 {
     if (availableDefinitions.Num() <= 0)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[DispatchMissions] No availableDefinitions set - cannot generate offers."));
+        UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchMissions] No availableDefinitions set - cannot generate offers."));
         return;
     }
 
@@ -528,13 +529,13 @@ void UDispatchMissionManagerComponent::GenerateOffer()
             SiteActor->SetOfferActive(true);
         }
 
-        UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] Offer added | OfferId=%s | Def=%s | Loc=%d | Time=%.1fs"),
+        UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] Offer added | OfferId=%s | Def=%s | Loc=%d | Time=%.1fs"),
                *Offer.offerId.ToString(), *GetNameSafe(Def), (int32)Offer.missionLocation, Offer.timeLimitSec);
 
         return;
     }
 
-    UE_LOG(LogTemp, Warning, TEXT("[DispatchMissions] GenerateOffer aborted: no free mission site/location found."));
+    UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchMissions] GenerateOffer aborted: no free mission site/location found."));
 }
 
 void UDispatchMissionManagerComponent::UpdateOfferTimers(float DeltaTime)
@@ -585,7 +586,7 @@ void UDispatchMissionManagerComponent::UpdateOfferTimers(float DeltaTime)
         OnOfferExpired.Broadcast(Id);
         OnOfferRemoved.Broadcast(Id);
 
-        UE_LOG(LogTemp, Log, TEXT("[DispatchMissions] Offer expired | OfferId=%s"), *Id.ToString());
+        UE_LOG(LogMillionnaires, Log, TEXT("[DispatchMissions] Offer expired | OfferId=%s"), *Id.ToString());
     }
 }
 

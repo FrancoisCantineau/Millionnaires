@@ -2,6 +2,7 @@
 
 
 #include "System/Sequence/Steps/SpawnStep.h"
+#include "Millionnaires.h"
 #include "System/Sequence/Data//SpawnStepData.h"
 #include "EngineUtils.h"
 
@@ -42,7 +43,7 @@ void USpawnStep::Start(USequenceContext* Context)
 
 	if (!Found)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SpawnStep: Actor with tag not found"));
+		UE_LOG(LogMillionnaires, Warning, TEXT("SpawnStep: Actor with tag not found"));
 		OnFinished.Broadcast();
 		return;
 	}

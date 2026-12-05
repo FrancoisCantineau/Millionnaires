@@ -1,4 +1,5 @@
 #include "Characters/Player/MillionnairePlayerBase.h"
+#include "Millionnaires.h"
 
 #include "ActionComponent.h"
 #include "DayNightWidget.h"
@@ -14,46 +15,8 @@
 #include "UI/InteractionWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/FlashlightEquipmentComponent.h"
-#include "FunctionLibrary/HealthLibrary.h"
 #include "Component/TraversalComponent.h"
 #include "System/Tags/MillionnaireGameplayTags_Actions.h"
-
-// -------------------------------------------------
-//  DEBUG COMMAND
-// -------------------------------------------------
-#pragma region Command
-
-static FAutoConsoleCommand CCmdDamage(
-    TEXT("test.damage"),
-    TEXT("Deal 20 damage to player"),
-    FConsoleCommandDelegate::CreateLambda([]()
-    {
-        if (!GEngine || !GEngine->GameViewport) return;
-
-        UWorld* World = GEngine->GetWorldFromContextObject(GEngine->GameViewport, EGetWorldErrorMode::LogAndReturnNull);
-        if (!World) return;
-
-        APlayerController* PC = World->GetFirstPlayerController();
-        if (!PC) return;
-
-        APawn* Pawn = PC->GetPawn();
-        if (!Pawn) return;
-
-        float HealthBefore = 0.f;
-        float MaxHealth = 0.f;
-        if (!UHealthLibrary::GetHealth(Pawn, HealthBefore, MaxHealth)) return;
-
-        UHealthLibrary::ModifyHealth(Pawn, -20.0f);
-
-        float HealthAfter = 0.f;
-        UHealthLibrary::GetHealth(Pawn, HealthAfter, MaxHealth);
-
-        UE_LOG(LogTemp, Warning, TEXT("DAMAGE APPLIED: %.1f -> %.1f (%.1f damage)"),
-            HealthBefore, HealthAfter, HealthBefore - HealthAfter);
-    })
-);
-
-#pragma endregion
 
 // -------------------------------------------------
 //  CONSTRUCTOR

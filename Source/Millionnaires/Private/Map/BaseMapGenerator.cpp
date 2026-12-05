@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Map/BaseMapGenerator.h"
+#include "Millionnaires.h"
 #include "Map/BaseRoomData.h"
 #include "Map/Data/RoomDataAsset.h"
 #include "Engine/LevelStreamingDynamic.h"
@@ -396,7 +397,7 @@ ABaseRoomData* ABaseMapGenerator::GetRoomDataFromLevel(ULevelStreamingDynamic* L
     for (AActor* Actor : LoadedLevel->Actors)
     {
         ABaseRoomData* RoomData = Cast<ABaseRoomData>(Actor);
-        UE_LOG(LogTemp, Warning, TEXT("Picked RoomData: %s (%p)"),
+        UE_LOG(LogMillionnaires, Warning, TEXT("Picked RoomData: %s (%p)"),
     *GetNameSafe(RoomData),
     RoomData);
         if (IsValid(RoomData)) return RoomData;

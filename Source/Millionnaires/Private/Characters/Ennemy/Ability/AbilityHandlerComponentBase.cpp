@@ -2,6 +2,7 @@
 
 
 #include "Characters/Ennemy/Ability/AbilityHandlerComponentBase.h"
+#include "Millionnaires.h"
 #include "Characters/BaseCharacter.h"
 
 
@@ -71,7 +72,7 @@ bool UAbilityHandlerComponentBase::TryActivateAbilityByTag(FGameplayTag Tag, AAc
 
 	if (ValidAbilityIndices.Num() == 0)
 	{
-		UE_LOG(LogTemp, Verbose, TEXT("%s: No usable ability found with tag '%s'"), 
+		UE_LOG(LogMillionnaires, Verbose, TEXT("%s: No usable ability found with tag '%s'"), 
 			   *GetOwner()->GetName(), *Tag.ToString());
 		return false;
 	}
