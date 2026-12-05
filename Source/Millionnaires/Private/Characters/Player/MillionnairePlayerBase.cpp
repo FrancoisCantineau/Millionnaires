@@ -343,16 +343,27 @@ bool AMillionnairePlayerBase::HasSpaceForItemInAnyInventory_Implementation(
     const FItemData* ItemData = ItemHandle.GetRow<FItemData>(TEXT("CheckSpace"));
     if (!ItemData) return false;
 
+    // Braces matter here: without them the "else if" belonged to the inner "if",
+    // so the consumable inventory was never checked.
     if (ItemData->Category == EItemCategory::Equipment && EquipmentInventoryComponent)
+    {
         if (IInventoryInterface::Execute_HasSpaceForItem(EquipmentInventoryComponent, ItemHandle, Amount))
+        {
             return true;
+        }
+    }
     else if (ItemData->Category == EItemCategory::Consumable && ConsumableInventoryComponent)
+    {
         if (IInventoryInterface::Execute_HasSpaceForItem(ConsumableInventoryComponent, ItemHandle, Amount))
+        {
             return true;
+        }
+    }
 
-    if (GeneralInventoryComponent)
-        if (IInventoryInterface::Execute_HasSpaceForItem(GeneralInventoryComponent, ItemHandle, Amount))
-            return true;
+    if (GeneralInventoryComponent && IInventoryInterface::Execute_HasSpaceForItem(GeneralInventoryComponent, ItemHandle, Amount))
+    {
+        return true;
+    }
 
     return false;
 }
