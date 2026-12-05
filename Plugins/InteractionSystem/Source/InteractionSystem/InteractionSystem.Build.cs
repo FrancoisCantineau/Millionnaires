@@ -10,13 +10,13 @@ public class InteractionSystem : ModuleRules
 			new string[]
 			{
 				"Core",
-				"IrisCore",
 				"InputCore",
 				"UMG",
 				"Slate",
 				"SlateCore",
 				"GameInterfaces",
-				"ItemSystem", 
+				// No dependency on items or inventory: picking up goes through IInteractionInterface
+				// (implemented by AItemActor in ItemSystem), so interaction works in a game without inventory.
 			
 			}
 		);
@@ -26,7 +26,6 @@ public class InteractionSystem : ModuleRules
 			{
 				"CoreUObject",
 				"Engine",
-				"InventorySystem",
 			}
 		);
 	}
