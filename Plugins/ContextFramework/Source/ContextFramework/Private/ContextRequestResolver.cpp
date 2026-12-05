@@ -44,10 +44,12 @@ void UContextRequestResolver::BeginPlay()
 
 	PushSubscriptionHandle = Bus->SubscribeNative(
 		TAG_Request_Context_Push,
+		this,
 		[this](const FEventContext& Ctx) { HandlePushRequest(Ctx); });
 
 	PopSubscriptionHandle = Bus->SubscribeNative(
 		TAG_Request_Context_Pop,
+		this,
 		[this](const FEventContext& Ctx) { HandlePopRequest(Ctx); });
 }
 

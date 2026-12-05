@@ -2,19 +2,55 @@
 
 void UGameplayEventBus::Broadcast(FGameplayTag EventTag, const FEventContext& Context)
 {
-	if (const FNativeSubscribers* Subscribers = NativeSubscribersByTag.Find(EventTag))
+	// Collect first (callbacks may subscribe/unsubscribe while running), walking up the tag hierarchy:
+	// exact subscribers of EventTag, plus subscribers of a parent tag that asked for child tags.
+	TArray<TFunction<void(const FEventContext&)>> NativeToCall;
+	TArray<FGameplayEventDelegate> BlueprintToCall;
+
+	for (FGameplayTag Tag = EventTag; Tag.IsValid(); Tag = Tag.RequestDirectParent())
 	{
-		// Copie défensive : un callback peut se désabonner pendant l'itération.
-		TArray<TFunction<void(const FEventContext&)>> CallbacksCopy;
-		Subscribers->Callbacks.GenerateValueArray(CallbacksCopy);
-		for (const TFunction<void(const FEventContext&)>& Callback : CallbacksCopy)
+		const bool bExact = (Tag == EventTag);
+
+		if (TMap<FDelegateHandle, FNativeSubscriber>* Subscribers = NativeSubscribersByTag.Find(Tag))
 		{
-			Callback(Context);
+			for (auto It = Subscribers->CreateIterator(); It; ++It)
+			{
+				const FNativeSubscriber& Sub = It.Value();
+				if (Sub.bHasOwner && !Sub.Owner.IsValid())
+				{
+					It.RemoveCurrent(); // owner destroyed without unsubscribing
+					continue;
+				}
+				if (bExact || Sub.bIncludeChildTags)
+				{
+					NativeToCall.Add(Sub.Callback);
+				}
+			}
+		}
+
+		if (TArray<FBlueprintSubscriber>* Subscribers = BlueprintSubscribersByTag.Find(Tag))
+		{
+			Subscribers->RemoveAll([](const FBlueprintSubscriber& Sub) { return !Sub.Delegate.IsBound(); });
+			for (const FBlueprintSubscriber& Sub : *Subscribers)
+			{
+				if (bExact || Sub.bIncludeChildTags)
+				{
+					BlueprintToCall.Add(Sub.Delegate);
+				}
+			}
 		}
 	}
 
-	// Diffusion Blueprint : TOUS les events, sans filtrage par tag (voir
-	// commentaire sur OnEventReceived dans le header pour la raison).
+	for (const TFunction<void(const FEventContext&)>& Callback : NativeToCall)
+	{
+		Callback(Context);
+	}
+
+	for (const FGameplayEventDelegate& Delegate : BlueprintToCall)
+	{
+		Delegate.ExecuteIfBound(Context);
+	}
+
 	OnEventReceived.Broadcast(Context);
 }
 
@@ -23,17 +59,59 @@ void UGameplayEventBus::PublishEvent(FGameplayTag EventTag, AActor* Sender, AAct
 	Broadcast(EventTag, FEventContext::Make(EventTag, Sender, Instigator));
 }
 
-FDelegateHandle UGameplayEventBus::SubscribeNative(FGameplayTag EventTag, TFunction<void(const FEventContext&)> Callback)
+void UGameplayEventBus::SubscribeToEvent(FGameplayTag EventTag, FGameplayEventDelegate Event, bool bIncludeChildTags)
+{
+	if (!EventTag.IsValid() || !Event.IsBound())
+	{
+		return;
+	}
+
+	TArray<FBlueprintSubscriber>& Subscribers = BlueprintSubscribersByTag.FindOrAdd(EventTag);
+	for (FBlueprintSubscriber& Existing : Subscribers)
+	{
+		if (Existing.Delegate == Event)
+		{
+			Existing.bIncludeChildTags = bIncludeChildTags; // already subscribed: just update
+			return;
+		}
+	}
+
+	FBlueprintSubscriber& Sub = Subscribers.AddDefaulted_GetRef();
+	Sub.Delegate = Event;
+	Sub.bIncludeChildTags = bIncludeChildTags;
+}
+
+void UGameplayEventBus::UnsubscribeFromEvent(FGameplayTag EventTag, FGameplayEventDelegate Event)
+{
+	if (TArray<FBlueprintSubscriber>* Subscribers = BlueprintSubscribersByTag.Find(EventTag))
+	{
+		Subscribers->RemoveAll([&Event](const FBlueprintSubscriber& Sub) { return Sub.Delegate == Event; });
+	}
+}
+
+FDelegateHandle UGameplayEventBus::SubscribeNative(FGameplayTag EventTag, const UObject* Owner, TFunction<void(const FEventContext&)> Callback, bool bIncludeChildTags)
 {
 	FDelegateHandle Handle = FDelegateHandle(FDelegateHandle::GenerateNewHandle);
-	NativeSubscribersByTag.FindOrAdd(EventTag).Callbacks.Add(Handle, MoveTemp(Callback));
+
+	FNativeSubscriber Sub;
+	Sub.Callback = MoveTemp(Callback);
+	Sub.Owner = Owner;
+	Sub.bHasOwner = (Owner != nullptr);
+	Sub.bIncludeChildTags = bIncludeChildTags;
+
+	NativeSubscribersByTag.FindOrAdd(EventTag).Add(Handle, MoveTemp(Sub));
 	return Handle;
+}
+
+FDelegateHandle UGameplayEventBus::SubscribeNative(FGameplayTag EventTag, TFunction<void(const FEventContext&)> Callback)
+{
+	return SubscribeNative(EventTag, nullptr, MoveTemp(Callback), false);
 }
 
 void UGameplayEventBus::Unsubscribe(FGameplayTag EventTag, FDelegateHandle Handle)
 {
-	if (FNativeSubscribers* Subscribers = NativeSubscribersByTag.Find(EventTag))
+	if (TMap<FDelegateHandle, FNativeSubscriber>* Subscribers = NativeSubscribersByTag.Find(EventTag))
 	{
-		Subscribers->Callbacks.Remove(Handle);
+		Subscribers->Remove(Handle);
 	}
 }
