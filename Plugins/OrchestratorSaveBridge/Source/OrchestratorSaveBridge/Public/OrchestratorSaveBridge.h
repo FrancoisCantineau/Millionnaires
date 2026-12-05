@@ -3,7 +3,21 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Core/ISaveable.h"
+#include "StructUtils/InstancedStruct.h"
 #include "OrchestratorSaveBridge.generated.h"
+
+/** What the bridge writes: the orchestrator world state + the one-shot events already fired. */
+USTRUCT()
+struct FOrchestratorSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FInstancedStruct WorldState;
+
+	UPROPERTY()
+	TArray<FString> FiredOneShots;
+};
 
 /**
  * BRIDGE GameplayOrchestrator <-> SaveFramework.

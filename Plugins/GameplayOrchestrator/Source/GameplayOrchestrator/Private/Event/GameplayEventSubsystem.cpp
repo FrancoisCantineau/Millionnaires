@@ -37,7 +37,7 @@ void UGameplayEventSubsystem::RegisterEventRegistry(UGameplayEventRegistry* Regi
 		if (RefCount == 0)
 		{
 			FGameplayTag TagCopy = Definition->EventTag;
-			FDelegateHandle Handle = Bus->SubscribeNative(TagCopy, [this](const FEventContext& Context)
+			FDelegateHandle Handle = Bus->SubscribeNative(TagCopy, this, [this](const FEventContext& Context)
 			{
 				OnBusEvent(Context);
 			});
@@ -101,6 +101,43 @@ void UGameplayEventSubsystem::UnregisterEventRegistry(UGameplayEventRegistry* Re
 void UGameplayEventSubsystem::ResetOneShotTracking()
 {
 	FiredOneShotDefinitions.Reset();
+}
+
+TArray<FString> UGameplayEventSubsystem::GetFiredOneShotKeys() const
+{
+	TArray<FString> Keys;
+	for (const FFiredOneShotKey& Key : FiredOneShotDefinitions)
+	{
+		if (Key.Registry.IsValid() && Key.Definition.IsValid())
+		{
+			Keys.Add(Key.Registry->GetPathName() + TEXT("|") + Key.Definition->GetPathName());
+		}
+	}
+	return Keys;
+}
+
+void UGameplayEventSubsystem::RestoreFiredOneShotKeys(const TArray<FString>& Keys)
+{
+	FiredOneShotDefinitions.Reset();
+	for (const FString& Entry : Keys)
+	{
+		FString RegistryPath;
+		FString DefinitionPath;
+		if (!Entry.Split(TEXT("|"), &RegistryPath, &DefinitionPath))
+		{
+			continue;
+		}
+
+		UGameplayEventRegistry* Registry = Cast<UGameplayEventRegistry>(FSoftObjectPath(RegistryPath).TryLoad());
+		UGameplayEventDefinition* Definition = Cast<UGameplayEventDefinition>(FSoftObjectPath(DefinitionPath).TryLoad());
+		if (Registry && Definition)
+		{
+			FFiredOneShotKey Key;
+			Key.Registry = Registry;
+			Key.Definition = Definition;
+			FiredOneShotDefinitions.Add(Key);
+		}
+	}
 }
 
 void UGameplayEventSubsystem::Deinitialize()
