@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Ship Mission",
-	"Description": "FPS mission run: leave the control room, timer, objectives (repair), return. Mission data assets, area volumes, objective component, timed cues (voice lines, power cuts) published on the gameplay event bus.",
+	"Description": "FPS mission run: a problem appears, leave the control room, objectives (repair), return. No countdown: a ship clock with escalation cues (voice lines, power cuts, pressure level) published on the gameplay event bus.",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
