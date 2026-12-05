@@ -22,7 +22,7 @@ struct FRoomCacheEntry
 };
 
 UCLASS()
-class MILLIONNAIRES_API ABaseMapGenerator : public AActor
+class SHIPWORLD_API ABaseMapGenerator : public AActor
 {
 	GENERATED_BODY()
 	

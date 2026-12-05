@@ -13,7 +13,7 @@ class ABaseMapGenerator;
  * Saved through SaveFramework as the global record "WorldState".
  */
 UCLASS()
-class MILLIONNAIRES_API UWorldStateSubsystem : public UGameInstanceSubsystem, public ISaveable
+class SHIPWORLD_API UWorldStateSubsystem : public UGameInstanceSubsystem, public ISaveable
 {
 	GENERATED_BODY()
 

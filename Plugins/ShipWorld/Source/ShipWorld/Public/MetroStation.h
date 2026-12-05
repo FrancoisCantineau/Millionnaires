@@ -14,7 +14,7 @@ class UMetroLineComponent;
  * spline distance by hand.
  */
 UCLASS()
-class MILLIONNAIRES_API AMetroStation : public AActor
+class SHIPWORLD_API AMetroStation : public AActor
 {
 	GENERATED_BODY()
 

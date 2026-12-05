@@ -11,7 +11,7 @@
  * New code should call USaveFrameworkSubsystem::SaveGame / LoadGame directly.
  */
 UCLASS()
-class MILLIONNAIRES_API UMillionnaireSaveManager : public UGameInstanceSubsystem
+class SHIPWORLD_API UMillionnaireSaveManager : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
