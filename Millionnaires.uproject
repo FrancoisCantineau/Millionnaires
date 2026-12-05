@@ -15,34 +15,6 @@
 				"CoreUObject",
 				"GameplayAbilities"
 			]
-		},
-		{
-			"Name": "InteractionSystem",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "ItemSystem",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "DayNightCycleSystem",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "QuestSystem",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "TraversalSystem",
-			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine"
-			]
 		}
 	],
 	"Plugins": [
@@ -104,10 +76,27 @@
 		{
 			"Name": "NeedsConsumables",
 			"Enabled": true
+		},
+		{
+			"Name": "QuestSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "InteractionSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "ItemSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "DayNightCycleSystem",
+			"Enabled": true
 		}
-	],
-	"AdditionalPluginDirectories": [
-		"Source"
 	],
 	"TargetPlatforms": [
 		"Linux",
