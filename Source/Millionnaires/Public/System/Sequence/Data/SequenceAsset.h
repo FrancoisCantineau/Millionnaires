@@ -22,7 +22,7 @@ struct FStepDefinition
 	TSubclassOf<USequenceStep> StepClass;
 
 	UPROPERTY(EditAnywhere)
-	USequenceStepData* StepData;
+	TObjectPtr<USequenceStepData> StepData = nullptr;
 };
 
 UCLASS(BlueprintType)
