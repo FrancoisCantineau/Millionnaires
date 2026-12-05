@@ -14,7 +14,7 @@ public class InteractionSystem : ModuleRules
 				"UMG",
 				"Slate",
 				"SlateCore",
-				"GameInterfaces",
+				"InteractionContracts",
 				// No dependency on items or inventory: picking up goes through IInteractionInterface
 				// (implemented by AItemActor in ItemSystem), so interaction works in a game without inventory.
 			

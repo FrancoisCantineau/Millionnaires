@@ -16,7 +16,7 @@ class UCharacterInterface : public UInterface
 
 /**
  */
-class GAMEINTERFACES_API ICharacterInterface
+class CHARACTERCONTRACTS_API ICharacterInterface
 {
 	GENERATED_BODY()
 

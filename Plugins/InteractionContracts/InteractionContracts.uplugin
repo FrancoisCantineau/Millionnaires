@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Interaction Contracts",
+	"Description": "IInteractionInterface: what can be interacted with. Shared by Interaction, Item and Traversal plugins.",
+	"Category": "Gameplay|Contracts",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "InteractionContracts",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

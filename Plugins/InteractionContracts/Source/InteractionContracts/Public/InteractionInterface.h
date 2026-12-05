@@ -14,7 +14,7 @@ class UInteractionInterface : public UInterface
 /**
  * Interface for interactable objects
  */
-class GAMEINTERFACES_API IInteractionInterface
+class INTERACTIONCONTRACTS_API IInteractionInterface
 {
 	GENERATED_BODY()
 
