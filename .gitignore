@@ -124,3 +124,8 @@ Content/ModSciInteriors*
 Content/StarterBundle*
 Content/CharacterCollection*
 Content/Character*
+# Rider user settings
+*.DotSettings.user
+
+# Plugin archives
+Plugins/*.zip
