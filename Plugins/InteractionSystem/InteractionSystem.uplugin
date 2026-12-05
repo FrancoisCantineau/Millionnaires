@@ -19,14 +19,6 @@
 		{
 			"Name": "GameInterfaces",
 			"Enabled": true
-		},
-		{
-			"Name": "ItemSystem",
-			"Enabled": true
-		},
-		{
-			"Name": "InventorySystem",
-			"Enabled": true
 		}
 	]
 }
