@@ -1,5 +1,6 @@
 ﻿// SplineFollowerComponent.cpp
 #include "SplineFollowerComponent.h"
+#include "Millionnaires.h"
 #include "Components/SplineComponent.h"
 #include "Curves/CurveFloat.h"
 #include "MetroStation.h"
@@ -17,14 +18,14 @@ void USplineFollowerComponent::BeginPlay()
 
 	if (!SplineOwner)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SplineFollowerComponent on %s has no SplineOwner assigned."), *GetOwner()->GetName());
+		UE_LOG(LogMillionnaires, Warning, TEXT("SplineFollowerComponent on %s has no SplineOwner assigned."), *GetOwner()->GetName());
 		return;
 	}
 
 	TargetSpline = SplineOwner->FindComponentByClass<USplineComponent>();
 	if (!TargetSpline)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SplineOwner %s has no USplineComponent."), *SplineOwner->GetName());
+		UE_LOG(LogMillionnaires, Warning, TEXT("SplineOwner %s has no USplineComponent."), *SplineOwner->GetName());
 		return;
 	}
 

@@ -6,6 +6,7 @@
  * Notes: Binds to DispatchMissionManagerComponent and drives world indicators (site highlight + world notifications).
  */
 #include "Dispatch/Map/DispatchMissionWorldIndicatorComponent.h"
+#include "Millionnaires.h"
 
 #include "Dispatch/Missions/DispatchMissionManagerComponent.h"
 #include "Dispatch/Map/DispatchMissionSiteActor.h"
@@ -27,7 +28,7 @@ void UDispatchMissionWorldIndicatorComponent::BeginPlay()
 
 	if (bDebugLogs)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[DispatchWorldIndicators] BeginPlay | Owner=%s"), *GetNameSafe(GetOwner()));
+		UE_LOG(LogMillionnaires, Log, TEXT("[DispatchWorldIndicators] BeginPlay | Owner=%s"), *GetNameSafe(GetOwner()));
 	}
 
 	BindToMissionManager();
@@ -64,7 +65,7 @@ void UDispatchMissionWorldIndicatorComponent::BindToMissionManager()
 
 	if (!missionManager.IsValid())
 	{
-		UE_LOG(LogTemp, Warning,
+		UE_LOG(LogMillionnaires, Warning,
 		       TEXT(
 			       "[DispatchWorldIndicators] MissionManager not found. Add this component on the SAME Owner as UDispatchMissionManagerComponent (recommended: Dispatch PlayerController)."));
 		return;
@@ -77,7 +78,7 @@ void UDispatchMissionWorldIndicatorComponent::BindToMissionManager()
 
 	if (bDebugLogs)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[DispatchWorldIndicators] Bound | Owner=%s | MissionManagerOwner=%s"),
+		UE_LOG(LogMillionnaires, Log, TEXT("[DispatchWorldIndicators] Bound | Owner=%s | MissionManagerOwner=%s"),
 		       *GetNameSafe(GetOwner()), *GetNameSafe(missionManager->GetOwner()));
 	}
 }
@@ -334,7 +335,7 @@ void UDispatchMissionWorldIndicatorComponent::SpawnOfferIndicator(const FGuid& O
 
 	if (bDebugLogs)
 	{
-		UE_LOG(LogTemp, Log,
+		UE_LOG(LogMillionnaires, Log,
 		       TEXT("[DispatchWorldIndicators] SpawnOfferIndicator | OfferId=%s | Point=%s | Indicator=%s"),
 		       *OfferId.ToString(), *GetNameSafe(Point), *GetNameSafe(Indicator));
 	}
@@ -423,7 +424,7 @@ void UDispatchMissionWorldIndicatorComponent::HandleOfferAdded(const FGuid& Offe
 
 	if (bDebugLogs)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[DispatchWorldIndicators] OfferAdded | OfferId=%s | Location=%d | Site=%s"),
+		UE_LOG(LogMillionnaires, Log, TEXT("[DispatchWorldIndicators] OfferAdded | OfferId=%s | Location=%d | Site=%s"),
 		       *OfferId.ToString(), (int32)Offer.missionLocation, *GetNameSafe(Site));
 	}
 
@@ -472,7 +473,7 @@ void UDispatchMissionWorldIndicatorComponent::HandleOfferRemoved(const FGuid& Of
 
 		if (bDebugLogs)
 		{
-			UE_LOG(LogTemp, Log,
+			UE_LOG(LogMillionnaires, Log,
 			       TEXT("[DispatchWorldIndicators] OfferRemoved (Accepted) | OfferId=%s -> MissionId=%s | Site=%s"),
 			       *OfferId.ToString(), *AcceptedMission.missionId.ToString(), *GetNameSafe(Site));
 		}
@@ -487,7 +488,7 @@ void UDispatchMissionWorldIndicatorComponent::HandleOfferRemoved(const FGuid& Of
 	{
 		if (bDebugLogs)
 		{
-			UE_LOG(LogTemp, Log,
+			UE_LOG(LogMillionnaires, Log,
 			       TEXT("[DispatchWorldIndicators] OfferRemoved (Expired/Declined) | OfferId=%s | Site=%s"),
 			       *OfferId.ToString(), *GetNameSafe(Site));
 		}
@@ -527,7 +528,7 @@ void UDispatchMissionWorldIndicatorComponent::HandleMissionStateChanged(
 
 	if (bDebugLogs)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[DispatchWorldIndicators] MissionStateChanged | MissionId=%s | State=%d | Site=%s"),
+		UE_LOG(LogMillionnaires, Log, TEXT("[DispatchWorldIndicators] MissionStateChanged | MissionId=%s | State=%d | Site=%s"),
 		       *MissionId.ToString(), (int32)NewState, *GetNameSafe(Site));
 	}
 

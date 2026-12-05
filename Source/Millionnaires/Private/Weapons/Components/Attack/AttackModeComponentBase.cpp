@@ -11,6 +11,7 @@
 
 
 #include "Weapons/Components/Attack/AttackModeComponentBase.h"
+#include "Millionnaires.h"
 
 #include <gsl/pointers>
 
@@ -56,7 +57,7 @@ void UAttackModeComponentBase::StartAttacking()
 {
 	if (!OwnerWeapon-> WeaponData)
 	{
-		UE_LOG(LogTemp, Error, TEXT("WeaponData is null on %s"), *GetName());
+		UE_LOG(LogMillionnaires, Error, TEXT("WeaponData is null on %s"), *GetName());
 		return;
 	}
 	Attack();

@@ -6,6 +6,7 @@
  * Notes: Input routing for Dispatch mode (camera/cursor/ui/missions).
  */
 #include "Dispatch/DispatchPlayerController.h"
+#include "Millionnaires.h"
 
 #include "Dispatch/Camera/DispatchCameraManagerComponent.h"
 #include "Dispatch/Cursor/DispatchCursorComponent.h"
@@ -53,7 +54,7 @@ void ADispatchPlayerController::BeginPlay()
             }
             else
             {
-                UE_LOG(LogTemp, Warning, TEXT("[DispatchPC] dispatchIMC is not set."));
+                UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchPC] dispatchIMC is not set."));
             }
         }
     }
@@ -76,7 +77,7 @@ void ADispatchPlayerController::SetupInputComponent()
     UEnhancedInputComponent* EI = Cast<UEnhancedInputComponent>(InputComponent);
     if (!EI)
     {
-        UE_LOG(LogTemp, Warning, TEXT("[DispatchPC] EnhancedInputComponent missing."));
+        UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchPC] EnhancedInputComponent missing."));
         return;
     }
 
@@ -104,7 +105,7 @@ void ADispatchPlayerController::SetupInputComponent()
         EI->BindAction(clickAction, ETriggerEvent::Started, this, &ADispatchPlayerController::HandleClick);
     }
 
-    UE_LOG(LogTemp, Log, TEXT("[DispatchPC] SetupInputComponent | IMC=%s | Zoom=%s | Click=%s"),
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchPC] SetupInputComponent | IMC=%s | Zoom=%s | Click=%s"),
         *GetNameSafe(dispatchIMC),
         *GetNameSafe(zoomAction),
         *GetNameSafe(clickAction)
