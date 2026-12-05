@@ -11,19 +11,23 @@ class USoundBase;
 UENUM(BlueprintType)
 enum class EMissionCueTrigger : uint8
 {
-	/** When the timer starts (player leaves the start area). */
-	OnTimerStarted,
-	/** When the time left drops to TimeRemaining seconds. */
-	AtTimeRemaining,
+	/** When the mission appears (the problem shows up on the dashboard). */
+	OnMissionStarted,
+	/** When the player leaves the start area (the control room). */
+	OnLeftStartArea,
+	/** When ElapsedSeconds have passed since the mission started. The ship clock never stops,
+	 *  even in the control room: use these as escalation steps (power cut on the route, creature
+	 *  more active, crew member in danger...). */
+	AtElapsed,
 	/** When the player first enters the area AreaTag (an AMissionAreaVolume) during the mission. */
 	OnEnterArea,
 	/** When the objective ObjectiveTag is completed. */
 	OnObjectiveCompleted,
 	/** When every objective is done (the player must now go back). */
 	OnReturning,
-	/** Back in the control room in time. */
+	/** Back in the control room with the objectives done. */
 	OnSucceeded,
-	/** Timer ran out. */
+	/** The game declared the mission failed (FailMission). */
 	OnFailed
 };
 
@@ -39,11 +43,16 @@ struct SHIPMISSION_API FMissionCue
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue")
-	EMissionCueTrigger Trigger = EMissionCueTrigger::OnTimerStarted;
+	EMissionCueTrigger Trigger = EMissionCueTrigger::OnMissionStarted;
 
-	/** Seconds left on the timer (AtTimeRemaining only). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Trigger == EMissionCueTrigger::AtTimeRemaining", ClampMin = "0"))
-	float TimeRemaining = 60.f;
+	/** Seconds since the mission started (AtElapsed only). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Trigger == EMissionCueTrigger::AtElapsed", ClampMin = "0"))
+	float ElapsedSeconds = 120.f;
+
+	/** This cue makes things worse: the mission pressure level goes up by one
+	 *  (Event.Mission.PressureRaised). The creature AI, lights, music can read GetPressureLevel. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue")
+	bool bRaisesPressure = false;
 
 	/** Area to enter (OnEnterArea only). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue", meta = (EditCondition = "Trigger == EMissionCueTrigger::OnEnterArea"))
@@ -79,8 +88,9 @@ struct SHIPMISSION_API FMissionCue
 };
 
 /**
- * One FPS mission: leave the control room, complete the objectives (a repair...), come back before
- * the timer runs out. Create one per mission (right click > Miscellaneous > Data Asset > MissionDefinition).
+ * One FPS mission: a problem appears on the dashboard, the player leaves the control room, completes
+ * the objectives (a repair...) and comes back. There is no countdown: the ship clock runs from the
+ * moment the problem appears, and the AtElapsed cues make things worse the longer the player waits. Create one per mission (right click > Miscellaneous > Data Asset > MissionDefinition).
  */
 UCLASS(BlueprintType)
 class SHIPMISSION_API UMissionDefinition : public UPrimaryDataAsset
@@ -99,15 +109,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission", meta = (MultiLine = true))
 	FText Briefing;
 
-	/** Seconds the player has, from leaving the start area to coming back. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Timer", meta = (ClampMin = "1"))
-	float TimeLimitSeconds = 480.f;
-
-	/** Event.Mission.TimeWarning fires when this many seconds are left. 0 = never. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Timer", meta = (ClampMin = "0"))
-	float WarningTimeRemaining = 90.f;
-
-	/** Area the player starts in; the timer starts when he leaves it. Usually Area.ControlRoom. */
+	/** Area the player starts in (OnLeftStartArea cues). Usually Area.ControlRoom. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Areas")
 	FGameplayTag StartAreaTag;
 
@@ -115,15 +117,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Areas")
 	FGameplayTag ReturnAreaTag;
 
-	/** If true the timer starts as soon as the mission starts, without waiting to leave the start area. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Timer")
-	bool bStartTimerImmediately = false;
-
 	/** Every objective must be completed (UMissionObjectiveComponent with the same tag). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives")
 	FGameplayTagContainer ObjectiveTags;
 
-	/** Voice lines, power cuts, power restores... during the mission. Each cue fires once per run. */
+	/** Voice lines, escalation steps, power cuts, power restores... Each cue fires once per run. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Cues")
 	TArray<FMissionCue> Cues;
 

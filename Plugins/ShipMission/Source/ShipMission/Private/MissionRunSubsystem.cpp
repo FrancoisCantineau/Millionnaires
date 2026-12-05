@@ -11,8 +11,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogShipMission, Log, All);
 
 namespace ShipMission
 {
-	/** The timer is checked 10 times per second: enough for cues and the HUD, cheap. */
-	constexpr float TickInterval = 0.1f;
+	/** The clock is checked 4 times per second: enough for escalation cues, cheap. */
+	constexpr float TickInterval = 0.25f;
 }
 
 bool UMissionRunSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -35,7 +35,8 @@ void UMissionRunSubsystem::Deinitialize()
 
 bool UMissionRunSubsystem::StartMission(UMissionDefinition* Mission)
 {
-	if (!Mission)
+	UWorld* World = GetWorld();
+	if (!Mission || !World)
 	{
 		UE_LOG(LogShipMission, Warning, TEXT("StartMission: no mission given."));
 		return false;
@@ -50,20 +51,33 @@ bool UMissionRunSubsystem::StartMission(UMissionDefinition* Mission)
 	ActiveMission = Mission;
 	CompletedObjectives.Reset();
 	FiredCues.Reset();
-	bTimerRunning = false;
-	bWarningSent = false;
-	TimerEndTime = 0.0;
+	StartTime = Now();
+	ClockOffset = 0.0;
+	PressureLevel = 0;
+	bLeftStartArea = false;
 
-	UE_LOG(LogShipMission, Log, TEXT("Mission %s started (%.0f s)."), *Mission->GetName(), Mission->TimeLimitSeconds);
+	World->GetTimerManager().SetTimer(TickHandle, this, &UMissionRunSubsystem::TickMission, ShipMission::TickInterval, true);
 
-	SetState(EMissionRunState::Ready);
-	Publish(TAG_Event_Mission_Started);
+	UE_LOG(LogShipMission, Log, TEXT("Mission %s started: the ship clock runs."), *Mission->GetName());
 
-	// Start the timer now if asked, or if the player is not in the start area anyway.
 	const bool bInStartArea = AreasInside.Contains(GetStartArea());
-	if (Mission->bStartTimerImmediately || !bInStartArea)
+	SetState(bInStartArea ? EMissionRunState::Ready : EMissionRunState::Outbound);
+	Publish(TAG_Event_Mission_Started);
+	FireCues(EMissionCueTrigger::OnMissionStarted);
+
+	if (IsMissionRunning() && !bInStartArea)
 	{
-		StartTimer();
+		// The problem appeared while the player was already out.
+		bLeftStartArea = true;
+		Publish(TAG_Event_Mission_LeftStartArea);
+		FireCues(EMissionCueTrigger::OnLeftStartArea);
+
+		TArray<FGameplayTag> Inside;
+		AreasInside.GetKeys(Inside);
+		for (const FGameplayTag& Area : Inside)
+		{
+			FireCues(EMissionCueTrigger::OnEnterArea, Area);
+		}
 	}
 	return true;
 }
@@ -76,6 +90,18 @@ void UMissionRunSubsystem::AbortMission()
 	}
 	Publish(TAG_Event_Mission_Aborted);
 	FinishMission(EMissionRunState::Aborted);
+}
+
+void UMissionRunSubsystem::FailMission()
+{
+	if (!IsMissionRunning())
+	{
+		return;
+	}
+	UE_LOG(LogShipMission, Log, TEXT("Mission %s failed."), ActiveMission ? *ActiveMission->GetName() : TEXT("?"));
+	Publish(TAG_Event_Mission_Failed);
+	FireCues(EMissionCueTrigger::OnFailed);
+	FinishMission(EMissionRunState::Failed);
 }
 
 void UMissionRunSubsystem::CompleteObjective(FGameplayTag ObjectiveTag)
@@ -92,7 +118,7 @@ void UMissionRunSubsystem::CompleteObjective(FGameplayTag ObjectiveTag)
 	Publish(TAG_Event_Mission_ObjectiveCompleted, ObjectiveTag);
 	FireCues(EMissionCueTrigger::OnObjectiveCompleted, ObjectiveTag);
 
-	// The cue above may have aborted the mission from Blueprint.
+	// A cue listener may have ended the mission from Blueprint.
 	if (!ActiveMission || !IsMissionRunning())
 	{
 		return;
@@ -100,11 +126,6 @@ void UMissionRunSubsystem::CompleteObjective(FGameplayTag ObjectiveTag)
 
 	if (CompletedObjectives.HasAllExact(ActiveMission->ObjectiveTags))
 	{
-		// Repairing before the timer started (objective inside the start area): start it now.
-		if (!bTimerRunning)
-		{
-			StartTimer();
-		}
 		SetState(EMissionRunState::Returning);
 		Publish(TAG_Event_Mission_Returning);
 		FireCues(EMissionCueTrigger::OnReturning);
@@ -129,21 +150,12 @@ void UMissionRunSubsystem::NotifyPlayerEnteredArea(FGameplayTag AreaTag)
 		return;
 	}
 
-	if (bTimerRunning)
+	if (bLeftStartArea)
 	{
 		FireCues(EMissionCueTrigger::OnEnterArea, AreaTag);
 	}
 
 	TrySucceed();
-}
-
-void UMissionRunSubsystem::TrySucceed()
-{
-	if (State == EMissionRunState::Returning && AreasInside.Contains(GetReturnArea()))
-	{
-		Publish(TAG_Event_Mission_Succeeded);
-		FinishMission(EMissionRunState::Succeeded);
-	}
 }
 
 void UMissionRunSubsystem::NotifyPlayerLeftArea(FGameplayTag AreaTag)
@@ -161,27 +173,26 @@ void UMissionRunSubsystem::NotifyPlayerLeftArea(FGameplayTag AreaTag)
 		}
 	}
 
-	if (State == EMissionRunState::Ready && !bTimerRunning
-		&& AreaTag == GetStartArea() && !AreasInside.Contains(AreaTag))
+	if (IsMissionRunning() && !bLeftStartArea && AreaTag == GetStartArea() && !AreasInside.Contains(AreaTag))
 	{
-		StartTimer();
+		bLeftStartArea = true;
+		if (State == EMissionRunState::Ready)
+		{
+			SetState(EMissionRunState::Outbound);
+		}
+		Publish(TAG_Event_Mission_LeftStartArea);
+		FireCues(EMissionCueTrigger::OnLeftStartArea);
 	}
 }
 
-void UMissionRunSubsystem::AddTime(float Seconds)
+void UMissionRunSubsystem::AdvanceClock(float Seconds)
 {
-	if (!IsMissionRunning() || !ActiveMission)
+	if (!IsMissionRunning() || Seconds <= 0.f)
 	{
 		return;
 	}
-	if (bTimerRunning)
-	{
-		TimerEndTime += Seconds;
-		if (GetTimeRemaining() > ActiveMission->WarningTimeRemaining)
-		{
-			bWarningSent = false;
-		}
-	}
+	ClockOffset += Seconds;
+	TickMission();
 }
 
 bool UMissionRunSubsystem::IsMissionRunning() const
@@ -191,17 +202,13 @@ bool UMissionRunSubsystem::IsMissionRunning() const
 		|| State == EMissionRunState::Returning;
 }
 
-float UMissionRunSubsystem::GetTimeRemaining() const
+float UMissionRunSubsystem::GetElapsedTime() const
 {
-	if (!ActiveMission)
+	if (!ActiveMission || State == EMissionRunState::None)
 	{
 		return 0.f;
 	}
-	if (!bTimerRunning)
-	{
-		return IsMissionRunning() ? ActiveMission->TimeLimitSeconds : 0.f;
-	}
-	return FMath::Max(0.f, static_cast<float>(TimerEndTime - Now()));
+	return static_cast<float>(Now() - StartTime + ClockOffset);
 }
 
 bool UMissionRunSubsystem::IsObjectivePending(FGameplayTag ObjectiveTag) const
@@ -227,61 +234,24 @@ void UMissionRunSubsystem::SetState(EMissionRunState NewState)
 	OnMissionStateChanged.Broadcast(ActiveMission, NewState);
 }
 
-void UMissionRunSubsystem::StartTimer()
-{
-	UWorld* World = GetWorld();
-	if (!World || !ActiveMission || bTimerRunning)
-	{
-		return;
-	}
-
-	bTimerRunning = true;
-	TimerEndTime = Now() + ActiveMission->TimeLimitSeconds;
-	World->GetTimerManager().SetTimer(TickHandle, this, &UMissionRunSubsystem::TickMission, ShipMission::TickInterval, true);
-
-	if (State == EMissionRunState::Ready)
-	{
-		SetState(EMissionRunState::Outbound);
-	}
-	Publish(TAG_Event_Mission_TimerStarted);
-	FireCues(EMissionCueTrigger::OnTimerStarted);
-
-	// Cues for areas the player is already in (ex: timer started on mission start, outside the control room).
-	TArray<FGameplayTag> Inside;
-	AreasInside.GetKeys(Inside);
-	for (const FGameplayTag& Area : Inside)
-	{
-		FireCues(EMissionCueTrigger::OnEnterArea, Area);
-	}
-}
-
 void UMissionRunSubsystem::TickMission()
 {
-	if (!ActiveMission || !bTimerRunning || !IsMissionRunning())
+	if (!ActiveMission || !IsMissionRunning())
 	{
 		return;
 	}
+	FireCues(EMissionCueTrigger::AtElapsed);
+}
 
-	const float Remaining = GetTimeRemaining();
-
-	FireCues(EMissionCueTrigger::AtTimeRemaining);
-	if (!IsMissionRunning())
+void UMissionRunSubsystem::TrySucceed()
+{
+	if (State == EMissionRunState::Returning && AreasInside.Contains(GetReturnArea()))
 	{
-		return;
-	}
-
-	if (!bWarningSent && ActiveMission->WarningTimeRemaining > 0.f && Remaining <= ActiveMission->WarningTimeRemaining)
-	{
-		bWarningSent = true;
-		Publish(TAG_Event_Mission_TimeWarning);
-	}
-
-	if (Remaining <= 0.f)
-	{
-		UE_LOG(LogShipMission, Log, TEXT("Mission %s failed: time is up."), *ActiveMission->GetName());
-		Publish(TAG_Event_Mission_Failed);
-		FireCues(EMissionCueTrigger::OnFailed);
-		FinishMission(EMissionRunState::Failed);
+		UE_LOG(LogShipMission, Log, TEXT("Mission %s succeeded after %.0f s."),
+			ActiveMission ? *ActiveMission->GetName() : TEXT("?"), GetElapsedTime());
+		Publish(TAG_Event_Mission_Succeeded);
+		FinishMission(EMissionRunState::Succeeded);
+		FireCues(EMissionCueTrigger::OnSucceeded);
 	}
 }
 
@@ -291,17 +261,6 @@ void UMissionRunSubsystem::FinishMission(EMissionRunState FinalState)
 	{
 		World->GetTimerManager().ClearTimer(TickHandle);
 	}
-	bTimerRunning = false;
-
-	if (FinalState == EMissionRunState::Succeeded)
-	{
-		UE_LOG(LogShipMission, Log, TEXT("Mission %s succeeded."), ActiveMission ? *ActiveMission->GetName() : TEXT("?"));
-		// Set the state before the cue so listeners of the cue see Succeeded.
-		SetState(FinalState);
-		FireCues(EMissionCueTrigger::OnSucceeded);
-		return;
-	}
-
 	SetState(FinalState);
 }
 
@@ -312,17 +271,18 @@ void UMissionRunSubsystem::FireCues(EMissionCueTrigger Trigger, FGameplayTag Fil
 		return;
 	}
 
-	const float Remaining = GetTimeRemaining();
+	const float Elapsed = GetElapsedTime();
 
-	// Iterate by index: a cue listener may abort the mission and clear ActiveMission.
-	for (int32 Index = 0; ActiveMission && Index < ActiveMission->Cues.Num(); ++Index)
+	// Iterate by index: a cue listener may start another mission and change ActiveMission.
+	UMissionDefinition* Mission = ActiveMission;
+	for (int32 Index = 0; ActiveMission == Mission && Index < Mission->Cues.Num(); ++Index)
 	{
 		if (FiredCues.Contains(Index))
 		{
 			continue;
 		}
 
-		const FMissionCue& Cue = ActiveMission->Cues[Index];
+		const FMissionCue& Cue = Mission->Cues[Index];
 		if (Cue.Trigger != Trigger)
 		{
 			continue;
@@ -331,8 +291,8 @@ void UMissionRunSubsystem::FireCues(EMissionCueTrigger Trigger, FGameplayTag Fil
 		bool bMatch = false;
 		switch (Trigger)
 		{
-		case EMissionCueTrigger::AtTimeRemaining:
-			bMatch = Remaining <= Cue.TimeRemaining;
+		case EMissionCueTrigger::AtElapsed:
+			bMatch = Elapsed >= Cue.ElapsedSeconds;
 			break;
 		case EMissionCueTrigger::OnEnterArea:
 			bMatch = Cue.AreaTag.IsValid() && Filter.MatchesTag(Cue.AreaTag);
@@ -364,6 +324,13 @@ void UMissionRunSubsystem::FireCue(int32 CueIndex)
 	// Copy: a listener could change the data asset's array while we broadcast.
 	const FMissionCue Cue = ActiveMission->Cues[CueIndex];
 	UE_LOG(LogShipMission, Verbose, TEXT("Cue %d fired (%s)."), CueIndex, *Cue.CueTag.ToString());
+
+	if (Cue.bRaisesPressure)
+	{
+		++PressureLevel;
+		OnPressureChanged.Broadcast(ActiveMission, PressureLevel);
+		Publish(TAG_Event_Mission_PressureRaised);
+	}
 
 	OnMissionCue.Broadcast(ActiveMission, Cue);
 	Publish(TAG_Event_Mission_Cue, Cue.CueTag);
