@@ -49,6 +49,11 @@ AMillionnairePlayerBase::AMillionnairePlayerBase()
     GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
     GetCharacterMovement()->AirControl = 0.5f;
 
+    // Crouch (hold): lets the player duck under pipes and hide behind low cover.
+    // Crawling through ducts is a traversal actor (TraversalSystem), not this.
+    GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
+    GetCharacterMovement()->SetCrouchedHalfHeight(55.0f);
+
     GeneralInventoryComponent = CreateDefaultSubobject<URestrictedInventoryComponent>(TEXT("GeneralInventory"));
     GeneralInventoryComponent->NumSlots = 20;
     GeneralInventoryComponent->ComponentTags.Add(FName("General"));
@@ -155,6 +160,20 @@ void AMillionnairePlayerBase::HandleInput_Implementation(FGameplayTag Tag, const
     {
         FVector2D MoveVector = Value.Get<FVector2D>();
         DoMove(MoveVector.X, MoveVector.Y);
+        return;
+    }
+
+    // Hold to crouch. The Crouch input must send Started and Completed (see the input data asset).
+    if (Tag == (TAG_Action_Crouch))
+    {
+        if (TriggerEvent == ETriggerEvent::Started || TriggerEvent == ETriggerEvent::Triggered)
+        {
+            Crouch();
+        }
+        else if (TriggerEvent == ETriggerEvent::Completed || TriggerEvent == ETriggerEvent::Canceled)
+        {
+            UnCrouch();
+        }
     }
 }
 

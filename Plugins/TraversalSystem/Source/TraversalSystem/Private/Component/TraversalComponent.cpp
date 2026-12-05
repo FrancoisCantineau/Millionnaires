@@ -32,6 +32,12 @@ void UTraversalComponent::BeginPlay()
         ContextComponent->OnContextStateChanged.AddUObject(this,&UTraversalComponent::OnContextStateChanged);
         ContextComponent->OnContextRemoved.AddUObject(this, &UTraversalComponent::OnTraversalForcedRemoved);
     }
+
+    if (!MoveInputTag.IsValid())
+    {
+        // Declared by the game module; stays empty (accept every input) if the project has no such tag.
+        MoveInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Move"), /*ErrorIfNotFound*/ false);
+    }
 }
 
 // ============================================================
@@ -41,11 +47,18 @@ void UTraversalComponent::BeginPlay()
 void UTraversalComponent::StartTraversal(ATraversalActor* Target)
 {
     if (!Target || !OwnerCharacter) return;
+    if (IsTraversing() || CurrentTarget) return; // already on a ladder / in a duct
 
     CurrentTarget = Target;
+    Exiting = false;
 
     FTraversalEntryInfo EntryInfo = Target->GetEntryInfo(OwnerCharacter, this);
     EntryPoint = EntryInfo.EntryPoint;
+
+    // Remember what we change so the player can turn normally again after the traversal.
+    bSavedUseControllerRotationYaw = OwnerCharacter->bUseControllerRotationYaw;
+    bSavedOrientRotationToMovement = OwnerCharacter->GetCharacterMovement()->bOrientRotationToMovement;
+    bHasSavedCharacterSettings = true;
 
     SetMovementEnabled(false);
     OwnerCharacter->bUseControllerRotationYaw = false;
@@ -127,6 +140,11 @@ void UTraversalComponent::SetMovementEnabled(bool bEnabled)
 
 void UTraversalComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)
 {
+    if (MoveInputTag.IsValid() && Tag != MoveInputTag)
+    {
+        return;
+    }
+
     if (State == ETraversalState::Traversing)
     {
         FVector2D MoveVector = Value.Get<FVector2D>();
@@ -300,11 +318,40 @@ void UTraversalComponent::OnTraversalForcedRemoved(const FActiveContext& Context
     {
         CurrentContextHandle = FContextHandle();
         CurrentTarget = nullptr;
+        EntryPoint = nullptr;
         Exiting = false;
+        bIsPlayingMontage = false;
+        // The context can be removed without an exit montage (no StartExit state): reset here too,
+        // otherwise IsTraversing() stays true forever.
+        State = ETraversalState::None;
 
+        RestoreCharacterAfterTraversal();
+    }
+}
 
-       OwnerCharacter->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-  
+void UTraversalComponent::RestoreCharacterAfterTraversal()
+{
+    if (!OwnerCharacter)
+    {
+        return;
+    }
+
+    OwnerCharacter->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+
+    if (bHasSavedCharacterSettings)
+    {
+        // Without this the body no longer follows the mouse after a ladder, and since the player
+        // moves along its actor forward vector, walking directions stay stuck on the ladder's.
+        OwnerCharacter->bUseControllerRotationYaw = bSavedUseControllerRotationYaw;
+        OwnerCharacter->GetCharacterMovement()->bOrientRotationToMovement = bSavedOrientRotationToMovement;
+        bHasSavedCharacterSettings = false;
+    }
+
+    // ContextTransitionComponent also does this on context removal; harmless to repeat, and needed
+    // if that component is missing.
+    if (OwnerCharacter->GetCharacterMovement()->MovementMode != MOVE_Walking)
+    {
+        OwnerCharacter->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
     }
 }
 

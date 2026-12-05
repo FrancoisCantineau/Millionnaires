@@ -71,8 +71,9 @@ FText ALadderActor::GetInteractionDisplayName_Implementation() const
 
 void ALadderActor::HandleTraversalInput(UTraversalComponent* Component, const FVector2D& Input)
 {
-	Super::HandleTraversalInput(Component, Input);
-
+	// Not calling Super: it already dispatches to MoveForward/MoveBackward (without dead zone),
+	// so every input used to be handled twice. A ladder only goes up and down.
+	if (!Component) return;
 	if (Component->IsPlayingMontage()) return;
 	if (FMath::Abs(Input.Y) < 0.1f) return;
 
