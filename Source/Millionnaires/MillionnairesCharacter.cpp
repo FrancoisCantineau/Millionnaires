@@ -124,9 +124,24 @@ void AMillionnairesCharacter::InitAttributes()
  */
 void AMillionnairesCharacter::OnDeadTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
-	if (NewCount > 0)
+	if (NewCount <= 0)
+	{
+		return;
+	}
+
+	// The death handler is added in Blueprint, not created in C++: find it on first use.
+	if (!DeathHandler)
+	{
+		DeathHandler = FindComponentByClass<UDeathHandlerComponent>();
+	}
+
+	if (DeathHandler)
 	{
 		DeathHandler->ExecuteDeath();
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s has no DeathHandlerComponent: death behaviours skipped."), *GetName());
 	}
 }
 
