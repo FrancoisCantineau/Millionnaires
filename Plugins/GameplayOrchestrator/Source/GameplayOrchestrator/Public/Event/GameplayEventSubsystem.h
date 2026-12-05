@@ -71,6 +71,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Gameplay Orchestrator|Event Subsystem")
 	void ResetOneShotTracking();
 
+	/** One-shot events already fired, as "RegistryPath|DefinitionPath" (for saving). */
+	TArray<FString> GetFiredOneShotKeys() const;
+
+	/** Restores one-shot tracking from GetFiredOneShotKeys (after loading a save). Assets are loaded if needed. */
+	void RestoreFiredOneShotKeys(const TArray<FString>& Keys);
+
 	/** Annule proprement tous les Runtimes actifs (timers/abonnements) à l'arrêt du jeu/PIE. */
 	virtual void Deinitialize() override;
 
