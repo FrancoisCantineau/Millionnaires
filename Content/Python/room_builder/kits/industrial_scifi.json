@@ -1,0 +1,20 @@
+{
+  "_comment": "Industrial kit (Technical / Engines). Orientation flags to verify on captures.",
+  "world": "industrial",
+  "grid_m": 4,
+  "floor": ["/Game/SpaceshipInterior/Meshes/SM_Scifi_Floor_02.SM_Scifi_Floor_02"],
+  "ceiling": ["/Game/SciFi_Factory/StaticMeshes/SM_FactoryRoom_CeillingPart_01.SM_FactoryRoom_CeillingPart_01", "/Game/SciFi_Factory/StaticMeshes/SM_FactoryRoom_CeillingPart_02.SM_FactoryRoom_CeillingPart_02"],
+  "ceiling_flip": false,
+  "wall": ["/Game/SpaceshipInterior/Meshes/SM_Scifi_Wall_01_4m.SM_Scifi_Wall_01_4m"],
+  "wall_flip": false,
+  "door": "/Game/SpaceshipInterior/Meshes/SM_Scifi_Door_01.SM_Scifi_Door_01",
+  "pillar": "/Game/SpaceshipInterior/Meshes/SM_Scifi_Pillar_01_6m.SM_Scifi_Pillar_01_6m",
+  "props_face_flip": false,
+  "props": {
+    "wall_machines": ["/Game/SciFi_Factory/StaticMeshes/SM_AirConditioner_Single.SM_AirConditioner_Single", "/Game/SciFi_Factory/StaticMeshes/SM_AirConditioner_double.SM_AirConditioner_double", "/Game/SpaceshipInterior/Meshes/SM_Scifi_Panel_01.SM_Scifi_Panel_01", "/Game/SpaceshipInterior/Meshes/SM_Scifi_Panel_02.SM_Scifi_Panel_02"],
+    "wall_small": ["/Game/SciFi_Factory/StaticMeshes/SM_WireBox_Holder_01.SM_WireBox_Holder_01", "/Game/SciFi_Factory/StaticMeshes/SM_AlarmRemote.SM_AlarmRemote", "/Game/SciFi_Factory/StaticMeshes/SM_WallLight_01.SM_WallLight_01", "/Game/SciFi_Factory/StaticMeshes/SM_SecurityCamera_Wall.SM_SecurityCamera_Wall"],
+    "ceiling_pipes": ["/Game/SciFi_Factory/StaticMeshes/SM_BigMetal_Pipe_Line_01.SM_BigMetal_Pipe_Line_01", "/Game/SciFi_Factory/StaticMeshes/SM_BigMetal_Pipe_Line_02.SM_BigMetal_Pipe_Line_02", "/Game/SciFi_Factory/StaticMeshes/SM_Roof_Pipe_Line.SM_Roof_Pipe_Line", "/Game/SciFi_Factory/StaticMeshes/SM_Vent_Line_01.SM_Vent_Line_01"],
+    "floor_clutter": ["/Game/SpaceshipInterior/Meshes/SM_Scifi_Crate.SM_Scifi_Crate", "/Game/SciFi_Factory/StaticMeshes/SM_Bollard.SM_Bollard", "/Game/SciFi_Factory/StaticMeshes/SM_BigMetal_Pipe_Valve_01.SM_BigMetal_Pipe_Valve_01"],
+    "objective": ["/Game/SciFi_Factory/StaticMeshes/SM_RoofDevice_01.SM_RoofDevice_01"]
+  }
+}
