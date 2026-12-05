@@ -17,10 +17,6 @@
 	],
 	"Plugins": [
 		{
-			"Name": "GameInterfaces",
-			"Enabled": true
-		},
-		{
 			"Name": "ContextFramework",
 			"Enabled": true
 		},
@@ -30,6 +26,14 @@
 		},
 		{
 			"Name": "EnhancedInput",
+			"Enabled": true
+		},
+		{
+			"Name": "InteractionContracts",
+			"Enabled": true
+		},
+		{
+			"Name": "CharacterContracts",
 			"Enabled": true
 		}
 	]
