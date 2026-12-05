@@ -20,7 +20,7 @@ class UCharacterMovementComponent;
  * Sprint is detected from ground speed (SprintSpeedThreshold) so the component needs nothing
  * from the game. Call SetSprintOverride to drive it explicitly instead.
  */
-UCLASS(ClassGroup = (Camera), meta = (BlueprintSpawnableComponent), DisplayName = "Camera Feel")
+UCLASS(ClassGroup = (Camera), meta = (BlueprintSpawnableComponent, DisplayName = "Camera Feel"))
 class CAMERAFEEL_API UCameraFeelComponent : public UActorComponent
 {
 	GENERATED_BODY()
