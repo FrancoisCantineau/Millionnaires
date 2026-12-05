@@ -29,6 +29,10 @@
 		{
 			"Name": "InputGlyphCore",
 			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
 		}
-		]
+	]
 }
