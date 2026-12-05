@@ -22,11 +22,6 @@
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "GameInterfaces",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
 			"Name": "ItemSystem",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
@@ -96,6 +91,18 @@
 		},
 		{
 			"Name": "ContextFramework",
+			"Enabled": true
+		},
+		{
+			"Name": "GameInterfaces",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsConsumables",
 			"Enabled": true
 		}
 	],

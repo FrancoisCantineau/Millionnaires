@@ -19,7 +19,6 @@ public class MillionnairesTarget : TargetRules
 		ExtraModuleNames.AddRange(new string[]
 		{
 			"InteractionSystem",
-			"GameInterfaces",
 			"UMG",
 			"ItemSystem",
 			"DayNightCycleSystem",

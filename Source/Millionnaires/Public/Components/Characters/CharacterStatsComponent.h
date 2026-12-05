@@ -40,14 +40,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Stats", meta = (DeprecatedFunction, DeprecationMessage = "Health lives in the GAS: use HealthLibrary ModifyHealth."))
     void ModifyHealth(float Delta);
 
-    UFUNCTION(BlueprintCallable, Category = "Stats")
+    /** LEGACY: hunger now lives in the NeedsSystem plugin (UHungerComponent, added to the character in Blueprint). */
+    UFUNCTION(BlueprintCallable, Category = "Stats", meta = (DeprecatedFunction, DeprecationMessage = "Hunger moved to the NeedsSystem plugin: use Hunger component AddSatiety."))
     void ModifyHunger(float Delta);
 
     /** LEGACY: see ModifyHealth. Use UHealthLibrary::GetHealth instead. */
     UFUNCTION(BlueprintPure, Category = "Stats", meta = (DeprecatedFunction, DeprecationMessage = "Health lives in the GAS: use HealthLibrary GetHealth."))
     float GetCurrentHealth() const { return CurrentHealth; }
 
-    UFUNCTION(BlueprintPure, Category = "Stats")
+    UFUNCTION(BlueprintPure, Category = "Stats", meta = (DeprecatedFunction, DeprecationMessage = "Hunger moved to the NeedsSystem plugin: use Hunger component GetSatiety."))
     float GetCurrentHunger() const { return CurrentHunger; }
 
     UFUNCTION(BlueprintPure, Category = "Stats")
