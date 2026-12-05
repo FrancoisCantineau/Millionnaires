@@ -21,7 +21,7 @@ void UQuestObjective_Counter::ObjectiveActivate()
 	{
 		if (UGameplayEventBus* Bus = GameInstance->GetSubsystem<UGameplayEventBus>())
 		{
-			BusSubscriptionHandle = Bus->SubscribeNative(ListenEventTag, [this](const FEventContext& Context)
+			BusSubscriptionHandle = Bus->SubscribeNative(ListenEventTag, this, [this](const FEventContext& Context)
 			{
 				HandleEvent(Context);
 			});
