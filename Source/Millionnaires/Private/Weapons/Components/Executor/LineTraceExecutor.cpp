@@ -75,7 +75,7 @@ void ULineTraceExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 	if (TraceParticle)
 	{
 		TraceParticle->Activate();
-		TraceParticle->SetNiagaraVariableVec3(ParticleVariable, TraceEndPoint);
+		TraceParticle->SetVariableVec3(FName(*ParticleVariable), TraceEndPoint);
 	}
 
 	if (bDidHit)
@@ -95,7 +95,7 @@ void ULineTraceExecutor::OnHit(const FHitResult& Hit, FVector ImpactPoint, AActo
 		{
 			TraceParticle->Activate();
 		
-			TraceParticle->SetNiagaraVariableVec3(ParticleVariable, Hit.ImpactPoint);
+			TraceParticle->SetVariableVec3(FName(*ParticleVariable), Hit.ImpactPoint);
 		}
 		
 	}
