@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Orchestrator ↔ Quest (bridge)",
+	"Description": "Orchestrator actions Start Quest / Stop Quest. Disable it, or QuestSystem, to remove quests from scripting.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrchestratorQuestBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "GameplayOrchestrator",
+			"Enabled": true
+		},
+		{
+			"Name": "QuestSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		}
+	]
+}
