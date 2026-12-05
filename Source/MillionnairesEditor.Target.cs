@@ -11,19 +11,5 @@ public class MillionnairesEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V6;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;
 		ExtraModuleNames.Add("Millionnaires");
-		RegisterModulesCreatedByRider();
-	}
-
-	private void RegisterModulesCreatedByRider()
-	{
-		ExtraModuleNames.AddRange(new string[]
-		{
-			"InventorySystem",
-			"InteractionSystem",
-			"UMG",
-			"ItemSystem",
-			"DayNightCycleSystem",
-			"TraversalSystem",
-		});
 	}
 }
