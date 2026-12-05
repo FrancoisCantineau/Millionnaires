@@ -12,7 +12,7 @@ class UQuestDefinition;
  * to know both UGameplayActionBase and UQuestDefinition at once.
  */
 UCLASS(meta = (DisplayName = "Start Quest"))
-class MILLIONNAIRES_API UGameplayAction_StartQuest : public UGameplayActionBase
+class ORCHESTRATORQUESTBRIDGE_API UGameplayAction_StartQuest : public UGameplayActionBase
 {
 	GENERATED_BODY()
 

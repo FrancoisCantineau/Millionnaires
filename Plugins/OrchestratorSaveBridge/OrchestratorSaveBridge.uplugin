@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Orchestrator ↔ Save (bridge)",
+	"Description": "Saves the GameplayOrchestrator world state through SaveFramework (global record \"OrchestratorWorldState\").",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrchestratorSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "GameplayOrchestrator",
+			"Enabled": true
+		},
+		{
+			"Name": "SaveFramework",
+			"Enabled": true
+		}
+	]
+}

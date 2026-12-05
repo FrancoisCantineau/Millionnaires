@@ -13,7 +13,7 @@
  * and forwards to the orchestrator, so neither plugin depends on the other.
  */
 UCLASS()
-class MILLIONNAIRES_API UOrchestratorSaveBridge : public UGameInstanceSubsystem, public ISaveable
+class ORCHESTRATORSAVEBRIDGE_API UOrchestratorSaveBridge : public UGameInstanceSubsystem, public ISaveable
 {
 	GENERATED_BODY()
 

@@ -1,4 +1,4 @@
-﻿#include "Bridges/SaveBridges/QuestSaveBridge.h"
+﻿#include "QuestSaveBridge.h"
 #include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "QuestComponent.h"
 #include "QuestSaveData.h"
