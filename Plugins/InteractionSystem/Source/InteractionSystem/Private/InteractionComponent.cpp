@@ -3,8 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Character.h"
 #include "DrawDebugHelpers.h"
-#include "ItemActor.h"
-#include "InventoryComponent.h"
+#include "InteractionInterface.h"
 
 #pragma region Lifecycle
 
