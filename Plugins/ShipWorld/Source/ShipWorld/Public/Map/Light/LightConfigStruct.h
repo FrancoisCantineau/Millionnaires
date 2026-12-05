@@ -78,7 +78,7 @@ struct FLampNiagaraConfig
  
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Emergency|Sound",
         meta = (EditCondition = "bHasAlertSound"))
-    USoundBase* AlertSound;
+    TObjectPtr<USoundBase> AlertSound = nullptr;
  
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Emergency|Sound",
         meta = (EditCondition = "bHasAlertSound", ClampMin = "0.0", ClampMax = "2.0"))
