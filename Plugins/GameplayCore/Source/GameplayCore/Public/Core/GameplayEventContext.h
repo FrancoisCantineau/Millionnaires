@@ -27,7 +27,7 @@ struct GAMEPLAYCORE_API FEventContext
 	TWeakObjectPtr<AActor> Instigator;
 
 	UPROPERTY(BlueprintReadWrite)
-	FVector Location;
+	FVector Location = FVector::ZeroVector;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Event Context")
 	double WorldTimeSeconds = 0.0;

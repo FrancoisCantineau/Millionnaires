@@ -67,7 +67,7 @@ void UQuestComponent::RegisterQuestDefinition(UQuestDefinition* Definition)
 			if (UGameplayEventBus* Bus = GameInstance->GetSubsystem<UGameplayEventBus>())
 			{
 				FName QuestId = Definition->QuestId;
-				FDelegateHandle Handle = Bus->SubscribeNative(Definition->StartEventTag, [this, QuestId](const FEventContext&)
+				FDelegateHandle Handle = Bus->SubscribeNative(Definition->StartEventTag, this, [this, QuestId](const FEventContext&)
 				{
 					StartQuestById(QuestId);
 				});
