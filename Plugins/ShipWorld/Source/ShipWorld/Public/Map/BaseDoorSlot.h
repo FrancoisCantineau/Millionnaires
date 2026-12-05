@@ -11,7 +11,7 @@
 class ABaseRoomData;
 
 UCLASS()
-class MILLIONNAIRES_API ABaseDoorSlot : public AActor
+class SHIPWORLD_API ABaseDoorSlot : public AActor
 {
 	GENERATED_BODY()
 	

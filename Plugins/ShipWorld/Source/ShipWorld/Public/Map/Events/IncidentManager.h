@@ -57,7 +57,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnIncidentTriggered, FShipIncident,
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnIncidentResolved, FShipIncident, Incident);
 
 UCLASS()
-class MILLIONNAIRES_API UIncidentManager : public UGameInstanceSubsystem
+class SHIPWORLD_API UIncidentManager : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 

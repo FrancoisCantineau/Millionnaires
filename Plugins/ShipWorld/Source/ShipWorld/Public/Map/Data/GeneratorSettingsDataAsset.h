@@ -56,7 +56,7 @@ struct FFloorSettingsStruct
 };
 
 UCLASS()
-class MILLIONNAIRES_API UGeneratorSettingsDataAsset : public UDataAsset
+class SHIPWORLD_API UGeneratorSettingsDataAsset : public UDataAsset
 {
 	GENERATED_BODY()
 

@@ -11,7 +11,7 @@
 #include "LightBase.generated.h"
 
 UCLASS()
-class MILLIONNAIRES_API ALightBase : public AActor
+class SHIPWORLD_API ALightBase : public AActor
 {
 	GENERATED_BODY()
 	
