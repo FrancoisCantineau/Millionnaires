@@ -1,43 +1,61 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "System/WorldStateSubsystem.h"
 
-#include "System/MillionnaireSaveManager.h"
+#include "Core/GlobalSaveableRegistrySubsystem.h"
+#include "Map/BaseMapGenerator.h"
+#include "Map/BaseRoomData.h"
+#include "Engine/LevelStreaming.h"
+#include "StructUtils/InstancedStruct.h"
+
+void UWorldStateSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
+	Super::Initialize(Collection);
+
+	if (Registry)
+	{
+		// Key must stay unique project-wide.
+		Registry->RegisterGlobalSaveable(TEXT("WorldState"), this);
+	}
+}
 
 void UWorldStateSubsystem::CaptureMapFromGenerator(ABaseMapGenerator* Generator)
 {
-	
-	SpawnedRooms.Empty();
+	if (!Generator)
+	{
+		return;
+	}
 
-	for (int32 FloorIndex = 0; FloorIndex< Generator->Floors.Num(); FloorIndex++)
+	SpawnedRooms.Empty();
+	for (int32 FloorIndex = 0; FloorIndex < Generator->Floors.Num(); FloorIndex++)
 	{
 		for (ABaseRoomData* Room : Generator->GetSpawnedRooms(FloorIndex))
 		{
+			if (!Room || !Room->OwningLevel)
+			{
+				continue;
+			}
+
 			FSavedRoomData RoomData;
-			
 			RoomData.RoomAsset = Room->SourceDataAsset;
 			RoomData.Transform = Room->OwningLevel->LevelTransform;
 			SpawnedRooms.Add(RoomData);
 		}
 	}
-	
 }
 
-void UWorldStateSubsystem::OnSave(UMillionnaireSaveGame* SaveGame)
+FInstancedStruct UWorldStateSubsystem::CaptureState_Implementation() const
 {
-	SaveGame->SpawnedRooms = SpawnedRooms;
-	SaveGame->Train = Train;
+	FWorldStateSaveData Data;
+	Data.Train = Train;
+	Data.SpawnedRooms = SpawnedRooms;
+	return FInstancedStruct::Make(Data);
 }
 
-void UWorldStateSubsystem::OnLoad(UMillionnaireSaveGame* LoadGame)
+void UWorldStateSubsystem::RestoreState_Implementation(const FInstancedStruct& InState)
 {
-	SpawnedRooms = LoadGame->SpawnedRooms;
-	Train = LoadGame->Train;
-}
-
-inline void UWorldStateSubsystem::Initialize(FSubsystemCollectionBase& Collection)
-{
-	UMillionnaireSaveManager* SaveManager = GetGameInstance()->GetSubsystem<UMillionnaireSaveManager>();
-	SaveManager->RegisterSystem(this);
+	if (const FWorldStateSaveData* Data = InState.GetPtr<FWorldStateSaveData>())
+	{
+		Train = Data->Train;
+		SpawnedRooms = Data->SpawnedRooms;
+	}
 }
