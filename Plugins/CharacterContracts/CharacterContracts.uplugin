@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Character Contracts",
+	"Description": "ICharacterInterface and IControllerInterface: state tags on characters, player modes and actions.",
+	"Category": "Gameplay|Contracts",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CharacterContracts",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

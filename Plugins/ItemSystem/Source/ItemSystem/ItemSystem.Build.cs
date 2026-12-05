@@ -11,6 +11,7 @@ public class ItemSystem : ModuleRules
             {
                 "Core",
                 "GameInterfaces",
+                "InteractionContracts",
                 "GameplayTags",
                 "InventorySystem",
             }
