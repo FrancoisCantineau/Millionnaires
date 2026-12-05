@@ -64,6 +64,12 @@ public:
     UPROPERTY(EditAnywhere, Category = "Traversal|Debug")
     bool bDrawDebug = false;
 
+    /** Only this input tag moves the player along a traversal (ladder, duct).
+     *  Other inputs routed while traversing (interact, jump...) are ignored.
+     *  Leave empty to accept every input, as before. Defaults to "Action.Move" if that tag exists. */
+    UPROPERTY(EditAnywhere, Category = "Traversal")
+    FGameplayTag MoveInputTag;
+
     UPROPERTY(BlueprintReadOnly, Category = "Traversal")
     ETraversalHand CurrentHand = ETraversalHand::Right;
 
@@ -95,4 +101,10 @@ private:
     bool Exiting = false;
 
     FContextHandle CurrentContextHandle;
+
+    /** Character settings changed by StartTraversal, put back when the traversal ends. */
+    void RestoreCharacterAfterTraversal();
+    bool bSavedUseControllerRotationYaw = true;
+    bool bSavedOrientRotationToMovement = false;
+    bool bHasSavedCharacterSettings = false;
 };

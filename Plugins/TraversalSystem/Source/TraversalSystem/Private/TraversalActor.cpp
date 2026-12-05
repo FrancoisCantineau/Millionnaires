@@ -30,6 +30,8 @@ void ATraversalActor::HandleTraversalInput(
 	UTraversalComponent* Component,
 	const FVector2D& Input)
 {
+	if (!Component || Input.Size() < 0.1f) return; // dead zone: stick noise must not start a step
+
 	if (FMath::Abs(Input.X) > FMath::Abs(Input.Y))
 	{
 		if (Input.X > 0)

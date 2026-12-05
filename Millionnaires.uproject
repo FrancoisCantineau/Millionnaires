@@ -144,6 +144,18 @@
 		{
 			"Name": "CharacterContracts",
 			"Enabled": true
+		},
+		{
+			"Name": "ShipMission",
+			"Enabled": true
+		},
+		{
+			"Name": "ShipShortcuts",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionShipWorldBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

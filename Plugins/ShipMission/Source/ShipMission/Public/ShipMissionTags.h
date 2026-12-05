@@ -1,0 +1,18 @@
+#pragma once
+
+#include "NativeGameplayTags.h"
+
+/** Events published on the GameplayEventBus by UMissionRunSubsystem. Subscribe to "Event.Mission"
+ *  with bIncludeChildTags to receive them all. The mission tag is in FEventContext::AdditionalTags. */
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Started);        // mission chosen, timer not running yet
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_TimerStarted);   // player left the start area
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_ObjectiveCompleted); // objective tag also in AdditionalTags
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Returning);      // all objectives done, go back
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_TimeWarning);    // WarningTimeRemaining reached
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Succeeded);
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Failed);
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Aborted);
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Cue);            // a cue fired; its CueTag is in AdditionalTags
+
+/** Default area tag of the control room (start and return point of every mission). */
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Area_ControlRoom);
