@@ -1,31 +1,27 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "System/MillionnaireSaveManager.h"
-#include "Kismet/GameplayStatics.h"
-#include "System/MillionnaireSaveGame.h"
 
-void UMillionnaireSaveManager::RegisterSystem(TScriptInterface<ISaveDataInterface> System)
+#include "Core/SaveFrameworkSubsystem.h"
+
+const FString UMillionnaireSaveManager::ShipSlotName = TEXT("ShipSave_0");
+
+void UMillionnaireSaveManager::Initialize(FSubsystemCollectionBase& Collection)
 {
-	RegisteredSystems.AddUnique(System);
+	Collection.InitializeDependency<USaveFrameworkSubsystem>();
+	Super::Initialize(Collection);
 }
 
 void UMillionnaireSaveManager::SaveAll()
 {
-	UMillionnaireSaveGame* SaveObject = Cast<UMillionnaireSaveGame>(
-		UGameplayStatics::CreateSaveGameObject(UMillionnaireSaveGame::StaticClass())
-	);
-	for (auto& System : RegisteredSystems)
-		System->OnSave(SaveObject);
-	UGameplayStatics::SaveGameToSlot(SaveObject, "ShipSave_0", 0);
+	if (USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>())
+	{
+		SaveFramework->SaveGame(ShipSlotName);
+	}
 }
 
 void UMillionnaireSaveManager::LoadAll()
 {
-	UMillionnaireSaveGame* SaveObject = Cast<UMillionnaireSaveGame>(
-	   UGameplayStatics::LoadGameFromSlot("ShipSave_0", 0)
-   );
-	if (!SaveObject) return;
-	for (auto& System : RegisteredSystems)
-		System->OnLoad(SaveObject);
+	if (USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>())
+	{
+		SaveFramework->LoadGame(ShipSlotName);
+	}
 }
