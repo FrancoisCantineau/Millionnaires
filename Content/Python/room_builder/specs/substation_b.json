@@ -1,0 +1,33 @@
+{
+  "id": "substation_b",
+  "_comment": "Prototype room: substation B (objective of the first slice). Room space x 0..16 m, y 0..12 m, floor z=0.",
+  "kit": "industrial_scifi",
+  "level": "/Game/04-Levels/RoomBuilder/L_RB_SubstationB",
+  "size_m": [16, 12],
+  "height_m": 6,
+  "zone_tag": "Zone.Engine",
+  "lighting": "industrial_dim",
+  "seed": 7,
+  "pillar_every_m": 8,
+  "door_clearance_m": 3,
+  "walkway_m": 2,
+  "doors": [
+    {"wall": "west", "offset_m": 6, "width_m": 4, "height_m": 4},
+    {"wall": "south", "offset_m": 8, "width_m": 4, "height_m": 4}
+  ],
+  "dressing": {
+    "explicit": [
+      {"set": "objective", "at_m": [12, 8], "yaw": 180, "label": "Objective_Relay"}
+    ],
+    "along_walls": [
+      {"set": "wall_machines", "every_m": 4, "chance": 0.8, "walls": ["north", "east"], "gap_m": 0.1},
+      {"set": "wall_small", "every_m": 3, "chance": 0.5, "walls": ["west", "south"], "gap_m": 0.05, "z_m": 1.6}
+    ],
+    "ceiling_runs": [
+      {"set": "ceiling_pipes", "axis": "x", "count": 2, "drop_m": 0.4}
+    ],
+    "clusters": [
+      {"set": "floor_clutter", "count": 6, "wall_margin_m": 1.0}
+    ]
+  }
+}
