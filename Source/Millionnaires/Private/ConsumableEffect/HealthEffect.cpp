@@ -1,6 +1,6 @@
 #include "ConsumableEffect/HealthEffect.h"
 #include "GameplayTagContainer.h"
-#include "Components/Characters/CharacterStatsComponent.h"
+#include "FunctionLibrary/HealthLibrary.h"
 
 UHealthEffect::UHealthEffect()
 {
@@ -15,15 +15,13 @@ bool UHealthEffect::CanApplyEffect_Implementation(const FConsumableContext& Cont
         return false;
     }
 
-    UCharacterStatsComponent* StatsComp = Context.Target->FindComponentByClass<UCharacterStatsComponent>();
-    if (!StatsComp)
+    float CurrentHealth = 0.f;
+    float MaxHealth = 0.f;
+    if (!UHealthLibrary::GetHealth(Context.Target, CurrentHealth, MaxHealth))
     {
         return false;
     }
 
-    float CurrentHealth = StatsComp->GetCurrentHealth();
-    float MaxHealth = StatsComp->GetMaxHealth();
-    
     if (CurrentHealth >= MaxHealth)
     {
         return false;
@@ -34,15 +32,12 @@ bool UHealthEffect::CanApplyEffect_Implementation(const FConsumableContext& Cont
 
 EConsumableResult UHealthEffect::ApplyEffect_Implementation(const FConsumableContext& Context)
 {
-    UCharacterStatsComponent* StatsComp = Context.Target->FindComponentByClass<UCharacterStatsComponent>();
-    
-    if (!StatsComp)
+    float CurrentHealth = 0.f;
+    float MaxHealth = 0.f;
+    if (!UHealthLibrary::GetHealth(Context.Target, CurrentHealth, MaxHealth))
     {
         return EConsumableResult::Failed_NoTarget;
     }
-
-    float CurrentHealth = StatsComp->GetCurrentHealth();
-    float MaxHealth = StatsComp->GetMaxHealth();
 
     if (CurrentHealth >= MaxHealth)
     {
@@ -55,7 +50,7 @@ EConsumableResult UHealthEffect::ApplyEffect_Implementation(const FConsumableCon
         HealAmount = MaxHealth * (HealthAmount / 100.0f);
     }
 
-    StatsComp->ModifyHealth(HealAmount);
+    UHealthLibrary::ModifyHealth(Context.Target, HealAmount);
     
     return EConsumableResult::Success;
 }

@@ -35,13 +35,16 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Stats")
     void InitializeFromDefinition(UCharacterDefinition* NewDefinition);
 
-    UFUNCTION(BlueprintCallable, Category = "Stats")
+    /** LEGACY: health now lives in the GAS (UBaseAttributeSet). Weapons do not update this value.
+     *  Use UHealthLibrary::GetHealth / ModifyHealth instead. Kept so existing Blueprints still load. */
+    UFUNCTION(BlueprintCallable, Category = "Stats", meta = (DeprecatedFunction, DeprecationMessage = "Health lives in the GAS: use HealthLibrary ModifyHealth."))
     void ModifyHealth(float Delta);
 
     UFUNCTION(BlueprintCallable, Category = "Stats")
     void ModifyHunger(float Delta);
 
-    UFUNCTION(BlueprintPure, Category = "Stats")
+    /** LEGACY: see ModifyHealth. Use UHealthLibrary::GetHealth instead. */
+    UFUNCTION(BlueprintPure, Category = "Stats", meta = (DeprecatedFunction, DeprecationMessage = "Health lives in the GAS: use HealthLibrary GetHealth."))
     float GetCurrentHealth() const { return CurrentHealth; }
 
     UFUNCTION(BlueprintPure, Category = "Stats")

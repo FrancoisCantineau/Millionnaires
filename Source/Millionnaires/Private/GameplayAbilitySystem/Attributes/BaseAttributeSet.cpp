@@ -29,26 +29,15 @@ void UBaseAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectMo
 {
 	Super::PostGameplayEffectExecute(Data);
 
-	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
+	// Hit reaction only when an effect removes health (not when it heals).
+	if (Data.EvaluatedData.Attribute == GetHealthAttribute() && Data.EvaluatedData.Magnitude < 0.f)
 	{
 		UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent();
 		if (!ASC) return;
-		SetHealth(GetHealth());
 
-		FGameplayTag LowHealthTag = FGameplayTag::RequestGameplayTag(FName("State.Health.Low"));
-		float HealthPercent = GetHealth() / GetMaxHealth();
-		
-		if (HealthPercent <= 0.30f) {
-			ASC->AddLooseGameplayTag(LowHealthTag);
-			
-		} else {
-			ASC->RemoveLooseGameplayTag(LowHealthTag);
-		}
-
-		
 		FGameplayTagContainer HitReactionTagContainer;
 		HitReactionTagContainer.AddTag(FGameplayTag::RequestGameplayTag(FName("GameplayAbility.HitReaction")));
-		GetOwningAbilitySystemComponent()->TryActivateAbilitiesByTag(HitReactionTagContainer);
+		ASC->TryActivateAbilitiesByTag(HitReactionTagContainer);
 	}
 }
 
@@ -56,11 +45,28 @@ void UBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attribute,
 {
 	Super::PostAttributeChange(Attribute, OldValue, NewValue);
 
-	if (Attribute == GetHealthAttribute() && NewValue <= 0.f)
+	if (Attribute != GetHealthAttribute())
+	{
+		return;
+	}
+
+	UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent();
+	if (!ASC)
+	{
+		return;
+	}
+
+	// Low health state, updated on every health change (damage, heal or direct set).
+	// Set the count instead of adding: loose tags are counted, and adding on every hit stacked them.
+	const float Max = GetMaxHealth();
+	const bool bLowHealth = Max > 0.f && (NewValue / Max) <= 0.30f;
+	ASC->SetLooseGameplayTagCount(FGameplayTag::RequestGameplayTag(FName("State.Health.Low")), bLowHealth ? 1 : 0);
+
+	if (NewValue <= 0.f)
 	{
 		FGameplayTagContainer DeathAbilityTagContainer;
 		DeathAbilityTagContainer.AddTag(FGameplayTag::RequestGameplayTag(FName("GameplayAbility.Death")));
-		GetOwningAbilitySystemComponent()->TryActivateAbilitiesByTag(DeathAbilityTagContainer);
+		ASC->TryActivateAbilitiesByTag(DeathAbilityTagContainer);
 	}
 }
 #pragma endregion BaseAttributeSet
