@@ -11,6 +11,7 @@
 
 
 #include "Weapons//WeaponBase.h"
+#include "Weapons/Components/WeaponDurabilityComponent.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "GameFramework/Character.h"
@@ -112,6 +113,15 @@ UAbilitySystemComponent* AWeaponBase::GetAbilitySystemComponent() const
 
 void AWeaponBase::PerformAttack(FWeaponContextStruct ContextStruct)
 {
+	// Optional durability: broken or jammed weapons don't attack. Weapons without the component are unchanged.
+	if (UWeaponDurabilityComponent* Durability = FindComponentByClass<UWeaponDurabilityComponent>())
+	{
+		if (!Durability->TryUse())
+		{
+			return;
+		}
+	}
+
 	if (AttackExecutor)
 	{
 		AttackExecutor->ExecuteAttack(ContextStruct);
