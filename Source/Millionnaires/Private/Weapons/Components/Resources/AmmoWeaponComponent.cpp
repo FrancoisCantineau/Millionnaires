@@ -10,6 +10,7 @@
  */
 
 #include "Weapons/Components/Resources/AmmoWeaponComponent.h"
+#include "Millionnaires.h"
 #include "Weapons/WeaponBase.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -59,7 +60,7 @@ bool UAmmoWeaponComponent::Consume()
 		}
 	}
     
-	UE_LOG(LogTemp, Log, TEXT("Ammo: %d / %d (Reserve: %d)"), 
+	UE_LOG(LogMillionnaires, Log, TEXT("Ammo: %d / %d (Reserve: %d)"), 
 		   CurrentMagazine, MaxMagazineSize, CurrentReserveAmmo);
 
 	ChangesApplied(CurrentMagazine, MaxMagazineSize);
@@ -71,7 +72,7 @@ void UAmmoWeaponComponent::Reload()
 {
 	if (!CanReload())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Cannot reload!"));
+		UE_LOG(LogMillionnaires, Warning, TEXT("Cannot reload!"));
 		return;
 	}
     
@@ -100,7 +101,7 @@ void UAmmoWeaponComponent::Reload()
 		false
 	);
     
-	UE_LOG(LogTemp, Log, TEXT("Reloading... (%.1fs)"), ReloadTime);*/
+	UE_LOG(LogMillionnaires, Log, TEXT("Reloading... (%.1fs)"), ReloadTime);*/
 }
 
 bool UAmmoWeaponComponent::CanReload()
@@ -139,7 +140,7 @@ void UAmmoWeaponComponent::CompleteReload()
 	}
 	
     
-	UE_LOG(LogTemp, Log, TEXT("Reload complete! Ammo: %d / %d (Reserve: %d)"), 
+	UE_LOG(LogMillionnaires, Log, TEXT("Reload complete! Ammo: %d / %d (Reserve: %d)"), 
 		   CurrentMagazine, MaxMagazineSize, CurrentReserveAmmo);
 
 	ChangesApplied(CurrentMagazine, MaxMagazineSize);

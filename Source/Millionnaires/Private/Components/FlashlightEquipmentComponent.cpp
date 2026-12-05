@@ -1,4 +1,5 @@
 #include "Components/FlashlightEquipmentComponent.h"
+#include "Millionnaires.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Character.h"
@@ -142,7 +143,7 @@ void UFlashlightEquipmentComponent::UpdateLightIntensity()
 {
     if (!SpotLightComponent)
     {
-        UE_LOG(LogTemp, Error, TEXT("UpdateLightIntensity called but SpotLightComponent is NULL"));
+        UE_LOG(LogMillionnaires, Error, TEXT("UpdateLightIntensity called but SpotLightComponent is NULL"));
         return;
     }
     
@@ -213,7 +214,7 @@ void UFlashlightEquipmentComponent::TurnOn()
 
     if (!SpotLightComponent)
     {
-        UE_LOG(LogTemp, Error, TEXT("Cannot turn on SpotLightComponent is NULL"));
+        UE_LOG(LogMillionnaires, Error, TEXT("Cannot turn on SpotLightComponent is NULL"));
         return;
     }
 

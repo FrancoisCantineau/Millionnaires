@@ -6,6 +6,7 @@
  * Notes: Creates Dispatch widgets and binds to cursor/mission events.
  */
 #include "Dispatch/UI/DispatchUIManagerComponent.h"
+#include "Millionnaires.h"
 
 #include "Dispatch/Cursor/DispatchCursorComponent.h"
 #include "Dispatch/UI/Widgets/DispatchCursorRadialWidget.h"
@@ -124,7 +125,7 @@ void UDispatchUIManagerComponent::OpenMap()
     }
     else
     {
-        UE_LOG(LogTemp, Warning, TEXT("[DispatchUI] Map camera actor not found (Tag=%s)."), *mapViewActorTag.ToString());
+        UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchUI] Map camera actor not found (Tag=%s)."), *mapViewActorTag.ToString());
     }
 
     // Keep a game+ui input mode so world clicks remain possible.
@@ -343,7 +344,7 @@ void UDispatchUIManagerComponent::BindToComponents()
     }
     else
     {
-        UE_LOG(LogTemp, Warning, TEXT("[DispatchUI] No DispatchCursorComponent found on owner."));
+        UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchUI] No DispatchCursorComponent found on owner."));
     }
 
     cameraManager = OwnerActor->FindComponentByClass<UDispatchCameraManagerComponent>();
@@ -481,7 +482,7 @@ void UDispatchUIManagerComponent::HandleActorClicked(AActor* ClickedActor)
 
 void UDispatchUIManagerComponent::HandleOfferAdded(const FGuid& OfferId)
 {
-    UE_LOG(LogTemp, Log, TEXT("[DispatchUI] New mission offer: %s"), *OfferId.ToString());
+    UE_LOG(LogMillionnaires, Log, TEXT("[DispatchUI] New mission offer: %s"), *OfferId.ToString());
 }
 
 void UDispatchUIManagerComponent::HandleDetailsCloseRequested()
@@ -503,11 +504,11 @@ void UDispatchUIManagerComponent::HandleDetailsAcceptRequested(const FGuid& Offe
         FDispatchActiveMission NewMission;
         if (missionManager->TryGetActiveMissionFromOffer(OfferId, NewMission))
         {
-            UE_LOG(LogTemp, Log, TEXT("[DispatchUI] Accepted offer %s -> mission %s"), *OfferId.ToString(), *NewMission.missionId.ToString());
+            UE_LOG(LogMillionnaires, Log, TEXT("[DispatchUI] Accepted offer %s -> mission %s"), *OfferId.ToString(), *NewMission.missionId.ToString());
         }
         else
         {
-            UE_LOG(LogTemp, Log, TEXT("[DispatchUI] Accepted offer %s"), *OfferId.ToString());
+            UE_LOG(LogMillionnaires, Log, TEXT("[DispatchUI] Accepted offer %s"), *OfferId.ToString());
         }
 
         // Close menu after accepting.

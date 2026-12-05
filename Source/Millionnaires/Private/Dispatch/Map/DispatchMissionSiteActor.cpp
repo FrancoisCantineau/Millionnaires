@@ -6,6 +6,7 @@
  * Notes: Represents a mission site in the Dispatch map and supports highlight + click targets.
  */
 #include "Dispatch/Map/DispatchMissionSiteActor.h"
+#include "Millionnaires.h"
 
 #include "Components/PrimitiveComponent.h"
 #include "Components/MeshComponent.h"
@@ -243,7 +244,7 @@ void ADispatchMissionSiteActor::ApplyHighlight(bool bEnabled, int32 Stencil)
 
         if (bEnabled && !DesiredOverlay)
         {
-            UE_LOG(LogTemp, Warning, TEXT("[DispatchSite] Highlight enabled but no overlay material is set on %s (Offer=%d MissionActive=%d Pulse=%d)"),
+            UE_LOG(LogMillionnaires, Warning, TEXT("[DispatchSite] Highlight enabled but no overlay material is set on %s (Offer=%d MissionActive=%d Pulse=%d)"),
                 *GetName(), bOfferActive ? 1 : 0, bMissionActive ? 1 : 0, bOfferExpiredPulseActive ? 1 : 0);
         }
 

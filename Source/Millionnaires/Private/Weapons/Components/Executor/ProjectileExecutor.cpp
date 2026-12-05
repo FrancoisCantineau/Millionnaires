@@ -9,6 +9,7 @@
  */
 
 #include "Weapons/Components/Executor/ProjectileExecutor.h"
+#include "Millionnaires.h"
 
 #include "Kismet/GameplayStatics.h"
 
@@ -16,7 +17,7 @@ void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 {
 	if (!OwnerWeapon || !ProjectileClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ProjectileExecutor: Missing weapon or projectile class"));
+		UE_LOG(LogMillionnaires, Warning, TEXT("ProjectileExecutor: Missing weapon or projectile class"));
 		return;
 	}
 	
@@ -57,7 +58,7 @@ void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 	/*
 	if (!OwnerWeapon || !ProjectileClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ProjectileExecutor: Missing weapon or projectile class"));
+		UE_LOG(LogMillionnaires, Warning, TEXT("ProjectileExecutor: Missing weapon or projectile class"));
 		return;
 	}
 
