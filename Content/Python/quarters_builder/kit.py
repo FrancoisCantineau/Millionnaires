@@ -22,7 +22,8 @@ WARM_ROOMS = ("Cabin", "Lounge", "Hub/Deck1/Props")
 BATCH_LABELS = {"Wall", "HubWall", "HubWallTop", "CorrWall", "CorrWallTop", "EndWall", "EndWallTop", "CabinWall",
                 "CabinWallTop", "StairWall", "StairWallTop", "Shaft", "ShaftTop", "Divider", "RoomWall", "RoomWallTop",
                 "LoungeWall", "LoungeWallTop", "AirlockWall", "AirlockWallTop", "Floor", "Ceiling", "Threshold",
-                "Landing", "HalfLanding", "Pit", "DoorFrame", "Pipe_Long_A", "Number", "Glass"}
+                "Landing", "HalfLanding", "Pit", "DoorFrame", "Pipe_Long_A", "Number", "Glass",
+                "Attach", "Insert", "Pillar", "PillarCap", "Cable", "PipeRun", "TechPanel", "Valve"}
 
 _paths = None
 _assets = {}
@@ -46,7 +47,7 @@ def asset(name):
     """Loads a Galaxy asset by its short name (SM_Floor_4x4_A) or a full /Game path."""
     if name in _assets:
         return _assets[name]
-    path = name if name.startswith("/Game/") else _index().get(name)
+    path = name if name.startswith("/") else _index().get(name)
     obj = eal.load_asset(path) if path else None
     if obj is None:
         log("MISSING asset %s" % name)
@@ -126,11 +127,14 @@ class Placer(object):
             mat = asset(material) if isinstance(material, str) else material
             return [mat] * slots
         out = [None] * slots
+        table = REMAP
+        if isinstance(remap, dict):
+            table = dict(REMAP, **remap) if self.remap else remap
         if self.remap if remap is None else remap:
             for i, sm in enumerate(m.static_materials):
                 mi = sm.material_interface
-                if mi is not None and mi.get_name() in REMAP:
-                    out[i] = asset(REMAP[mi.get_name()])
+                if mi is not None and mi.get_name() in table:
+                    out[i] = asset(table[mi.get_name()])
         return out
 
     def mesh(self, name, loc, yaw=0.0, scale=(1, 1, 1), label=None, pitch=0.0, roll=0.0,
@@ -157,6 +161,7 @@ class Placer(object):
             if mat is not None:
                 c.set_material(i, mat)
         if not collision:
+            c.set_collision_profile_name("NoCollision")
             c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         if not shadow:
             c.set_editor_property("cast_shadow", False)
@@ -190,6 +195,7 @@ class Placer(object):
                 if mat is not None:
                     comp.set_material(i, mat)
             if not collision:
+                comp.set_collision_profile_name("NoCollision")
                 comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
             if not shadow:
                 comp.set_editor_property("cast_shadow", False)

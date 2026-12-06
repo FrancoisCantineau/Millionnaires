@@ -21,6 +21,7 @@ GLASS_MAT = "MI_Glass_02_Command_Center_Low_Reflections"
 FLOOR = "SM_Floor_4x4_A"              # 400 x 400 x 10, pivot on the x-min edge, centred in y, top at z = 0
 FLOOR_TILE = 400.0
 FLOOR_MAT = "MI_Large_Panel_Gray"      # darker deck plating outside the lived-in rooms
+INSERT_H = 230.0                      # Galaxy wall modules (Wall_Pipes, Wall_Tech, Feature_Display)
 
 
 def _dsign(axis, n):
@@ -64,7 +65,9 @@ def wall(P, axis, fixed, s0, s1, z, height, n, cuts=(), label="Wall"):
     cuts: dicts with s0, s1 and kind:
       'gap'    : open from z to z + top (default 300), wall above
       'frame'  : Galaxy Door_B frame (400 long, 300 tall), wall above; returns its centre for a door
-      'window' : sill up to 'sill', glass up to 'top', wall above
+      'window' : sill up to 'sill', glass up to 'top' (material 'glass'), wall above
+      'insert' : a kit wall module ('mesh', 'len' long, 230 tall, face on the wall line) replacing
+                 the panel, wall above
     Returns the list of frame centres (s, ...) in wall order.
     """
     frames = []
@@ -81,7 +84,11 @@ def wall(P, axis, fixed, s0, s1, z, height, n, cuts=(), label="Wall"):
             sill = c.get("sill", 90.0)
             strip(P, axis, fixed, c["s0"], c["s1"], z, sill, n, label=label)
             strip(P, axis, fixed, c["s0"], c["s1"], z + sill, top - sill, n, mesh=GLASS_PANEL, base_len=300.0, base_h=230.0,
-                  material=GLASS_MAT, thick=0.25, label="Glass", max_piece=300.0)
+                  material=c.get("glass", GLASS_MAT), thick=0.25, label=c.get("glass_label", "Glass"), max_piece=300.0)
+        elif kind == "insert":
+            strip(P, axis, fixed, c["s0"], c["s1"], z, INSERT_H, n, mesh=c["mesh"], base_len=c["len"], base_h=INSERT_H,
+                  label="Insert", max_piece=c["len"])
+            top = INSERT_H
         if height - top > 1.0:
             strip(P, axis, fixed, c["s0"], c["s1"], z + top, height - top, n, label=label + "Top")
         cursor = c["s1"]
@@ -275,6 +282,50 @@ def flight(P, x, y_start, z, rise, direction, width=208.0, steps_len=145.0, labe
     P.mesh(FLOOR, (x, y_start, z + 2.0), ryaw, (length / FLOOR_TILE, width / FLOOR_TILE, 1.0), pitch=pitch,
            label="StairRamp", hidden=True, shadow=False)
     return y_start + direction * run
+
+
+# ---------------------------------------------------------------------------
+# Wall dressing
+# ---------------------------------------------------------------------------
+
+def attach(P, mesh, axis, fixed, s0, length, z, n, label="Attach", scale_z=1.0, material=None, cull=0.0, remap=None):
+    """Galaxy wall attachment (length along +X, back 10 cm into the wall, face toward +Y)
+    covering [s0, s0 + length] on a wall line, standing on z."""
+    nx, ny = _normal(axis, n)
+    d = _dsign(axis, n)
+    pivot = s0 if d > 0 else s0 + length
+    return P.mesh(mesh, _loc(axis, fixed, pivot, z), kit.yaw_for_normal(nx, ny), (1.0, 1.0, scale_z), label=label,
+                  material=material, cull=cull, remap=remap)
+
+
+def pillar(P, axis, fixed, s0, z, n, mesh="SM_Pillar_B", height=None, label="Pillar", remap=None):
+    """Pilaster 50 cm wide standing out of the wall over [s0, s0 + 50] (kit pillars stand behind
+    their face, so they are turned round)."""
+    nx, ny = _normal(axis, n)
+    d = _dsign(axis, n)
+    pivot = s0 + 40.0 if d > 0 else s0 + 10.0
+    sz = (height / 230.0) if height else 1.0
+    return P.mesh(mesh, _loc(axis, fixed, pivot, z), kit.yaw_for_normal(nx, ny) + 180.0, (1.0, 1.0, sz), label=label,
+                  remap=remap)
+
+
+def on_wall(axis, fixed, s, n, out=0.0):
+    """World (x, y) of a point on a wall line, pushed 'out' cm into the room; and the yaw facing the room."""
+    nx, ny = _normal(axis, n)
+    x, y, _z = _loc(axis, fixed, s, 0.0)
+    return (x + nx * out, y + ny * out), math.degrees(math.atan2(ny, nx))
+
+
+def sign(P, material, axis, fixed, s, z, n, size=32.0, label="Sign"):
+    """A Galaxy sign decal on a wall face."""
+    (x, y), yaw = on_wall(axis, fixed, s, n, 2.0)
+    a = P.spawn(unreal.DecalActor, (x, y, z), yaw + 180.0, label)
+    if a is None:
+        return None
+    dc = a.get_editor_property("decal")
+    dc.set_editor_property("decal_size", unreal.Vector(8.0, size, size))
+    a.set_decal_material(kit.asset(material))
+    return a
 
 
 # ---------------------------------------------------------------------------

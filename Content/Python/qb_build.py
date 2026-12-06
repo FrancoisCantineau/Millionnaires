@@ -12,9 +12,11 @@ import sys
 import quarters_builder.kit
 import quarters_builder.pieces
 import quarters_builder.configs
+import quarters_builder.dressing
 import quarters_builder.build
 
-for m in (quarters_builder.kit, quarters_builder.pieces, quarters_builder.configs, quarters_builder.build):
+for m in (quarters_builder.kit, quarters_builder.pieces, quarters_builder.configs, quarters_builder.dressing,
+          quarters_builder.build):
     importlib.reload(m)
 
 quarters_builder.build.run(save="--nosave" not in sys.argv)
