@@ -21,8 +21,8 @@ import unreal
 
 from . import configs, dressing, kit, pieces
 
-LEVEL = "/Game/Millionnaires/Maps/Quarters/L_Quarters"
-GAME_MODE = "/Game/Millionnaires/Core/BP_MillionaireGM"
+LEVEL = "/Game/40-Levels/Quarters/L_Quarters"
+GAME_MODE = "/Game/30-Game_Settings/BP_MillionaireGM"
 
 DZ = [0.0, 450.0, 900.0]
 DECK_H = 450.0

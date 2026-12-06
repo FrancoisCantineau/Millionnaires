@@ -62,6 +62,6 @@ Emprise ~64 × 40 m, 3 ponts (z = 0, 450, 900). Tags : `Zone.Quarter.Hub`, `Zone
 - Vérifier par captures, en normal puis après `ship.powercut Zone.Quarter` et `ship.powercut Zone.Quarter.Deck2`.
 
 ## Organisation et optimisation
-- Niveau `/Game/Millionnaires/Maps/Quarters/L_Quarters` (persistant : lumière globale, PPV, fog, PlayerStart, GameMode) + un Level Instance par morceau (`LI_Quarters_Hub`, `LI_Quarters_Deck1..3`, `LI_Quarters_Stairs`) pour pouvoir les brancher plus tard dans la grande carte du vaisseau.
+- Niveau `/Game/40-Levels/Quarters/L_Quarters` (persistant : lumière globale, PPV, fog, PlayerStart, GameMode) + un Level Instance par morceau (`LI_Quarters_Hub`, `LI_Quarters_Deck1..3`, `LI_Quarters_Stairs`) pour pouvoir les brancher plus tard dans la grande carte du vaisseau.
 - Cabine type construite une fois puis réutilisée en Packed Level Actor (ISM) ; tous les props répétés en instances.
 - Cull distance sur les petits props, lampes en Movable (Lumen), pas de lumière statique.

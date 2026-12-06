@@ -1,4 +1,4 @@
-"""Builds (or rebuilds) the crew quarters zone /Game/Millionnaires/Maps/Quarters/L_Quarters.
+"""Builds (or rebuilds) the crew quarters zone /Game/40-Levels/Quarters/L_Quarters.
 
 Editor console:  py qb_build.py            (rebuild and save)
                  py qb_build.py --nosave   (rebuild only)
