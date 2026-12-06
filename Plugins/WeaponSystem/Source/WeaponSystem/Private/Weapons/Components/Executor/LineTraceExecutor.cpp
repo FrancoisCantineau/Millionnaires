@@ -56,7 +56,7 @@ void ULineTraceExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 
 	FHitResult Hit;
 	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(OwnerWeapon);
+	Params.AddIgnoredActor(OwnerWeapon.Get());
 	Params.AddIgnoredActor(OwnerWeapon->GetOwner());
 	
 	FCollisionObjectQueryParams ObjectParams;
