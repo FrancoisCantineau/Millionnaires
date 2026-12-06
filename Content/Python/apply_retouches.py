@@ -18,13 +18,13 @@ import unreal
 
 DRY = "--dry" in sys.argv
 
-PLAYER_BP = "/Game/02_Blueprints/Player/BP_MillionnairePlayerBase"
-PROMPT_WIDGET = "/Game/05-UI/FPS/WBP_InteractionPrompt"
-SPEED_DIR = "/Game/03-Game_Settings/Data/Player"
+PLAYER_BP = "/Game/Millionnaires/Characters/Player/BP_MillionnairePlayerBase"
+PROMPT_WIDGET = "/Game/Millionnaires/UI/FPS/WBP_InteractionPrompt"
+SPEED_DIR = "/Game/Millionnaires/Characters/Player/Data"
 SPEED_ASSET = "DA_PlayerSpeed"
-ITEM_DIR = "/Game/03-Game_Settings/Data/Item"
-INPUT_MAPPING = "/Game/02_Blueprints/Context/Data/InputMapping/DA_InputMapping_Character"
-INPUT_ACTIONS = "/Game/03-Game_Settings/Input/Actions"
+ITEM_DIR = "/Game/Millionnaires/Gameplay/Items/Data"
+INPUT_MAPPING = "/Game/Millionnaires/Gameplay/Context/Data/InputMapping/DA_InputMapping_Character"
+INPUT_ACTIONS = "/Game/Millionnaires/Core/Input/Actions"
 
 report = []
 

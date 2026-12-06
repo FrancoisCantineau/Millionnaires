@@ -22,6 +22,7 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Light")
 	void SetEmissiveIntensity(float Value);
@@ -96,16 +97,45 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Emissive")
 	FName EmissiveIntensityParamName = "EmissionMultiplicator";
 
+	/** Power / alert zone. Hierarchical: a cut on Zone.Quarter also reaches Zone.Quarter.Deck2. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone")
 	FGameplayTag ZoneType;
+
+	/** Deck index for incidents limited to one floor (FShipIncident::AffectedFloor). -1 = any. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone")
+	int32 Floor = -1;
+
+	/** When an incident reaches this lamp it sputters this long (x0.5..x1.5, so a corridor dies
+	 *  unevenly) before going dark / switching to emergency. 0 = immediate. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone", meta = (ClampMin = "0.0"))
+	float IncidentSputterDuration = 0.8f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone")
 	bool bShouldStartOn = true;
 
 private:
 
+	/** What the lamp wants (TurnOn/TurnOff); incidents never change it. */
+	bool bWantsToBeOn = true;
+	/** What is actually visible. */
 	bool bIsOn = true;
 	bool bIsInEmergency = false;
+	/** Non-emergency lamp kept dark by an incident. */
+	bool bDarkenedByIncident = false;
+	bool bSputtering = false;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> OriginalLightFunction;
+
+	FTimerHandle SputterTickHandle;
+	FTimerHandle SputterEndHandle;
+
+	void RefreshLightState();
+	void ApplyVisualState(bool bVisible);
+	void StartSputter(float Duration);
+	void SputterTick();
+	void EndSputter();
+	bool IsAffectedByActiveIncident() const;
 	float PulseTime = 0.f;
 
 	float Intensity = 0.f;
