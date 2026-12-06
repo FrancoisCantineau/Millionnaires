@@ -11,6 +11,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
 #include "Character/CharacterInterface.h"
+#include "GameplayAbilitySystem/AbilityListOwner.h"
 #include "Data/CharacterDefinition.h"
 #include "GameplayAbilitySystem/Attributes/BaseAttributeSet.h"
 #include "GameplayAbilitySystem/Attributes/StatusAttributeSet.h"
@@ -34,7 +35,7 @@ DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
  *  A basic first person character
  */
 UCLASS(abstract)
-class AMillionnairesCharacter : public ACharacter, public IAbilitySystemInterface, public ICharacterInterface
+class AMillionnairesCharacter : public ACharacter, public IAbilitySystemInterface, public ICharacterInterface, public IAbilityListOwner
 {
 	GENERATED_BODY()
 
@@ -132,6 +133,9 @@ public:
 	
 	//* Returns the ability system component for this actor */
 	virtual  UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
+	//~ IAbilityListOwner
+	virtual const TArray<FAbilityInfosStruct>& GetSortedAbilities() const override { return AbilitiesSorted; }
 
 	virtual void OnRep_PlayerState() override;
 

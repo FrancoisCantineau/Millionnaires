@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Enemy AI",
+	"Description": "Reusable enemy AI: one AI controller (sight + hearing perception feeding the blackboard with target, last known location, visibility and confidence), behavior tree tasks/services/decorators (look around, flee until hidden, first reaction, choose and use GAS abilities, disappear...), look-at and disappear components, visibility helpers.",
+	"Category": "Gameplay",
+	"CreatedBy": "Fran\u00e7ois",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "EnemyAI",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "GameplayAbilities",
+			"Enabled": true
+		},
+		{
+			"Name": "CombatCore",
+			"Enabled": true
+		}
+	]
+}
