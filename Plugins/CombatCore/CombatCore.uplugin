@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Combat Core",
+	"Description": "Reusable GAS combat foundation: health/damage attribute set, damage execution, damage helpers (impact + radial), health library, death handler with death behaviours, ability list struct and character GAS setup.",
+	"Category": "Gameplay",
+	"CreatedBy": "Fran\u00e7ois",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CombatCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "GameplayAbilities",
+			"Enabled": true
+		}
+	]
+}

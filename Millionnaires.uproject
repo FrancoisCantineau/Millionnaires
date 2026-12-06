@@ -182,6 +182,14 @@
 		{
 			"Name": "Dispatch",
 			"Enabled": true
+		},
+		{
+			"Name": "CombatCore",
+			"Enabled": true
+		},
+		{
+			"Name": "WeaponSystem",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

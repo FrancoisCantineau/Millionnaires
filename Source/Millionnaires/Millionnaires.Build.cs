@@ -46,6 +46,8 @@ public class Millionnaires : ModuleRules
 			
 			"ContextFramework",
 			"GameplayCore",
+			"CombatCore",
+			"WeaponSystem",
 			
 
 		});

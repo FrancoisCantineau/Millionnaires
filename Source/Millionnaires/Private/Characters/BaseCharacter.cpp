@@ -95,7 +95,10 @@ void ABaseCharacter::InitAttributes()
 	{
 		InitialStatsEffect = DataCharacter->InitAttributesEffect;
 	}
-	FCharacterGASSetup::InitAttributes(AbilitySystemComponent, DataCharacter, this);
+	if (DataCharacter)
+	{
+		FCharacterGASSetup::InitAttributes(AbilitySystemComponent, DataCharacter->InitAttributesEffect, DataCharacter->GetMaxHealth(), this);
+	}
 }
 
 /**
@@ -110,7 +113,10 @@ void ABaseCharacter::OnDeadTagChanged(const FGameplayTag CallbackTag, int32 NewC
 
 void ABaseCharacter::GiveAbilities()
 {
-	FCharacterGASSetup::GiveAbilities(AbilitySystemComponent, DataCharacter, this, AbilitiesSorted);
+	if (DataCharacter)
+	{
+		FCharacterGASSetup::GiveAbilities(AbilitySystemComponent, DataCharacter->Abilities, this, AbilitiesSorted);
+	}
 }
 
 
