@@ -85,7 +85,10 @@ void AMillionnairesCharacter::InitAttributes()
 	{
 		InitialStatsEffect = DataCharacter->InitAttributesEffect;
 	}
-	FCharacterGASSetup::InitAttributes(AbilitySystemComponent, DataCharacter, this);
+	if (DataCharacter)
+	{
+		FCharacterGASSetup::InitAttributes(AbilitySystemComponent, DataCharacter->InitAttributesEffect, DataCharacter->GetMaxHealth(), this);
+	}
 }
 
 /**
@@ -100,7 +103,10 @@ void AMillionnairesCharacter::OnDeadTagChanged(const FGameplayTag CallbackTag, i
 
 void AMillionnairesCharacter::GiveAbilities()
 {
-	FCharacterGASSetup::GiveAbilities(AbilitySystemComponent, DataCharacter, this, AbilitiesSorted);
+	if (DataCharacter)
+	{
+		FCharacterGASSetup::GiveAbilities(AbilitySystemComponent, DataCharacter->Abilities, this, AbilitiesSorted);
+	}
 }
 
 void AMillionnairesCharacter::OnRep_PlayerState()
