@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Metro ↔ Ship World (bridge)",
+	"Description": "Holds metro lines during ShipWorld incidents that affect transit (power cuts) in the line's zone, and releases them when the last one resolves.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MetroShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Metro", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

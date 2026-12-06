@@ -40,13 +40,14 @@ Rules:
 | DialogueSystem | Linear and branching dialogues, subtitles, voice lines. | none |
 | GameplayOrchestrator | Data-driven scripting on the event bus. | GameplayCore |
 | DayNightCycleSystem | Day/night widget on DaySequence. | DaySequence |
+| Metro | Spline metro lines: stations, head train (accel, brake, dwell), chained wagons, arrival ETAs, hold/release. | none |
 | LightAwareness | Third-party (MIT) light detection. | none |
 
 ## Features specific to this game
 
 | Plugin | Role | Depends on |
 |---|---|---|
-| ShipWorld | The ship: rooms, lights, broadcast, incidents, metro, world state save. | SaveFramework |
+| ShipWorld | The ship: rooms, lights, broadcast, incidents, world state save. | SaveFramework |
 | ShipMission | A mission run with the ship clock and escalation cues. | GameplayCore |
 | ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
 | Dispatch | Top-down dispatch mode: missions offered on a map, agents sent with success chances. | none |
@@ -60,6 +61,7 @@ Rules:
 | FlashlightConsumables | Flashlight and consumables: a battery recharges the flashlight. |
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
+| MetroShipWorldBridge | Metro and the ship: lines held during transit incidents (power cuts) in their zone. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
 | OrchestratorSaveBridge | Saves the orchestrator world state. |

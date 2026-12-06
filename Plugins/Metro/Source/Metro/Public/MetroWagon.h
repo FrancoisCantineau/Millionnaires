@@ -21,7 +21,7 @@ class USplineComponent;
  * the head at once.
  */
 UCLASS()
-class SHIPWORLD_API AMetroWagon : public AActor
+class METRO_API AMetroWagon : public AActor
 {
 	GENERATED_BODY()
 

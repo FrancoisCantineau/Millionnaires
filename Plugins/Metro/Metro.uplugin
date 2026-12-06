@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Metro",
+	"Description": "Spline-based metro / train lines: line component (train registry, arrival ETAs, hold/release), stations that snap to the spline, head train with accel/brake/dwell state machine, chained wagons with door events. No game dependency.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Metro",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

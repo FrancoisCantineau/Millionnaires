@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Ship World",
-	"Description": "The ship / metro world: procedural rooms (map generator), lights, music broadcast, incidents, metro line and wagons, and the world state save (train + rooms).",
+	"Description": "The ship / metro world: procedural rooms (map generator), lights, music broadcast, incidents, and the world state save (train + rooms). The metro itself is the standalone Metro plugin (glue: MetroShipWorldBridge).",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
