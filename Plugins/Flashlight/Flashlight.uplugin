@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Flashlight",
+	"Description": "Battery-powered flashlight component: spot light attached to the owner's camera, battery drain and recharge, toggle input. Add it to a character in Blueprint.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Flashlight",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

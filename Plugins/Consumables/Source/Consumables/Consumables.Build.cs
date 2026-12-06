@@ -1,8 +1,8 @@
 ﻿using UnrealBuildTool;
 
-public class GameInterfaces : ModuleRules
+public class Consumables : ModuleRules
 {
-    public GameInterfaces(ReadOnlyTargetRules Target) : base(Target)
+    public Consumables(ReadOnlyTargetRules Target) : base(Target)
     {
         PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 

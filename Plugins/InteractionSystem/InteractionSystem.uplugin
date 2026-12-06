@@ -3,9 +3,9 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Interaction System",
-	"Description": "Interaction component, interactable actors and prompt widgets.",
+	"Description": "Interaction component (focus trace, input, prompt widget) and prompt widget base.",
 	"Category": "Gameplay",
-	"CreatedBy": "François",
+	"CreatedBy": "Fran\u00e7ois",
 	"CanContainContent": false,
 	"Installed": false,
 	"Modules": [
@@ -17,7 +17,15 @@
 	],
 	"Plugins": [
 		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
 			"Name": "InteractionContracts",
+			"Enabled": true
+		},
+		{
+			"Name": "EnhancedInput",
 			"Enabled": true
 		}
 	]

@@ -25,9 +25,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory|Restrictions")
 	bool bWhitelistMode = true;
 
+	/** True for a "pocket" that only takes some categories (whitelist with at least one tag).
+	 *  UInventoryFunctionLibrary::AddItemToActor fills these before general inventories. */
 	UFUNCTION(BlueprintPure, Category = "Inventory|Restrictions")
-	bool CanAcceptItem(const UItemDefinition* Item) const;
+	bool IsSpecialized() const { return bWhitelistMode && !Categories.IsEmpty(); }
 
 protected:
+	bool PassesCategoryFilter(const UItemDefinition* Item) const;
+
 	virtual bool IsItemAllowed(const UItemDefinition* Item) const override;
 };

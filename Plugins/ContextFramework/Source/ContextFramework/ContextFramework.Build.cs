@@ -26,7 +26,12 @@ public class ContextFramework : ModuleRules
 			new string[]
 			{
 				"Core",
-				// ... add other public dependencies that you statically link with here ...
+				"CoreUObject",
+				"Engine",
+				// Public headers use gameplay tags, Enhanced Input types and GameplayCore interfaces.
+				"GameplayTags",
+				"EnhancedInput",
+				"GameplayCore",
 			}
 			);
 			
@@ -34,13 +39,8 @@ public class ContextFramework : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"CoreUObject",
-				"Engine",
 				"Slate",
 				"SlateCore",
-				"GameplayTags",
-				"EnhancedInput",
-				"GameplayCore",
 				// ... add private dependencies that you statically link with here ...	
 			}
 			);

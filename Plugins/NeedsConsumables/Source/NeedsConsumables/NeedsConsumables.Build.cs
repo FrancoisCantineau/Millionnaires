@@ -12,7 +12,7 @@ public class NeedsConsumables : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
-			"GameInterfaces",
+			"Consumables",
 			"NeedsSystem"
 		});
 	}
