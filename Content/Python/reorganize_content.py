@@ -41,6 +41,7 @@ RULES = [
     ("/Game/02_Blueprints/Player/BP_MillionnairePlayerBase", G + "/Characters/Player"),
     ("/Game/02_Blueprints/Player", G + "/Sandbox/Player"),
     ("/Game/03-Game_Settings/Data/Characters", G + "/Characters/Data"),
+    ("/Game/03-Game_Settings/Data/Player", G + "/Characters/Player/Data"),
     ("/Game/02_Blueprints/Ennemy/AI", G + "/Characters/Enemies/AI"),
     ("/Game/02_Blueprints/Ennemy/Test", G + "/Sandbox/Enemies"),
     ("/Game/02_Blueprints/Ennemy/BP_LightTest", G + "/Sandbox/Enemies"),
@@ -132,7 +133,7 @@ RULES = [
     ("/Game/DA_TestQiest", G + "/Sandbox/Data"),
     ("/Game/NewDataAsset", G + "/Sandbox/Data"),
     ("/Game/Lights", G + "/Sandbox"),
-    ("/Game/MyWeaponBase", G + "/Sandbox/Weapons"),
+    ("/Game/MyWeaponBase", G + "/Sandbox/Weapons/RootLeftover"),  # same name as 02_Blueprints/Weapon/MyWeaponBase
     ("/Game/TrainTest", G + "/Sandbox/Metro"),
     ("/Game/TrainTest1", G + "/Sandbox/Metro"),
     ("/Game/TrainTest2", G + "/Sandbox/Metro"),
@@ -262,6 +263,8 @@ def update_ini(plan):
 
 def main():
     dry = "--dry" in sys.argv
+    # The plan reads the asset registry: in a commandlet or right after startup it may still be scanning.
+    unreal.AssetRegistryHelpers.get_asset_registry().wait_for_completion()
     plan, conflicts = plan_moves()
     out_dir = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Reorganize")
     os.makedirs(out_dir, exist_ok=True)
