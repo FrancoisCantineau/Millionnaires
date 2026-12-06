@@ -34,7 +34,6 @@ public class Millionnaires : ModuleRules
 			"Consumables",   // HealthEffect, BatteryEffect (game glue)
 			"Flashlight",    // BatteryEffect
 			"InputChallenge",
-			"InputGlyphCore",
 			"CombatCore",
 			"WeaponSystem",
 			"EnemyAI",

@@ -1,31 +1,23 @@
-/*
- * Millionaire Project, 2025
- * Created by:  "0nnen"
- * Last Updated by: "0nnen"
- * Class: "MillionnairesPlayerController" - Source
- * Notes: Player controller managing input routing, dispatch/mission phases and mouse/camera setup.
- */
-
 #include "MillionnairesPlayerController.h"
 
+#include "Camera/CameraActor.h"
+#include "ContextCameraComponent.h"
 #include "ContextComponent.h"
 #include "ContextInputRouterComponent.h"
+#include "Data/CharacterDefinition.h"
+#include "Data/ContextInputMappingDataAsset.h"
+#include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
-#include "InputMappingContext.h"
-#include "MillionnairesCameraManager.h"
-#include "Blueprint/UserWidget.h"
-#include "Millionnaires.h"
-#include "Widgets/Input/SVirtualJoystick.h"
-#include "Kismet/GameplayStatics.h"
-#include "Camera/CameraActor.h"
-#include "Data/CharacterDefinition.h"
-#include "EnhancedInputComponent.h"
-#include "Characters/Player/PlayerCharacter.h"
-#include "Camera/CameraComponent.h"
-#include "UI/InputChallengeWidget.h"
+#include "InputAction.h"
 #include "InputActionValue.h"
-#include "ContextCameraComponent.h"
+#include "InputChallengeComponent.h"
+#include "InputMappingContext.h"
+#include "Kismet/GameplayStatics.h"
+#include "Millionnaires.h"
+#include "MillionnairesCameraManager.h"
+#include "MillionnairesCharacter.h"
+#include "Widgets/Input/SVirtualJoystick.h"
 
 AMillionnairesPlayerController::AMillionnairesPlayerController()
 {
@@ -60,9 +52,9 @@ void AMillionnairesPlayerController::BeginPlay()
     else
         EnterMissionPhase(nullptr);
 
-    if (APawn* Pawnn = GetPawn())
+    if (APawn* P = GetPawn())
     {
-        CameraComp = Pawnn->FindComponentByClass<UContextCameraComponent>();
+        CameraComp = P->FindComponentByClass<UContextCameraComponent>();
     }
 }
 
@@ -112,10 +104,11 @@ void AMillionnairesPlayerController::OnPossess(APawn* InPawn)
 {
     Super::OnPossess(InPawn);
 
-    UContextComponent* ContextComp =
-        InPawn->FindComponentByClass<UContextComponent>();
-
-    InputRouterComponent->Initialize(ContextComp);
+    if (InPawn)
+    {
+        InputRouterComponent->Initialize(InPawn->FindComponentByClass<UContextComponent>());
+        CameraComp = InPawn->FindComponentByClass<UContextCameraComponent>();
+    }
 }
 
 void AMillionnairesPlayerController::OnInput(const FInputActionInstance& Instance)
@@ -201,15 +194,12 @@ void AMillionnairesPlayerController::EnterMissionPhase(UCharacterDefinition* Sel
     CurrentPhase = EMillionairesGamePhase::Mission;
     LastSelectedCharacter = SelectedCharacter;
 
-    if (APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>(GetPawn()))
+    if (APawn* P = GetPawn())
     {
-        if (SelectedCharacter)
+        if (AMillionnairesCharacter* PlayerCharacter = Cast<AMillionnairesCharacter>(P); PlayerCharacter && SelectedCharacter)
+        {
             PlayerCharacter->ApplyCharacterDefinition(SelectedCharacter);
-
-        SetViewTargetWithBlend(PlayerCharacter, PhaseTransitionBlendTime);
-    }
-    else if (APawn* P = GetPawn())
-    {
+        }
         SetViewTargetWithBlend(P, PhaseTransitionBlendTime);
     }
 
