@@ -41,6 +41,8 @@ VIEWS = [
     ("13_south_exit", V(250, -350, 200), R(0, -90)),
     ("14_airlock", V(250, -900, 170), R(0, -90)),
     ("15_infirmary", V(4150, -420, 210), R(-10, 25)),
+    ("16_lounge_from_door", V(-4250, -550, 1180), R(-6, 172)),
+    ("17_lounge_planet_from_sofa", V(-5250, 150, 1050), R(4, 186)),
 ]
 CUT_VIEWS = [
     ("20_powercut_shaft", V(0, -650, 170), R(28, 90)),
@@ -203,22 +205,27 @@ class Runner(object):
             for c in self.captures():
                 yield c
         # --- 2. Play In Editor -----------------------------------------
-        for c in self.pie():
-            yield c
+        if os.environ.get("QB_TEST_PIE", "1") == "1":
+            for c in self.pie():
+                yield c
 
     def captures(self):
         les.editor_play_simulate()
         yield ("frames", 240)
+        only = [p for p in os.environ.get("QB_TEST_VIEWS", "").split(",") if p]
+        keep = lambda n: not only or any(n.startswith(p) for p in only)
         for (n, l, r) in VIEWS:
-            for c in self.shoot(n, l, r):
-                yield c
+            if keep(n):
+                for c in self.shoot(n, l, r):
+                    yield c
         sim = game_world()
         unreal.SystemLibrary.execute_console_command(sim, "ship.powercut Zone.Quarter")
         yield ("seconds", 3.0)
         self.results["simulate_powercut_all_lamps"] = lamps_summary(sim)
         for (n, l, r) in CUT_VIEWS:
-            for c in self.shoot(n, l, r):
-                yield c
+            if keep(n):
+                for c in self.shoot(n, l, r):
+                    yield c
         unreal.SystemLibrary.execute_console_command(sim, "ship.powerrestore")
         yield ("frames", 30)
         les.editor_request_end_play()
@@ -289,6 +296,11 @@ class Runner(object):
             yield ("seconds", 4.0)
             res["landing_door_opens"] = bool(land and land.is_open())
             go(el.x, el.y + 200.0, 110.0, 270.0)  # inside the cabin
+            yield ("seconds", 0.5)
+            cur = unreal.GameplayStatics.get_player_pawn(w, 0)
+            res["in_cabin"] = {"pos": [round(v, 0) for v in (pawn.get_actor_location().x, pawn.get_actor_location().y, pawn.get_actor_location().z)],
+                               "same_pawn": cur == pawn,
+                               "mode": str(pawn.get_editor_property("character_movement").movement_mode) if hasattr(pawn, "character_movement") else None}
             start_stop = elev.get_current_stop()
             t0 = now(w)
             moved = False
@@ -342,6 +354,19 @@ class Runner(object):
         if cm:
             res["walk_speed"] = cm.get_editor_property("max_walk_speed")
         yield ("seconds", 1.0)
+        cur = unreal.GameplayStatics.get_player_pawn(w, 0)
+        res["same_pawn"] = cur == pawn
+        res["attached"] = [x.get_name() for x in pawn.get_attached_actors()]
+        try:
+            hits = unreal.SystemLibrary.capsule_overlap_actors(w, V(-660.0, -930.0, 110.0), 80.0, 100.0, [], None, [pawn])
+            res["overlaps_at_start"] = [(x.get_actor_label() if hasattr(x, "get_actor_label") else x.get_name()) for x in (hits or [])]
+        except Exception as e:
+            res["overlaps_at_start"] = str(e)
+        res["pawn_comps_blocking"] = [c.get_name() for c in pawn.get_components_by_class(unreal.PrimitiveComponent)
+                                      if c.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION]
+        res["at_start"] = [round(v, 0) for v in (pawn.get_actor_location().x, pawn.get_actor_location().y, pawn.get_actor_location().z)]
+        if cm:
+            res["mode"] = str(cm.movement_mode)
         z0 = pawn.get_actor_location().z
         legs = [((0.0, -1.0, 0.0), lambda p: p.y < -1680.0), ((1.0, 0.0, 0.0), lambda p: p.x > -360.0),
                 ((0.0, 1.0, 0.0), lambda p: p.y > -930.0)]

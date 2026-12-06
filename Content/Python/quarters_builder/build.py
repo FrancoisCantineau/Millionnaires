@@ -19,7 +19,7 @@ import random
 
 import unreal
 
-from . import configs, kit, pieces
+from . import configs, dressing, kit, pieces
 
 LEVEL = "/Game/Millionnaires/Maps/Quarters/L_Quarters"
 GAME_MODE = "/Game/Millionnaires/Core/BP_MillionaireGM"
@@ -41,6 +41,14 @@ STAIR_X = (-800.0, -200.0)
 STAIR_Y = (-1800.0, -840.0)
 EXIT_X = 250.0
 
+LOUNGE_GLASS = "MI_Glass_02_Command_Center"   # with reflections, unlike the other windows
+PLANET_C = (-84841.0, -10000.0, -29000.0)
+PLANET_R = 40000.0
+STAR_LAMP = (-64841.0, 65000.0, 16000.0)        # 89 km from the lounge window, outside its radius
+STAR_RADIUS = 82000.0
+STAR_INTENSITY = 3.5e8
+SKY_SCALE = 4000.0                              # engine sphere (r = 50) -> 200 km, around the planet
+
 EXPOSURE_BIAS = -1.5
 INDIRECT = 0.55
 SEED = 7
@@ -58,6 +66,7 @@ class Quarters(object):
         self.lamp_count = 0
         self.stats = {"lamps": 0, "flicker": 0, "shadowed": 0, "emergency": 0, "doors": 0, "open_cabins": 0}
         self.open_cabins = []
+        self.dress = dressing.Dresser(self)
 
     # ------------------------------------------------------------------
     # Lamps (one place decides flicker / shadows so the ratios hold)
@@ -114,10 +123,11 @@ class Quarters(object):
             if k == 1:
                 south.append({"s0": EXIT_X - 195, "s1": EXIT_X + 195, "kind": "gap", "top": 405.0})
             side = [{"s0": -CORR, "s1": CORR, "kind": "frame"}]
-            pieces.wall(P, "x", HUB, -HUB, HUB, z, DECK_H, -1, north, "HubWall")
-            pieces.wall(P, "x", -HUB, -HUB, HUB, z, DECK_H, +1, south, "HubWall")
-            pieces.wall(P, "y", HUB, -HUB, HUB, z, DECK_H, -1, side, "HubWall")
-            pieces.wall(P, "y", -HUB, -HUB, HUB, z, DECK_H, +1, side, "HubWall")
+            ins = dressing.Dresser.hub_inserts(k)
+            pieces.wall(P, "x", HUB, -HUB, HUB, z, DECK_H, -1, north + ins["n"], "HubWall")
+            pieces.wall(P, "x", -HUB, -HUB, HUB, z, DECK_H, +1, south + ins["s"], "HubWall")
+            pieces.wall(P, "y", HUB, -HUB, HUB, z, DECK_H, -1, side + ins["e"], "HubWall")
+            pieces.wall(P, "y", -HUB, -HUB, HUB, z, DECK_H, +1, side + ins["w"], "HubWall")
             P.at("Hub/Deck%d/Doors" % k)
             pieces.door(P, "y", HUB, 0.0, z, -1, "cabin", zone(k), k, power="FORCE_OPEN", label="WingDoorE")
             pieces.door(P, "y", -HUB, 0.0, z, +1, "cabin", zone(k), k, power="FORCE_OPEN", label="WingDoorW")
@@ -137,6 +147,9 @@ class Quarters(object):
                 self.lamp((ex, HUB - 12.0, z + 265.0), k, kind="point", flicker=False, shadows=False,
                           intensity=12.0, radius=260.0, temp=9000.0, zone_name="Zone.Quarter.Hub")
             self.hub_dressing(k, z)
+            self.dress.hub(k, z, HUB, DECK_H, EXIT_X)
+            if k == 1:
+                self.dress.hub_life(z, HUB)
         P.at("Hub/Top")
         pieces.floor(P, -HUB, HUB, -HUB, HUB, TOP, ceiling=True)
         self.lamp((0.0, 0.0, TOP), 0, flicker=False, shadows=True, zone_name="Zone.Quarter.Hub",
@@ -180,7 +193,6 @@ class Quarters(object):
             for i in range(4):
                 P.mesh("SM_Cup_A", (-700.0 + i * 70.0 + self.rng.uniform(-10, 10), 730.0, z + 121.0), 0.0, collision=False, cull=2000.0)
             # Lounge (north, facing the big screen between the elevators).
-            P.mesh("SM_Large_Screen_A", (0.0, HUB - 20.0, z + 210.0), 180.0, (1.6, 1.6, 1.6), label="Screen")
             P.mesh("SM_Sofa_A", (0.0, 470.0, z), 0.0, label="Sofa")
             P.mesh("SM_Recliner_A", (-520.0, 520.0, z), 200.0)
             P.mesh("SM_Recliner_A", (520.0, 520.0, z), 160.0)
@@ -199,10 +211,6 @@ class Quarters(object):
             P.mesh("SM_Planter_E", (690.0, 690.0, z), 0.0)
             P.mesh("SM_Tropical_Plant_B", (690.0, 690.0, z + 55.0), 0.0, collision=False)
             P.mesh("SM_Crate_B", (-700.0, -700.0, z), 12.0, cull=4000.0)
-            P.mesh("SM_Fire_Extinguisher", (780.0, -560.0, z), -90.0, cull=3000.0)
-        # Pipes along the hub walls, under the next floor.
-        for x0 in (-760.0, -460.0, 160.0, 460.0):
-            P.mesh("SM_Pipe_Long_A", (x0, -HUB + 25.0, z + DECK_H - 40.0), 0.0, collision=False, shadow=False, cull=5000.0)
 
     def table(self, x, y, z):
         P = self.P
@@ -384,10 +392,10 @@ class Quarters(object):
         # A few objects left in the corridor.
         for _ in range(3):
             x = self.X(s, self.rng.uniform(HUB + 300.0, WING_END - 300.0))
-            y = self.rng.choice((-1, 1)) * (CORR - 45.0)
+            y = self.rng.choice((-1, 1)) * (CORR - 80.0)
             m = self.rng.choice(("SM_Crate_B", "SM_Crate_C", "SM_Crate_C_Open", "SM_Crate_A"))
             P.mesh(m, (x, y, z), self.rng.uniform(0, 360), cull=4000.0)
-        P.mesh("SM_Fire_Extinguisher", (self.X(s, 1980.0), -(CORR - 10.0), z + 90.0), 90.0, cull=3000.0)
+        self.dress.corridor(k, s, z, self.X, CORR, CH, HUB, SLOT0, SLOT, WING_END)
 
     def cabin(self, k, s, side, i, text):
         P = self.P.at("Deck%d/%s/Cabin%s" % (k, "East" if s > 0 else "West", text))
@@ -416,7 +424,7 @@ class Quarters(object):
         P.mesh("SM_Table_B", (dx, dy, z + 72.0), 90.0, (0.7, 0.8, 1.0), label="Desk")
         P.mesh("SM_Table_B_Leg", (dx, dy, z), 90.0, cull=2500.0)
         P.mesh("SM_Chair_B", (dx + (60.0 if dx < cx else -60.0), dy + rng.uniform(-30, 30), z), rng.uniform(0, 360), cull=2500.0)
-        P.mesh("SM_Monitor_E", (dx, dy + 10.0, z + 77.0), 90.0 if dx < cx else -90.0, (0.6, 0.6, 0.6), collision=False, cull=2000.0)
+        self.dress.cabin(xa, xb, ya, yb, z, side, dx, dy, cx)
         for _ in range(rng.randint(1, 3)):
             m = rng.choice(("SM_Cup_A", "SM_Paper_Stack_A", "SM_Keyboard_A"))
             P.mesh(m, (dx + rng.uniform(-15, 15), dy + rng.uniform(-50, 50), z + 77.0), rng.uniform(0, 360), collision=False, cull=1500.0)
@@ -452,8 +460,11 @@ class Quarters(object):
             for j, y in enumerate((-300.0, 0.0, 300.0)):
                 P.mesh("SM_Recliner_A", (far - 120.0, y, z), -90.0, label="MedBed")
                 P.mesh("SM_Monitor_Pole_A", (far - 60.0, y + 90.0, z + 135.0), 0.0, collision=False, cull=3000.0)
-            P.mesh("SM_Console_A", (self.X(s, WING_END + 300.0), yb - 2.0, z), 180.0)
-            P.mesh("SM_Console_B", (self.X(s, WING_END + 600.0), yb - 2.0, z), 180.0)
+                self.dress.lit("SM_Monitor_A", "SM_Monitor_A_Screen", (far - 60.0, y + 90.0, z + 135.0), 90.0 if s > 0 else -90.0,
+                               mat=("MI_Q_Screen_Green", "MI_Q_Screen_Text", "MI_Q_Screen_Orange")[j], collision=False, cull=3000.0)
+            self.dress.lit("SM_Console_A", "SM_Console_A_Screens", (self.X(s, WING_END + 300.0), yb - 2.0, z), 180.0, mat="MI_Q_Screen_Radar")
+            self.dress.lit("SM_Console_B", "SM_Console_B_Screen", (self.X(s, WING_END + 600.0), yb - 2.0, z), 180.0, mat="MI_Q_Screen_Feed")
+            pieces.sign(P, "MI_Decal_Sign_First_Aid", "x", -CORR, self.X(s, WING_END - 500.0), z + 258.0, +1, size=36.0)
             P.mesh("SM_Shelf_B", (self.X(s, WING_END + 400.0), ya + 2.0, z), 0.0)
             P.mesh("SM_Crate_C", (self.X(s, WING_END + 500.0), ya + 40.0, z), 20.0, cull=2500.0)
             for x in (WING_END + 300.0, WING_END + 650.0, WING_END + 1000.0):
@@ -463,7 +474,7 @@ class Quarters(object):
             for j in range(4):
                 P.mesh("SM_Wall_Pipes_B" if j % 2 else "SM_Wall_Pipes_A", (self.X(s, WING_END + 200.0 + j * 200.0) if s > 0 else
                        self.X(s, WING_END + 200.0 + (j + 1) * 200.0), yb, z), 180.0, cull=6000.0)
-            P.mesh("SM_Console_E", (far - 80.0 * s, 0.0, z), -90.0 * s)
+            self.dress.lit("SM_Console_E", "SM_Console_E_Screen", (far - 80.0 * s, 0.0, z), -90.0 * s, mat="MI_Q_Screen_Orange")
             for j in range(5):
                 P.mesh(self.rng.choice(("SM_Crate_A", "SM_Crate_B", "SM_Crate_C")),
                        (self.X(s, WING_END + 200.0 + j * 180.0), ya + 50.0 + self.rng.uniform(0, 60), z), self.rng.uniform(0, 360), cull=4000.0)
@@ -481,37 +492,59 @@ class Quarters(object):
         xa, xb = -(WING_END + 1641.0), -(WING_END + 41.0)
         ya, yb = -800.0, 800.0
         h = TOP - z
+        glass = {"glass": LOUNGE_GLASS, "glass_label": "LoungeGlass"}
         pieces.room_walls(P, xa, xb, ya, yb, z, h, cuts={
             "e": [{"s0": -CORR, "s1": CORR, "kind": "gap", "top": CH}],
-            "w": [{"s0": -720.0, "s1": 720.0, "kind": "window", "sill": 60.0, "top": 400.0}],
-            "n": [{"s0": xa + 200.0, "s1": xa + 800.0, "kind": "window", "sill": 60.0, "top": 400.0}],
-            "s": [{"s0": xa + 200.0, "s1": xa + 800.0, "kind": "window", "sill": 60.0, "top": 400.0}],
+            "w": [dict(glass, s0=-720.0, s1=720.0, kind="window", sill=60.0, top=400.0)],
+            "n": [dict(glass, s0=xa + 200.0, s1=xa + 800.0, kind="window", sill=60.0, top=400.0)],
+            "s": [dict(glass, s0=xa + 200.0, s1=xa + 800.0, kind="window", sill=60.0, top=400.0)],
         }, label="LoungeWall")
         pieces.floor(P, xa, -WING_END, ya, yb, z)
         pieces.floor(P, xa, xb, ya, yb, TOP, ceiling=True)
         pieces.door(P, "y", -WING_END, 0.0, z, +1, "cabin", zone(k), k, power="FORCE_OPEN", label="LoungeDoor")
         self.stats["doors"] += 1
-        # Seats turned to the window.
+        # Seats turned to the window, with what was left on them.
         for y in (-420.0, 0.0, 420.0):
             P.mesh("SM_Sofa_A", (xa + 330.0, y, z), 90.0, label="Sofa")
             P.mesh("SM_Table_B", (xa + 200.0, y, z + 40.0), 90.0, (0.5, 0.5, 1.0))
             P.mesh("SM_Table_B_Leg", (xa + 200.0, y, z), 90.0)
-        for (x, y) in ((xb - 150.0, 650.0), (xb - 150.0, -650.0), (xa + 900.0, 0.0)):
+            P.mesh("SM_Cushion_A", (xa + 330.0, y + self.rng.uniform(-80, 80), z + 52.0), self.rng.uniform(0, 360),
+                   collision=False, cull=2500.0)
+        P.mesh("SM_Cup_A", (xa + 195.0, 20.0, z + 45.0), 0.0, collision=False, cull=2000.0)
+        P.mesh("SM_Cup_A", (xa + 210.0, -440.0, z + 45.0), 0.0, collision=False, cull=2000.0)
+        P.mesh("SM_Paper_Stack_A", (xa + 200.0, 400.0, z + 45.0), 30.0, collision=False, cull=2000.0)
+        for (x, y) in ((xb - 150.0, 650.0), (xb - 150.0, -650.0)):
             P.mesh("SM_Planter_C", (x, y, z), 0.0)
-            P.mesh("SM_Tree_D" if y else "SM_Tree_C", (x, y, z + 95.0), self.rng.uniform(0, 360), collision=False)
+            P.mesh("SM_Tree_D", (x, y, z + 95.0), self.rng.uniform(0, 360), collision=False)
+        # Low planter in the middle, so nothing stands between the room and the window.
+        P.mesh("SM_Planter_A", (xa + 950.0, 0.0, z), 0.0)
+        for (dx, dy) in ((-40.0, -30.0), (35.0, 40.0), (0.0, 0.0)):
+            P.mesh("SM_Tropical_Plant_B", (xa + 950.0 + dx, dy, z + 38.0), self.rng.uniform(0, 360), collision=False)
         P.mesh("SM_Recliner_A", (xa + 700.0, 500.0, z), 120.0)
         P.mesh("SM_Recliner_A", (xa + 700.0, -500.0, z), 60.0)
+        # Wall modules on the back wall either side of the door.
+        for a in (-760.0, 300.0):
+            pieces.attach(P, "SM_Wall_Attachment_Large_B" if a < 0 else "SM_Wall_Attachment_Large_A", "y", xb, a, 300.0, z, -1)
         # Dim warm lamps, the window does the rest.
         for (x, y) in ((xa + 500.0, -450.0), (xa + 500.0, 450.0), (xb - 400.0, 0.0)):
-            self.lamp((x, y, TOP), k, intensity=130.0, radius=700.0, temp=2700.0, outer=50.0, mesh_scale=0.8)
+            self.lamp((x, y, TOP), k, intensity=110.0, radius=700.0, temp=2700.0, outer=50.0, mesh_scale=0.8)
+        # Cold rim light from the window side on the sofas (no fixture: it reads as the planet's glow).
+        for y in (-420.0, 420.0):
+            a = pieces.spot_lamp(P, (xa + 60.0, y, z + 330.0), zone(k), k, self.cfg["steady"], intensity=60.0, radius=800.0,
+                                 temp=10000.0, outer=40.0, shadows=False, mesh=None, label="RimLight")
+            a.get_editor_property("spot").set_editor_property("relative_rotation", unreal.Rotator(roll=0.0, pitch=-28.0, yaw=0.0))
+            self.stats["lamps"] += 1
         self.emergency((xb - 10.0, 500.0, z + 300.0), k, yaw=180.0)
-        # Outside: planet, moon and the light of their star.
+        # Outside: star field, a gas giant filling the bottom of the window, its moon, their sun.
         P.at("Exterior")
-        P.mesh("SM_Planet", (-90000.0, -6000.0, -4000.0), 0.0, (400.0, 400.0, 400.0), collision=False, material="MI_Planet_A")
-        P.mesh("SM_Moon", (-30000.0, 9500.0, 4000.0), 0.0, (30.0, 30.0, 30.0), collision=False)
-        # A distant "sun" beside the planet: lights its northern half, never reaches the ship.
-        pieces.point_lamp(P, (-90000.0, 44000.0, 26000.0), zone(3), 3, self.cfg["sky"], intensity=3.0e8, radius=80000.0,
-                          shadows=False, mesh=None, color=(255, 240, 222), label="Starlight")
+        planet_mi, moon_mi, stars_mi = dressing.ensure_space()
+        P.mesh("/Engine/BasicShapes/Sphere", (-4841.0, 0.0, 1100.0), 0.0, (SKY_SCALE,) * 3, label="StarField",
+               collision=False, shadow=False, material=stars_mi)
+        P.mesh("SM_Planet", PLANET_C, 0.0, (PLANET_R / 50.0,) * 3, collision=False, material=planet_mi)
+        P.mesh("SM_Moon", (-38000.0, 14000.0, 4500.0), 0.0, (35.0, 35.0, 35.0), collision=False, material=moon_mi)
+        # A distant "sun" north-east of the planet: lights its upper limb and the moon, never reaches the ship.
+        pieces.point_lamp(P, STAR_LAMP, zone(3), 3, self.cfg["sky"], intensity=STAR_INTENSITY, radius=STAR_RADIUS,
+                          shadows=False, mesh=None, color=(255, 238, 218), label="Starlight")
 
     def south_exit(self):
         P = self.P.at("Deck1/SouthExit")
@@ -590,6 +623,7 @@ class Quarters(object):
         self.wings()
         self.south_exit()
         self.atmosphere(world)
+        self.stats.update(self.dress.stats)
         self.stats["instances"] = self.P.instances
         self.stats["instance_groups"] = self.P.flush()
         self.stats["actors"] = self.P.total()
