@@ -1199,6 +1199,124 @@ def move_player_start(L):
 
 
 # ---------------------------------------------------------------------------
+# Panoramic lounge furniture
+# ---------------------------------------------------------------------------
+
+# yaw that turns each mesh's seat / front toward +X (checked on the captures)
+FRONT_YAW = {"SM_Sofa_A": 90.0, "SM_Cube_Chair": 90.0, "SM_Bench_A": 90.0, "SM_Stool": 0.0,
+             "SM_Table_A_Extension_A": 90.0, "SM_Table_A_Corner_A": 90.0, "SM_Shelf_A_v2": 90.0}
+LOUNGE_STOOL = "/Game/StarterBundle/ModularScifiProps/Meshes/SM_Stool"
+LOUNGE_SHELF = "/Game/StarterBundle/ModularScifiProps/Meshes/SM_Shelf_A_v2"
+LOUNGE_LAMP = "/Game/StarterBundle/ModularScifiProps/Meshes/SM_TableLamp"
+
+
+def _bounds(name):
+    m = kit.asset(name)
+    if m is None:
+        return None
+    bb = m.get_bounding_box()
+    if name not in _bounds_logged:
+        _bounds_logged.add(name)
+        log("bounds %s min %s max %s" % (name.split("/")[-1], bb.min, bb.max))
+    return bb.min, bb.max
+
+
+_bounds_logged = set()
+
+
+def build_lounge(P, L):
+    """Sofas facing the bay (north, -y) in groups with low tables and rugs, plants along the glass,
+    a bar in the back corner. Everything stays clear of the doors and the stair landing."""
+    r = L.by_id.get("salon")
+    if r is None:
+        return
+    P.at("Lounge")
+    x0, y0, x1, y1 = r.bbox
+    z = r.z0
+    keep_out = []
+    for o in list(L.built()) + list(L.extras):
+        if o is r or not r.near(*o.bbox, pad=10.0) or o.z0 > z + 250.0 or o.z1 < z + 50.0:
+            continue
+        b = o.bbox
+        keep_out.append((b[0] - 230.0, b[1] - 230.0, b[2] + 230.0, b[3] + 230.0))
+
+    def free(cx, cy, hx, hy, margin=70.0):
+        for (px, py) in ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx - hx, cy + hy), (cx + hx, cy + hy), (cx, cy)):
+            if r.depth(px, py) < margin:
+                return False
+            for k in keep_out:
+                if k[0] < px < k[2] and k[1] < py < k[3]:
+                    return False
+        return True
+
+    placed = [0]
+
+    def put(name, cx, cy, face_yaw, label, material=None, scale=1.0, collision=True, dz=0.0, check=True):
+        """face_yaw: world yaw the front of the piece looks to (0 = +x, -90 = -y the bay)."""
+        b = _bounds(name)
+        if b is None:
+            return False
+        yaw = face_yaw - FRONT_YAW.get(name.split("/")[-1], 0.0)
+        hx = max(b[1].x - b[0].x, b[1].y - b[0].y) * 0.5 * scale
+        if check and not free(cx, cy, hx, hx):
+            log("lounge: no room for %s at %.0f,%.0f (half size %.0f)" % (name.split("/")[-1], cx, cy, hx))
+            return False
+        a = math.radians(yaw)
+        # centre the bounds on (cx, cy): the pivot is not always in the middle
+        mx, my = (b[0].x + b[1].x) * 0.5 * scale, (b[0].y + b[1].y) * 0.5 * scale
+        ox = mx * math.cos(a) - my * math.sin(a)
+        oy = mx * math.sin(a) + my * math.cos(a)
+        P.mesh(name, W(cx - ox, cy - oy, z - b[0].z * scale + dz), yaw, (scale, scale, scale), label=label,
+               material=material, collision=collision)
+        placed[0] += 1
+        return True
+
+    # seating groups facing Saturn, a little back from the glass
+    width = x1 - x0
+    n = max(1, int((width - 800.0) // 900.0))
+    for i in range(n):
+        gx = x0 + (i + 0.5) * width / n
+        sy = y0 + 620.0
+        if not free(gx, sy - 180.0, 260.0, 300.0):
+            continue
+        rug = MATS_RUGS[i % len(MATS_RUGS)]
+        P.mesh("/Engine/BasicShapes/Plane", W(gx, sy - 170.0, z + 6.0), 0.0, (4.6, 3.6, 1.0), label="LoungeRug",
+               material=rug, collision=False)
+        put("SM_Sofa_A", gx, sy, -90.0, "LoungeSofa", material="MI_Leather_02_Cream_Wrinkled" if i % 2 else "MI_Leather_01_Brown")
+        put("SM_Table_C", gx, sy - 190.0, -90.0, "LoungeTable")
+        put("SM_Cube_Chair", gx - 230.0, sy - 200.0, 0.0, "LoungeChair", material="MI_Leather_02_Orange_Wrinkled")
+        put("SM_Cube_Chair", gx + 230.0, sy - 200.0, 180.0, "LoungeChair", material="MI_Leather_02_Orange_Wrinkled")
+    # plants along the bay, between the groups
+    for i in range(n + 1):
+        px = x0 + i * width / n
+        pl = "SM_Planter_B" if i % 2 else "SM_Planter_A"
+        px = min(max(px, x0 + 260.0), x1 - 260.0)
+        if put(pl, px, y0 + 270.0, -90.0, "LoungePlanter"):
+            pb = _bounds(pl)
+            # the plant sits in the planter, its base a little under the rim
+            put("SM_Tropical_Plant_A" if i % 2 else "SM_Tropical_Plant_B", px, y0 + 270.0, float(37 * i % 360), "LoungePlant",
+                collision=False, dz=(pb[1].z - pb[0].z) * 0.8, check=False)
+    # a second row of benches, still facing the bay
+    for i in range(n):
+        put("SM_Bench_A", x0 + (i + 0.5) * width / n, y0 + 1150.0, -90.0, "LoungeBench", material="MI_Leather_01_Black")
+    # bar on the east side, mid-depth (the back of the room opens on the ring)
+    for (cx, side) in ((x1 - 450.0, -1.0), (x1 - 600.0, -1.0)):
+        cy = y0 + 1200.0
+        if not free(cx, cy, 300.0, 230.0, margin=40.0):
+            continue
+        put("SM_Table_A_Extension_A", cx, cy, -90.0, "BarCounter")
+        put("SM_Table_A_Extension_A", cx + side * 200.0, cy, -90.0, "BarCounter")
+        put("SM_Table_A_Corner_A", cx - side * 200.0, cy, -90.0, "BarCounter")
+        for k in range(3):
+            put(LOUNGE_STOOL, cx + side * (k - 1) * 120.0, cy - 120.0, 90.0, "BarStool")
+        put(LOUNGE_SHELF, cx, cy + 170.0, -90.0, "BarShelf")
+        put(LOUNGE_LAMP, cx - 60.0, cy, -90.0, "BarLamp", collision=False, dz=95.0)
+        break
+    log("lounge: %d pieces in %d groups (%d keep-out zones)" % (placed[0], n, len(keep_out)))
+
+
+MATS_RUGS = ["MI_Carpet_Design_02", "MI_Carpet_Gradient_01", "MI_Carpet_Design_04"]
+
 
 def run(save=True, sections=None):
     if unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_path_name().split(".")[0] != MAP:
@@ -1214,7 +1332,7 @@ def run(save=True, sections=None):
     log(L.report().split("\n")[0])
     P = Placer()
     log("cleared %d actors" % P.clear())
-    todo = sections or ("slabs", "walls", "doors", "stairs", "lamps", "sky", "station", "start")
+    todo = sections or ("slabs", "walls", "doors", "stairs", "lamps", "lounge", "sky", "station", "start")
     if "slabs" in todo:
         build_slabs(P, L)
     if "walls" in todo:
@@ -1226,6 +1344,8 @@ def run(save=True, sections=None):
     cfg = configs()
     if "lamps" in todo:
         build_lamps(P, L, cfg)
+    if "lounge" in todo:
+        build_lounge(P, L)
     P.flush()
     if "sky" in todo:
         build_sky(P)
