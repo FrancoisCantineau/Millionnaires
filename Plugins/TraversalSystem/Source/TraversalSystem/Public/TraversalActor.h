@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "TraversalInterface.h"
+#include "Data/TraversalTypes.h"
 #include "InteractionInterface.h"
 #include "Component/TraversalComponent.h"
 #include "TraversalActor.generated.h"

@@ -2,7 +2,7 @@
 #include "RestrictedInventoryComponent.h"
 #include "ItemDefinition.h"
 
-bool URestrictedInventoryComponent::CanAcceptItem(const UItemDefinition* Item) const
+bool URestrictedInventoryComponent::PassesCategoryFilter(const UItemDefinition* Item) const
 {
 	if (!Item)
 	{
@@ -20,5 +20,5 @@ bool URestrictedInventoryComponent::CanAcceptItem(const UItemDefinition* Item) c
 
 bool URestrictedInventoryComponent::IsItemAllowed(const UItemDefinition* Item) const
 {
-	return Super::IsItemAllowed(Item) && CanAcceptItem(Item);
+	return Super::IsItemAllowed(Item) && PassesCategoryFilter(Item);
 }

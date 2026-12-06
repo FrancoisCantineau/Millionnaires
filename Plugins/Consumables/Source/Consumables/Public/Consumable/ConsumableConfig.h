@@ -11,7 +11,7 @@
  * Reference this from your DataTable instead of inline effects
  */
 UCLASS(BlueprintType)
-class GAMEINTERFACES_API UConsumableConfig : public UDataAsset
+class CONSUMABLES_API UConsumableConfig : public UDataAsset
 {
 	GENERATED_BODY()
 

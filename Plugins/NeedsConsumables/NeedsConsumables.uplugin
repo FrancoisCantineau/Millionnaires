@@ -17,6 +17,6 @@
 	],
 	"Plugins": [
 		{ "Name": "NeedsSystem", "Enabled": true },
-		{ "Name": "GameInterfaces", "Enabled": true }
+		{ "Name": "Consumables", "Enabled": true }
 	]
 }

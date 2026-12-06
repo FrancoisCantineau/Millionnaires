@@ -4,7 +4,7 @@
 #include "ContextComponent.h"
 #include "Interfaces/InputReceiverInterface.h"
 #include "Components/ActorComponent.h"
-#include "TraversalInterface.h"
+#include "Data/TraversalTypes.h"
 #include "Data/ContextStructData.h"
 #include "TraversalComponent.generated.h"
 
@@ -65,8 +65,7 @@ public:
     bool bDrawDebug = false;
 
     /** Only this input tag moves the player along a traversal (ladder, duct).
-     *  Other inputs routed while traversing (interact, jump...) are ignored.
-     *  Leave empty to accept every input, as before. Defaults to "Action.Move" if that tag exists. */
+     *  Other inputs routed while traversing (interact, jump...) are ignored. Defaults to Action.Move. */
     UPROPERTY(EditAnywhere, Category = "Traversal")
     FGameplayTag MoveInputTag;
 

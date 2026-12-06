@@ -27,14 +27,13 @@ public class Millionnaires : ModuleRules
 			"GameplayAbilities",
 			"GameplayTasks",
 
-			// Systems custom
-			"InventorySystem",
-			"InteractionSystem",
-			"GameInterfaces",
+			// Contracts and base plugins only. Feature plugins (inventory, interaction, traversal,
+			// day/night...) are components added to the player in Blueprint, so the game module does
+			// not need them and each can be disabled on its own.
 			"InteractionContracts",
 			"CharacterContracts",
-			"DayNightCycleSystem",
-			"TraversalSystem",
+			"Consumables",   // HealthEffect, BatteryEffect (game glue)
+			"Flashlight",    // BatteryEffect
 			
 			//Animtation
 			"MotionWarping",    

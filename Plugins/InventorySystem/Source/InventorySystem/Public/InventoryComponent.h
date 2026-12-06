@@ -89,6 +89,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Inventory")
 	bool HasItem(const UItemDefinition* Item, int32 MinQuantity = 1) const;
 
+	/** True if this inventory is allowed to hold Item at all (ignores free space). */
+	UFUNCTION(BlueprintPure, Category = "Inventory")
+	bool CanAcceptItem(const UItemDefinition* Item) const { return IsItemAllowed(Item); }
+
+	/** How many more units of Item would fit right now (0 if not allowed or full). */
+	UFUNCTION(BlueprintPure, Category = "Inventory")
+	int32 GetRoomFor(const UItemDefinition* Item) const;
+
 	/** Fired after any successful change to any slot — implement UI refresh in Blueprint. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Inventory")
 	void OnInventoryChanged();
