@@ -23,8 +23,7 @@
 #include "MotionWarpingComponent.h"
 #include "ContextualAnimSceneActorComponent.h"
 
-
-#include "Ennemy/Ability/AbilityHandlerComponentBase.h"
+#include "GameplayAbilitySystem/AbilityListOwner.h"
 
 
 #include "BaseCharacter.generated.h"
@@ -34,7 +33,7 @@ class UActionComponent;
 class UCharacterStatsComponent;
 
 UCLASS(Abstract)
-class MILLIONNAIRES_API ABaseCharacter : public ACharacter, public IAbilitySystemInterface
+class MILLIONNAIRES_API ABaseCharacter : public ACharacter, public IAbilitySystemInterface, public IAbilityListOwner
 {
     GENERATED_BODY()
 
@@ -44,6 +43,9 @@ public:
 
     //* Returns the ability system component for this actor */
     virtual  UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
+    //~ IAbilityListOwner
+    virtual const TArray<FAbilityInfosStruct>& GetSortedAbilities() const override { return AbilitiesSorted; }
 
     virtual void PossessedBy(AController* NewController) override;
 

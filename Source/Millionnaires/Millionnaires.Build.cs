@@ -48,6 +48,7 @@ public class Millionnaires : ModuleRules
 			"GameplayCore",
 			"CombatCore",
 			"WeaponSystem",
+			"EnemyAI",
 			
 
 		});
