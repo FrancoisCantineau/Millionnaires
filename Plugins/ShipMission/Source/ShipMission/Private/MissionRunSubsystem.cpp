@@ -1,4 +1,5 @@
 #include "MissionRunSubsystem.h"
+#include "ShipMissionLog.h"
 
 #include "ShipMissionTags.h"
 #include "Event/GameplayEventBus.h"
@@ -7,7 +8,6 @@
 #include "Engine/World.h"
 #include "TimerManager.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogShipMission, Log, All);
 
 namespace ShipMission
 {

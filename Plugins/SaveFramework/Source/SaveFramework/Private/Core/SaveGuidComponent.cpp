@@ -1,4 +1,5 @@
 #include "Core/SaveGuidComponent.h"
+#include "SaveFrameworkLog.h"
 #include "Core/SaveableRegistrySubsystem.h"
 #include "Core/ISaveable.h"
 #include "Runtime/SaveFrameworkWorldState.h"
@@ -49,7 +50,7 @@ void USaveGuidComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void USaveGuidComponent::SimulateUnload()
 {
-	UE_LOG(LogTemp, Warning, TEXT("SaveFramework [DEBUG]: SimulateUnload on %s"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
+	UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: SimulateUnload on %s"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
 
 	if (UGameInstance* GameInstance = GetWorld() ? GetWorld()->GetGameInstance() : nullptr)
 	{
@@ -64,7 +65,7 @@ void USaveGuidComponent::SimulateUnload()
 
 void USaveGuidComponent::SimulateReload()
 {
-	UE_LOG(LogTemp, Warning, TEXT("SaveFramework [DEBUG]: SimulateReload on %s"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
+	UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: SimulateReload on %s"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
 
 	if (UGameInstance* GameInstance = GetWorld() ? GetWorld()->GetGameInstance() : nullptr)
 	{
@@ -102,7 +103,7 @@ void USaveGuidComponent::DepositStateIntoWorldState()
 			Patch.bHasActive = true;
 			Patch.bActive = !Owner->IsHidden();
 			WorldState->SetState(SaveId, Patch);
-			UE_LOG(LogTemp, Warning, TEXT("SaveFramework [DEBUG]: deposited transform for %s at %s"), *Owner->GetName(), *Patch.Transform.GetLocation().ToString());
+			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: deposited transform for %s at %s"), *Owner->GetName(), *Patch.Transform.GetLocation().ToString());
 		}
 
 		// Custom state is always the actor's own responsibility to get
@@ -132,13 +133,13 @@ void USaveGuidComponent::ClaimStateFromWorldState()
 		FSaveableGenericState PendingState;
 		if (WorldState->ClaimState(SaveId, PendingState))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("SaveFramework [DEBUG]: claimed transform for %s at %s"), *Owner->GetName(), *PendingState.Transform.GetLocation().ToString());
+			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: claimed transform for %s at %s"), *Owner->GetName(), *PendingState.Transform.GetLocation().ToString());
 			ApplyTransform(PendingState.Transform);
 			ApplyActive(PendingState.bActive);
 		}
 		else
 		{
-			UE_LOG(LogTemp, Warning, TEXT("SaveFramework [DEBUG]: nothing pending for %s, keeping current transform"), *Owner->GetName());
+			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: nothing pending for %s, keeping current transform"), *Owner->GetName());
 		}
 
 		if (Owner->Implements<USaveable>())
@@ -238,7 +239,7 @@ void USaveGuidComponent::EnsurePersistentSaveId()
 	MarkPackageDirty();
 
 	UE_LOG(
-		LogTemp,
+		LogSaveFramework,
 		Warning,
 		TEXT("SaveFramework: Generated and SAVED SaveId %s for %s"),
 		*SaveId.ToString(),

@@ -39,7 +39,6 @@ protected:
 
 public:	
 	// Called every frame
-	virtual void Tick(float DeltaTime) override;
 
 	UPROPERTY(BlueprintReadOnly, VisibleAnywhere, Category = "Generator|Floors")
 	TArray<FFloorData> Floors;

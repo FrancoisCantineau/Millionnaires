@@ -1,4 +1,5 @@
 #include "UI/QuestObjectiveEntryWidget.h"
+#include "QuestSystemLog.h"
 #include "QuestObjective.h"
 #include "QuestObjective_Counter.h"
 #include "Components/TextBlock.h"
@@ -18,7 +19,7 @@ void UQuestObjectiveEntryWidget::InitializeObjective(UQuestObjective* InObjectiv
 
 	if (!IsValid(Objective))
 	{
-		UE_LOG(LogTemp, Error, TEXT("UQuestObjectiveEntryWidget::InitializeObjective - Invalid Objective passed"));
+		UE_LOG(LogQuest, Error, TEXT("UQuestObjectiveEntryWidget::InitializeObjective - Invalid Objective passed"));
 		return;
 	}
 
@@ -39,7 +40,7 @@ void UQuestObjectiveEntryWidget::UpdateProgress()
 {
 	if (!IsValid(Objective))
 	{
-		UE_LOG(LogTemp, Error, TEXT("UQuestObjectiveEntryWidget::UpdateProgress - Invalid Objective"));
+		UE_LOG(LogQuest, Error, TEXT("UQuestObjectiveEntryWidget::UpdateProgress - Invalid Objective"));
 		return;
 	}
 

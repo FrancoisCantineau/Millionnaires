@@ -2,6 +2,7 @@
 	
 
 #include "ContextRequestResolver.h"
+#include "ContextFrameworkLog.h"
 
 #include "ContextComponent.h"
 #include "Data/ContextDataAsset.h"
@@ -32,13 +33,13 @@ void UContextRequestResolver::BeginPlay()
 
 	if (!Bus)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[ContextRequestResolver] GameplayEventBus not found, context requests will never be resolved."));
+		UE_LOG(LogContextFramework, Warning, TEXT("[ContextRequestResolver] GameplayEventBus not found, context requests will never be resolved."));
 		return;
 	}
 
 	if (!ContextComponent)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[ContextRequestResolver] No UContextComponent found on owner '%s'."), *GetNameSafe(GetOwner()));
+		UE_LOG(LogContextFramework, Warning, TEXT("[ContextRequestResolver] No UContextComponent found on owner '%s'."), *GetNameSafe(GetOwner()));
 		return;
 	}
 
@@ -70,7 +71,7 @@ void UContextRequestResolver::HandlePushRequest(const FEventContext& Ctx)
 
 	if (Ctx.AdditionalTags.Num() == 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[ContextRequestResolver] Push request with no context tag in AdditionalTags, ignored."));
+		UE_LOG(LogContextFramework, Warning, TEXT("[ContextRequestResolver] Push request with no context tag in AdditionalTags, ignored."));
 		return;
 	}
 
@@ -79,7 +80,7 @@ void UContextRequestResolver::HandlePushRequest(const FEventContext& Ctx)
 	const TObjectPtr<UContextDataAsset>* FoundAsset = ContextRegistry.Find(ContextId);
 	if (!FoundAsset || !*FoundAsset)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[ContextRequestResolver] No context registered for tag '%s'."), *ContextId.ToString());
+		UE_LOG(LogContextFramework, Warning, TEXT("[ContextRequestResolver] No context registered for tag '%s'."), *ContextId.ToString());
 		return;
 	}
 
@@ -101,7 +102,7 @@ void UContextRequestResolver::HandlePopRequest(const FEventContext& Ctx)
 
 	if (Ctx.AdditionalTags.Num() == 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[ContextRequestResolver] Pop request with no context tag in AdditionalTags, ignored."));
+		UE_LOG(LogContextFramework, Warning, TEXT("[ContextRequestResolver] Pop request with no context tag in AdditionalTags, ignored."));
 		return;
 	}
 

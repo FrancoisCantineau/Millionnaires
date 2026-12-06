@@ -1,4 +1,5 @@
 #include "QuestObjective.h"
+#include "QuestSystemLog.h"
 
 UQuestObjective::UQuestObjective()
 {
@@ -23,7 +24,7 @@ void UQuestObjective::ObjectiveActivate()
 {
 	if (CurrentState != EQuestObjectiveState::Inactive)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestObjective::ObjectiveActivate - Objective is already active or completed"));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestObjective::ObjectiveActivate - Objective is already active or completed"));
 		return;
 	}
 
@@ -77,7 +78,7 @@ void UQuestObjective::ObjectiveComplete()
 {
 	if (CurrentState != EQuestObjectiveState::Active)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestObjective::ObjectiveComplete - Objective is not active"));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestObjective::ObjectiveComplete - Objective is not active"));
 		return;
 	}
 
@@ -104,7 +105,7 @@ void UQuestObjective::ObjectiveFail()
 {
 	if (CurrentState != EQuestObjectiveState::Active)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestObjective::ObjectiveFail - Objective is not active"));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestObjective::ObjectiveFail - Objective is not active"));
 		return;
 	}
 
