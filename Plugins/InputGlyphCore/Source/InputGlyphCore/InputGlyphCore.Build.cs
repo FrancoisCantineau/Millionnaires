@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 using UnrealBuildTool;
 
@@ -34,13 +34,8 @@ public class InputGlyphCore : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"CoreUObject",
-				"Engine",
 				"Slate",
 				"SlateCore",
-				"InputCore",
-				"EnhancedInput",
-				"UMG"
 				// ... add private dependencies that you statically link with here ...	
 			}
 			);

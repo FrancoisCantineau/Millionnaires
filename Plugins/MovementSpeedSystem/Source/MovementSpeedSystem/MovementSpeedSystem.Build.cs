@@ -12,7 +12,9 @@ public class MovementSpeedSystem : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
-			"AIModule"
+			"AIModule",
+			"EnhancedInput",
+			"GameplayCore", // IInputReceiverInterface (sprint input forwarded by the pawn)
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

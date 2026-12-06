@@ -10,9 +10,13 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnIconSystemReady);
 
+/**
+ * Game instance subsystem that answers icon requests (IIconProvider) from a KeyIconSet: the icon of
+ * a key, or of the first key mapped to an input action for the local player. Call SetIconSet once
+ * (from the game mode or game instance).
+ */
 UCLASS()
-
-class UIconSubsystem : public UGameInstanceSubsystem, public IIconProvider
+class INPUTGLYPHCORE_API UIconSubsystem : public UGameInstanceSubsystem, public IIconProvider
 {
 	GENERATED_BODY()
 

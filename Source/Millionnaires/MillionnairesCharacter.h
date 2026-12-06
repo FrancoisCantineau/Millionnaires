@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #pragma once
 
@@ -15,6 +15,7 @@ class UActionComponent;
 class UContextComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
+class UCharacterDefinition;
 
 /**
  * First-person playable character: a BaseCharacter (GAS, definition, death) with
@@ -33,6 +34,11 @@ public:
 
 	/** Returns first person camera component */
 	FORCEINLINE UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
+
+	/** Takes the meshes and anim classes of Definition (body and first person arms). Used when the
+	 *  player takes control of a crew member. Stats and abilities are not changed. */
+	UFUNCTION(BlueprintCallable, Category = "Character|Definition")
+	void ApplyCharacterDefinition(UCharacterDefinition* Definition);
 
 	//~ ICharacterInterface (state tags)
 	virtual void AddStateTag_Implementation(FGameplayTag StateTag);
