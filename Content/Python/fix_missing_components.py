@@ -16,15 +16,15 @@ import unreal
 DRY = "--dry" in sys.argv
 
 TARGETS = {
-    "/Game/Millionnaires/Characters/Enemies/BP_BaseEnemy": ["BPC_AbilityHandlerComponent"],
-    "/Game/Millionnaires/Characters/Enemies/BP_PsychistEnemy": ["BPC_AbilityHandlerComponent"],
-    "/Game/Millionnaires/Characters/Enemies/BP_LightInvisibleEnemy": ["BPC_AbilityHandlerComponent"],
-    "/Game/Millionnaires/Characters/Enemies/BP_LightInvisibleEnemy1": ["BPC_AbilityHandlerComponent"],
-    "/Game/Millionnaires/Characters/Enemies/BP_Creature": ["BPC_AbilityHandlerComponent"],
-    "/Game/Millionnaires/Sandbox/Enemies/Test": ["BPC_AbilityHandlerComponent"],
-    "/Game/Millionnaires/Gameplay/Weapons/BP_WeaponBase1": ["AnimationComponent"],
-    "/Game/Millionnaires/Gameplay/Weapons/BP_WeaponBase2": ["AnimationComponent"],
-    "/Game/Millionnaires/Maps/Sandbox/FirstPerson/Blueprints/BP_FirstPersonCharacter": [
+    "/Game/20-Blueprints/Ennemy/BP_BaseEnemy": ["BPC_AbilityHandlerComponent"],
+    "/Game/20-Blueprints/Ennemy/BP_PsychistEnemy": ["BPC_AbilityHandlerComponent"],
+    "/Game/20-Blueprints/Ennemy/BP_LightInvisibleEnemy": ["BPC_AbilityHandlerComponent"],
+    "/Game/20-Blueprints/Ennemy/BP_LightInvisibleEnemy1": ["BPC_AbilityHandlerComponent"],
+    "/Game/20-Blueprints/Ennemy/BP_Creature": ["BPC_AbilityHandlerComponent"],
+    "/Game/20-Blueprints/Ennemy/Test": ["BPC_AbilityHandlerComponent"],
+    "/Game/20-Blueprints/Weapon/BP_WeaponBase1": ["AnimationComponent"],
+    "/Game/20-Blueprints/Weapon/BP_WeaponBase2": ["AnimationComponent"],
+    "/Game/40-Levels/Testing/FirstPerson/Blueprints/BP_FirstPersonCharacter": [
         "ConsumableComponent", "DropComponent", "QuestManagerComponent"],
 }
 

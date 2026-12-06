@@ -11,7 +11,7 @@ from . import kit, pieces
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
 
-SCREEN_DIR = "/Game/Millionnaires/Art/Materials/Quarters/"
+SCREEN_DIR = "/Game/10-Arts/Materials/Quarters/"
 SCREEN_MASTER = SCREEN_DIR + "M_Q_Screen"
 # The kit's screen materials are far too faint for the level's fixed exposure and have no brightness
 # control, so the screens use a small unlit material of our own on the kit's screen textures.
@@ -364,7 +364,7 @@ class Dresser(object):
         pieces.sign(P, "MI_Decal_Sign_Fire_Extinguisher", "x", -HUB, EXIT_SIDE_X, z + 175.0, +1)
         # Speakers for the ambient music (deck 1 circuit).
         for (x, y, yaw) in ((HUB - 15.0, -650.0, 180.0), (-HUB + 15.0, 650.0, 0.0)):
-            sp = self.bp("/Game/Millionnaires/World/Speakers/BP_Speaker", (x, y, z + 290.0), yaw, label="Speaker")
+            sp = self.bp("/Game/20-Blueprints/ProceduralMap/Speakers/BP_Speaker", (x, y, z + 290.0), yaw, label="Speaker")
             if sp:
                 sp.set_editor_property("zone_type", kit.tag("Zone.Quarter.Deck1"))
         # The maintenance drone hovering in the shaft.

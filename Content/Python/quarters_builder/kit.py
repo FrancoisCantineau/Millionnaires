@@ -181,6 +181,10 @@ class Placer(object):
             holder = self.spawn(unreal.Actor, (0.0, 0.0, 0.0), 0.0, "Inst_" + name.replace("SM_", ""))
             if holder is None:
                 continue
+            # The holder's root must be static too, or the static HISM cannot attach to it ("AttachTo ... Aborting").
+            holder_root = holder.get_editor_property("root_component")
+            if holder_root:
+                holder_root.set_mobility(unreal.ComponentMobility.STATIC)
             root = sds.k2_gather_subobject_data_for_instance(holder)[0]
             params = unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.HierarchicalInstancedStaticMeshComponent,
                                                   blueprint_context=None)
