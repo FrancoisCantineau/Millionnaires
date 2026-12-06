@@ -1,4 +1,8 @@
-﻿#include "System/Subsystem/IconSubsystem.h"
+﻿#include "IconSubsystem.h"
+
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 
 #include "EnhancedInputSubsystems.h"
 

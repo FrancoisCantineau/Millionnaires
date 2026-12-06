@@ -2,7 +2,6 @@
 
 #include "ActionComponent.h"
 #include "Camera/CameraComponent.h"
-#include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "ContextComponent.h"
 #include "Data/ContextStructData.h"
@@ -25,13 +24,6 @@ AMillionnairePlayerBase::AMillionnairePlayerBase()
 	FirstPersonCameraComponent->bEnableFirstPersonScale = true;
 	FirstPersonCameraComponent->FirstPersonFieldOfView = 70.0f;
 	FirstPersonCameraComponent->FirstPersonScale = 0.6f;
-
-	GetMesh()->SetOwnerNoSee(true);
-	GetMesh()->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::WorldSpaceRepresentation;
-	GetCapsuleComponent()->InitCapsuleSize(34.0f, 96.0f);
-
-	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
-	GetCharacterMovement()->AirControl = 0.5f;
 
 	// Crouch (hold): lets the player duck under pipes and hide behind low cover.
 	// Crawling through ducts is a traversal actor (TraversalSystem), not this.
