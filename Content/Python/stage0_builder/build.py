@@ -30,6 +30,8 @@ CUBE = "/Engine/BasicShapes/Cube"
 PANEL_H = 300.0
 SLAB = 10.0
 ROUGH = 0.8
+METAL = 0.15
+ROUGH_GAIN = 2.6
 
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
@@ -167,11 +169,25 @@ def matte(mi, folder=MATS):
     set_ = []
     for p in names:
         lp = p.lower()
-        if "rough" in lp and "contrast" not in lp:
-            # multipliers / scales act on a texture: push them up, absolute values set to ROUGH
-            v = 1.6 if ("mult" in lp or "scale" in lp) else ROUGH
+        if "clear coat" in lp or "clearcoat" in lp:
+            v = 0.0 if "rough" not in lp else ROUGH
             mel.set_material_instance_scalar_parameter_value(m, p, v)
             set_.append("%s=%.2f" % (p, v))
+        elif "rough" in lp and "contrast" not in lp:
+            # In both pack masters (Trims: SRM.g x Roughness_Primary/Secondary, MM_base: RMA x 'roughness
+            # value') the parameter multiplies the texture's roughness (~0.3): a gain of 2.6 lands the
+            # surfaces around 0.75-0.85.
+            v = ROUGH_GAIN
+            mel.set_material_instance_scalar_parameter_value(m, p, v)
+            set_.append("%s=%.2f" % (p, v))
+        elif "metal" in lp and "contrast" not in lp:
+            # painted / brushed panels, not mirrors: metal at most 0.2
+            mel.set_material_instance_scalar_parameter_value(m, p, METAL)
+            set_.append("%s=%.2f" % (p, METAL))
+        elif "reflection" in lp:
+            # Trims master: a fake cube-map reflection added to the emissive; off
+            mel.set_material_instance_scalar_parameter_value(m, p, 0.0)
+            set_.append("%s=0.00" % p)
     if name not in _matte_logged:
         _matte_logged.add(name)
         log("matte %s: %s" % (name, ", ".join(set_) or "no roughness parameter (%s)" % ", ".join(names[:12])))
@@ -472,12 +488,27 @@ def configs():
                           emergency={"is_emergency_light": True, "emergency_color": red, "emergency_intensity": 4.0,
                                      "should_pulse": True, "pulse_speed": 0.6, "pulse_min_intensity_ratio": 0.35,
                                      "pulse_max_intensity_ratio": 1.0}),
+        # Safety night lights: off while the power is on, steady amber when it is cut (~8 % of a room's
+        # normal level); 'night_dim' for the cramped technical spaces (flashlight territory, never black).
+        "night": _cfg("DA_S0_NightLight", "DA_LightEmergency", flicker={"should_flicker": False},
+                      emergency={"is_emergency_light": True, "emergency_color": NIGHT_COLOR, "emergency_intensity": NIGHT_CD,
+                                 "should_pulse": False}),
+        "night_dim": _cfg("DA_S0_NightLightDim", "DA_LightEmergency", flicker={"should_flicker": False},
+                          emergency={"is_emergency_light": True, "emergency_color": NIGHT_COLOR, "emergency_intensity": NIGHT_CD * 0.5,
+                                     "should_pulse": False}),
+        "exit": _cfg("DA_S0_ExitSign", "DA_LightEmergency", flicker={"should_flicker": False},
+                     emergency={"is_emergency_light": True, "emergency_color": unreal.LinearColor(1.0, 0.72, 0.35, 1.0),
+                                "emergency_intensity": NIGHT_CD * 0.8, "should_pulse": False}),
     }
 
 
+NIGHT_COLOR = unreal.LinearColor(1.0, 0.45, 0.08, 1.0)   # amber
+NIGHT_CD = 6.0
+
+
 # light type -> (grid spacing cm, intensity cd, temperature K, radius)
-LIGHTS = {"interieure": (520.0, 12.0, 3900.0, 800.0), "mixte": (650.0, 9.0, 3600.0, 750.0),
-          "spatiale": (900.0, 6.0, 4200.0, 800.0), "lampe": (950.0, 2.5, 2700.0, 520.0)}
+LIGHTS = {"interieure": (520.0, 55.0, 3900.0, 950.0), "mixte": (650.0, 55.0, 3600.0, 900.0),
+          "spatiale": (900.0, 28.0, 4200.0, 950.0), "lampe": (950.0, 13.0, 2700.0, 650.0)}
 
 
 def lamp_points(r, spacing):
@@ -505,12 +536,29 @@ def lamp_points(r, spacing):
     return pts
 
 
+def _near_wall(r, x, y, inset=35.0):
+    """Closest point to (x, y) that is still 'inset' cm inside the room: where a wall strip goes."""
+    best = None
+    for k in range(16):
+        a = k * math.pi / 8.0
+        dx, dy = math.cos(a), math.sin(a)
+        d = 0.0
+        while d < 2500.0:
+            d += 20.0
+            if r.depth(x + dx * d, y + dy * d) < inset:
+                d -= 20.0
+                break
+        if best is None or d < best[0]:
+            best = (d, x + dx * d, y + dy * d)
+    return (best[1], best[2]) if best else (x, y)
+
+
 def build_lamps(P, L, cfg):
     P.at("Lights")
     made = 0
     rnd = 0
     for r in L.built():
-        if r.type in ("ascenseur",) or r.id in ("esc_sal", "jardin"):
+        if r.type in ("ascenseur",) or r.id in ("esc_sal",):
             continue
         if r in L.extras and getattr(r, "kind", "") != "connector":
             continue
@@ -532,24 +580,38 @@ def build_lamps(P, L, cfg):
             elif lt in ("interieure", "mixte") and rnd % 17 == 0:
                 role = "flicker"
             z = r.z1 - 2.0
-            pieces.spot_lamp(P, W(x, y, z), zone, -1, cfg[role], intensity=inten, radius=radius, temp=temp,
-                             outer=60.0 if lt != "lampe" else 50.0, label="Lamp")
+            if r.id == "jardin":
+                # glass roof: no hanging lamps, low warm garden lights among the beds instead
+                pieces.point_lamp(P, W(x, y, r.z0 + 110.0), zone, -1, cfg["steady"], intensity=inten * 1.2, radius=radius,
+                                  temp=3200.0, label="GardenLamp", mesh=None)
+            else:
+                pieces.spot_lamp(P, W(x, y, z), zone, -1, cfg[role], intensity=inten, radius=radius, temp=temp,
+                                 outer=60.0 if lt != "lampe" else 50.0, label="Lamp")
             made += 1
-            if station or lt == "lampe":
-                # minimal emergency lighting: dim red, on its own when the power is cut
-                if rnd % 2 == 0 or station:
-                    pieces.point_lamp(P, W(x, y, r.z1 - 25.0), zone, -1, cfg["emergency"], intensity=0.01, radius=480.0,
-                                      color=(255, 20, 0), label="Emergency", start_on=False)
-                    made += 1
+            # Safety night light: a low amber strip on the nearest wall, lit only during a power cut
+            # (dimmer in the cramped spaces: the flashlight is needed there, but it is never pitch black).
+            wx, wy = _near_wall(r, x, y)
+            role = "night_dim" if (r.cramped or 0) >= 2 or lt == "lampe" else "night"
+            pieces.point_lamp(P, W(wx, wy, r.z0 + 30.0), zone, -1, cfg[role], intensity=0.01, radius=650.0,
+                              color=(255, 115, 20), label="NightLight", mesh=None, start_on=False)
+            made += 1
+            if station and rnd % 2 == 0:
+                # the station keeps its red pulsing alarm lamps as well
+                pieces.point_lamp(P, W(x, y, r.z1 - 25.0), zone, -1, cfg["emergency"], intensity=0.01, radius=480.0,
+                                  color=(255, 20, 0), label="Emergency", start_on=False)
+                made += 1
     # stairwell: one dim lamp per landing
     e = L.by_id["esc"]
     for dk in layout.DECK_ORDER:
         z = layout.DECK_Z[dk]
         x = (e.bbox[0] + e.bbox[2]) * 0.5
         y = e.bbox[3] - 110.0
-        pieces.point_lamp(P, W(x, y, z + 290.0), "Zone.Quarter.Stairs", -1, cfg["steady"], intensity=2.0, radius=450.0,
+        pieces.point_lamp(P, W(x, y, z + 290.0), "Zone.Quarter.Stairs", -1, cfg["steady"], intensity=6.0, radius=500.0,
                           temp=2700.0, label="StairLamp")
-        made += 1
+        # exit sign over the landing door: warm white, lit on the backup supply during a cut
+        pieces.point_lamp(P, W(x, y, z + 235.0), "Zone.Quarter.Stairs", -1, cfg["exit"], intensity=0.01, radius=550.0,
+                          color=(255, 190, 120), label="ExitSign", mesh=None, start_on=False)
+        made += 2
     q = L.by_id["esc_q"]
     for z in (layout.DECK_Z["pg"] + 300.0, layout.DECK_Z["p0"] + 280.0):
         pieces.point_lamp(P, W((q.bbox[0] + q.bbox[2]) * 0.5, (q.bbox[1] + q.bbox[3]) * 0.5, z), ZONES["pg"], -1, cfg["flicker"],
@@ -569,6 +631,10 @@ def build_lamps(P, L, cfg):
 # Sun, Saturn
 # ---------------------------------------------------------------------------
 
+SUN_LUX = 25.0
+SUN_PITCH, SUN_YAW = -14.0, 28.0
+
+
 def build_sky(P):
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     sun = None
@@ -576,22 +642,27 @@ def build_sky(P):
         if isinstance(a, unreal.DirectionalLight) and unreal.Name(TAG) not in a.tags:
             sun = a
     if sun is not None:
-        # Low sun from the north-west through the glazing; ~8x the interior lighting level of this map.
-        sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-17.5, yaw=64.8), False)
+        # Low sun from the north-west, grazing through the north bays. Saturn lies north (-y) of the
+        # station: with the light travelling toward yaw 64.8 the planet showed only its night side to the
+        # station (black in every bay). At yaw 28 the sun is off to the side: a lit crescent on its west
+        # limb, lit rings, and the light still rakes the bays.
+        sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=SUN_PITCH, yaw=SUN_YAW), False)
         lc = sun.get_component_by_class(unreal.DirectionalLightComponent)
-        lc.set_editor_property("intensity", 8.0)
+        # Saturn gets ~1/90 of the Earth's sunlight: about 6x a well lit interior. In this map's exposure the
+        # interiors sit around 5-8 lux, hence 40.
+        lc.set_editor_property("intensity", SUN_LUX)
         lc.set_editor_property("light_source_angle", 0.06)     # the Sun seen from Saturn: hard shadows
         lc.set_editor_property("cast_shadows", True)
         lc.set_editor_property("temperature", 5800.0)
         lc.set_editor_property("use_temperature", True)
-        log("sun set: pitch -17.5 yaw 64.8, 8 lux, angle 0.06")
+        log("sun set: pitch %.1f yaw %.1f, %.0f lux, angle 0.06" % (SUN_PITCH, SUN_YAW, SUN_LUX))
     P.at("Sky")
     # Faint warm reflection of Saturn, from the planet's side
     fill = P.spawn(unreal.DirectionalLight, W(0.0, 0.0, 3000.0), 0.0, "SaturnShine", pitch=-8.0)
     if fill:
         fill.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=105.0), False)
         lc = fill.get_component_by_class(unreal.DirectionalLightComponent)
-        lc.set_editor_property("intensity", 0.25)
+        lc.set_editor_property("intensity", SUN_LUX * 0.02)    # planet-shine: a faint warm fill from Saturn's side
         lc.set_editor_property("light_color", unreal.Color(r=255, g=214, b=160, a=255))
         lc.set_editor_property("cast_shadows", False)
         lc.set_editor_property("atmosphere_sun_light", False)
@@ -607,6 +678,12 @@ def build_sky(P):
             # The planet's simple collision (BlockAll, 70 km wide box with the rings) encloses the
             # whole station: the PlayerStart was rejected and the pawn pushed out onto its surface.
             smc = a.static_mesh_component
+            # 30 km away: World Partition never streams its cell in around the station, so in game the
+            # planet was missing from the bays. Always loaded.
+            if a.get_editor_property("is_spatially_loaded"):
+                a.modify()
+                a.set_editor_property("is_spatially_loaded", False)
+                log("saturn %s: no longer spatially loaded" % a.get_actor_label())
             if smc.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION:
                 a.modify()
                 smc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
@@ -906,8 +983,11 @@ def build_tunnel_lamps(P, L, pts, info, cfg):
         acc = 0.0
         made += 1
         p = (a[0] + N[i][0] * 470.0, a[1] + N[i][1] * 470.0)
+        # amber safety strip low on the walkway side, on its own during the cut
+        pieces.point_lamp(P, W(p[0], p[1], v.z0 + 80.0), "Zone.Metro.Line1", -1, cfg["night_dim"], intensity=0.01, radius=700.0,
+                          color=(255, 115, 20), label="TunnelNightLight", mesh=None, start_on=False)
         if made % 2:
-            pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["steady"], intensity=1.2, radius=550.0,
+            pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["steady"], intensity=4.0, radius=650.0,
                               temp=2400.0, label="TunnelLamp", mesh=None)
         else:
             pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["emergency"], intensity=0.01, radius=500.0,
@@ -1119,6 +1199,124 @@ def move_player_start(L):
 
 
 # ---------------------------------------------------------------------------
+# Panoramic lounge furniture
+# ---------------------------------------------------------------------------
+
+# yaw that turns each mesh's seat / front toward +X (checked on the captures)
+FRONT_YAW = {"SM_Sofa_A": 90.0, "SM_Cube_Chair": 90.0, "SM_Bench_A": 90.0, "SM_Stool": 0.0,
+             "SM_Table_A_Extension_A": 90.0, "SM_Table_A_Corner_A": 90.0, "SM_Shelf_A_v2": 90.0}
+LOUNGE_STOOL = "/Game/StarterBundle/ModularScifiProps/Meshes/SM_Stool"
+LOUNGE_SHELF = "/Game/StarterBundle/ModularScifiProps/Meshes/SM_Shelf_A_v2"
+LOUNGE_LAMP = "/Game/StarterBundle/ModularScifiProps/Meshes/SM_TableLamp"
+
+
+def _bounds(name):
+    m = kit.asset(name)
+    if m is None:
+        return None
+    bb = m.get_bounding_box()
+    if name not in _bounds_logged:
+        _bounds_logged.add(name)
+        log("bounds %s min %s max %s" % (name.split("/")[-1], bb.min, bb.max))
+    return bb.min, bb.max
+
+
+_bounds_logged = set()
+
+
+def build_lounge(P, L):
+    """Sofas facing the bay (north, -y) in groups with low tables and rugs, plants along the glass,
+    a bar in the back corner. Everything stays clear of the doors and the stair landing."""
+    r = L.by_id.get("salon")
+    if r is None:
+        return
+    P.at("Lounge")
+    x0, y0, x1, y1 = r.bbox
+    z = r.z0
+    keep_out = []
+    for o in list(L.built()) + list(L.extras):
+        if o is r or not r.near(*o.bbox, pad=10.0) or o.z0 > z + 250.0 or o.z1 < z + 50.0:
+            continue
+        b = o.bbox
+        keep_out.append((b[0] - 230.0, b[1] - 230.0, b[2] + 230.0, b[3] + 230.0))
+
+    def free(cx, cy, hx, hy, margin=70.0):
+        for (px, py) in ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx - hx, cy + hy), (cx + hx, cy + hy), (cx, cy)):
+            if r.depth(px, py) < margin:
+                return False
+            for k in keep_out:
+                if k[0] < px < k[2] and k[1] < py < k[3]:
+                    return False
+        return True
+
+    placed = [0]
+
+    def put(name, cx, cy, face_yaw, label, material=None, scale=1.0, collision=True, dz=0.0, check=True):
+        """face_yaw: world yaw the front of the piece looks to (0 = +x, -90 = -y the bay)."""
+        b = _bounds(name)
+        if b is None:
+            return False
+        yaw = face_yaw - FRONT_YAW.get(name.split("/")[-1], 0.0)
+        hx = max(b[1].x - b[0].x, b[1].y - b[0].y) * 0.5 * scale
+        if check and not free(cx, cy, hx, hx):
+            log("lounge: no room for %s at %.0f,%.0f (half size %.0f)" % (name.split("/")[-1], cx, cy, hx))
+            return False
+        a = math.radians(yaw)
+        # centre the bounds on (cx, cy): the pivot is not always in the middle
+        mx, my = (b[0].x + b[1].x) * 0.5 * scale, (b[0].y + b[1].y) * 0.5 * scale
+        ox = mx * math.cos(a) - my * math.sin(a)
+        oy = mx * math.sin(a) + my * math.cos(a)
+        P.mesh(name, W(cx - ox, cy - oy, z - b[0].z * scale + dz), yaw, (scale, scale, scale), label=label,
+               material=material, collision=collision)
+        placed[0] += 1
+        return True
+
+    # seating groups facing Saturn, a little back from the glass
+    width = x1 - x0
+    n = max(1, int((width - 800.0) // 900.0))
+    for i in range(n):
+        gx = x0 + (i + 0.5) * width / n
+        sy = y0 + 620.0
+        if not free(gx, sy - 180.0, 260.0, 300.0):
+            continue
+        rug = MATS_RUGS[i % len(MATS_RUGS)]
+        P.mesh("/Engine/BasicShapes/Plane", W(gx, sy - 170.0, z + 6.0), 0.0, (4.6, 3.6, 1.0), label="LoungeRug",
+               material=rug, collision=False)
+        put("SM_Sofa_A", gx, sy, -90.0, "LoungeSofa", material="MI_Leather_02_Cream_Wrinkled" if i % 2 else "MI_Leather_01_Brown")
+        put("SM_Table_C", gx, sy - 190.0, -90.0, "LoungeTable")
+        put("SM_Cube_Chair", gx - 230.0, sy - 200.0, 0.0, "LoungeChair", material="MI_Leather_02_Orange_Wrinkled")
+        put("SM_Cube_Chair", gx + 230.0, sy - 200.0, 180.0, "LoungeChair", material="MI_Leather_02_Orange_Wrinkled")
+    # plants along the bay, between the groups
+    for i in range(n + 1):
+        px = x0 + i * width / n
+        pl = "SM_Planter_B" if i % 2 else "SM_Planter_A"
+        px = min(max(px, x0 + 260.0), x1 - 260.0)
+        if put(pl, px, y0 + 270.0, -90.0, "LoungePlanter"):
+            pb = _bounds(pl)
+            # the plant sits in the planter, its base a little under the rim
+            put("SM_Tropical_Plant_A" if i % 2 else "SM_Tropical_Plant_B", px, y0 + 270.0, float(37 * i % 360), "LoungePlant",
+                collision=False, dz=(pb[1].z - pb[0].z) * 0.8, check=False)
+    # a second row of benches, still facing the bay
+    for i in range(n):
+        put("SM_Bench_A", x0 + (i + 0.5) * width / n, y0 + 1150.0, -90.0, "LoungeBench", material="MI_Leather_01_Black")
+    # bar on the east side, mid-depth (the back of the room opens on the ring)
+    for (cx, side) in ((x1 - 450.0, -1.0), (x1 - 600.0, -1.0)):
+        cy = y0 + 1200.0
+        if not free(cx, cy, 300.0, 230.0, margin=40.0):
+            continue
+        put("SM_Table_A_Extension_A", cx, cy, -90.0, "BarCounter")
+        put("SM_Table_A_Extension_A", cx + side * 200.0, cy, -90.0, "BarCounter")
+        put("SM_Table_A_Corner_A", cx - side * 200.0, cy, -90.0, "BarCounter")
+        for k in range(3):
+            put(LOUNGE_STOOL, cx + side * (k - 1) * 120.0, cy - 120.0, 90.0, "BarStool")
+        put(LOUNGE_SHELF, cx, cy + 170.0, -90.0, "BarShelf")
+        put(LOUNGE_LAMP, cx - 60.0, cy, -90.0, "BarLamp", collision=False, dz=95.0)
+        break
+    log("lounge: %d pieces in %d groups (%d keep-out zones)" % (placed[0], n, len(keep_out)))
+
+
+MATS_RUGS = ["MI_Carpet_Design_02", "MI_Carpet_Gradient_01", "MI_Carpet_Design_04"]
+
 
 def run(save=True, sections=None):
     if unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_path_name().split(".")[0] != MAP:
@@ -1134,7 +1332,7 @@ def run(save=True, sections=None):
     log(L.report().split("\n")[0])
     P = Placer()
     log("cleared %d actors" % P.clear())
-    todo = sections or ("slabs", "walls", "doors", "stairs", "lamps", "sky", "station", "start")
+    todo = sections or ("slabs", "walls", "doors", "stairs", "lamps", "lounge", "sky", "station", "start")
     if "slabs" in todo:
         build_slabs(P, L)
     if "walls" in todo:
@@ -1146,6 +1344,8 @@ def run(save=True, sections=None):
     cfg = configs()
     if "lamps" in todo:
         build_lamps(P, L, cfg)
+    if "lounge" in todo:
+        build_lounge(P, L)
     P.flush()
     if "sky" in todo:
         build_sky(P)
@@ -1161,7 +1361,9 @@ def run(save=True, sections=None):
         # World Partition: modified existing actors (player start, sun) live in their own packages
         unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
         sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-        pk = [x.get_package() for x in sub.get_all_level_actors() if isinstance(x, (unreal.PlayerStart, unreal.DirectionalLight))]
+        pk = [x.get_package() for x in sub.get_all_level_actors() if isinstance(x, (unreal.PlayerStart, unreal.DirectionalLight))
+              or (isinstance(x, unreal.StaticMeshActor) and x.static_mesh_component.static_mesh
+                  and "saturn" in x.static_mesh_component.static_mesh.get_name().lower())]
         unreal.EditorLoadingAndSavingUtils.save_packages(pk, True)
         log("saved")
     return L

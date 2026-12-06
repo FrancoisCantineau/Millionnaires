@@ -806,6 +806,7 @@
     "gravity_scale": 1.0,
     "air_control": 0.5
   },
+  "quarters_lights_cut": "422 of 728 lamps",
   "repair": {
     "how": "interact",
     "power_cut_after": false
@@ -816,19 +817,19 @@
         0.0,
         "ACCELERATING: 0>",
         "S0_Station_Station_Technique_01",
-        687
+        757
       ],
       [
-        6.0,
+        5.4,
         "CRUISING: 1>",
         "S0_Station_Station_Technique_01",
-        5315
+        4862
       ],
       [
-        46.2,
+        46.1,
         "BRAKING: 2>",
         "S0_Station_Station_Technique_01",
-        37472
+        37462
       ],
       [
         48.6,
@@ -837,37 +838,37 @@
         38776
       ],
       [
-        53.1,
+        52.6,
         "DWELLING: 4>",
         "S0_Station_Station_Technique_01",
         38776
       ],
       [
-        56.5,
+        56.6,
         "DOORS_CLOSING: 5>",
         "S0_Station_Station_Technique_01",
         38776
       ],
       [
-        58.7,
+        58.6,
         "ACCELERATING: 0>",
         "S0_Station_Station_Quartiers_01",
-        38783
+        38782
       ],
       [
-        60.8,
+        60.7,
         "CRUISING: 1>",
         "S0_Station_Station_Quartiers_01",
-        39779
+        39754
       ],
       [
-        115.7,
+        115.6,
         "BRAKING: 2>",
         "S0_Station_Station_Quartiers_01",
-        83703
+        83722
       ],
       [
-        118.3,
+        118.2,
         "DOORS_OPENING: 3>",
         "S0_Station_Station_Quartiers_01",
         0
@@ -878,6 +879,18 @@
       "S0_Station_Station_Quartiers_01"
     ],
     "went_round": true,
-    "seconds": 118.3
+    "seconds": 118.2
+  },
+  "power_cut_at_after_shots": false,
+  "saturn_view": {
+    "eye": [
+      -23790,
+      4790,
+      3260
+    ],
+    "rot": [
+      2.6,
+      -122.1
+    ]
   }
 }
