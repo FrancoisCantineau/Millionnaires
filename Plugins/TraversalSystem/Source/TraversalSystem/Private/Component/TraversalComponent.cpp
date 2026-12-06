@@ -9,7 +9,6 @@
 #include "Components/CapsuleComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Components/ArrowComponent.h"
-#include "Character/CharacterInterface.h"
 
 // ============================================================
 // INIT
