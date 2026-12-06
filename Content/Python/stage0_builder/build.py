@@ -488,12 +488,27 @@ def configs():
                           emergency={"is_emergency_light": True, "emergency_color": red, "emergency_intensity": 4.0,
                                      "should_pulse": True, "pulse_speed": 0.6, "pulse_min_intensity_ratio": 0.35,
                                      "pulse_max_intensity_ratio": 1.0}),
+        # Safety night lights: off while the power is on, steady amber when it is cut (~8 % of a room's
+        # normal level); 'night_dim' for the cramped technical spaces (flashlight territory, never black).
+        "night": _cfg("DA_S0_NightLight", "DA_LightEmergency", flicker={"should_flicker": False},
+                      emergency={"is_emergency_light": True, "emergency_color": NIGHT_COLOR, "emergency_intensity": NIGHT_CD,
+                                 "should_pulse": False}),
+        "night_dim": _cfg("DA_S0_NightLightDim", "DA_LightEmergency", flicker={"should_flicker": False},
+                          emergency={"is_emergency_light": True, "emergency_color": NIGHT_COLOR, "emergency_intensity": NIGHT_CD * 0.5,
+                                     "should_pulse": False}),
+        "exit": _cfg("DA_S0_ExitSign", "DA_LightEmergency", flicker={"should_flicker": False},
+                     emergency={"is_emergency_light": True, "emergency_color": unreal.LinearColor(1.0, 0.72, 0.35, 1.0),
+                                "emergency_intensity": NIGHT_CD * 0.8, "should_pulse": False}),
     }
 
 
+NIGHT_COLOR = unreal.LinearColor(1.0, 0.45, 0.08, 1.0)   # amber
+NIGHT_CD = 6.0
+
+
 # light type -> (grid spacing cm, intensity cd, temperature K, radius)
-LIGHTS = {"interieure": (520.0, 12.0, 3900.0, 800.0), "mixte": (650.0, 9.0, 3600.0, 750.0),
-          "spatiale": (900.0, 6.0, 4200.0, 800.0), "lampe": (950.0, 2.5, 2700.0, 520.0)}
+LIGHTS = {"interieure": (520.0, 55.0, 3900.0, 950.0), "mixte": (650.0, 55.0, 3600.0, 900.0),
+          "spatiale": (900.0, 28.0, 4200.0, 950.0), "lampe": (950.0, 13.0, 2700.0, 650.0)}
 
 
 def lamp_points(r, spacing):
@@ -521,12 +536,29 @@ def lamp_points(r, spacing):
     return pts
 
 
+def _near_wall(r, x, y, inset=35.0):
+    """Closest point to (x, y) that is still 'inset' cm inside the room: where a wall strip goes."""
+    best = None
+    for k in range(16):
+        a = k * math.pi / 8.0
+        dx, dy = math.cos(a), math.sin(a)
+        d = 0.0
+        while d < 2500.0:
+            d += 20.0
+            if r.depth(x + dx * d, y + dy * d) < inset:
+                d -= 20.0
+                break
+        if best is None or d < best[0]:
+            best = (d, x + dx * d, y + dy * d)
+    return (best[1], best[2]) if best else (x, y)
+
+
 def build_lamps(P, L, cfg):
     P.at("Lights")
     made = 0
     rnd = 0
     for r in L.built():
-        if r.type in ("ascenseur",) or r.id in ("esc_sal", "jardin"):
+        if r.type in ("ascenseur",) or r.id in ("esc_sal",):
             continue
         if r in L.extras and getattr(r, "kind", "") != "connector":
             continue
@@ -548,24 +580,38 @@ def build_lamps(P, L, cfg):
             elif lt in ("interieure", "mixte") and rnd % 17 == 0:
                 role = "flicker"
             z = r.z1 - 2.0
-            pieces.spot_lamp(P, W(x, y, z), zone, -1, cfg[role], intensity=inten, radius=radius, temp=temp,
-                             outer=60.0 if lt != "lampe" else 50.0, label="Lamp")
+            if r.id == "jardin":
+                # glass roof: no hanging lamps, low warm garden lights among the beds instead
+                pieces.point_lamp(P, W(x, y, r.z0 + 110.0), zone, -1, cfg["steady"], intensity=inten * 1.2, radius=radius,
+                                  temp=3200.0, label="GardenLamp", mesh=None)
+            else:
+                pieces.spot_lamp(P, W(x, y, z), zone, -1, cfg[role], intensity=inten, radius=radius, temp=temp,
+                                 outer=60.0 if lt != "lampe" else 50.0, label="Lamp")
             made += 1
-            if station or lt == "lampe":
-                # minimal emergency lighting: dim red, on its own when the power is cut
-                if rnd % 2 == 0 or station:
-                    pieces.point_lamp(P, W(x, y, r.z1 - 25.0), zone, -1, cfg["emergency"], intensity=0.01, radius=480.0,
-                                      color=(255, 20, 0), label="Emergency", start_on=False)
-                    made += 1
+            # Safety night light: a low amber strip on the nearest wall, lit only during a power cut
+            # (dimmer in the cramped spaces: the flashlight is needed there, but it is never pitch black).
+            wx, wy = _near_wall(r, x, y)
+            role = "night_dim" if (r.cramped or 0) >= 2 or lt == "lampe" else "night"
+            pieces.point_lamp(P, W(wx, wy, r.z0 + 30.0), zone, -1, cfg[role], intensity=0.01, radius=650.0,
+                              color=(255, 115, 20), label="NightLight", mesh=None, start_on=False)
+            made += 1
+            if station and rnd % 2 == 0:
+                # the station keeps its red pulsing alarm lamps as well
+                pieces.point_lamp(P, W(x, y, r.z1 - 25.0), zone, -1, cfg["emergency"], intensity=0.01, radius=480.0,
+                                  color=(255, 20, 0), label="Emergency", start_on=False)
+                made += 1
     # stairwell: one dim lamp per landing
     e = L.by_id["esc"]
     for dk in layout.DECK_ORDER:
         z = layout.DECK_Z[dk]
         x = (e.bbox[0] + e.bbox[2]) * 0.5
         y = e.bbox[3] - 110.0
-        pieces.point_lamp(P, W(x, y, z + 290.0), "Zone.Quarter.Stairs", -1, cfg["steady"], intensity=2.0, radius=450.0,
+        pieces.point_lamp(P, W(x, y, z + 290.0), "Zone.Quarter.Stairs", -1, cfg["steady"], intensity=6.0, radius=500.0,
                           temp=2700.0, label="StairLamp")
-        made += 1
+        # exit sign over the landing door: warm white, lit on the backup supply during a cut
+        pieces.point_lamp(P, W(x, y, z + 235.0), "Zone.Quarter.Stairs", -1, cfg["exit"], intensity=0.01, radius=550.0,
+                          color=(255, 190, 120), label="ExitSign", mesh=None, start_on=False)
+        made += 2
     q = L.by_id["esc_q"]
     for z in (layout.DECK_Z["pg"] + 300.0, layout.DECK_Z["p0"] + 280.0):
         pieces.point_lamp(P, W((q.bbox[0] + q.bbox[2]) * 0.5, (q.bbox[1] + q.bbox[3]) * 0.5, z), ZONES["pg"], -1, cfg["flicker"],
@@ -922,8 +968,11 @@ def build_tunnel_lamps(P, L, pts, info, cfg):
         acc = 0.0
         made += 1
         p = (a[0] + N[i][0] * 470.0, a[1] + N[i][1] * 470.0)
+        # amber safety strip low on the walkway side, on its own during the cut
+        pieces.point_lamp(P, W(p[0], p[1], v.z0 + 80.0), "Zone.Metro.Line1", -1, cfg["night_dim"], intensity=0.01, radius=700.0,
+                          color=(255, 115, 20), label="TunnelNightLight", mesh=None, start_on=False)
         if made % 2:
-            pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["steady"], intensity=1.2, radius=550.0,
+            pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["steady"], intensity=4.0, radius=650.0,
                               temp=2400.0, label="TunnelLamp", mesh=None)
         else:
             pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["emergency"], intensity=0.01, radius=500.0,
