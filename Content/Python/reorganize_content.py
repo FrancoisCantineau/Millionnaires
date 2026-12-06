@@ -138,8 +138,9 @@ RULES = [
     ("/Game/TrainTest2", G + "/Sandbox/Metro"),
     ("/Game/WagonTest", G + "/Sandbox/Metro"),
 
-    # --- Packs that lived inside our folders --------------------------------------------------
-    ("/Game/06-Assets/Galaxy", "/Game/Galaxy"),
+    # --- Our tracked copies of a few Galaxy door meshes (the Galaxy pack itself is git-ignored at
+    # /Game/Galaxy: moving these into it would drop them from git for everyone else).
+    ("/Game/06-Assets/Galaxy", G + "/Art/Meshes/GalaxyDoors"),
 ]
 
 # Folders emptied by the moves, deleted at the end if nothing is left in them.
