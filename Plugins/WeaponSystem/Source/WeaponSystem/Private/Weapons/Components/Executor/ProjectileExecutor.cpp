@@ -42,7 +42,7 @@ void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 		SpawnRotation.Yaw += YawOffset;
 
 		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = OwnerWeapon;
+		SpawnParams.Owner = OwnerWeapon.Get();
 		SpawnParams.Instigator = ContextStruct.Instigator;
 
 		AProjectileBase* Projectile = OwnerWeapon->GetWorld()->SpawnActor<AProjectileBase>(
@@ -97,7 +97,7 @@ void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
     
 
 	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = OwnerWeapon;
+	SpawnParams.Owner = OwnerWeapon.Get();
 	SpawnParams.Instigator = Cast<APawn>(OwnerWeapon->GetOwner());
     
 	AProjectileBase* Projectile = OwnerWeapon->GetWorld()->SpawnActor<AProjectileBase>(
