@@ -35,7 +35,6 @@ public class Millionnaires : ModuleRules
 			"Flashlight",    // BatteryEffect
 			"InputChallenge",
 			"CombatCore",
-			"WeaponSystem",
 			"EnemyAI",
 		});
 
