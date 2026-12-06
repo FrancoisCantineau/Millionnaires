@@ -31,8 +31,7 @@ public class Millionnaires : ModuleRules
 			"ContextFramework",
 			"InteractionContracts",
 			"CharacterContracts",
-			"Consumables",   // HealthEffect, BatteryEffect (game glue)
-			"Flashlight",    // BatteryEffect
+			"Consumables",   // HealthEffect (game glue: health lives in the game's attribute sets)
 			"InputChallenge",
 			"CombatCore",
 			"EnemyAI",

@@ -7,11 +7,11 @@
 
 
 /**
- * Effect that recharges the user's flashlight battery (Flashlight plugin). Game glue between
- * Consumables and Flashlight, which do not know each other.
+ * Effect that recharges the user's flashlight battery. Bridge between Consumables and
+ * Flashlight, which do not know each other.
  */
 UCLASS(Blueprintable, meta = (DisplayName = "Battery Recharge Effect"))
-class MILLIONNAIRES_API UBatteryEffect : public UConsumableEffect
+class FLASHLIGHTCONSUMABLES_API UBatteryEffect : public UConsumableEffect
 {
 	GENERATED_BODY()
 
