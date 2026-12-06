@@ -7,6 +7,7 @@
 #include "ShipElevator.generated.h"
 
 class AShipDoor;
+class AShipElevator;
 class UBoxComponent;
 class UStaticMeshComponent;
 class USoundBase;
