@@ -9,7 +9,7 @@
 
 
 USTRUCT(BlueprintType)
-struct FShipIncident
+struct SHIPWORLD_API FShipIncident
 {
 	GENERATED_BODY()
  

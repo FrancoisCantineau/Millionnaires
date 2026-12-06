@@ -2,6 +2,7 @@
 
 
 #include "Map/Light/LightBaseComponent.h"
+#include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/MeshComponent.h"
@@ -437,7 +438,7 @@ void ULightBaseComponent::UnsubscribeFromIncidentManager()
 
 void ULightBaseComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
-    if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Light"))) return;
+    if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light)) return;
     if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType) return;
 
     SetEmergencyMode();
@@ -445,7 +446,7 @@ void ULightBaseComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 
 void ULightBaseComponent::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-    if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Light"))) return;
+    if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light)) return;
     if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType) return;
 
     SetNormalMode();

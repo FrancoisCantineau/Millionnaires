@@ -2,10 +2,14 @@
 
 #include "GameplayTagContainer.h"
 #include "HungerComponent.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Consumable_Food, "Consumable.Food");
+
 
 UHungerEffect::UHungerEffect()
 {
-	EffectTags.AddTag(FGameplayTag::RequestGameplayTag(FName("Consumable.Food")));
+	EffectTags.AddTag(TAG_Consumable_Food);
 	EffectDescription = FText::FromString("Restores hunger");
 }
 

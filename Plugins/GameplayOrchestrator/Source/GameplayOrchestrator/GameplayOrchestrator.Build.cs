@@ -26,7 +26,6 @@ public class GameplayOrchestrator : ModuleRules
 			new string[]
 			{
 				"Core", "CoreUObject", "Engine", "GameplayTags",
-				"StructUtils",
 				// GameplayCore is public: public headers include Core/GameplayEventContext.h
 				"GameplayCore",
 				// ... add other public dependencies that you statically link with here ...
