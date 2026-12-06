@@ -1,6 +1,8 @@
 // MusicSpeaker.cpp
 #include "Map/Music/MusicSpeaker.h"
 #include "ShipWorldTags.h"
+#include "Map/Events/IncidentManager.h"
+#include "Engine/GameInstance.h"
 #include "Components/SphereComponent.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundEffectSource.h"
@@ -405,12 +407,8 @@ void AMusicSpeaker::UnsubscribeFromIncidentManager()
 
 void AMusicSpeaker::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
-	// NOTE: reuses "Incident.AffectsSystem.Power" — add this tag if you haven't already.
-	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Power))
-	{
-		return;
-	}
-	if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType)
+	// Hierarchical zones: a cut on Zone.Quarter reaches Zone.Quarter.Deck2.
+	if (!UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Power, ZoneType))
 	{
 		return;
 	}
@@ -426,11 +424,16 @@ void AMusicSpeaker::OnIncidentTriggeredDelegate(FShipIncident Incident)
 
 void AMusicSpeaker::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Power))
+	// Hierarchical zones: a cut on Zone.Quarter reaches Zone.Quarter.Deck2.
+	if (!UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Power, ZoneType))
 	{
 		return;
 	}
-	if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType)
+
+	// Overlapping incidents (deck + whole zone): wait for the last one.
+	UGameInstance* GameInstance = UGameplayStatics::GetGameInstance(this);
+	const UIncidentManager* IM = GameInstance ? GameInstance->GetSubsystem<UIncidentManager>() : nullptr;
+	if (IM && IM->IsSystemAffected(ShipWorldTags::Incident_AffectsSystem_Power, ZoneType))
 	{
 		return;
 	}
