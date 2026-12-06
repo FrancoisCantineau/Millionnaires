@@ -30,7 +30,7 @@ public:
 	TObjectPtr<UMovementSpeedConfig> SpeedConfig;
 
 	/** Profile applied at BeginPlay and when sprint is released. Empty = leave the speed alone. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed", meta = (Categories = "Movement.Speed"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed", meta = (Categories = "Movement.Profile"))
 	FGameplayTag DefaultProfile;
 
 	/** Seconds to reach a new speed. 0 = instant. */
@@ -42,7 +42,7 @@ public:
 	FGameplayTag SprintInputTag;
 
 	/** Profile used while the sprint input is held. Empty = no sprint. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed|Sprint", meta = (Categories = "Movement.Speed"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed|Sprint", meta = (Categories = "Movement.Profile"))
 	FGameplayTag SprintProfile;
 
 	/** Sets the exclusive base profile. Returns false if SpeedConfig is unset or has no such profile. */

@@ -19,7 +19,7 @@ class MOVEMENTSPEEDSYSTEM_API UBTTask_SetMovementSpeed : public UBTTaskNode
 public:
 	UBTTask_SetMovementSpeed();
 
-	UPROPERTY(EditAnywhere, Category = "Movement", meta = (Categories = "Movement.Speed"))
+	UPROPERTY(EditAnywhere, Category = "Movement", meta = (Categories = "Movement.Profile"))
 	FGameplayTag SpeedProfile;
 
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
