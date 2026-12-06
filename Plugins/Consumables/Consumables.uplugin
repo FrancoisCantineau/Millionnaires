@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Consumables",
+	"Description": "Consumable effects: effect base class (UConsumableEffect), effect lists (UConsumableConfig), context and result types. No dependency on inventory: food, medkits, batteries define their effects here, inventory use goes through the InventoryConsumables bridge.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Consumables",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

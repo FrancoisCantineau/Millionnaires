@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimNotifies/AnimNotify.h"
-#include "TraversalInterface.h"
+#include "Data/TraversalTypes.h"
 #include "AnimNotify_TraversalEvent.generated.h"
 
 /**

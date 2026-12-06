@@ -5,10 +5,10 @@
 
 #include "BatteryEffect.generated.h"
 
-class UFlashlightComponent;
 
 /**
- * Effect that recharges a flashlight's battery
+ * Effect that recharges the user's flashlight battery (Flashlight plugin). Game glue between
+ * Consumables and Flashlight, which do not know each other.
  */
 UCLASS(Blueprintable, meta = (DisplayName = "Battery Recharge Effect"))
 class MILLIONNAIRES_API UBatteryEffect : public UConsumableEffect

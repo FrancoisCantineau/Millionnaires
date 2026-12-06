@@ -4,8 +4,10 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
+#include "ItemFragment.h"
 #include "ItemDefinition.generated.h"
 
+class UStaticMesh;
 class UTexture2D;
 
 UENUM(BlueprintType)
@@ -54,4 +56,22 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Item")
 	bool CanBeSold() const { return SellPrice >= 0; }
+
+	/** Mesh used when the item lies in the world (pickups, drops). Optional. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	TSoftObjectPtr<UStaticMesh> WorldMesh;
+
+	/** Extra behaviour defined by other plugins (consumable effects, equipment...). See UItemFragment. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Instanced, Category = "Item")
+	TArray<TObjectPtr<UItemFragment>> Fragments;
+
+	/** First fragment of the given class, or null. */
+	UFUNCTION(BlueprintPure, Category = "Item", meta = (DeterminesOutputType = "FragmentClass"))
+	const UItemFragment* FindFragmentByClass(TSubclassOf<UItemFragment> FragmentClass) const;
+
+	template <typename T>
+	const T* FindFragment() const
+	{
+		return Cast<T>(FindFragmentByClass(T::StaticClass()));
+	}
 };

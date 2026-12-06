@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Item System",
-	"Description": "World items and pickups built on the shared item data.",
+	"Description": "World pickups: an actor holding a UItemDefinition that goes into the interactor's inventories when interacted with. Bridge between InventorySystem and InteractionContracts.",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
@@ -16,10 +16,6 @@
 		}
 	],
 	"Plugins": [
-		{
-			"Name": "GameInterfaces",
-			"Enabled": true
-		},
 		{
 			"Name": "InventorySystem",
 			"Enabled": true

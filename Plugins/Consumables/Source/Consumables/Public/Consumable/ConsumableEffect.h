@@ -10,7 +10,7 @@
  * Base class for consumable effects
  */
 UCLASS(Abstract, Blueprintable, EditInlineNew, DefaultToInstanced)
-class GAMEINTERFACES_API UConsumableEffect : public UObject
+class CONSUMABLES_API UConsumableEffect : public UObject
 {
 	GENERATED_BODY()
 

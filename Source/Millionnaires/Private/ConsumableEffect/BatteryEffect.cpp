@@ -1,6 +1,6 @@
 #include "ConsumableEffect/BatteryEffect.h"
 
-#include "Components/FlashlightEquipmentComponent.h"
+#include "FlashlightEquipmentComponent.h"
 
 UBatteryEffect::UBatteryEffect()
 {
@@ -23,11 +23,6 @@ bool UBatteryEffect::CanApplyEffect_Implementation(const FConsumableContext& Con
         return false;
     }
 
-    if (!Flashlight->IsFlashlightEquipped())
-    {
-        return false;
-    }
-
     return Flashlight->GetBatteryPercentage() < 100.0f;
 }
 
@@ -43,11 +38,6 @@ EConsumableResult UBatteryEffect::ApplyEffect_Implementation(const FConsumableCo
 
     UFlashlightEquipmentComponent* Flashlight = Context.Target->FindComponentByClass<UFlashlightEquipmentComponent>();
     if (!Flashlight)
-    {
-        return EConsumableResult::Failed_CannotConsume;
-    }
-
-    if (!Flashlight->IsFlashlightEquipped())
     {
         return EConsumableResult::Failed_CannotConsume;
     }

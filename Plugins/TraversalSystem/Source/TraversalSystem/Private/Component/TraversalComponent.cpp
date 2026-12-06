@@ -18,6 +18,8 @@
 UTraversalComponent::UTraversalComponent()
 {
     PrimaryComponentTick.bCanEverTick = false;
+
+    MoveInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Move"), /*ErrorIfNotFound*/ false);
 }
 
 void UTraversalComponent::BeginPlay()
@@ -140,7 +142,8 @@ void UTraversalComponent::SetMovementEnabled(bool bEnabled)
 
 void UTraversalComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)
 {
-    if (MoveInputTag.IsValid() && Tag != MoveInputTag)
+    // The pawn forwards ALL its input to its components: only the move input matters here.
+    if (!MoveInputTag.IsValid() || Tag != MoveInputTag)
     {
         return;
     }

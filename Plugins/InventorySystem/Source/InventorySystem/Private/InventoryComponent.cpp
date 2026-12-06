@@ -103,6 +103,31 @@ int32 UInventoryComponent::AddItem(UItemDefinition* Item, int32 Quantity)
 	return Quantity - Remaining;
 }
 
+int32 UInventoryComponent::GetRoomFor(const UItemDefinition* Item) const
+{
+	if (!Item || !IsItemAllowed(Item))
+	{
+		return 0;
+	}
+
+	const bool bStackable = Item->StackingType == EItemStackingType::Stackable;
+	const int32 PerSlot = bStackable ? FMath::Max(Item->MaxStackSize, 1) : 1;
+
+	int64 Room = 0;
+	for (const FInventorySlot& Slot : Slots)
+	{
+		if (Slot.IsEmpty())
+		{
+			Room += PerSlot;
+		}
+		else if (bStackable && Slot.ItemDef == Item)
+		{
+			Room += FMath::Max(PerSlot - Slot.Quantity, 0);
+		}
+	}
+	return static_cast<int32>(FMath::Min<int64>(Room, MAX_int32));
+}
+
 int32 UInventoryComponent::RemoveItem(UItemDefinition* Item, int32 Quantity)
 {
 	if (!Item || Quantity <= 0)

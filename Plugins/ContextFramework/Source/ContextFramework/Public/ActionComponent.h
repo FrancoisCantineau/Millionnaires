@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "Components/ActorComponent.h"
+#include "Interfaces/ActionGateInterface.h"
 #include "ActionComponent.generated.h"
 
 
@@ -12,7 +13,7 @@ struct FActiveContext;
 class UContextDataAsset;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
-class CONTEXTFRAMEWORK_API UActionComponent : public UActorComponent
+class CONTEXTFRAMEWORK_API UActionComponent : public UActorComponent, public IActionGateInterface
 {
 	GENERATED_BODY()
 
@@ -39,6 +40,10 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	bool CanPerform(const FGameplayTag& ActionTag) const;
+
+	//~ IActionGateInterface - lets feature plugins (interaction, ...) respect blocked actions
+	//~ without depending on ContextFramework.
+	virtual bool CanPerformAction(const FGameplayTag& ActionTag) const override { return CanPerform(ActionTag); }
 		
 };
 
