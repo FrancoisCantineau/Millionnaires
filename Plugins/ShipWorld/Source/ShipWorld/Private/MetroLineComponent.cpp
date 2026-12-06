@@ -1,6 +1,8 @@
-﻿// MetroLineComponent.cpp
+// MetroLineComponent.cpp
 #include "MetroLineComponent.h"
 #include "ShipWorldTags.h"
+#include "Map/Events/IncidentManager.h"
+#include "Engine/GameInstance.h"
 #include "SplineFollowerComponent.h"
 #include "MetroStation.h"
 #include "Kismet/GameplayStatics.h"
@@ -108,13 +110,8 @@ void UMetroLineComponent::UnsubscribeFromIncidentManager()
 
 void UMetroLineComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
-	// NOTE: "Incident.AffectsSystem.Transit" is a new tag — add it alongside your existing
-	// "Incident.AffectsSystem.Light" tag if it doesn't exist yet.
-	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Transit))
-	{
-		return;
-	}
-	if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType)
+	// Hierarchical zones: a cut on Zone.Quarter reaches Zone.Quarter.Deck2.
+	if (!UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Transit, ZoneType))
 	{
 		return;
 	}
@@ -130,11 +127,16 @@ void UMetroLineComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 
 void UMetroLineComponent::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Transit))
+	// Hierarchical zones: a cut on Zone.Quarter reaches Zone.Quarter.Deck2.
+	if (!UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Transit, ZoneType))
 	{
 		return;
 	}
-	if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType)
+
+	// Overlapping incidents (deck + whole zone): wait for the last one.
+	UGameInstance* GameInstance = UGameplayStatics::GetGameInstance(this);
+	const UIncidentManager* IM = GameInstance ? GameInstance->GetSubsystem<UIncidentManager>() : nullptr;
+	if (IM && IM->IsSystemAffected(ShipWorldTags::Incident_AffectsSystem_Transit, ZoneType))
 	{
 		return;
 	}

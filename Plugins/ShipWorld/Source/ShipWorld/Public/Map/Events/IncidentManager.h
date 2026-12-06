@@ -100,6 +100,19 @@ public :
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Incidents")
 	bool HasActiveIncident(FGameplayTag IncidentTag, FGameplayTag Zone) const;
 
+	/**
+	 * True if Incident reaches a receiver (lamp, speaker, door...) of the given System, placed in
+	 * Zone on Floor. Zones are hierarchical: an incident on Zone.Quarter reaches a receiver in
+	 * Zone.Quarter.Deck2. An incident without zone is ship-wide. Floor -1 (on either side) = any.
+	 * An invalid System matches every incident.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Incidents")
+	static bool DoesIncidentAffect(const FShipIncident& Incident, FGameplayTag System, FGameplayTag Zone, int32 Floor = -1);
+
+	/** True while at least one active incident reaches this receiver (see DoesIncidentAffect). */
+	UFUNCTION(BlueprintPure, Category = "Incidents")
+	bool IsSystemAffected(FGameplayTag System, FGameplayTag Zone, int32 Floor = -1) const;
+
 private:
 	
 	TArray<FShipIncident> ActiveIncidents;

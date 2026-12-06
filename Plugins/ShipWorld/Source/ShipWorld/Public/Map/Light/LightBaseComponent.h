@@ -131,8 +131,19 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Emissive")
     FName EmissiveIntensityParamName = "EmissionMultiplicator";
 
+    /** Power / alert zone of this lamp. Hierarchical: a cut on Zone.Quarter also reaches a lamp
+     *  tagged Zone.Quarter.Deck2, a cut on Zone.Quarter.Deck2 only reaches that deck. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone")
     FGameplayTag ZoneType;
+
+    /** When an incident reaches this lamp, it sputters this long (randomised x0.5..x1.5 so a
+     *  corridor dies unevenly) before going dark / switching to emergency. 0 = immediate. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone", meta = (ClampMin = "0.0"))
+    float IncidentSputterDuration = 0.8f;
+
+    /** Deck index for incidents limited to one floor (FShipIncident::AffectedFloor). -1 = any. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone")
+    int32 Floor = -1;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Zone")
     bool bShouldStartOn = true;
@@ -141,6 +152,8 @@ private:
     bool bWantsToBeOn = true;
     bool bIsOn = true;
     bool bIsInEmergency = false;
+    /** Non-emergency lamp kept dark by an incident (its own on/off intent is untouched). */
+    bool bDarkenedByIncident = false;
     float PulseTime = 0.f;
     float Intensity = 0.f;
     bool bCancelFlickering = false;
@@ -162,6 +175,9 @@ private:
     void ForcedFlickerTick();
 
     void SubscribeToIncidentManager();
+
+    /** True while an active incident cuts or alerts this lamp's zone / floor. */
+    bool IsAffectedByActiveIncident() const;
     void UnsubscribeFromIncidentManager();
 
     UFUNCTION()
