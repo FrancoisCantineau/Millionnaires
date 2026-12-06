@@ -1,4 +1,4 @@
-#include "ConsumableEffect/BatteryEffect.h"
+#include "BatteryEffect.h"
 
 #include "FlashlightEquipmentComponent.h"
 
