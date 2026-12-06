@@ -9,6 +9,10 @@
 #include "Components/CapsuleComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Components/ArrowComponent.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Move, "Action.Move");
+
 
 // ============================================================
 // INIT
@@ -18,7 +22,7 @@ UTraversalComponent::UTraversalComponent()
 {
     PrimaryComponentTick.bCanEverTick = false;
 
-    MoveInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Move"), /*ErrorIfNotFound*/ false);
+    MoveInputTag = TAG_Action_Move;
 }
 
 void UTraversalComponent::BeginPlay()
@@ -36,8 +40,7 @@ void UTraversalComponent::BeginPlay()
 
     if (!MoveInputTag.IsValid())
     {
-        // Declared by the game module; stays empty (accept every input) if the project has no such tag.
-        MoveInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Move"), /*ErrorIfNotFound*/ false);
+        MoveInputTag = TAG_Action_Move;
     }
 }
 

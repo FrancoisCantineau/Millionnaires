@@ -1,10 +1,14 @@
 #include "ConsumableEffect/HealthEffect.h"
 #include "GameplayTagContainer.h"
 #include "FunctionLibrary/HealthLibrary.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Consumable_Health, "Consumable.Health");
+
 
 UHealthEffect::UHealthEffect()
 {
-    EffectTags.AddTag(FGameplayTag::RequestGameplayTag(FName("Consumable.Health")));
+    EffectTags.AddTag(TAG_Consumable_Health);
     EffectDescription = FText::FromString("Restores health");
 }
 

@@ -3,13 +3,17 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InputTriggers.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Sprint, "Action.Sprint");
+
 
 USpeedProfileComponent::USpeedProfileComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false; // ticks only while blending to a new speed
 
-	SprintInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Sprint"), /*ErrorIfNotFound*/ false);
+	SprintInputTag = TAG_Action_Sprint;
 }
 
 void USpeedProfileComponent::BeginPlay()

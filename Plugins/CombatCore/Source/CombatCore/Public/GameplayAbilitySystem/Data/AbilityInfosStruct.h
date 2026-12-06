@@ -1,4 +1,4 @@
-﻿/*
+/*
 * Millionaire Project, 2026
  * Created by:  "Francki"
  * Last Updated by: "Francki"
@@ -12,7 +12,7 @@
 #include "AbilityInfosStruct.generated.h"
 
 USTRUCT(BlueprintType)
-struct FAbilityInfosStruct
+struct COMBATCORE_API FAbilityInfosStruct
 {
 	GENERATED_BODY()
 

@@ -1,5 +1,6 @@
 ﻿// MetroLineComponent.cpp
 #include "MetroLineComponent.h"
+#include "ShipWorldTags.h"
 #include "SplineFollowerComponent.h"
 #include "MetroStation.h"
 #include "Kismet/GameplayStatics.h"
@@ -109,7 +110,7 @@ void UMetroLineComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
 	// NOTE: "Incident.AffectsSystem.Transit" is a new tag — add it alongside your existing
 	// "Incident.AffectsSystem.Light" tag if it doesn't exist yet.
-	if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Transit")))
+	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Transit))
 	{
 		return;
 	}
@@ -129,7 +130,7 @@ void UMetroLineComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 
 void UMetroLineComponent::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-	if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Transit")))
+	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Transit))
 	{
 		return;
 	}

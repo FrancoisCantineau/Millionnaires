@@ -117,8 +117,13 @@ def retouch_player(speed_config):
         (unreal.TraversalComponent, "Traversal"),
         (unreal.FlashlightEquipmentComponent, "Flashlight"),
         (unreal.SpeedProfileComponent, "SpeedProfile"),
+        (getattr(unreal, "HungerComponent", None), "Hunger"),
+        (getattr(unreal, "CameraFeelComponent", None), "CameraFeel"),
     ]
     for cls, name in wanted:
+        if cls is None:
+            log("  ! %s: plugin disabled, skipped" % name)
+            continue
         if cls.static_class().get_name() in present:
             log("  %s already present, kept as is" % name)
             continue
