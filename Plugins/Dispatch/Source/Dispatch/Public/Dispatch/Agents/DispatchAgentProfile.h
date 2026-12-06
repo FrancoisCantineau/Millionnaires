@@ -1,0 +1,60 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "Dispatch/Missions/DispatchMissionTypes.h"
+#include "DispatchAgentProfile.generated.h"
+
+class UTexture2D;
+
+/**
+ * What the Dispatch needs to know about an agent it can send on missions:
+ * identity for the UI and the numbers used by the success chance.
+ * One asset per character, referenced by a UDispatchAgentComponent on the character.
+ */
+UCLASS(BlueprintType)
+class DISPATCH_API UDispatchAgentProfile : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	/** Stable identifier used when selecting this agent for missions. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
+	FName AgentId = NAME_None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
+	FText DisplayName;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
+	TObjectPtr<UTexture2D> Portrait = nullptr;
+
+	/** Skill ratings (0..10) used for mission success computation. Missing skill = 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
+	TMap<EDispatchMissionSkill, int32> SkillRatings10;
+
+	/** Affinity multiplier per mission location. 1.0 neutral, >1 better, <1 worse. Missing = 1.0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
+	TMap<EDispatchMissionLocation, float> LocationAffinityMultipliers;
+
+	/** Flat bonus added to the mission success chance (0..1). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float FlatSuccessBonus01 = 0.0f;
+
+	/** Equipment bonus placeholder (0..1). Later this should come from the agent's inventory. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float EquipmentBonus01 = 0.0f;
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Agent")
+	int32 GetSkillRating10(EDispatchMissionSkill Skill) const
+	{
+		const int32* Found = SkillRatings10.Find(Skill);
+		return Found ? FMath::Clamp(*Found, 0, 10) : 0;
+	}
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Agent")
+	float GetLocationAffinityMultiplier(EDispatchMissionLocation Location) const
+	{
+		const float* Found = LocationAffinityMultipliers.Find(Location);
+		return Found ? *Found : 1.0f;
+	}
+};
