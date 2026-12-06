@@ -68,8 +68,8 @@ bool AEnemyAIController::IsValidTarget(const AActor* Actor) const
 	{
 		return true;
 	}
-	const APawn* Pawn = Cast<APawn>(Actor);
-	return Pawn && Pawn->IsPlayerControlled();
+	const APawn* TargetPawn = Cast<APawn>(Actor);
+	return TargetPawn && TargetPawn->IsPlayerControlled();
 }
 
 void AEnemyAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
