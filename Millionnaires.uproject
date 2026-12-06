@@ -178,6 +178,10 @@
 			"TargetAllowList": [
 				"Editor"
 			]
+		},
+		{
+			"Name": "Dispatch",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
