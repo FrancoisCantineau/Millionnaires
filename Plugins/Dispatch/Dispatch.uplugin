@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch",
+	"Description": "Top-down dispatch mode: mission offers on a map, agents sent on missions with success chances, dispatch camera, cursor and UI.",
+	"Category": "Gameplay",
+	"CreatedBy": "Fran\u00e7ois",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Dispatch",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true
+		}
+	]
+}
