@@ -5,6 +5,9 @@
 #include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 #include "Components/MeshComponent.h"
 #include "Components/LightComponent.h"
 
@@ -30,6 +33,13 @@ void ULightBaseComponent::BeginPlay()
         TurnOff();
 
     SubscribeToIncidentManager();
+
+    // A lamp streamed in (level instance, World Partition cell) while its zone is already cut
+    // must start in the incident state, not lit.
+    if (IsAffectedByActiveIncident())
+    {
+        SetEmergencyMode();
+    }
 }
 
 void ULightBaseComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -118,6 +128,14 @@ void ULightBaseComponent::RefreshLightState()
         return;
     }
 
+    if (bDarkenedByIncident)
+    {
+        // An incident keeps this lamp dark whatever TurnOn/TurnOff asks; SetNormalMode lifts it.
+        StopFlicker();
+        ApplyVisualState(false);
+        return;
+    }
+
     const bool bShouldActuallyBeOn = bWantsToBeOn && bIsPowered;
     bIsOn = bShouldActuallyBeOn;
 
@@ -168,6 +186,7 @@ void ULightBaseComponent::SetEmergencyMode()
         // Not a true emergency light — this incident just dims it cosmetically, WITHOUT
         // changing bWantsToBeOn or bIsPowered, so RefreshLightState() restores the real prior
         // intent correctly once the incident resolves (this was the original SetNormalMode bug).
+        bDarkenedByIncident = true;
         StopFlicker();
         ApplyVisualState(false);
         return;
@@ -204,6 +223,7 @@ void ULightBaseComponent::SetEmergencyMode()
 void ULightBaseComponent::SetNormalMode()
 {
     bIsInEmergency = false;
+    bDarkenedByIncident = false;
     bCancelFlickering = false;
 
     GetWorld()->GetTimerManager().ClearTimer(PulseTimerHandle);
@@ -274,8 +294,9 @@ void ULightBaseComponent::PlayTemporaryFlicker(float Duration, float FlickerRate
             GetWorld()->GetTimerManager().ClearTimer(ForcedFlickerTimerHandle);
 
             // Restore exactly the state the lamp had before this forced effect started —
-            // Emergency takes priority since that's the most specific prior state.
-            if (bWasInEmergencyBeforeForcedFlicker)
+            // an incident still reaching the lamp wins (it may have started during the flicker),
+            // then Emergency, the most specific prior state.
+            if (IsAffectedByActiveIncident() || bWasInEmergencyBeforeForcedFlicker)
                 SetEmergencyMode();
             else if (bWasOnBeforeForcedFlicker)
                 TurnOn();
@@ -420,34 +441,52 @@ void ULightBaseComponent::UpdatePulse()
 
 void ULightBaseComponent::SubscribeToIncidentManager()
 {
-    UIncidentManager* IM = UGameplayStatics::GetGameInstance(this)->GetSubsystem<UIncidentManager>();
+    UGameInstance* GI = UGameplayStatics::GetGameInstance(this);
+    UIncidentManager* IM = GI ? GI->GetSubsystem<UIncidentManager>() : nullptr;
     if (!IsValid(IM)) return;
 
-    IM->OnIncidentTriggered.AddDynamic(this, &ULightBaseComponent::OnIncidentTriggeredDelegate);
-    IM->OnIncidentResolved.AddDynamic(this, &ULightBaseComponent::OnIncidentResolvedDelegate);
+    IM->OnIncidentTriggered.AddUniqueDynamic(this, &ULightBaseComponent::OnIncidentTriggeredDelegate);
+    IM->OnIncidentResolved.AddUniqueDynamic(this, &ULightBaseComponent::OnIncidentResolvedDelegate);
 }
 
 void ULightBaseComponent::UnsubscribeFromIncidentManager()
 {
-    UIncidentManager* IM = UGameplayStatics::GetGameInstance(this)->GetSubsystem<UIncidentManager>();
+    UGameInstance* GI = UGameplayStatics::GetGameInstance(this);
+    UIncidentManager* IM = GI ? GI->GetSubsystem<UIncidentManager>() : nullptr;
     if (!IsValid(IM)) return;
 
     IM->OnIncidentTriggered.RemoveDynamic(this, &ULightBaseComponent::OnIncidentTriggeredDelegate);
     IM->OnIncidentResolved.RemoveDynamic(this, &ULightBaseComponent::OnIncidentResolvedDelegate);
 }
 
+bool ULightBaseComponent::IsAffectedByActiveIncident() const
+{
+    UGameInstance* GI = UGameplayStatics::GetGameInstance(this);
+    const UIncidentManager* IM = GI ? GI->GetSubsystem<UIncidentManager>() : nullptr;
+    return IsValid(IM) && IM->IsSystemAffected(ShipWorldTags::Incident_AffectsSystem_Light, ZoneType, Floor);
+}
+
 void ULightBaseComponent::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
-    if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light)) return;
-    if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType) return;
+    if (!UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Light, ZoneType, Floor)) return;
+
+    // A lit lamp sputters before dying; the end of the forced flicker sees the active incident
+    // and switches to the emergency / dark state itself.
+    if (bIsOn && !bIsInEmergency && !bDarkenedByIncident && IncidentSputterDuration > 0.f)
+    {
+        PlayTemporaryFlicker(IncidentSputterDuration * FMath::FRandRange(0.5f, 1.5f), 14.f, 0.f);
+        return;
+    }
 
     SetEmergencyMode();
 }
 
 void ULightBaseComponent::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-    if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light)) return;
-    if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType) return;
+    if (!UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Light, ZoneType, Floor)) return;
+
+    // Two overlapping cuts (deck + whole zone): stay dark until the last one is resolved.
+    if (IsAffectedByActiveIncident()) return;
 
     SetNormalMode();
 }

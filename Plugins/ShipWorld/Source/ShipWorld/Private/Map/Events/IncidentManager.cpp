@@ -61,13 +61,15 @@ void UIncidentManager::ResolveIncident(FGuid IncidentID)
 			IncidentTimers.Remove(IncidentID);
 		}
  
-		OnIncidentResolved.Broadcast(Incident);
- 
-		// Retire de la liste
+		// Remove first, then broadcast: listeners asking "is anything still affecting me?"
+		// (IsSystemAffected) must not see the incident being resolved.
+		const FShipIncident Resolved = Incident;
 		ActiveIncidents.RemoveAll([IncidentID](const FShipIncident& I)
 		{
 			return I.IncidentID == IncidentID;
 		});
+
+		OnIncidentResolved.Broadcast(Resolved);
  
 		return;
 	}
@@ -157,4 +159,33 @@ bool UIncidentManager::HasActiveIncident(FGameplayTag IncidentTag, FGameplayTag 
 void UIncidentManager::AutoResolveIncident(FGuid IncidentID)
 {
 	ResolveIncident(IncidentID);
+}
+
+bool UIncidentManager::DoesIncidentAffect(const FShipIncident& Incident, FGameplayTag System, FGameplayTag Zone, int32 Floor)
+{
+	if (System.IsValid() && !Incident.AffectedSystems.HasTag(System))
+	{
+		return false;
+	}
+	if (Incident.AffectedZone.IsValid() && !Zone.MatchesTag(Incident.AffectedZone))
+	{
+		return false;
+	}
+	if (Incident.AffectedFloor >= 0 && Floor >= 0 && Incident.AffectedFloor != Floor)
+	{
+		return false;
+	}
+	return true;
+}
+
+bool UIncidentManager::IsSystemAffected(FGameplayTag System, FGameplayTag Zone, int32 Floor) const
+{
+	for (const FShipIncident& Incident : ActiveIncidents)
+	{
+		if (DoesIncidentAffect(Incident, System, Zone, Floor))
+		{
+			return true;
+		}
+	}
+	return false;
 }
