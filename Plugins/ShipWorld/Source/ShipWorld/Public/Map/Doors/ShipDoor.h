@@ -6,7 +6,9 @@
 #include "Map/Events/IncidentManager.h"
 #include "ShipDoor.generated.h"
 
+class AShipDoor;
 class UBoxComponent;
+class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class UAnimSequenceBase;
 class USoundBase;
