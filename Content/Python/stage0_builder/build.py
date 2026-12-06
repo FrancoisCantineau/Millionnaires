@@ -30,6 +30,8 @@ CUBE = "/Engine/BasicShapes/Cube"
 PANEL_H = 300.0
 SLAB = 10.0
 ROUGH = 0.8
+METAL = 0.15
+ROUGH_GAIN = 2.6
 
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
@@ -167,11 +169,25 @@ def matte(mi, folder=MATS):
     set_ = []
     for p in names:
         lp = p.lower()
-        if "rough" in lp and "contrast" not in lp:
-            # multipliers / scales act on a texture: push them up, absolute values set to ROUGH
-            v = 1.6 if ("mult" in lp or "scale" in lp) else ROUGH
+        if "clear coat" in lp or "clearcoat" in lp:
+            v = 0.0 if "rough" not in lp else ROUGH
             mel.set_material_instance_scalar_parameter_value(m, p, v)
             set_.append("%s=%.2f" % (p, v))
+        elif "rough" in lp and "contrast" not in lp:
+            # In both pack masters (Trims: SRM.g x Roughness_Primary/Secondary, MM_base: RMA x 'roughness
+            # value') the parameter multiplies the texture's roughness (~0.3): a gain of 2.6 lands the
+            # surfaces around 0.75-0.85.
+            v = ROUGH_GAIN
+            mel.set_material_instance_scalar_parameter_value(m, p, v)
+            set_.append("%s=%.2f" % (p, v))
+        elif "metal" in lp and "contrast" not in lp:
+            # painted / brushed panels, not mirrors: metal at most 0.2
+            mel.set_material_instance_scalar_parameter_value(m, p, METAL)
+            set_.append("%s=%.2f" % (p, METAL))
+        elif "reflection" in lp:
+            # Trims master: a fake cube-map reflection added to the emissive; off
+            mel.set_material_instance_scalar_parameter_value(m, p, 0.0)
+            set_.append("%s=0.00" % p)
     if name not in _matte_logged:
         _matte_logged.add(name)
         log("matte %s: %s" % (name, ", ".join(set_) or "no roughness parameter (%s)" % ", ".join(names[:12])))
