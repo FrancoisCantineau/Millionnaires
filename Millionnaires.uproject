@@ -190,6 +190,10 @@
 		{
 			"Name": "WeaponSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "EnemyAI",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
