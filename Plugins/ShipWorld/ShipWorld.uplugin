@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "SaveFramework", "Enabled": true },
-		{ "Name": "Niagara", "Enabled": true }
+		{ "Name": "Niagara", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true }
 	]
 }
