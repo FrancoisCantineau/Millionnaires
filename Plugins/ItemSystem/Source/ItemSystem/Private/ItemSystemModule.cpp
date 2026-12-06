@@ -1,5 +1,7 @@
 ﻿#include "ItemSystemModule.h"
 
+DEFINE_LOG_CATEGORY(LogItemSystem);
+
 #define LOCTEXT_NAMESPACE "FItemSystemModule"
 
 void FItemSystemModule::StartupModule()

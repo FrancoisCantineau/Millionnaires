@@ -66,7 +66,7 @@
 			"Enabled": true
 		},
 		{
-			"Name": "GameInterfaces",
+			"Name": "Consumables",
 			"Enabled": true
 		},
 		{
@@ -193,6 +193,14 @@
 		},
 		{
 			"Name": "EnemyAI",
+			"Enabled": true
+		},
+		{
+			"Name": "Flashlight",
+			"Enabled": true
+		},
+		{
+			"Name": "InventoryConsumables",
 			"Enabled": true
 		}
 	],

@@ -23,7 +23,7 @@ enum class EConsumableResult : uint8
  * Context passed to consumable effects
  */
 USTRUCT(BlueprintType)
-struct GAMEINTERFACES_API FConsumableContext
+struct CONSUMABLES_API FConsumableContext
 {
     GENERATED_BODY()
 
@@ -66,7 +66,7 @@ class UConsumableInterface : public UInterface
 /**
  * Interface for consumable items that can be used/consumed
  */
-class GAMEINTERFACES_API IConsumableInterface
+class CONSUMABLES_API IConsumableInterface
 {
     GENERATED_BODY()
 

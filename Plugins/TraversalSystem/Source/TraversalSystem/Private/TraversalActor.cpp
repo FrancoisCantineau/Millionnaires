@@ -1,5 +1,6 @@
 #include "TraversalActor.h"
 
+#include "Component/TraversalComponent.h"
 #include "Components/ArrowComponent.h"
 #include "GameFramework/Character.h"
 
@@ -131,11 +132,11 @@ void ATraversalActor::HandleTraversalNotify(ETraversalNotifyType EventType, clas
 
 void ATraversalActor::Interact_Implementation(AActor* Interactor)
 {
-	if (ITraversalInterface* TI = Cast<ITraversalInterface>(Interactor))
+	// Whoever carries a UTraversalComponent can use this traversal (added to the pawn in Blueprint).
+	if (UTraversalComponent* Traversal = Interactor ? Interactor->FindComponentByClass<UTraversalComponent>() : nullptr)
 	{
-		TI->TryStartTraversal(this);
+		Traversal->StartTraversal(this);
 	}
-	
 }
 
 FText ATraversalActor::GetInteractionDisplayName_Implementation() const

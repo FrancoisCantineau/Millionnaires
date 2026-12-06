@@ -1,192 +1,200 @@
 #include "InteractionComponent.h"
 
+#include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
-#include "GameFramework/Character.h"
 #include "DrawDebugHelpers.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "InteractionInterface.h"
-
-#pragma region Lifecycle
+#include "InputTriggers.h"
+#include "Interfaces/ActionGateInterface.h"
+#include "UI/InteractionWidget.h"
 
 UInteractionComponent::UInteractionComponent()
 {
-    PrimaryComponentTick.bCanEverTick = true;
-    
-    FocusedActor = nullptr;
-    CheckTimer = 0.0f;
+	PrimaryComponentTick.bCanEverTick = true;
+
+	// ErrorIfNotFound = false: a project without this tag simply sets its own in the details panel.
+	InteractInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Interact"), /*ErrorIfNotFound*/ false);
 }
 
 void UInteractionComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-    CheckTimer += DeltaTime;
-
-    if (CheckTimer >= CheckInterval)
-    {
-       CheckForInteractables();
-       CheckTimer = 0.0f;
-    }
+	CheckTimer += DeltaTime;
+	if (CheckTimer >= CheckInterval)
+	{
+		CheckTimer = 0.0f;
+		CheckForInteractables();
+	}
 }
 
-#pragma endregion
+void UInteractionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (PromptWidget)
+	{
+		PromptWidget->RemoveFromParent();
+		PromptWidget = nullptr;
+	}
 
-#pragma region Internal Helpers
+	Super::EndPlay(EndPlayReason);
+}
 
-/**
- * Detect interactable actors in front of player with sphere trace
- */
+bool UInteractionComponent::CanInteractNow() const
+{
+	if (CanInteractDelegate.IsBound() && !CanInteractDelegate.Execute())
+	{
+		return false;
+	}
+
+	return IActionGateInterface::CanActorPerform(GetOwner(), InteractInputTag);
+}
+
 void UInteractionComponent::CheckForInteractables()
 {
-   if (CanInteractDelegate.IsBound() && !CanInteractDelegate.Execute())
-   {
-      FocusedActor = nullptr;
-      return;
-   }
-   
-    FVector CameraLocation;
-    FVector CameraDirection;
+	FVector CameraLocation;
+	FVector CameraDirection;
+	if (!CanInteractNow() || !GetCameraViewPoint(CameraLocation, CameraDirection))
+	{
+		SetFocusedActor(nullptr);
+		return;
+	}
 
-    if (!GetCameraViewPoint(CameraLocation, CameraDirection))
-    {
-       FocusedActor = nullptr;
-       return;
-    }
-   
-    const FVector TraceEnd = CameraLocation + (CameraDirection * InteractionDistance);
+	const FVector TraceEnd = CameraLocation + (CameraDirection * InteractionDistance);
 
-    FCollisionQueryParams QueryParams;
-    QueryParams.AddIgnoredActor(GetOwner());
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(InteractionTrace), false, GetOwner());
 
-   // Perform sphere trace
-    FHitResult HitResult;
-    const bool bHit = GetWorld()->SweepSingleByChannel(
-       HitResult,
-       CameraLocation,
-       TraceEnd,
-       FQuat::Identity,
-       ECC_Visibility,
-       FCollisionShape::MakeSphere(InteractionRadius),
-       QueryParams
-    );
+	FHitResult HitResult;
+	const bool bHit = GetWorld()->SweepSingleByChannel(
+		HitResult,
+		CameraLocation,
+		TraceEnd,
+		FQuat::Identity,
+		ECC_Visibility,
+		FCollisionShape::MakeSphere(InteractionRadius),
+		QueryParams);
 
-   // Debug visualization
-    if (bShowDebugTrace)
-    {
-       DrawDebugLine(
-          GetWorld(),
-          CameraLocation,
-          TraceEnd,
-          bHit ? FColor::Green : FColor::Red,
-          false,
-          CheckInterval,
-          0,
-          2.0f
-       );
+	if (bShowDebugTrace)
+	{
+		DrawDebugLine(GetWorld(), CameraLocation, TraceEnd, bHit ? FColor::Green : FColor::Red, false, CheckInterval, 0, 2.0f);
+		if (bHit)
+		{
+			DrawDebugSphere(GetWorld(), HitResult.Location, InteractionRadius, 12, FColor::Green, false, CheckInterval);
+		}
+	}
 
-       // Draw sphere at hit location
-       if (bHit)
-       {
-          DrawDebugSphere(
-             GetWorld(),
-             HitResult.Location,
-             InteractionRadius,
-             12,
-             FColor::Green,
-             false,
-             CheckInterval
-          );
-       }
-    }
+	AActor* HitActor = bHit ? HitResult.GetActor() : nullptr;
+	SetFocusedActor(HitActor && HitActor->Implements<UInteractionInterface>() ? HitActor : nullptr);
 
-    // Process hit result
-    if (bHit && HitResult.GetActor())
-    {
-       AActor* HitActor = HitResult.GetActor();
-
-       if (HitActor->Implements<UInteractionInterface>())
-       {
-          if (FocusedActor != HitActor)
-          {
-             FocusedActor = HitActor;
-          }
-          return;
-       }
-    }
-
-    // No valid interactable found in range
-    if (FocusedActor != nullptr)
-    {
-       FocusedActor = nullptr;
-    }
+	// The focused actor's text can change while we look at it (door open / closed...).
+	RefreshPrompt();
 }
 
-/**
- * Get player camera information for interaction traces
- */
+void UInteractionComponent::SetFocusedActor(AActor* NewFocus)
+{
+	if (FocusedActor == NewFocus)
+	{
+		return;
+	}
+
+	AActor* Previous = FocusedActor;
+	FocusedActor = NewFocus;
+	RefreshPrompt();
+	OnFocusChanged.Broadcast(FocusedActor, Previous);
+}
+
+void UInteractionComponent::RefreshPrompt()
+{
+	if (!PromptWidgetClass)
+	{
+		return;
+	}
+
+	if (!PromptWidget)
+	{
+		if (!FocusedActor)
+		{
+			return; // created lazily, the first time something is in focus
+		}
+
+		// Only the local player gets a prompt. The pawn is usually not possessed yet at BeginPlay,
+		// which is why this is not done there.
+		const APawn* OwnerPawn = Cast<APawn>(GetOwner());
+		APlayerController* PC = OwnerPawn ? Cast<APlayerController>(OwnerPawn->GetController()) : nullptr;
+		if (!PC || !PC->IsLocalController())
+		{
+			return;
+		}
+
+		PromptWidget = CreateWidget<UInteractionWidget>(PC, PromptWidgetClass);
+		if (!PromptWidget)
+		{
+			return;
+		}
+		PromptWidget->AddToViewport();
+	}
+
+	if (FocusedActor)
+	{
+		PromptWidget->UpdateInteractionText(GetFocusedInteractionText());
+		PromptWidget->SetInteractionVisible(true);
+	}
+	else
+	{
+		PromptWidget->SetInteractionVisible(false);
+	}
+}
+
 bool UInteractionComponent::GetCameraViewPoint(FVector& OutLocation, FVector& OutDirection) const
 {
-    ACharacter* Character = Cast<ACharacter>(GetOwner());
-    if (!Character)
-    {
-       return false;
-    }
+	const AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return false;
+	}
 
-    // Try to find camera component
-    UCameraComponent* CameraComponent = Character->FindComponentByClass<UCameraComponent>();
-    if (CameraComponent)
-    {
-       OutLocation = CameraComponent->GetComponentLocation();
-       OutDirection = CameraComponent->GetForwardVector();
-       return true;
-    }
+	if (const UCameraComponent* CameraComponent = Owner->FindComponentByClass<UCameraComponent>())
+	{
+		OutLocation = CameraComponent->GetComponentLocation();
+		OutDirection = CameraComponent->GetForwardVector();
+		return true;
+	}
 
-    // Fallback to actor eyes viewpoint
-    FRotator ViewRotation;
-    Character->GetActorEyesViewPoint(OutLocation, ViewRotation);
-    OutDirection = ViewRotation.Vector();
-    return true;
+	FRotator ViewRotation;
+	Owner->GetActorEyesViewPoint(OutLocation, ViewRotation);
+	OutDirection = ViewRotation.Vector();
+	return true;
 }
 
-#pragma endregion
-
-#pragma region Public Interface
-
-/**
- * Trigger interaction with focused actor
- */
 void UInteractionComponent::Interact()
 {
-    if (!FocusedActor)
-    {
-       UE_LOG(LogTemp, Warning, TEXT("No focused actor to interact with."));
-       return;
-    }
-   
-    if (!FocusedActor->Implements<UInteractionInterface>())
-    {
-       UE_LOG(LogTemp, Warning, TEXT(" Focused actor does not implement InteractionInterface."));
-       return;
-    }
-   
-IInteractionInterface::Execute_Interact(FocusedActor, GetOwner());
+	if (!FocusedActor || !CanInteractNow())
+	{
+		return;
+	}
+
+	if (FocusedActor->Implements<UInteractionInterface>())
+	{
+		IInteractionInterface::Execute_Interact(FocusedActor, GetOwner());
+	}
 }
 
-/**
- * Get interaction prompt text for UI
- */
 FText UInteractionComponent::GetFocusedInteractionText() const
 {
-   if (!FocusedActor)
-   {
-      return FText::GetEmpty();
-   }
-    
-   if (!FocusedActor->Implements<UInteractionInterface>())
-   {
-      return FText::GetEmpty();
-   }
-   
-   return IInteractionInterface::Execute_GetInteractionDisplayName(FocusedActor);
+	if (!FocusedActor || !FocusedActor->Implements<UInteractionInterface>())
+	{
+		return FText::GetEmpty();
+	}
+
+	return IInteractionInterface::Execute_GetInteractionDisplayName(FocusedActor);
 }
 
-#pragma endregion
+void UInteractionComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)
+{
+	if (InteractInputTag.IsValid() && Tag == InteractInputTag && InteractPress.IsNewPress(TriggerEvent))
+	{
+		Interact();
+	}
+}
