@@ -1,25 +1,25 @@
-// SpeedProfileComponent.h
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
+#include "Interfaces/InputReceiverInterface.h"
 #include "MovementSpeedConfig.h"
 #include "SpeedProfileComponent.generated.h"
 
 /**
- * Generic named-speed component — add to the player OR any enemy type. Points at a
- * MovementSpeedConfig DataAsset for its values, so multiple actors sharing the same archetype
- * reference the SAME asset and get identical values tuned in one place.
+ * Named movement speeds for any character (player or enemy). Values come from a shared
+ * MovementSpeedConfig asset, so every actor of an archetype is tuned in one place.
  *
- * Two independent concepts:
- * - SpeedProfile: the EXCLUSIVE current intent (Patrol / Chase / Flee) — only one at a time.
- * - Speed modifiers: COMBINABLE constraints (Injured, Mud, Slowed) that can stack on top of
- *   whichever profile is active. Final speed = ProfileSpeed x all active multipliers, then
- *   clamped to the lowest active cap.
+ * - SpeedProfile: the EXCLUSIVE current intent (Walk / Run / Patrol / Chase...), one at a time.
+ * - Speed modifiers: COMBINABLE constraints (Injured, Mud, Slowed) stacking on the profile.
+ *   Final speed = profile speed x all active multipliers, clamped to the lowest active cap.
+ *
+ * Player use: set DefaultProfile (walk) and SprintProfile (run); the component reacts to
+ * SprintInputTag when the pawn forwards its input (hold to run). SpeedChangeTime smooths changes.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class MOVEMENTSPEEDSYSTEM_API USpeedProfileComponent : public UActorComponent
+class MOVEMENTSPEEDSYSTEM_API USpeedProfileComponent : public UActorComponent, public IInputReceiverInterface
 {
 	GENERATED_BODY()
 
@@ -29,13 +29,27 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed")
 	TObjectPtr<UMovementSpeedConfig> SpeedConfig;
 
-	/** Sets the exclusive base profile (Patrol/Chase/Flee/...). Returns false if SpeedConfig is
-	 *  unset, the tag isn't found in SpeedProfiles, or the owner isn't a Character. */
+	/** Profile applied at BeginPlay and when sprint is released. Empty = leave the speed alone. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed", meta = (Categories = "Movement.Speed"))
+	FGameplayTag DefaultProfile;
+
+	/** Seconds to reach a new speed. 0 = instant. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed", meta = (ClampMin = "0.0"))
+	float SpeedChangeTime = 0.0f;
+
+	/** Input tag that makes the owner run while held (forwarded by the pawn). Defaults to Action.Sprint. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed|Sprint")
+	FGameplayTag SprintInputTag;
+
+	/** Profile used while the sprint input is held. Empty = no sprint. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Speed|Sprint", meta = (Categories = "Movement.Speed"))
+	FGameplayTag SprintProfile;
+
+	/** Sets the exclusive base profile. Returns false if SpeedConfig is unset or has no such profile. */
 	UFUNCTION(BlueprintCallable, Category = "Speed")
 	bool SetSpeedProfile(FGameplayTag ProfileTag);
 
-	/** Adds a combinable modifier (e.g. Status.Injured, Surface.Mud) — multiple can be active
-	 *  at once, stacking with the current profile. */
+	/** Adds a combinable modifier (e.g. Status.Injured, Surface.Mud). */
 	UFUNCTION(BlueprintCallable, Category = "Speed")
 	void AddSpeedModifier(FGameplayTag ModifierTag);
 
@@ -45,6 +59,17 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Speed")
 	FGameplayTag GetCurrentProfile() const { return CurrentProfile; }
 
+	UFUNCTION(BlueprintPure, Category = "Speed")
+	bool IsSprinting() const { return bSprintHeld; }
+
+	//~ IInputReceiverInterface
+	virtual void HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent) override;
+
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+protected:
+	virtual void BeginPlay() override;
+
 private:
 	UPROPERTY(Transient)
 	FGameplayTag CurrentProfile;
@@ -52,6 +77,12 @@ private:
 	UPROPERTY(Transient)
 	TSet<FGameplayTag> ActiveModifiers;
 
-	/** Recomputes ProfileSpeed x multipliers, clamped to the lowest active cap, and applies it. */
+	float TargetSpeed = 0.0f;
+	float StartSpeed = 0.0f;
+	float BlendElapsed = 0.0f;
+	bool bSprintHeld = false;
+
+	/** Recomputes profile speed x multipliers, clamped to the lowest active cap, and applies it. */
 	void RecalculateSpeed();
+	void ApplySpeed(float Speed);
 };

@@ -1,11 +1,28 @@
-// SpeedProfileComponent.cpp
 #include "SpeedProfileComponent.h"
+
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "InputTriggers.h"
 
 USpeedProfileComponent::USpeedProfileComponent()
 {
-	PrimaryComponentTick.bCanEverTick = false;
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bStartWithTickEnabled = false; // ticks only while blending to a new speed
+
+	SprintInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Sprint"), /*ErrorIfNotFound*/ false);
+}
+
+void USpeedProfileComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (DefaultProfile.IsValid())
+	{
+		const float Saved = SpeedChangeTime;
+		SpeedChangeTime = 0.0f; // start at the right speed
+		SetSpeedProfile(DefaultProfile);
+		SpeedChangeTime = Saved;
+	}
 }
 
 bool USpeedProfileComponent::SetSpeedProfile(FGameplayTag ProfileTag)
@@ -34,18 +51,7 @@ void USpeedProfileComponent::RemoveSpeedModifier(FGameplayTag ModifierTag)
 
 void USpeedProfileComponent::RecalculateSpeed()
 {
-	if (!SpeedConfig)
-	{
-		return;
-	}
-
-	ACharacter* OwnerCharacter = Cast<ACharacter>(GetOwner());
-	if (!OwnerCharacter || !OwnerCharacter->GetCharacterMovement())
-	{
-		return;
-	}
-
-	const float* BaseSpeed = SpeedConfig->SpeedProfiles.Find(CurrentProfile);
+	const float* BaseSpeed = SpeedConfig ? SpeedConfig->SpeedProfiles.Find(CurrentProfile) : nullptr;
 	if (!BaseSpeed)
 	{
 		return;
@@ -71,5 +77,73 @@ void USpeedProfileComponent::RecalculateSpeed()
 		}
 	}
 
-	OwnerCharacter->GetCharacterMovement()->MaxWalkSpeed = FinalSpeed;
+	const ACharacter* OwnerCharacter = Cast<ACharacter>(GetOwner());
+	const UCharacterMovementComponent* Movement = OwnerCharacter ? OwnerCharacter->GetCharacterMovement() : nullptr;
+	if (!Movement)
+	{
+		return;
+	}
+
+	TargetSpeed = FinalSpeed;
+	if (SpeedChangeTime <= 0.0f)
+	{
+		ApplySpeed(TargetSpeed);
+		SetComponentTickEnabled(false);
+		return;
+	}
+
+	StartSpeed = Movement->MaxWalkSpeed;
+	BlendElapsed = 0.0f;
+	SetComponentTickEnabled(true);
+}
+
+void USpeedProfileComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	BlendElapsed += DeltaTime;
+	const float Alpha = SpeedChangeTime > 0.0f ? FMath::Clamp(BlendElapsed / SpeedChangeTime, 0.0f, 1.0f) : 1.0f;
+	ApplySpeed(FMath::Lerp(StartSpeed, TargetSpeed, Alpha));
+
+	if (Alpha >= 1.0f)
+	{
+		SetComponentTickEnabled(false);
+	}
+}
+
+void USpeedProfileComponent::ApplySpeed(float Speed)
+{
+	if (ACharacter* OwnerCharacter = Cast<ACharacter>(GetOwner()))
+	{
+		if (UCharacterMovementComponent* Movement = OwnerCharacter->GetCharacterMovement())
+		{
+			Movement->MaxWalkSpeed = Speed;
+		}
+	}
+}
+
+void USpeedProfileComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)
+{
+	if (!SprintInputTag.IsValid() || Tag != SprintInputTag || !SprintProfile.IsValid())
+	{
+		return;
+	}
+
+	// Hold to run: the sprint input must send Completed when released (see the input data asset).
+	const bool bPressed = TriggerEvent == ETriggerEvent::Started || TriggerEvent == ETriggerEvent::Triggered;
+	const bool bReleased = TriggerEvent == ETriggerEvent::Completed || TriggerEvent == ETriggerEvent::Canceled;
+
+	if (bPressed && !bSprintHeld)
+	{
+		bSprintHeld = true;
+		SetSpeedProfile(SprintProfile);
+	}
+	else if (bReleased && bSprintHeld)
+	{
+		bSprintHeld = false;
+		if (DefaultProfile.IsValid())
+		{
+			SetSpeedProfile(DefaultProfile);
+		}
+	}
 }

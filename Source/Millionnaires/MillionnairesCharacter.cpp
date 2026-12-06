@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MillionnairesCharacter.h"
 
@@ -12,6 +12,9 @@
 #include "ContextComponent.h"
 #include "ContextTransitionComponent.h"
 #include "Characters/Player/CharacterStateComponent.h"
+#include "Animation/AnimInstance.h"
+#include "Data/CharacterDefinition.h"
+#include "Engine/SkeletalMesh.h"
 
 AMillionnairesCharacter::AMillionnairesCharacter(const FObjectInitializer& ObjectInitializer)
 	// The player Blueprints add their own motion warping / contextual anim components:
@@ -36,6 +39,35 @@ AMillionnairesCharacter::AMillionnairesCharacter(const FObjectInitializer& Objec
 	ContextTransitionComponent = CreateDefaultSubobject<UContextTransitionComponent>(TEXT("ContextTransitionComponent"));
 
 	CharacterStateComponent = CreateDefaultSubobject<UCharacterStateComponent>(TEXT("CharacterStateComponent"));
+}
+
+void AMillionnairesCharacter::ApplyCharacterDefinition(UCharacterDefinition* Definition)
+{
+	if (!Definition)
+	{
+		return;
+	}
+
+	if (USkeletalMesh* WorldMesh = Definition->GetWorldMesh())
+	{
+		GetMesh()->SetSkeletalMesh(WorldMesh);
+	}
+	if (TSubclassOf<UAnimInstance> WorldAnimClass = Definition->GetWorldAnimClass())
+	{
+		GetMesh()->SetAnimInstanceClass(WorldAnimClass);
+	}
+
+	if (FirstPersonMesh)
+	{
+		if (USkeletalMesh* ArmsMesh = Definition->GetFirstPersonMesh())
+		{
+			FirstPersonMesh->SetSkeletalMesh(ArmsMesh);
+		}
+		if (TSubclassOf<UAnimInstance> ArmsAnimClass = Definition->GetFirstPersonAnimClass())
+		{
+			FirstPersonMesh->SetAnimInstanceClass(ArmsAnimClass);
+		}
+	}
 }
 
 void AMillionnairesCharacter::AddStateTag_Implementation(FGameplayTag StateTag)
