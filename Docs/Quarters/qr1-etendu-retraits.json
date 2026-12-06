@@ -1,0 +1,2852 @@
+{
+ "source_actor_count": 3543,
+ "source_folder_sample": [
+  "Architecture",
+  "Architecture/Ceiling",
+  "Architecture/Ceiling Center",
+  "Architecture/Floors",
+  "Architecture/Pillars",
+  "Architecture/Platforms",
+  "Architecture/Walls",
+  "Architecture/Walls/Larger Walls",
+  "Decals",
+  "Doors",
+  "Exterior",
+  "Furniture",
+  "High Walls",
+  "Lights",
+  "Lights/Physical Lights",
+  "None",
+  "Plants",
+  "Plants/Trees",
+  "Props",
+  "Props/Consoles",
+  "Props/Pipes",
+  "Props/Railing",
+  "Room",
+  "SFX",
+  "Sequences",
+  "Side Rooms",
+  "Utilities/Reflection Captures"
+ ],
+ "copy_actor_count_before": 3543,
+ "removed": [
+  {
+   "label": "SM_Floor_4x4_A93",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4700.0,
+    750.0,
+    -1450.1,
+    -4650.0,
+    2750.0,
+    550.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_24",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5926.0,
+    1983.2,
+    -3058.5,
+    -5424.4,
+    3583.3,
+    -1461.6
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long113",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_B",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    5109.9,
+    -1020.0,
+    -10910.0,
+    6070.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B125",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -6855.2,
+    694.8,
+    1100.0,
+    -6350.0,
+    905.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B126",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Short_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6855.2,
+    694.8,
+    100.0,
+    -6644.8,
+    905.2,
+    1100.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B139",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -10855.2,
+    3350.0,
+    2200.0,
+    -10644.8,
+    3855.2,
+    2705.2
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long135",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5780.0,
+    -1680.0,
+    -1020.0,
+    -4860.0,
+    -330.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A91",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4700.1,
+    750.0,
+    -3450.1,
+    -4650.1,
+    2750.0,
+    -1450.1
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B123",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4350.0,
+    694.8,
+    1394.8,
+    -2350.0,
+    905.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long138",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -7230.0,
+    4710.0,
+    -1020.0,
+    -6310.0,
+    6060.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A82",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5900.0,
+    2830.0,
+    -4060.1,
+    -5500.0,
+    4830.0,
+    -3460.1
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B130",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -4855.2,
+    694.8,
+    850.0,
+    -4350.0,
+    905.2,
+    1355.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A59",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -2530.0,
+    7430.0,
+    -1060.2,
+    -1929.9,
+    8030.0,
+    40.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long146",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6660.0,
+    820.0,
+    391.6,
+    -5740.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_25",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4976.0,
+    1983.2,
+    -3058.5,
+    -4474.4,
+    3583.3,
+    -1461.6
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A51",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -3130.1,
+    -2170.0,
+    -1060.2,
+    -2530.0,
+    -1570.0,
+    40.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long131",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3940.0,
+    -1680.0,
+    -1020.0,
+    -3020.0,
+    -330.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B140",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_B",
+   "folder": "None",
+   "bounds_cm": [
+    -10855.2,
+    3644.8,
+    200.0,
+    -10644.8,
+    3855.2,
+    2200.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B149",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4350.0,
+    4794.8,
+    1394.8,
+    -2350.0,
+    5005.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long126",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -7580.0,
+    3520.0,
+    391.6,
+    -6660.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_14",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_B",
+   "folder": "None",
+   "bounds_cm": [
+    -3247.3,
+    -2438.1,
+    -1197.3,
+    -1772.7,
+    -2140.1,
+    277.3
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_H5",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_J",
+   "folder": "None",
+   "bounds_cm": [
+    -12262.0,
+    670.9,
+    -388.1,
+    -12262.0,
+    1309.1,
+    -91.9
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A81",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -5500.0,
+    4830.0,
+    -4060.1,
+    -4299.9,
+    7930.0,
+    -960.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A86",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5350.0,
+    -1236.3,
+    -3884.3,
+    -4950.0,
+    3147.8,
+    499.8
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A67",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5900.0,
+    830.0,
+    -4060.0,
+    -5500.0,
+    2830.0,
+    -3460.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B124",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6350.0,
+    694.8,
+    1394.8,
+    -4350.0,
+    905.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B135",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_B",
+   "folder": "None",
+   "bounds_cm": [
+    -9955.2,
+    3644.8,
+    200.0,
+    -9744.8,
+    3855.2,
+    2200.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_20",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5422.0,
+    -2598.7,
+    -959.1,
+    -4422.0,
+    -2285.2,
+    39.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long110",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_B",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    -370.0,
+    -1020.0,
+    -10910.0,
+    590.1,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long158",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -2980.0,
+    3520.0,
+    391.6,
+    -2060.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long145",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5740.0,
+    820.0,
+    391.6,
+    -4820.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A58",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -2530.0,
+    7430.0,
+    -1460.0,
+    -1530.0,
+    8030.0,
+    40.1
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long175",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6740.0,
+    5080.0,
+    -1020.0,
+    -5390.0,
+    6000.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A88",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5250.1,
+    2750.0,
+    -3450.1,
+    -5200.1,
+    4750.0,
+    -1450.1
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long130",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3020.0,
+    6000.0,
+    -1020.0,
+    -2100.0,
+    7350.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B156",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -4855.2,
+    4794.8,
+    850.0,
+    -4350.0,
+    5005.2,
+    1355.2
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B133",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Short_A",
+   "folder": "None",
+   "bounds_cm": [
+    -9955.2,
+    2350.0,
+    2494.8,
+    -9744.8,
+    3350.0,
+    2705.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A85",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4950.0,
+    -1236.3,
+    -3884.3,
+    -4550.0,
+    3147.8,
+    499.8
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_17",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_B",
+   "folder": "None",
+   "bounds_cm": [
+    -3247.3,
+    7970.1,
+    -1197.3,
+    -1772.7,
+    8268.1,
+    277.3
+   ]
+  },
+  {
+   "label": "SM_Console_E10",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Crate_B",
+   "folder": "None",
+   "bounds_cm": [
+    -10964.8,
+    3795.2,
+    -0.0,
+    -10035.2,
+    4724.8,
+    922.5
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long121",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -8500.0,
+    820.0,
+    391.6,
+    -7580.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A89",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5250.0,
+    750.0,
+    -1450.1,
+    -5200.0,
+    2750.0,
+    550.0
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A90",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5250.0,
+    2750.1,
+    -1450.1,
+    -5200.0,
+    4750.1,
+    550.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_16",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3012.0,
+    -2498.7,
+    -959.0,
+    -2012.0,
+    -2185.2,
+    39.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long167",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -9990.0,
+    -370.0,
+    -1020.0,
+    -9070.0,
+    980.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long174",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_B",
+   "folder": "None",
+   "bounds_cm": [
+    -6740.0,
+    6000.0,
+    -1020.0,
+    -5779.9,
+    7350.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A66",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5900.0,
+    -2270.0,
+    -4060.0,
+    -5500.0,
+    830.0,
+    -960.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A77",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5900.0,
+    7330.1,
+    -960.1,
+    -4900.0,
+    7930.1,
+    540.0
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_B32",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_B",
+   "folder": "None",
+   "bounds_cm": [
+    -10647.5,
+    6060.1,
+    -497.5,
+    -10272.5,
+    6060.1,
+    -122.5
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A55",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -3130.0,
+    -2170.0,
+    39.9,
+    -1929.9,
+    930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long119",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    3350.0,
+    -1020.0,
+    -10910.0,
+    4270.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A78",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -5500.1,
+    7330.1,
+    -960.0,
+    -4900.0,
+    7930.1,
+    140.1
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B131",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_B",
+   "folder": "None",
+   "bounds_cm": [
+    -9955.2,
+    1844.8,
+    200.0,
+    -9744.8,
+    2055.2,
+    2200.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_18",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3008.0,
+    8015.2,
+    -959.0,
+    -2008.0,
+    8328.7,
+    39.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B150",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6350.0,
+    4794.8,
+    1394.8,
+    -4350.0,
+    5005.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A50",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3530.0,
+    -2170.1,
+    -1460.0,
+    -2529.9,
+    -1569.9,
+    40.1
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B132",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -9955.2,
+    1844.8,
+    2200.0,
+    -9744.8,
+    2350.0,
+    2705.2
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B155",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4350.0,
+    4794.8,
+    1144.8,
+    -2350.0,
+    5005.2,
+    1355.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A60",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -3130.1,
+    7430.0,
+    -1060.2,
+    -2530.0,
+    8030.0,
+    40.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long171",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6310.0,
+    -370.0,
+    -1020.0,
+    -5390.0,
+    980.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long148",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3900.0,
+    3520.0,
+    391.6,
+    -2980.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_B31",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_B",
+   "folder": "None",
+   "bounds_cm": [
+    -9257.5,
+    6060.1,
+    -497.5,
+    -8882.5,
+    6060.1,
+    -122.5
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B136",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_B",
+   "folder": "None",
+   "bounds_cm": [
+    -10855.2,
+    1844.8,
+    200.0,
+    -10644.8,
+    2055.2,
+    2200.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long132",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3940.0,
+    6000.0,
+    -1020.0,
+    -3020.0,
+    7350.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long147",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4820.0,
+    3520.0,
+    391.6,
+    -3900.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long144",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3900.0,
+    820.0,
+    391.6,
+    -2980.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A70",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -4900.0,
+    -2270.0,
+    -960.0,
+    -4299.9,
+    -1670.0,
+    140.1
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A49",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -2530.0,
+    -2170.0,
+    -1460.0,
+    -1530.0,
+    -1570.0,
+    40.1
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long139",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -8150.0,
+    4710.0,
+    -1020.0,
+    -7230.0,
+    6060.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A87",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5250.1,
+    750.0,
+    -3450.1,
+    -5200.1,
+    2750.0,
+    -1450.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B152",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Short_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6855.2,
+    4794.8,
+    100.0,
+    -6644.8,
+    5005.2,
+    1100.0
+   ]
+  },
+  {
+   "label": "SM_Console_E11",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Crate_B",
+   "folder": "None",
+   "bounds_cm": [
+    -5464.8,
+    5095.2,
+    -0.0,
+    -4535.2,
+    6024.8,
+    922.5
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_22",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5418.0,
+    7915.3,
+    -959.1,
+    -4418.0,
+    8228.8,
+    39.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long120",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    4270.0,
+    -1020.0,
+    -10910.0,
+    5111.8,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A64",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3530.0,
+    2930.0,
+    2540.0,
+    -3130.0,
+    4930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A84",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -5500.0,
+    2830.0,
+    -4060.1,
+    -4300.0,
+    4830.1,
+    -3460.1
+   ]
+  },
+  {
+   "label": "SM_Console_E12",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Crate_B",
+   "folder": "None",
+   "bounds_cm": [
+    -3764.8,
+    5095.2,
+    -0.0,
+    -2835.2,
+    6024.8,
+    922.5
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long118",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    2430.0,
+    -1020.0,
+    -10910.0,
+    3350.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A76",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4900.0,
+    7330.2,
+    -960.1,
+    -3900.0,
+    7930.2,
+    539.9
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long122",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -7580.0,
+    820.0,
+    391.6,
+    -6660.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B137",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -10855.2,
+    1844.8,
+    2200.0,
+    -10644.8,
+    2350.0,
+    2705.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A83",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4300.0,
+    2830.1,
+    -4060.1,
+    -3900.0,
+    4830.1,
+    -3460.1
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long149",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5740.0,
+    3520.0,
+    391.6,
+    -4820.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A92",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4700.0,
+    2750.1,
+    -3450.1,
+    -4650.0,
+    4750.1,
+    -1450.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A54",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3530.0,
+    930.0,
+    2540.0,
+    -3130.0,
+    2930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A75",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4300.0,
+    4830.1,
+    -4060.1,
+    -3900.0,
+    7930.1,
+    -960.1
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A68",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5900.0,
+    -2270.0,
+    -960.1,
+    -4900.0,
+    -1670.0,
+    540.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long154",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -2980.0,
+    820.0,
+    391.6,
+    -2060.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A57",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3530.0,
+    7430.0,
+    -1460.0,
+    -2530.0,
+    8030.0,
+    40.1
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A62",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -3130.1,
+    4930.0,
+    39.9,
+    -1930.0,
+    8030.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long173",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6740.0,
+    -330.0,
+    -1020.0,
+    -5390.0,
+    590.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long168",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -10910.0,
+    -370.0,
+    -1020.0,
+    -9990.0,
+    980.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long124",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_B",
+   "folder": "None",
+   "bounds_cm": [
+    -9460.0,
+    820.0,
+    391.6,
+    -8499.9,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long134",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4860.0,
+    6000.0,
+    -1020.0,
+    -3940.0,
+    7350.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A80",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5900.0,
+    4830.0,
+    -4060.1,
+    -5500.0,
+    7930.0,
+    -960.1
+   ]
+  },
+  {
+   "label": "SM_Console_E9",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Crate_B",
+   "folder": "None",
+   "bounds_cm": [
+    -10964.8,
+    935.2,
+    -0.0,
+    -10035.2,
+    1864.8,
+    922.5
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_H6",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_J",
+   "folder": "None",
+   "bounds_cm": [
+    -12262.0,
+    4370.9,
+    -388.1,
+    -12262.0,
+    5009.1,
+    -91.9
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A65",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -3130.0,
+    2930.0,
+    2540.0,
+    -1930.0,
+    4930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_B27",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_B",
+   "folder": "None",
+   "bounds_cm": [
+    -10647.5,
+    -370.1,
+    -497.5,
+    -10272.5,
+    -370.1,
+    -122.5
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long128",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_B",
+   "folder": "None",
+   "bounds_cm": [
+    -9460.0,
+    3520.0,
+    391.6,
+    -8499.9,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long170",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -9070.0,
+    -370.0,
+    -1020.0,
+    -8150.0,
+    980.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long143",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4820.0,
+    820.0,
+    391.6,
+    -3900.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long150",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6660.0,
+    3520.0,
+    391.6,
+    -5740.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long136",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5780.0,
+    6000.0,
+    -1020.0,
+    -4860.0,
+    7350.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A44",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -5500.0,
+    830.0,
+    -4060.0,
+    -4300.0,
+    2830.0,
+    -3460.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long137",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -6310.0,
+    4710.0,
+    -1020.0,
+    -5390.0,
+    6060.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A72",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4300.0,
+    -2270.0,
+    -4060.0,
+    -3900.0,
+    830.0,
+    -960.0
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_21",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_B",
+   "folder": "None",
+   "bounds_cm": [
+    -5657.3,
+    7870.2,
+    -1197.3,
+    -4182.7,
+    8168.2,
+    277.2
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long169",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -8150.0,
+    -370.0,
+    -1020.0,
+    -7230.0,
+    980.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long125",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -8500.0,
+    3520.0,
+    391.6,
+    -7580.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long142",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -10910.0,
+    4710.0,
+    -1020.0,
+    -9990.0,
+    6060.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long63",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_B",
+   "folder": "None",
+   "bounds_cm": [
+    -6740.0,
+    -1680.0,
+    -1020.0,
+    -5779.9,
+    -330.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Floor_4x4_A94",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Floor_4x4_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4700.0,
+    2750.1,
+    -1450.1,
+    -4650.0,
+    4750.1,
+    549.9
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_19",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_B",
+   "folder": "None",
+   "bounds_cm": [
+    -5657.3,
+    -2538.1,
+    -1197.4,
+    -4182.7,
+    -2240.1,
+    277.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A52",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -2530.0,
+    -2170.0,
+    -1060.2,
+    -1929.9,
+    -1570.0,
+    40.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long117",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    1510.0,
+    -1020.0,
+    -10910.0,
+    2430.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long129",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3020.0,
+    -1680.0,
+    -1020.0,
+    -2100.0,
+    -330.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A71",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -5500.1,
+    -2270.0,
+    -960.0,
+    -4900.0,
+    -1670.0,
+    140.1
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A41",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -3130.0,
+    930.0,
+    2540.0,
+    -1930.0,
+    2930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long133",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4860.0,
+    -1680.0,
+    -1020.0,
+    -3940.0,
+    -330.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long172",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -7230.0,
+    -370.0,
+    -1020.0,
+    -6310.0,
+    980.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A87",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -5350.0,
+    2362.2,
+    -3884.3,
+    -4950.0,
+    6746.3,
+    499.8
+   ]
+  },
+  {
+   "label": "SM_Wall_Deco_23",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Deco_B",
+   "folder": "None",
+   "bounds_cm": [
+    -5829.1,
+    1600.4,
+    -3439.7,
+    -5352.3,
+    3959.7,
+    -1080.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A74",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -5500.1,
+    -2270.0,
+    -4060.0,
+    -4300.0,
+    830.0,
+    -959.9
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long141",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -9990.0,
+    4710.0,
+    -1020.0,
+    -9070.0,
+    6060.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A69",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4900.0,
+    -2270.0,
+    -960.1,
+    -3900.0,
+    -1670.0,
+    540.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A56",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3530.0,
+    4930.0,
+    40.0,
+    -3130.0,
+    8030.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B151",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -6855.2,
+    4794.8,
+    1100.0,
+    -6350.0,
+    5005.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_B30",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_B",
+   "folder": "None",
+   "bounds_cm": [
+    -7887.5,
+    6060.1,
+    -497.5,
+    -7512.5,
+    6060.1,
+    -122.5
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A79",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Corner_A_Ext",
+   "folder": "None",
+   "bounds_cm": [
+    -4900.0,
+    7330.1,
+    -960.1,
+    -4299.9,
+    7930.1,
+    140.1
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_B26",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_B",
+   "folder": "None",
+   "bounds_cm": [
+    -9257.5,
+    -370.1,
+    -497.5,
+    -8882.5,
+    -370.1,
+    -122.5
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long114",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -12260.0,
+    590.0,
+    -1020.0,
+    -10910.0,
+    1510.0,
+    838.4
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B129",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4350.0,
+    694.8,
+    1144.8,
+    -2350.0,
+    905.2,
+    1355.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A53",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -3530.0,
+    -2170.0,
+    40.0,
+    -3130.0,
+    930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A73",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4300.0,
+    830.0,
+    -4060.0,
+    -3900.0,
+    2830.0,
+    -3460.0
+   ]
+  },
+  {
+   "label": "SM_Detail_Card_B25",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Detail_Card_B",
+   "folder": "None",
+   "bounds_cm": [
+    -7887.5,
+    -370.1,
+    -497.5,
+    -7512.5,
+    -370.1,
+    -122.5
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B134",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_90",
+   "folder": "None",
+   "bounds_cm": [
+    -9955.2,
+    3350.0,
+    2200.0,
+    -9744.8,
+    3855.2,
+    2705.2
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B138",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Pipe_Short_A",
+   "folder": "None",
+   "bounds_cm": [
+    -10855.2,
+    2350.0,
+    2494.8,
+    -10644.8,
+    3350.0,
+    2705.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A88",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Wall_High_45_Medium_A",
+   "folder": "None",
+   "bounds_cm": [
+    -4950.0,
+    2362.2,
+    -3884.3,
+    -4550.0,
+    6746.3,
+    499.8
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long140",
+   "class": "StaticMeshActor",
+   "mesh": "SM_Exterior_Shell_A",
+   "folder": "None",
+   "bounds_cm": [
+    -9070.0,
+    4710.0,
+    -1020.0,
+    -8150.0,
+    6060.0,
+    838.4
+   ]
+  }
+ ],
+ "copy_actor_count_after": 3403,
+ "left_in_footprint": [
+  {
+   "label": "Wall_Tall_Tubes33",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2020.0,
+    1000.0,
+    10.0,
+    -1950.0,
+    1200.0,
+    250.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture232",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -4482.7,
+    -1318.1,
+    -263.1,
+    -1482.7,
+    1681.9,
+    2736.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture244",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -8802.7,
+    -1088.1,
+    -5893.1,
+    -802.7,
+    6911.9,
+    2106.9
+   ]
+  },
+  {
+   "label": "Wall_Tall_Tubes35",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2020.0,
+    1200.0,
+    10.0,
+    -1950.0,
+    1400.0,
+    250.0
+   ]
+  },
+  {
+   "label": "Floor_01_Straight273",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1930.0,
+    -249.1,
+    -139.1,
+    -1680.0,
+    249.1,
+    359.1
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B154",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2350.0,
+    4794.8,
+    1144.8,
+    -350.0,
+    5005.2,
+    1355.2
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A61",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1930.0,
+    4930.0,
+    40.0,
+    -1530.0,
+    8030.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "Floor_01_Straight182",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1990.0,
+    -100.0,
+    -10.0,
+    -1690.0,
+    100.0,
+    0.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture242",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -7812.7,
+    3611.9,
+    -3583.1,
+    187.3,
+    11611.9,
+    4416.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture227",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -6212.7,
+    1721.9,
+    -2843.1,
+    1787.3,
+    9721.9,
+    5156.9
+   ]
+  },
+  {
+   "label": "Wall_High_Corner_D26",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1980.0,
+    610.0,
+    -140.0,
+    -1590.0,
+    1000.0,
+    250.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture261",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -12607.7,
+    -2213.1,
+    -723.1,
+    -5607.7,
+    4786.9,
+    6276.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture241",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -7792.7,
+    -6668.1,
+    -4193.1,
+    -792.7,
+    331.9,
+    2806.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture237",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -10472.7,
+    1721.9,
+    -2843.1,
+    -2472.7,
+    9721.9,
+    5156.9
+   ]
+  },
+  {
+   "label": "SM_Door_B_Frame_A9",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1990.0,
+    1010.0,
+    440.0,
+    -1590.0,
+    1410.0,
+    450.0
+   ]
+  },
+  {
+   "label": "SM_Door_B_Frame_A7",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1990.0,
+    1400.0,
+    -0.0,
+    -1590.0,
+    1440.0,
+    300.0
+   ]
+  },
+  {
+   "label": "Floor_Trim_Short252",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1940.0,
+    1300.0,
+    -2.9,
+    -1890.0,
+    1600.0,
+    10.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture207",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -2239.5,
+    -700.0,
+    -610.0,
+    -839.5,
+    700.0,
+    790.0
+   ]
+  },
+  {
+   "label": "Wall_High_Corner_D33",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1980.0,
+    1000.0,
+    250.0,
+    -1880.0,
+    1300.0,
+    310.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture217",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -2107.7,
+    -58.1,
+    366.9,
+    -707.7,
+    1341.9,
+    1766.9
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B128",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2350.0,
+    694.8,
+    1144.8,
+    -350.0,
+    905.2,
+    1355.2
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture233",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -4982.7,
+    561.9,
+    -1843.1,
+    -982.7,
+    4561.9,
+    2156.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture243",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -15602.7,
+    -1088.1,
+    -2843.1,
+    -7602.7,
+    6911.9,
+    5156.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture236",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -34427.7,
+    5641.9,
+    -25563.1,
+    15572.3,
+    55641.9,
+    24436.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture239",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -10472.7,
+    -3138.1,
+    -2843.1,
+    -2472.7,
+    4861.9,
+    5156.9
+   ]
+  },
+  {
+   "label": "Floor_01_Straight199",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1940.0,
+    650.0,
+    -2.9,
+    -1590.0,
+    1000.0,
+    10.0
+   ]
+  },
+  {
+   "label": "Floor_Trim_Long8",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1950.0,
+    1300.0,
+    10.0,
+    -1920.0,
+    1600.0,
+    20.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture262",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -6522.7,
+    -1318.1,
+    -263.1,
+    -3522.7,
+    1681.9,
+    2736.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture246",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -2494.7,
+    103.4,
+    -540.2,
+    -1094.7,
+    1503.4,
+    859.8
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long157",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2060.0,
+    3520.0,
+    391.6,
+    -1140.0,
+    4870.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture260",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -8667.7,
+    -2213.1,
+    -723.1,
+    -1667.7,
+    4786.9,
+    6276.9
+   ]
+  },
+  {
+   "label": "Floor_01_Straight237",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1950.0,
+    640.0,
+    10.0,
+    -1590.0,
+    1000.0,
+    20.0
+   ]
+  },
+  {
+   "label": "Floor_Trim_Long6",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1950.0,
+    1000.0,
+    10.0,
+    -1920.0,
+    1300.0,
+    20.0
+   ]
+  },
+  {
+   "label": "SM_Door_B_Frame_A10",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1990.0,
+    610.0,
+    440.0,
+    -1590.0,
+    1010.0,
+    450.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture235",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -24837.7,
+    -56128.1,
+    -25563.1,
+    25162.3,
+    -6128.1,
+    24436.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture231",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -3502.7,
+    -3238.1,
+    -1343.1,
+    -502.7,
+    -238.1,
+    1656.9
+   ]
+  },
+  {
+   "label": "SM_Wall_High_45_Medium_A47",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1930.0,
+    -2170.0,
+    40.0,
+    -1530.0,
+    930.0,
+    3140.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture258",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -6372.7,
+    -458.1,
+    -723.1,
+    627.3,
+    6541.9,
+    6276.9
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B122",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2350.0,
+    694.8,
+    1394.8,
+    -350.0,
+    905.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "SM_Door_B_Frame_A8",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1990.0,
+    1400.0,
+    300.0,
+    -1590.0,
+    1410.0,
+    700.0
+   ]
+  },
+  {
+   "label": "SM_Pipe_Medium_B148",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2350.0,
+    4794.8,
+    1394.8,
+    -350.0,
+    5005.2,
+    1605.2
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture259",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -6372.7,
+    -4743.1,
+    -723.1,
+    627.3,
+    2256.9,
+    6276.9
+   ]
+  },
+  {
+   "label": "Wall_High_Corner_D25",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1980.0,
+    610.0,
+    250.0,
+    -1590.0,
+    1000.0,
+    310.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture263",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -9397.7,
+    -1428.1,
+    -7458.1,
+    -397.7,
+    7571.9,
+    1541.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture223",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -2107.7,
+    -1888.1,
+    366.9,
+    -707.7,
+    -488.1,
+    1766.9
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long56",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2100.0,
+    -1680.0,
+    -1020.0,
+    -1180.0,
+    -330.0,
+    838.4
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long115",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -11629.1,
+    -1358.4,
+    -1020.0,
+    8230.3,
+    6000.0,
+    2555.3
+   ]
+  },
+  {
+   "label": "Floor_Trim_Short225",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1940.0,
+    1000.0,
+    -2.9,
+    -1890.0,
+    1300.0,
+    10.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture240",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -14652.7,
+    -3138.1,
+    -2843.1,
+    -6652.7,
+    4861.9,
+    5156.9
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture247",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -2494.7,
+    572.6,
+    -540.2,
+    -1094.7,
+    1972.6,
+    859.8
+   ]
+  },
+  {
+   "label": "Ceiling_A_Long153",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -2060.0,
+    820.0,
+    391.6,
+    -1140.0,
+    2170.0,
+    2250.0
+   ]
+  },
+  {
+   "label": "SphereReflectionCapture238",
+   "class": "SphereReflectionCapture",
+   "folder": "None",
+   "bounds_cm": [
+    -14652.7,
+    1721.9,
+    -2843.1,
+    -6652.7,
+    9721.9,
+    5156.9
+   ]
+  },
+  {
+   "label": "Wall_High_Corner_D36",
+   "class": "StaticMeshActor",
+   "folder": "None",
+   "bounds_cm": [
+    -1980.0,
+    1300.0,
+    250.0,
+    -1880.0,
+    1600.0,
+    310.0
+   ]
+  }
+ ],
+ "instance_before": {
+  "world": "<Object '/Game/40-Levels/Testing/Rooms/Quarter/L_QuarterRoom1_Etendu.L_QuarterRoom1_Etendu' (0x000002609BFFB600) Class 'World'>",
+  "loc": [
+   -16790.0,
+   8870.0,
+   3100.0
+  ]
+ },
+ "instance_after": {
+  "world": "<Object '/Game/40-Levels/Testing/Rooms/Quarter/L_QuarterRoom1_Etendu.L_QuarterRoom1_Etendu' (0x000002609BFFB600) Class 'World'>",
+  "loc": [
+   -16790.0,
+   8870.0,
+   3100.0
+  ]
+ },
+ "instance_switched": true,
+ "pass2": {
+  "removed": [
+   {
+    "label": "Ceiling_A_Long115",
+    "mesh": "SM_Custom_Exterior_Shell_A",
+    "reason": "coque extÃ©rieure d'un seul tenant (SM_Custom_Exterior_Shell_A) : gÃ©omÃ©trie x -116..-54 m dans l'emprise",
+    "bounds_cm": [
+     -11629.1,
+     -1358.4,
+     -1020.0,
+     8230.3,
+     6000.0,
+     2555.3
+    ]
+   },
+   {
+    "label": "Ceiling_A_Long56",
+    "mesh": "SM_Exterior_Shell_A",
+    "reason": "panneau de coque vertical Ã  x -21 m",
+    "bounds_cm": [
+     -2100.0,
+     -1680.0,
+     -1020.0,
+     -1180.0,
+     -330.0,
+     838.4
+    ]
+   },
+   {
+    "label": "Ceiling_A_Long153",
+    "mesh": "SM_Exterior_Shell_A",
+    "reason": "panneau de coque vertical Ã  x -20.6 m",
+    "bounds_cm": [
+     -2060.0,
+     820.0,
+     391.6,
+     -1140.0,
+     2170.0,
+     2250.0
+    ]
+   },
+   {
+    "label": "Ceiling_A_Long157",
+    "mesh": "SM_Exterior_Shell_A",
+    "reason": "panneau de coque vertical Ã  x -20.6 m",
+    "bounds_cm": [
+     -2060.0,
+     3520.0,
+     391.6,
+     -1140.0,
+     4870.0,
+     2250.0
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B122",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     694.8,
+     1394.8,
+     -350.0,
+     905.2,
+     1605.2
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B128",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     694.8,
+     1144.8,
+     -350.0,
+     905.2,
+     1355.2
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B148",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     4794.8,
+     1394.8,
+     -350.0,
+     5005.2,
+     1605.2
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B154",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     4794.8,
+     1144.8,
+     -350.0,
+     5005.2,
+     1355.2
+    ]
+   },
+   {
+    "label": "SM_Wall_High_45_Medium_A47",
+    "mesh": "SM_Wall_High_45_Medium_A",
+    "reason": "mur de coque Ã  x -19.3 m",
+    "bounds_cm": [
+     -1930.0,
+     -2170.0,
+     40.0,
+     -1530.0,
+     930.0,
+     3140.0
+    ]
+   },
+   {
+    "label": "Door_A_Static2",
+    "mesh": "SM_Door_A_Static",
+    "reason": "porte ronde ouest fermÃ©e et statique, remplacÃ©e par une AShipDoor",
+    "bounds_cm": [
+     -1740.0,
+     -182.9,
+     -73.0,
+     -1680.0,
+     183.1,
+     293.0
+    ]
+   }
+  ],
+  "added": [
+   {
+    "label": "QR1_WestDoor",
+    "class": "ShipDoor",
+    "loc": [
+     -1680.001221,
+     0.0078,
+     0.0
+    ],
+    "yaw": 0.0,
+    "mesh": "SK_Door_A + A_Door_A_Anim"
+   }
+  ],
+  "copy_actor_count_after": 3394
+ }
+}

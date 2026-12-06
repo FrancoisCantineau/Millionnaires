@@ -1,0 +1,883 @@
+{
+  "pawn": "BP_MillionnairePlayerBase_C",
+  "diag": {
+    "game_mode": "/Game/30-Game_Settings/BP_MillionaireGM.BP_MillionaireGM_C",
+    "controller": "BP_MillionairePC_C",
+    "view_target": "BP_MillionnairePlayerBase0",
+    "input_enabled": null,
+    "movement_mode": "<MovementMode.MOVE_WALKING: 1>",
+    "max_walk_speed": 400.0,
+    "active": true,
+    "velocity": [
+      0,
+      0,
+      0
+    ],
+    "hidden": false,
+    "player_starts": [
+      [
+        -28740,
+        8770,
+        3700
+      ]
+    ],
+    "pawns": [
+      [
+        "BP_MillionnairePlayerBase0",
+        [
+          -28740,
+          8770,
+          3691
+        ]
+      ],
+      [
+        "BP_PsychistEnemy",
+        [
+          -15998,
+          8840,
+          3190
+        ]
+      ]
+    ],
+    "paused": false,
+    "time_dilation": 1.0,
+    "player_start_overlaps": [],
+    "choose_player_start": [
+      "PlayerStart",
+      [
+        -28740,
+        8770,
+        3700
+      ]
+    ],
+    "find_player_start": [
+      "PlayerStart",
+      [
+        -28740,
+        8770,
+        3700
+      ]
+    ],
+    "cmv_gravity_scale": "1.0",
+    "cmv_default_land_movement_mode": "<MovementMode.MOVE_WALKING: 1>",
+    "cmv_movement_mode": "<MovementMode.MOVE_WALKING: 1>",
+    "gravity_dir": [
+      0,
+      0,
+      -1
+    ],
+    "movement_base": "error 'MillionnairePlayerBase' object has no attribute 'get_movement_base'",
+    "capsule_collision": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+    "capsule_profile": "Pawn",
+    "attached_to": null,
+    "components": [
+      "AbilitySystemComponent",
+      "ActionComponent",
+      "ArrowComponent",
+      "CameraComponent",
+      "CameraFeelComponent",
+      "CameraProxyMeshComponent",
+      "CapsuleComponent",
+      "CharacterMovementComponent",
+      "CharacterStateComponent",
+      "ContextCameraComponent",
+      "ContextComponent",
+      "ContextRequestResolver",
+      "ContextTransitionComponent",
+      "ContextualAnimSceneActorComponent",
+      "DialogueComponent",
+      "DrawFrustumComponent",
+      "EnhancedInputComponent",
+      "FlashlightEquipmentComponent",
+      "GameplayEventEmitterComponent",
+      "HungerComponent",
+      "InputChallengeComponent",
+      "InteractionComponent",
+      "InventoryComponent",
+      "MotionWarpingComponent",
+      "SkeletalMeshComponent",
+      "SpeedProfileComponent",
+      "SpotLightComponent",
+      "TraversalComponent"
+    ],
+    "early_track": [
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ],
+      [
+        [
+          -28740,
+          8770,
+          3691
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        "MOVE_WALKING"
+      ]
+    ],
+    "traces": {
+      "c_o3_down": {
+        "z": 500.9,
+        "normal_z": 1.0,
+        "actor": "S0_Slabs_p2_floor_warm_01",
+        "start_penetrating": false
+      },
+      "c_o3_up": {
+        "z": 859.1,
+        "normal_z": -1.0,
+        "actor": "S0_Slabs_p2_ceil_warm_01",
+        "start_penetrating": false
+      },
+      "quai_down": {
+        "z": -999.4,
+        "normal_z": 1.0,
+        "actor": "S0_Slabs_pg_floor_metal_01",
+        "start_penetrating": false
+      },
+      "quai_up": {
+        "z": -550.6,
+        "normal_z": -1.0,
+        "actor": "S0_Slabs_pg_ceil_metal_01",
+        "start_penetrating": false
+      },
+      "pal2_down": {
+        "z": 500.9,
+        "normal_z": 1.0,
+        "actor": "S0_Slabs_p2_floor_warm_01",
+        "start_penetrating": false
+      },
+      "pal2_up": {
+        "z": 919.1,
+        "normal_z": -1.0,
+        "actor": "S0_Slabs_p2_ceil_warm_01",
+        "start_penetrating": false
+      }
+    },
+    "capsule": [
+      34.0,
+      88.0
+    ]
+  },
+  "teleport_dest_overlaps": [],
+  "teleport_track_z": [
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ],
+    [
+      -11950,
+      -100,
+      591,
+      [
+        0,
+        0,
+        0
+      ],
+      "MOVE_WALKING"
+    ]
+  ],
+  "start": {
+    "world": [
+      -28740,
+      8770,
+      3691
+    ],
+    "in_c_o3": true
+  },
+  "train_found": true,
+  "before_repair": {
+    "power_cut": true,
+    "state": "<SplineFollowerState.EMERGENCY_STOPPED: 7>",
+    "moved_cm_in_4s": 0,
+    "next_station": "S0_Station_Station_Technique_01"
+  },
+  "phases": [
+    "shots",
+    "train"
+  ],
+  "route_rooms": [
+    "c_o3",
+    "conn_l55",
+    "pal_o",
+    "conn_l52_c",
+    "conn_l52_b",
+    "conn_l52",
+    "l_west",
+    "conn_l37_c",
+    "conn_l37_b",
+    "conn_l37",
+    "ring2",
+    "door_l36",
+    "pal2",
+    "conn_l42",
+    "conn_l42_b",
+    "conn_l42_c",
+    "esc",
+    "conn_l83",
+    "hall_g",
+    "quai"
+  ],
+  "input": {
+    "is_move_input_ignored": false,
+    "is_look_input_ignored": false,
+    "after": false
+  },
+  "movement": {
+    "gravity_scale": 1.0,
+    "air_control": 0.5
+  },
+  "repair": {
+    "how": "interact",
+    "power_cut_after": false
+  },
+  "train_after_repair": {
+    "events": [
+      [
+        0.0,
+        "ACCELERATING: 0>",
+        "S0_Station_Station_Technique_01",
+        687
+      ],
+      [
+        6.0,
+        "CRUISING: 1>",
+        "S0_Station_Station_Technique_01",
+        5315
+      ],
+      [
+        46.2,
+        "BRAKING: 2>",
+        "S0_Station_Station_Technique_01",
+        37472
+      ],
+      [
+        48.6,
+        "DOORS_OPENING: 3>",
+        "S0_Station_Station_Technique_01",
+        38776
+      ],
+      [
+        53.1,
+        "DWELLING: 4>",
+        "S0_Station_Station_Technique_01",
+        38776
+      ],
+      [
+        56.5,
+        "DOORS_CLOSING: 5>",
+        "S0_Station_Station_Technique_01",
+        38776
+      ],
+      [
+        58.7,
+        "ACCELERATING: 0>",
+        "S0_Station_Station_Quartiers_01",
+        38783
+      ],
+      [
+        60.8,
+        "CRUISING: 1>",
+        "S0_Station_Station_Quartiers_01",
+        39779
+      ],
+      [
+        115.7,
+        "BRAKING: 2>",
+        "S0_Station_Station_Quartiers_01",
+        83703
+      ],
+      [
+        118.3,
+        "DOORS_OPENING: 3>",
+        "S0_Station_Station_Quartiers_01",
+        0
+      ]
+    ],
+    "stops": [
+      "S0_Station_Station_Technique_01",
+      "S0_Station_Station_Quartiers_01"
+    ],
+    "went_round": true,
+    "seconds": 118.3
+  }
+}

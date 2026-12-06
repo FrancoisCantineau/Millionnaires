@@ -55,6 +55,35 @@ def asset(name):
     return obj
 
 
+_inst_ok = {}
+# Pack masters reported by Map Check as missing bUsedWithInstancedStaticMeshes. They are not ours to
+# re-save, so meshes using them stay plain static mesh actors (instanced, they would lose their material
+# outside the editor).
+NO_ISM_MASTERS = {"MAT_Trims_Master", "MM_base_master", "MM_Glass_02a", "MAT_Glass_Master"}
+
+
+def _instancing_ok(mesh, mats):
+    n = len(mesh.static_materials) if hasattr(mesh, "static_materials") else len(mats)
+    for i in range(max(n, len(mats))):
+        mat = mats[i] if i < len(mats) and mats[i] is not None else (mesh.get_material(i) if i < n else None)
+        if mat is None:
+            continue
+        key = mat.get_path_name()
+        if key not in _inst_ok:
+            ok = True
+            try:
+                base = mat.get_base_material()
+                ok = not (base and base.get_name() in NO_ISM_MASTERS and not base.get_editor_property("used_with_instanced_static_meshes"))
+            except Exception:
+                ok = True
+            _inst_ok[key] = ok
+            if not ok:
+                log("not instanced (pack master %s lacks instanced-mesh usage): %s" % (base.get_name(), key))
+        if not _inst_ok[key]:
+            return False
+    return True
+
+
 def tag(name):
     """FGameplayTag from its name ('' gives an empty tag)."""
     t = unreal.GameplayTag()
@@ -144,7 +173,7 @@ class Placer(object):
             return None
         label = label or name.replace("SM_", "")
         mats = self._materials(m, material, remap)
-        if self.batch and label in BATCH_LABELS and not hidden:
+        if self.batch and label in BATCH_LABELS and not hidden and _instancing_ok(m, mats):
             # Shell pieces become instances of one component per chunk / mesh / materials.
             key = (self.folder, self.chunk, name, tuple(x.get_path_name() if x else "" for x in mats), collision, shadow, cull)
             xf = unreal.Transform(unreal.Vector(*loc), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), unreal.Vector(*scale))

@@ -13,7 +13,8 @@ public class ShipWorld : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"Niagara",
-			"SaveFramework"
+			"SaveFramework",
+			"InteractionContracts"   // AShipPowerPanel is interactable
 		});
 	}
 }

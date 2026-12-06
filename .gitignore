@@ -115,6 +115,7 @@ DerivedDataCache/*
 
 # Assets 
 Content/Galaxy*
+Content/TheMetro*
 Content/Deko_MatrixDemo/Apartment/Maps*
 Content/SpaceshipInterior/Maps*
 Content/Deko_MatrixDemo*
@@ -129,3 +130,6 @@ Content/Character*
 
 # Plugin archives
 Plugins/*.zip
+
+# Assets retired from the project (kept locally, reversible)
+_HorsProjet/
