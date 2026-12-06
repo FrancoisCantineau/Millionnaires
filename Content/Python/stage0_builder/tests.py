@@ -278,6 +278,33 @@ class Runner(object):
         out.append(("18_depuis_QR1_vers_passerelle", (-1700.0, 0.0, r.z0 + 100.0), R(-2, 180)))
         return out
 
+    QUARTER_ZONES = ("Zone.Quarter.Tech", "Zone.Quarter.Deck1", "Zone.Quarter.Deck2", "Zone.Quarter.Deck3", "Zone.Quarter.Stairs")
+
+    def cut_quarter_lights(self, w):
+        """What a power incident does to the quarters' lamps (LightBase::SetEmergencyMode: plain lamps go
+        dark, emergency / night lights come on), without touching the doors or the IncidentManager."""
+        out = []
+        try:
+            lamps = actors_of(w, unreal.LightBase)
+            for a in lamps:
+                zt = a.get_editor_property("zone_type")
+                zs = zt.export_text() if hasattr(zt, "export_text") else str(zt)
+                if "Zone.Quarter." in zs and "Station" not in zs:
+                    a.set_emergency_mode()
+                    out.append(a)
+            self.results["quarters_lights_cut"] = "%d of %d lamps" % (len(out), len(lamps))
+        except Exception as e:
+            self.results["quarters_lights_cut"] = "error %s" % e
+        log("quarters lights cut %s" % self.results["quarters_lights_cut"])
+        return out
+
+    def restore_quarter_lights(self, w, lamps):
+        try:
+            for a in lamps:
+                a.set_normal_mode()
+        except Exception as e:
+            log("restore quarters lights: %s" % e)
+
     def sweep(self, w, pts, pawn):
         ignore = [pawn] + actors_of(w, unreal.ShipDoor) + actors_of(w, unreal.Character)
         return _sweep_impl(w, pts, ignore)
@@ -519,9 +546,15 @@ class Runner(object):
                 log("sweep problem %s" % pr)
             self.save()
         if "shots" in phases:
+            # BEFORE: the panel has cut the station and the line; cut the quarters' lights too (lights only:
+            # doors and the walk are left alone) so the night lights show everywhere.
+            ids = self.cut_quarter_lights(w)
+            yield ("seconds", 1.5)
             for (name, loc, rot) in self.room_views(L):
-                for c in self.shot(name, V(*W(*loc)), rot, pawn):
+                for c in self.shot(name + "_avant", V(*W(*loc)), rot, pawn):
                     yield c
+            self.restore_quarter_lights(w, ids)
+            yield ("seconds", 1.0)
         q = L.by_id["quai"]
         plat = V(*W(q.bbox[0] + 1500.0, q.bbox[1] + 150.0, q.z0 + 100.0))
         # --- repair: Interact on the panel ----------------------------------
@@ -574,6 +607,27 @@ class Runner(object):
             self.save()
             yield ("seconds", 3.0)
             for c in self.shot("07_train_back_doors_open", plat, R(-3, 15), pawn):
+                yield c
+        if "shots" in phases:
+            # AFTER the repair: same points, normal lighting back; then Saturn from the lounge bay
+            self.results["power_cut_at_after_shots"] = panel.is_power_cut() if panel else None
+            for (name, loc, rot) in self.room_views(L):
+                for c in self.shot(name + "_apres", V(*W(*loc)), rot, pawn):
+                    yield c
+            sal = L.by_id["salon"]
+            eye = W((sal.bbox[0] + sal.bbox[2]) * 0.5, sal.bbox[1] + 420.0, sal.z0 + 160.0)
+            sat = None
+            for a in actors_of(w, unreal.StaticMeshActor):
+                m = a.static_mesh_component.static_mesh
+                if m and "saturn" in m.get_name().lower():
+                    sat = a.get_actor_location()
+            rot = R(4, -90)
+            if sat is not None:
+                dx, dy, dz = sat.x - eye[0], sat.y - eye[1], sat.z - eye[2]
+                # the planet spans ~100 degrees from here: frame its lit western limb
+                rot = R(math.degrees(math.atan2(dz, math.hypot(dx, dy))) + 4.0, math.degrees(math.atan2(dy, dx)) - 30.0)
+            self.results["saturn_view"] = {"eye": [round(v) for v in eye], "rot": [round(rot.pitch, 1), round(rot.yaw, 1)]}
+            for c in self.shot("19_salon_vue_saturne", V(*eye), rot, pawn):
                 yield c
         les.editor_request_end_play()
         yield ("frames", 60)

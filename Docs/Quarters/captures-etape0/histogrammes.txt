@@ -1,0 +1,35 @@
+﻿01_cabin_c_o3_start.png                  dark<5%:  70%  mean 0.07  clipped   0%  OK
+02_platform_train_waiting.png            dark<5%:   5%  mean 0.19  clipped   0%  OK
+03_power_panel.png                       dark<5%:  50%  mean 0.06  clipped   0%  OK
+04_train_leaving.png                     dark<5%:   8%  mean 0.20  clipped   0%  OK
+05_technique_platform_train.png          dark<5%:  27%  mean 0.11  clipped   0%  OK
+06_secret_works_corner.png               dark<5%:  69%  mean 0.04  clipped   0%  OK
+07_train_back_doors_open.png             dark<5%:   4%  mean 0.20  clipped   0%  OK
+10_cabine_c_o3.png                       dark<5%:  90%  mean 0.01  clipped   0%  TOO DARK
+10_cabine_c_o3_apres.png                 dark<5%:  26%  mean 0.17  clipped   0%  OK
+10_cabine_c_o3_avant.png                 dark<5%:  67%  mean 0.07  clipped   0%  OK
+11_atrium_jardin.png                     dark<5%:  88%  mean 0.04  clipped   0%  TOO DARK
+11_atrium_jardin_apres.png               dark<5%:  26%  mean 0.18  clipped   0%  OK
+11_atrium_jardin_avant.png               dark<5%:  62%  mean 0.08  clipped   0%  OK
+12_salon_panoramique.png                 dark<5%:  53%  mean 0.19  clipped   2%  OK
+12_salon_panoramique_apres.png           dark<5%:  51%  mean 0.29  clipped   0%  OK
+12_salon_panoramique_avant.png           dark<5%:  48%  mean 0.30  clipped   0%  OK
+13_couloir_courbe_l_west.png             dark<5%:  76%  mean 0.02  clipped   0%  TOO DARK
+13_couloir_courbe_l_west_apres.png       dark<5%:  16%  mean 0.18  clipped   0%  OK
+13_couloir_courbe_l_west_avant.png       dark<5%:  28%  mean 0.12  clipped   0%  OK
+14_pont_technique_t_cor.png              dark<5%:  78%  mean 0.06  clipped   0%  TOO DARK
+14_pont_technique_t_cor_apres.png        dark<5%:  20%  mean 0.18  clipped   0%  OK
+14_pont_technique_t_cor_avant.png        dark<5%:  23%  mean 0.14  clipped   0%  OK
+15_pont_technique_t_ring.png             dark<5%:  85%  mean 0.04  clipped   0%  TOO DARK
+15_pont_technique_t_ring_apres.png       dark<5%:   2%  mean 0.25  clipped   0%  OK
+15_pont_technique_t_ring_avant.png       dark<5%:  38%  mean 0.13  clipped   0%  OK
+16_quai_portes_palieres.png              dark<5%:  26%  mean 0.14  clipped   0%  OK
+16_quai_portes_palieres_apres.png        dark<5%:  11%  mean 0.22  clipped   0%  OK
+16_quai_portes_palieres_avant.png        dark<5%:  11%  mean 0.21  clipped   0%  OK
+17_tunnel_boucle.png                     dark<5%: 100%  mean 0.00  clipped   0%  TOO DARK
+17_tunnel_boucle_apres.png               dark<5%:  39%  mean 0.11  clipped   0%  OK
+17_tunnel_boucle_avant.png               dark<5%:  43%  mean 0.11  clipped   0%  OK
+18_depuis_QR1_vers_passerelle.png        dark<5%:  28%  mean 0.06  clipped   0%  OK
+18_depuis_QR1_vers_passerelle_apres.png  dark<5%:   0%  mean 0.10  clipped   0%  OK
+18_depuis_QR1_vers_passerelle_avant.png  dark<5%:   0%  mean 0.10  clipped   0%  OK
+19_salon_vue_saturne.png                 dark<5%:  92%  mean 0.03  clipped   0%  TOO DARK
