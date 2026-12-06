@@ -83,7 +83,7 @@ def existing_component_classes(subsystem, handles):
     classes = set()
     for handle in handles:
         data = unreal.SubobjectDataBlueprintFunctionLibrary.get_data(handle)
-        obj = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(data)
+        obj = unreal.SubobjectDataBlueprintFunctionLibrary.get_associated_object(data)
         if obj:
             classes.add(obj.get_class().get_name())
     return classes
@@ -98,7 +98,7 @@ def add_component(subsystem, bp, root, cls, name):
     subsystem.rename_subobject(handle, unreal.Text(name))
     data = unreal.SubobjectDataBlueprintFunctionLibrary.get_data(handle)
     log("  added component " + name)
-    return unreal.SubobjectDataBlueprintFunctionLibrary.get_object(data)
+    return unreal.SubobjectDataBlueprintFunctionLibrary.get_associated_object(data)
 
 
 def retouch_player(speed_config):
