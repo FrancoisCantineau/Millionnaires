@@ -1,0 +1,69 @@
+# Plugins
+
+Every gameplay feature of Millionnaires lives in a plugin and can be removed by disabling that plugin.
+
+Rules:
+- **Base plugins** (GameplayCore, ContextFramework, SaveFramework, the *Contracts* plugins, Consumables) depend on nothing of the game. Every other plugin may depend on them.
+- **Feature plugins** depend only on base plugins. They never know each other.
+- **Bridge plugins** (category `Gameplay|Bridges`) are the small glue between two feature plugins. Disable a bridge and the two features simply stop talking.
+- Feature components are added to characters **in Blueprint**. The player pawn forwards its input to every component implementing `IInputReceiverInterface`, so a feature reacts to its own input tag without the player knowing it.
+- Each plugin logs in its own category (`LogQuest`, `LogWeaponSystem`...).
+
+## Base
+
+| Plugin | Role |
+|---|---|
+| GameplayCore | Event bus, input receiver and action gate contracts, weighted random. |
+| ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
+| SaveFramework | Game-agnostic save and persistence. |
+| InteractionContracts | `IInteractionInterface`: what can be interacted with. |
+| CharacterContracts | `ICharacterInterface`: state tags on characters. |
+| Consumables | Consumable effects (heal, feed, recharge) and their context. |
+
+## Features (reusable in other games)
+
+| Plugin | Role | Depends on |
+|---|---|---|
+| CombatCore | GAS health and damage, damage helpers, death handler, ability list, character GAS setup. | GameplayAbilities |
+| WeaponSystem | Data-driven weapons: attack modes, executors, ammo and heat, durability, buffs, projectiles, weapons manager. | CombatCore |
+| EnemyAI | One AI controller with sight and hearing, behavior tree nodes, look-at, disappear. | CombatCore |
+| InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
+| InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
+| TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
+| MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
+| Flashlight | Battery flashlight with toggle input. | GameplayCore |
+| CameraFeel | Head bob, breathing, sprint FOV. | none |
+| NeedsSystem | Hunger. | none |
+| InputChallenge | Quick-time challenges (spam, hold, sequence). | GameplayCore, InputGlyphCore |
+| InputGlyphCore | Key and action icons. | none |
+| QuestSystem | Quests and objectives, driven by the event bus. | GameplayCore |
+| DialogueSystem | Linear and branching dialogues, subtitles, voice lines. | none |
+| GameplayOrchestrator | Data-driven scripting on the event bus. | GameplayCore |
+| DayNightCycleSystem | Day/night widget on DaySequence. | DaySequence |
+| LightAwareness | Third-party (MIT) light detection. | none |
+
+## Features specific to this game
+
+| Plugin | Role | Depends on |
+|---|---|---|
+| ShipWorld | The ship: rooms, lights, broadcast, incidents, metro, world state save. | SaveFramework |
+| ShipMission | A mission run with the ship clock and escalation cues. | GameplayCore |
+| ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
+| Dispatch | Top-down dispatch mode: missions offered on a map, agents sent with success chances. | none |
+
+## Bridges
+
+| Plugin | Connects |
+|---|---|
+| ItemSystem | Inventory and interaction: pickups in the world. |
+| InventoryConsumables | Inventory and consumables: use an item from a slot. |
+| NeedsConsumables | Needs and consumables: food restores satiety. |
+| MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
+| OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
+| OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
+| OrchestratorSaveBridge | Saves the orchestrator world state. |
+| QuestSaveBridge | Saves the quests. |
+
+## The game module
+
+`Source/Millionnaires` only keeps what is specific to this game and glues plugins together: the player and enemy base classes, the player controller (input routing, dispatch and mission phases), the character definition and stats, the status attribute set, the ship screen actor, game consumable effects (health, battery) and debug commands.
