@@ -57,6 +57,7 @@ Rules:
 |---|---|
 | ItemSystem | Inventory and interaction: pickups in the world. |
 | InventoryConsumables | Inventory and consumables: use an item from a slot. |
+| FlashlightConsumables | Flashlight and consumables: a battery recharges the flashlight. |
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |

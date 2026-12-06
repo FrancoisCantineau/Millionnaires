@@ -208,6 +208,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "FlashlightConsumables",
+			"Enabled": true
+		},
+		{
 			"Name": "MovementSpeedSystem",
 			"Enabled": true
 		}
