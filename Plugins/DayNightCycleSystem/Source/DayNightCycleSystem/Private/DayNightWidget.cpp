@@ -1,4 +1,5 @@
 #include "DayNightWidget.h"
+#include "DayNightCycleSystemLog.h"
 
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
@@ -49,7 +50,7 @@ void UDayNightWidget::FindDaySequenceActor()
 {
     if (DaySequenceActor)
     {
-        UE_LOG(LogTemp, Warning, TEXT("UDayNightWidget::FindDaySequenceActor: DaySequenceActor already set"));
+        UE_LOG(LogDayNight, Warning, TEXT("UDayNightWidget::FindDaySequenceActor: DaySequenceActor already set"));
         return;
     }
 

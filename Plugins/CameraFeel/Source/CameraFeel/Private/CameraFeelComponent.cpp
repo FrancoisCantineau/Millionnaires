@@ -1,4 +1,5 @@
 #include "CameraFeelComponent.h"
+#include "CameraFeelLog.h"
 
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Character.h"
@@ -26,7 +27,7 @@ void UCameraFeelComponent::BeginPlay()
 
 	if (!Camera)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CameraFeel] '%s' has no camera: component disabled."), *GetNameSafe(GetOwner()));
+		UE_LOG(LogCameraFeel, Warning, TEXT("[CameraFeel] '%s' has no camera: component disabled."), *GetNameSafe(GetOwner()));
 		SetComponentTickEnabled(false);
 	}
 }

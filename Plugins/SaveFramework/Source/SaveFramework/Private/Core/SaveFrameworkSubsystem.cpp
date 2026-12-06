@@ -1,4 +1,5 @@
 #include "Core/SaveFrameworkSubsystem.h"
+#include "SaveFrameworkLog.h"
 #include "Core/ISaveable.h"
 #include "Core/SaveFrameworkSaveGame.h"
 #include "Core/SaveableRegistrySubsystem.h"
@@ -46,7 +47,7 @@ void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 		const FGuid Id = Comp->GetSaveId();
 		if (!Id.IsValid())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("SaveFramework: %s is registered but has no valid GUID, skipping."), *Actor->GetName());
+			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework: %s is registered but has no valid GUID, skipping."), *Actor->GetName());
 			continue;
 		}
 

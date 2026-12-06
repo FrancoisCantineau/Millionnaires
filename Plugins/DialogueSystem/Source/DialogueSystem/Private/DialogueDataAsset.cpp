@@ -1,5 +1,6 @@
 // DialogueDataAsset.cpp
 #include "DialogueDataAsset.h"
+#include "DialogueSystemLog.h"
 
 const FDialogueNode* UDialogueDataAsset::FindNode(FName NodeID) const
 {
@@ -69,13 +70,13 @@ bool UDialogueDataAsset::ValidateNodeLinks(TArray<FString>& OutErrors) const
 	const bool bValid = OutErrors.Num() == 0;
 	if (bValid)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[%s] ValidateNodeLinks: OK, no issues found."), *GetName());
+		UE_LOG(LogDialogue, Log, TEXT("[%s] ValidateNodeLinks: OK, no issues found."), *GetName());
 	}
 	else
 	{
 		for (const FString& Error : OutErrors)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[%s] ValidateNodeLinks: %s"), *GetName(), *Error);
+			UE_LOG(LogDialogue, Warning, TEXT("[%s] ValidateNodeLinks: %s"), *GetName(), *Error);
 		}
 	}
 
