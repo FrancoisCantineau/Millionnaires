@@ -168,6 +168,7 @@ class Layout(object):
         self.marks = []
         self.walls = []
         self.floors = []          # dict(room, z, polys, kind)
+        self.merged = []          # linked rooms the plan draws overlapping (opened by the overlap rule)
         idx = 0
         for deck in plan["decks"]:
             for r in deck["rooms"]:
@@ -334,6 +335,7 @@ class Layout(object):
         c = self.contact(a, b, deck)
         z0 = DECK_Z[deck]
         if c == "overlap":
+            self.merged.append((a.id, b.id))
             return
         if c is not None:
             P, L, straight, n = c
@@ -675,7 +677,7 @@ class Layout(object):
             pieces += self.wall_pieces(r)
         pieces = self.apply_frames(pieces)
         pieces = self.apply_glass(pieces)
-        self.walls = pieces
+        self.walls = self._drop_slivers(pieces)
         # floors and ceilings
         for i, r in enumerate(self.built()):
             off = (r.idx % 7) * 0.15
@@ -693,7 +695,73 @@ class Layout(object):
             self.doors.append({"p": f["p"], "n": f["n"], "z": f["z"], "locked": f["locked"], "label": f["label"], "room": f["zone_room"]})
         return self
 
+    def _drop_slivers(self, pieces):
+        """Bisection leaves wall stubs a few cm long at the edge of openings: drop those inside a passage volume."""
+        vols = [v for v in self.extras if getattr(v, "links", None)]
+        out = []
+        for p in pieces:
+            L = math.hypot(p["b"][0] - p["a"][0], p["b"][1] - p["a"][1])
+            if p["kind"] in ("wall", "railing", "glass") and L < 45.0:
+                mx, my = (p["a"][0] + p["b"][0]) * 0.5, (p["a"][1] + p["b"][1]) * 0.5
+                if any(v.id != p["room"] and p["z0"] >= v.z0 - 1.0 and p["z1"] <= v.z1 + 1.0 and v.depth(mx, my) > 10.0 for v in vols):
+                    continue
+            out.append(p)
+        return out
+
     # ------------------------------------------------------------------
+    def graph(self):
+        """Walkable adjacency between built rooms (doors that open, gaps, connectors, stairs)."""
+        g = {}
+
+        def add(a, b):
+            g.setdefault(a, set()).add(b)
+            g.setdefault(b, set()).add(a)
+        for v in self.extras:
+            lk = getattr(v, "links", None)
+            if lk:
+                add(v.id, lk[0])
+                add(v.id, lk[1])
+        for f in self.frames:
+            if not f["locked"] and f["rooms"][1]:
+                add(*f["rooms"])
+        for (a, b, _z0, _z1) in self.open_edges:
+            add(a, b)
+        for (a, b) in self.merged:
+            add(a, b)
+        add("esc_sal", "salon")
+        add("esc_sal", "mezz")
+        return g
+
+    def path(self, start, goal):
+        g = self.graph()
+        prev = {start: None}
+        todo = [start]
+        while todo:
+            n = todo.pop(0)
+            if n == goal:
+                out = []
+                while n:
+                    out.append(n)
+                    n = prev[n]
+                return list(reversed(out))
+            for m in sorted(g.get(n, ())):
+                if m not in prev:
+                    prev[m] = n
+                    todo.append(m)
+        return None
+
+    def reachable(self, start):
+        g = self.graph()
+        seen = {start}
+        todo = [start]
+        while todo:
+            n = todo.pop()
+            for m in g.get(n, ()):
+                if m not in seen:
+                    seen.add(m)
+                    todo.append(m)
+        return seen
+
     def report(self):
         built = self.built()
         lines = ["salles construites : %d (dont %d volumes de passage / connecteurs)" % (len(built), len([r for r in built if r in self.extras]))]
