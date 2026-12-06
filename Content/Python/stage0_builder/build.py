@@ -631,6 +631,10 @@ def build_lamps(P, L, cfg):
 # Sun, Saturn
 # ---------------------------------------------------------------------------
 
+SUN_LUX = 25.0
+SUN_PITCH, SUN_YAW = -14.0, 28.0
+
+
 def build_sky(P):
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     sun = None
@@ -638,22 +642,27 @@ def build_sky(P):
         if isinstance(a, unreal.DirectionalLight) and unreal.Name(TAG) not in a.tags:
             sun = a
     if sun is not None:
-        # Low sun from the north-west through the glazing; ~8x the interior lighting level of this map.
-        sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-17.5, yaw=64.8), False)
+        # Low sun from the north-west, grazing through the north bays. Saturn lies north (-y) of the
+        # station: with the light travelling toward yaw 64.8 the planet showed only its night side to the
+        # station (black in every bay). At yaw 28 the sun is off to the side: a lit crescent on its west
+        # limb, lit rings, and the light still rakes the bays.
+        sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=SUN_PITCH, yaw=SUN_YAW), False)
         lc = sun.get_component_by_class(unreal.DirectionalLightComponent)
-        lc.set_editor_property("intensity", 8.0)
+        # Saturn gets ~1/90 of the Earth's sunlight: about 6x a well lit interior. In this map's exposure the
+        # interiors sit around 5-8 lux, hence 40.
+        lc.set_editor_property("intensity", SUN_LUX)
         lc.set_editor_property("light_source_angle", 0.06)     # the Sun seen from Saturn: hard shadows
         lc.set_editor_property("cast_shadows", True)
         lc.set_editor_property("temperature", 5800.0)
         lc.set_editor_property("use_temperature", True)
-        log("sun set: pitch -17.5 yaw 64.8, 8 lux, angle 0.06")
+        log("sun set: pitch %.1f yaw %.1f, %.0f lux, angle 0.06" % (SUN_PITCH, SUN_YAW, SUN_LUX))
     P.at("Sky")
     # Faint warm reflection of Saturn, from the planet's side
     fill = P.spawn(unreal.DirectionalLight, W(0.0, 0.0, 3000.0), 0.0, "SaturnShine", pitch=-8.0)
     if fill:
         fill.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=105.0), False)
         lc = fill.get_component_by_class(unreal.DirectionalLightComponent)
-        lc.set_editor_property("intensity", 0.25)
+        lc.set_editor_property("intensity", SUN_LUX * 0.02)    # planet-shine: a faint warm fill from Saturn's side
         lc.set_editor_property("light_color", unreal.Color(r=255, g=214, b=160, a=255))
         lc.set_editor_property("cast_shadows", False)
         lc.set_editor_property("atmosphere_sun_light", False)
@@ -669,6 +678,12 @@ def build_sky(P):
             # The planet's simple collision (BlockAll, 70 km wide box with the rings) encloses the
             # whole station: the PlayerStart was rejected and the pawn pushed out onto its surface.
             smc = a.static_mesh_component
+            # 30 km away: World Partition never streams its cell in around the station, so in game the
+            # planet was missing from the bays. Always loaded.
+            if a.get_editor_property("is_spatially_loaded"):
+                a.modify()
+                a.set_editor_property("is_spatially_loaded", False)
+                log("saturn %s: no longer spatially loaded" % a.get_actor_label())
             if smc.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION:
                 a.modify()
                 smc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
@@ -1226,7 +1241,9 @@ def run(save=True, sections=None):
         # World Partition: modified existing actors (player start, sun) live in their own packages
         unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
         sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-        pk = [x.get_package() for x in sub.get_all_level_actors() if isinstance(x, (unreal.PlayerStart, unreal.DirectionalLight))]
+        pk = [x.get_package() for x in sub.get_all_level_actors() if isinstance(x, (unreal.PlayerStart, unreal.DirectionalLight))
+              or (isinstance(x, unreal.StaticMeshActor) and x.static_mesh_component.static_mesh
+                  and "saturn" in x.static_mesh_component.static_mesh.get_name().lower())]
         unreal.EditorLoadingAndSavingUtils.save_packages(pk, True)
         log("saved")
     return L
