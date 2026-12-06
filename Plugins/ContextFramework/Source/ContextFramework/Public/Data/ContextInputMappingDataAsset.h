@@ -16,13 +16,13 @@ struct CONTEXTFRAMEWORK_API FInputTagMapping
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditAnywhere)
 	TObjectPtr<const UInputAction> Action;
 
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditAnywhere)
 	FGameplayTag Tag;
 	
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditAnywhere)
 	TArray<ETriggerEvent> Events;
 };
 
@@ -39,7 +39,7 @@ public :
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UInputMappingContext> MappingContext;
 	
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditAnywhere)
 	TArray<FInputTagMapping> Mappings;
 
 #if WITH_EDITOR
