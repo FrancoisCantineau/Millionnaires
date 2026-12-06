@@ -138,6 +138,14 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Metro",
+			"Enabled": true
+		},
+		{
+			"Name": "MetroShipWorldBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "InteractionContracts",
 			"Enabled": true
 		},

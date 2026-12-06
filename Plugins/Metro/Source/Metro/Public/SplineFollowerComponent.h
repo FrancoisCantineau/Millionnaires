@@ -38,7 +38,7 @@ enum class ESplineFollowerState : uint8
  * sound, etc. from Blueprint, since the door setup (meshes/anims) is project-specific.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class SHIPWORLD_API USplineFollowerComponent : public UActorComponent
+class METRO_API USplineFollowerComponent : public UActorComponent
 {
 	GENERATED_BODY()
 

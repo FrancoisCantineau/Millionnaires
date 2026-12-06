@@ -4,10 +4,10 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
-#include "Map/Events/IncidentManager.h"
 #include "MetroLineComponent.generated.h"
 
 class USplineFollowerComponent;
+class UMetroLineComponent;
 class AMetroStation;
 
 USTRUCT(BlueprintType)
@@ -25,15 +25,19 @@ struct FMetroArrivalInfo
 	float EstimatedSeconds = 0.f;
 };
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMetroLineLifecycle, UMetroLineComponent* /*Line*/);
+
 /**
  * Placed on the same Actor as a metro line's spline (the "SplineOwner" trains reference).
- * Keeps a registry of all trains currently running the line, answers arrival-ETA queries for
- * station display panels, and reacts to UIncidentManager the same way ULightBaseComponent does:
- * on a matching incident, held trains finish their current approach normally and then wait at
- * their next station with doors open (never frozen mid-track) until the incident resolves.
+ * Keeps a registry of all trains currently running the line and answers arrival-ETA queries
+ * for station display panels.
+ *
+ * The line knows nothing about why it would stop. Anything (a power-cut bridge, a quest, a
+ * Blueprint) can hold it with SetLineHeld(true): held trains finish their current approach
+ * normally, or brake where they are mid-track, then wait with doors open until released.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class SHIPWORLD_API UMetroLineComponent : public UActorComponent
+class METRO_API UMetroLineComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
@@ -53,20 +57,24 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MetroLine")
 	TArray<FMetroArrivalInfo> GetNextArrivals(AMetroStation* Station, int32 MaxCount = 2) const;
 
-	/** Identifies this line for incident zone-matching (mirrors ULightBaseComponent's ZoneType). */
+	/** Holds (or releases) every train of this line. Trains that register later inherit the hold. */
+	UFUNCTION(BlueprintCallable, Category = "MetroLine")
+	void SetLineHeld(bool bHeld);
+
+	UFUNCTION(BlueprintPure, Category = "MetroLine")
+	bool IsLineHeld() const { return bLineHeld; }
+
+	/** Free tag identifying this line for other systems (e.g. the zone a power-cut bridge matches). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MetroLine")
 	FGameplayTag ZoneType;
+
+	/** Native hooks for bridge plugins: fired when any line begins / ends play. */
+	static FOnMetroLineLifecycle OnLineBeginPlay;
+	static FOnMetroLineLifecycle OnLineEndPlay;
 
 private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USplineFollowerComponent>> RegisteredTrains;
 
-	void SubscribeToIncidentManager();
-	void UnsubscribeFromIncidentManager();
-
-	UFUNCTION()
-	void OnIncidentTriggeredDelegate(FShipIncident Incident);
-
-	UFUNCTION()
-	void OnIncidentResolvedDelegate(FShipIncident Incident);
+	bool bLineHeld = false;
 };
