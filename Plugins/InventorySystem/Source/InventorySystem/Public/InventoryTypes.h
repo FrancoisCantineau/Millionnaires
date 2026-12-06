@@ -7,7 +7,7 @@
 class UItemDefinition;
 
 USTRUCT(BlueprintType)
-struct FInventorySlot
+struct INVENTORYSYSTEM_API FInventorySlot
 {
 	GENERATED_BODY()
 

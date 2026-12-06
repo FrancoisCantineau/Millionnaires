@@ -12,7 +12,7 @@ enum class ETriggerEvent : uint8;
 class UInputAction;
 
 USTRUCT()
-struct FInputTagMapping
+struct CONTEXTFRAMEWORK_API FInputTagMapping
 {
 	GENERATED_BODY()
 

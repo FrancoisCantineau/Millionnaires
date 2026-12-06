@@ -2,18 +2,19 @@
 
 #include "MissionRunSubsystem.h"
 #include "Map/Events/IncidentManager.h"
+#include "ShipWorldTags.h"
 #include "Map/Music/MusicBroadcastSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 
 namespace MissionShipWorld
 {
-	// Requested without error: the ini declares them, but a missing tag must not crash the run.
-	static FGameplayTag PowerIncidentTag() { return FGameplayTag::RequestGameplayTag(FName("Incident.Power"), false); }
-	static FGameplayTag AffectsPower() { return FGameplayTag::RequestGameplayTag(FName("Incident.AffectsSystem.Power"), false); }
-	static FGameplayTag AffectsLight() { return FGameplayTag::RequestGameplayTag(FName("Incident.AffectsSystem.Light"), false); }
-	static FGameplayTag AffectsTransit() { return FGameplayTag::RequestGameplayTag(FName("Incident.AffectsSystem.Transit"), false); }
-	static FGameplayTag AffectsDoor() { return FGameplayTag::RequestGameplayTag(FName("Incident.AffectsSystem.Door"), false); }
+	// Native tags declared by ShipWorld (ShipWorldTags.h).
+	static FGameplayTag PowerIncidentTag() { return ShipWorldTags::Incident_Power; }
+	static FGameplayTag AffectsPower() { return ShipWorldTags::Incident_AffectsSystem_Power; }
+	static FGameplayTag AffectsLight() { return ShipWorldTags::Incident_AffectsSystem_Light; }
+	static FGameplayTag AffectsTransit() { return ShipWorldTags::Incident_AffectsSystem_Transit; }
+	static FGameplayTag AffectsDoor() { return ShipWorldTags::Incident_AffectsSystem_Door; }
 }
 
 bool UMissionShipWorldBridge::DoesSupportWorldType(const EWorldType::Type WorldType) const

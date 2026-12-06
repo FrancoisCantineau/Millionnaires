@@ -10,13 +10,17 @@
 #include "InputTriggers.h"
 #include "Interfaces/ActionGateInterface.h"
 #include "UI/InteractionWidget.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Interact, "Action.Interact");
+
 
 UInteractionComponent::UInteractionComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 
-	// ErrorIfNotFound = false: a project without this tag simply sets its own in the details panel.
-	InteractInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Interact"), /*ErrorIfNotFound*/ false);
+	// Native default: the plugin works in any project without editing its tag list.
+	InteractInputTag = TAG_Action_Interact;
 }
 
 void UInteractionComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

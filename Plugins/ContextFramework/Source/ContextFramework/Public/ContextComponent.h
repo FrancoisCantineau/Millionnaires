@@ -26,7 +26,7 @@ enum class EContextState : uint8
 };
 
 
-struct FContextTagChange
+struct CONTEXTFRAMEWORK_API FContextTagChange
 {
 	FGameplayTag Tag;
 	bool bAdded;

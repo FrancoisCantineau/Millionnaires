@@ -11,6 +11,10 @@
 
 #include "GameplayAbilitySystem/Attributes/StatusAttributeSet.h"
 #include "GameplayEffectExtension.h"
+#include "CombatCoreTags.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_State_Psychosis, "State.Psychosis");
 
 
 #pragma region PsychosisAttributeSet
@@ -42,7 +46,7 @@ void UStatusAttributeSet::PostGameplayEffectExecute(
 		if (GetPsychosis() <= 0.f)
 		{
 			FGameplayTagContainer TagsToRemove;
-			TagsToRemove.AddTag(FGameplayTag::RequestGameplayTag("State.Psychosis"));
+			TagsToRemove.AddTag(TAG_State_Psychosis);
 
 			ASC->RemoveActiveEffectsWithGrantedTags(TagsToRemove);
 
@@ -59,18 +63,12 @@ void UStatusAttributeSet::PostAttributeChange(const FGameplayAttribute& Attribut
 	if (Attribute == GetFreezeStacksAttribute())
 	{
 		UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent();
-		FGameplayTag FrozenTag = FGameplayTag::RequestGameplayTag("State.Freeze.Frozen");
+		const FGameplayTag FrozenTag = CombatCoreTags::State_Freeze_Frozen;
 		if (!ASC) return;
 
 		if (GetFreezeStacks() >= 5.f && !ASC->HasMatchingGameplayTag(FrozenTag))
 		{
 			ASC->AddLooseGameplayTag(FrozenTag);
-			/*	
-				FGameplayTagContainer TagsToRemove;
-				TagsToRemove.AddTag(FGameplayTag::RequestGameplayTag(FrozenTag));
-	
-				ASC->RemoveActiveEffectsWithGrantedTags(TagsToRemove);
-	*/
 		}
 		else if(GetFreezeStacks() < 5.f && ASC->HasMatchingGameplayTag(FrozenTag))
 		{
