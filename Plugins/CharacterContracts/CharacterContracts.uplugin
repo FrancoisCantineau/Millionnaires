@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Character Contracts",
-	"Description": "ICharacterInterface and IControllerInterface: state tags on characters, player modes and actions.",
+	"Description": "ICharacterInterface: state tags on characters (add, remove, has).",
 	"Category": "Gameplay|Contracts",
 	"CreatedBy": "François",
 	"CanContainContent": false,
