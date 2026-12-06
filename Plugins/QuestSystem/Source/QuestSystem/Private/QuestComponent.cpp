@@ -1,4 +1,5 @@
 #include "QuestComponent.h"
+#include "QuestSystemLog.h"
 #include "QuestDefinition.h"
 #include "Event/GameplayEventBus.h"
 #include "Core/GameplayEventContext.h"
@@ -49,7 +50,7 @@ void UQuestComponent::RegisterQuestDefinition(UQuestDefinition* Definition)
 	// and clients call this locally; only the resulting ActiveQuestStates snapshot replicates.
 	if (!Definition || Definition->QuestId.IsNone())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::RegisterQuestDefinition - invalid definition or missing QuestId"));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::RegisterQuestDefinition - invalid definition or missing QuestId"));
 		return;
 	}
 
@@ -84,7 +85,7 @@ bool UQuestComponent::StartQuestById(FName QuestId)
 		return StartQuest(*Found);
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::StartQuestById - '%s' was never registered via RegisterQuestDefinition"), *QuestId.ToString());
+	UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::StartQuestById - '%s' was never registered via RegisterQuestDefinition"), *QuestId.ToString());
 	return false;
 }
 
@@ -92,7 +93,7 @@ bool UQuestComponent::StartQuest(UQuestDefinition* Definition)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::StartQuest - called on a client, ignored. Route this through a server RPC in gameplay code."));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::StartQuest - called on a client, ignored. Route this through a server RPC in gameplay code."));
 		return false;
 	}
 
@@ -105,7 +106,7 @@ bool UQuestComponent::StartQuest(UQuestDefinition* Definition)
 	{
 		if (Existing.QuestId == Definition->QuestId)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::StartQuest - '%s' is already started"), *Definition->QuestId.ToString());
+			UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::StartQuest - '%s' is already started"), *Definition->QuestId.ToString());
 			return false;
 		}
 	}
@@ -133,7 +134,7 @@ bool UQuestComponent::FailQuestById(FName QuestId)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::FailQuestById - called on a client, ignored. Route this through a server RPC in gameplay code."));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::FailQuestById - called on a client, ignored. Route this through a server RPC in gameplay code."));
 		return false;
 	}
 
@@ -166,7 +167,7 @@ bool UQuestComponent::CompleteQuestById(FName QuestId)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::CompleteQuestById - called on a client, ignored. Route this through a server RPC in gameplay code."));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::CompleteQuestById - called on a client, ignored. Route this through a server RPC in gameplay code."));
 		return false;
 	}
 
@@ -394,7 +395,7 @@ void UQuestComponent::RestoreSaveData(const FQuestSaveData& SaveData)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::RestoreSaveData - called on a client, ignored."));
+		UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::RestoreSaveData - called on a client, ignored."));
 		return;
 	}
 
@@ -414,7 +415,7 @@ void UQuestComponent::RestoreSaveData(const FQuestSaveData& SaveData)
 		UQuestDefinition* Definition = GetQuestDefinition(QuestState.QuestId);
 		if (!Definition)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("UQuestComponent::RestoreSaveData - '%s' has no registered definition, its objectives won't resume. Call RegisterQuestDefinition before RestoreSaveData."), *QuestState.QuestId.ToString());
+			UE_LOG(LogQuest, Warning, TEXT("UQuestComponent::RestoreSaveData - '%s' has no registered definition, its objectives won't resume. Call RegisterQuestDefinition before RestoreSaveData."), *QuestState.QuestId.ToString());
 			continue;
 		}
 

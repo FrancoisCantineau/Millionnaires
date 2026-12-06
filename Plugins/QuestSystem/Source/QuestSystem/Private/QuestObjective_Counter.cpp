@@ -1,4 +1,5 @@
 #include "QuestObjective_Counter.h"
+#include "QuestSystemLog.h"
 #include "Event/GameplayEventBus.h"
 #include "Core/GameplayEventContext.h"
 
@@ -38,7 +39,7 @@ void UQuestObjective_Counter::HandleEvent(const FEventContext& Context)
 
 	CurrentCount = FMath::Min(CurrentCount + 1, TargetCount);
 
-	UE_LOG(LogTemp, Warning, TEXT("QuestObjective_Counter: %d / %d (tag: %s)"), CurrentCount, TargetCount, *ListenEventTag.ToString());
+	UE_LOG(LogQuest, Warning, TEXT("QuestObjective_Counter: %d / %d (tag: %s)"), CurrentCount, TargetCount, *ListenEventTag.ToString());
 
 	if (CurrentCount >= TargetCount)
 	{

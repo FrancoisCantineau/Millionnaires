@@ -1,4 +1,5 @@
 #include "Runtime/SaveFrameworkWorldState.h"
+#include "SaveFrameworkLog.h"
 #include "Core/SaveGuidComponent.h"
 #include "Core/SaveableRegistrySubsystem.h"
 #include "Core/ISaveable.h"
@@ -60,7 +61,7 @@ void USaveFrameworkWorldState::ApplyCustomState(const FGuid& TargetId, const FIn
 		}
 		else if (Actor)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("SaveFramework: ApplyCustomState called on %s, which doesn't implement ISaveable."), *Actor->GetName());
+			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework: ApplyCustomState called on %s, which doesn't implement ISaveable."), *Actor->GetName());
 		}
 	}
 	else
@@ -84,7 +85,7 @@ bool USaveFrameworkWorldState::ClaimCustomState(const FGuid& TargetId, FInstance
 
 	for (const auto& [Guid, Struct] : PendingCustomStates)
 	{
-		UE_LOG(LogTemp, Warning,
+		UE_LOG(LogSaveFramework, Warning,
 			TEXT("%s -> %s"),
 			*Guid.ToString(),
 			Struct.GetScriptStruct()

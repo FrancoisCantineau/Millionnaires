@@ -1,4 +1,5 @@
 #include "Component/GameplayEventEmitterComponent.h"
+#include "GameplayCoreLog.h"
 #include "Event/GameplayEventBus.h"
 
 void UGameplayEventEmitterComponent::Publish()
@@ -15,7 +16,7 @@ void UGameplayEventEmitterComponent::PublishTagWithInstigator(FGameplayTag Event
 {
 	if (!EventTag.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UGameplayEventEmitterComponent::PublishTagWithInstigator - called with an invalid tag on '%s'"), GetOwner() ? *GetOwner()->GetName() : TEXT("(no owner)"));
+		UE_LOG(LogGameplayCore, Warning, TEXT("UGameplayEventEmitterComponent::PublishTagWithInstigator - called with an invalid tag on '%s'"), GetOwner() ? *GetOwner()->GetName() : TEXT("(no owner)"));
 		return;
 	}
 

@@ -1,4 +1,5 @@
 ﻿#include "InputChallengeComponent.h"
+#include "InputChallengeLog.h"
 #include "UI/InputChallengeWidget.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -94,7 +95,7 @@ void UInputChallengeComponent::CreateChallengeWidget()
 
     if (!PC)
     {
-        UE_LOG(LogTemp, Warning, TEXT("UInputChallengeComponent::CreateChallengeWidget - couldn't resolve a PlayerController from '%s'. WidgetClass won't be shown."), GetOwner() ? *GetOwner()->GetName() : TEXT("(no owner)"));
+        UE_LOG(LogInputChallenge, Warning, TEXT("UInputChallengeComponent::CreateChallengeWidget - couldn't resolve a PlayerController from '%s'. WidgetClass won't be shown."), GetOwner() ? *GetOwner()->GetName() : TEXT("(no owner)"));
         return;
     }
 

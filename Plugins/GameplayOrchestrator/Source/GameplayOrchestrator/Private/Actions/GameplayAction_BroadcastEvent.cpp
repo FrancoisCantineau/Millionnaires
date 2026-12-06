@@ -1,4 +1,5 @@
 #include "Actions/GameplayAction_BroadcastEvent.h"
+#include "GameplayOrchestratorLog.h"
 #include "Event/GameplayEventBus.h"
 #include "Core/GameplayEventContext.h"
 #include "Engine/GameInstance.h"
@@ -9,7 +10,7 @@ void UGameplayAction_BroadcastEvent::Execute_Implementation(const FEventContext&
 {
 	if (!EventTag.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GameplayAction_BroadcastEvent] EventTag not set, nothing broadcast."));
+		UE_LOG(LogOrchestrator, Warning, TEXT("[GameplayAction_BroadcastEvent] EventTag not set, nothing broadcast."));
 		return;
 	}
 
@@ -20,7 +21,7 @@ void UGameplayAction_BroadcastEvent::Execute_Implementation(const FEventContext&
 
 	if (!Bus)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GameplayAction_BroadcastEvent] GameplayEventBus not found, '%s' was not broadcast."), *EventTag.ToString());
+		UE_LOG(LogOrchestrator, Warning, TEXT("[GameplayAction_BroadcastEvent] GameplayEventBus not found, '%s' was not broadcast."), *EventTag.ToString());
 		return;
 	}
 

@@ -4,6 +4,9 @@
 #include "ContextComponent.h"
 
 #include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "InputMappingContext.h"
 #include "Data/ContextStructData.h"
 #include "Data/ContextDataAsset.h"
@@ -70,16 +73,12 @@ bool UContextComponent::RemoveContext(FContextHandle ContextHandle)
 			}
 		}
 
-		if (APlayerController* PC = Cast<APlayerController>(GetOwner()->GetInstigatorController()))
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = GetInputSubsystem(GetOwnerController()))
 		{
-			if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
-				ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+			if (ContextData.Definition->InputMappingData &&
+				ContextData.Definition->InputMappingData->MappingContext)
 			{
-				if (ContextData.Definition->InputMappingData &&
-					ContextData.Definition->InputMappingData->MappingContext)
-				{
-					Subsystem->RemoveMappingContext(ContextData.Definition->InputMappingData->MappingContext);
-				}
+				Subsystem->RemoveMappingContext(ContextData.Definition->InputMappingData->MappingContext);
 			}
 		}
 	}
@@ -109,13 +108,64 @@ bool UContextComponent::HasContext(UContextDataAsset* ContextData) const
 }
 
 
-// Called when the game starts
 void UContextComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// ...
-	
+	if (APawn* Pawn = Cast<APawn>(GetOwner()))
+	{
+		Pawn->ReceiveControllerChangedDelegate.AddUniqueDynamic(this, &UContextComponent::HandleControllerChanged);
+	}
+}
+
+void UContextComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (APawn* Pawn = Cast<APawn>(GetOwner()))
+	{
+		Pawn->ReceiveControllerChangedDelegate.RemoveDynamic(this, &UContextComponent::HandleControllerChanged);
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
+
+AController* UContextComponent::GetOwnerController() const
+{
+	if (const APawn* Pawn = Cast<APawn>(GetOwner()))
+	{
+		return Pawn->GetController();
+	}
+	return GetOwner() ? GetOwner()->GetInstigatorController() : nullptr;
+}
+
+UEnhancedInputLocalPlayerSubsystem* UContextComponent::GetInputSubsystem(const AController* Controller) const
+{
+	const APlayerController* PC = Cast<APlayerController>(Controller);
+	return PC ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()) : nullptr;
+}
+
+void UContextComponent::HandleControllerChanged(APawn* Pawn, AController* OldController, AController* NewController)
+{
+	UEnhancedInputLocalPlayerSubsystem* OldSubsystem = GetInputSubsystem(OldController);
+	UEnhancedInputLocalPlayerSubsystem* NewSubsystem = GetInputSubsystem(NewController);
+
+	for (const FActiveContext& Context : ActiveContexts)
+	{
+		const UContextInputMappingDataAsset* Mapping = Context.Definition ? Context.Definition->InputMappingData.Get() : nullptr;
+		UInputMappingContext* IMC = Mapping ? Mapping->MappingContext.Get() : nullptr;
+		if (!IMC)
+		{
+			continue;
+		}
+
+		if (OldSubsystem)
+		{
+			OldSubsystem->RemoveMappingContext(IMC);
+		}
+		if (NewSubsystem)
+		{
+			NewSubsystem->AddMappingContext(IMC, Context.Definition->Priority);
+		}
+	}
 }
 
 
@@ -127,21 +177,10 @@ void UContextComponent::ApplyContextToInput(const FActiveContext& Context)
 	UInputMappingContext* IMC = Context.Definition->InputMappingData->MappingContext;
 	if (!IMC) return;
 
-	if (APlayerController* PC = Cast<APlayerController>(GetOwner()->GetInstigatorController()))
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = GetInputSubsystem(GetOwnerController()))
 	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
-			ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
-		{
-			Subsystem->AddMappingContext(IMC, Context.Definition->Priority);
-		}
+		Subsystem->AddMappingContext(IMC, Context.Definition->Priority);
 	}
-}
-
-void UContextComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
 }
 
 const FActiveContext* UContextComponent::GetTopContext() const
