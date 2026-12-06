@@ -31,10 +31,6 @@
 		{
 			"Name": "InteractionContracts",
 			"Enabled": true
-		},
-		{
-			"Name": "CharacterContracts",
-			"Enabled": true
 		}
 	]
 }

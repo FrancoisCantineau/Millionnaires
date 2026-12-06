@@ -16,7 +16,6 @@ public class TraversalSystem : ModuleRules
 				"SlateCore",
 				"AnimGraphRuntime",
 				"InteractionContracts",
-				"CharacterContracts",
 				"GameplayTags", 
 				"ContextFramework",
 				"EnhancedInput",
