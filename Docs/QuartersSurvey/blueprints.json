@@ -1,0 +1,5650 @@
+{
+ "BP_QuarterCorridorLight": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterCorridorLight",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterCorridorLight.BP_QuarterCorridorLight_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterCorridorLight.BP_QuarterCorridorLight_C"
+   },
+   {
+    "variable": "LightMesh",
+    "inherited": true,
+    "name": "LightMesh",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Props/Lights/SM_Light_F.SM_Light_F",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Light/MI_Decorative_Light_01.MI_Decorative_Light_01"
+     ],
+     "mobility": "STATIC",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAll",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SpotLight1",
+    "inherited": false,
+    "name": "SpotLight1_GEN_VARIABLE",
+    "class": "/Script/Engine.SpotLightComponent",
+    "relative": {
+     "location": [
+      80.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "light": {
+     "type": "SpotLightComponent",
+     "intensity": 25.0,
+     "intensity_units": "CANDELAS",
+     "light_color": [
+      255,
+      255,
+      255,
+      255
+     ],
+     "use_temperature": true,
+     "temperature": 5000.0,
+     "attenuation_radius": 600.0,
+     "source_radius": 40.0,
+     "source_length": 0.0,
+     "cast_shadows": true,
+     "mobility": "STATIONARY",
+     "visible": true,
+     "affects_world": true,
+     "indirect_lighting_intensity": 1.0,
+     "volumetric_scattering_intensity": 1.0,
+     "inner_cone_angle": 32.6133,
+     "outer_cone_angle": 80.0
+    }
+   },
+   {
+    "variable": "Sphere",
+    "inherited": true,
+    "name": "Sphere_GEN_VARIABLE",
+    "class": "/Script/Engine.SphereComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Trigger"
+   },
+   {
+    "variable": "Sparks",
+    "inherited": true,
+    "name": "Sparks_GEN_VARIABLE",
+    "class": "/Script/Niagara.NiagaraComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      180.0,
+      180.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "niagara": "/Game/01-Arts/FX/VFX/NS_LightSpark.NS_LightSpark"
+   },
+   {
+    "variable": "AmbianceSound",
+    "inherited": true,
+    "name": "AmbianceSound_GEN_VARIABLE",
+    "class": "/Script/Engine.AudioComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "sound": null
+   },
+   {
+    "variable": "LightComp",
+    "inherited": true,
+    "name": "LightComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "RotatingMovement",
+    "inherited": true,
+    "name": "RotatingMovement_GEN_VARIABLE",
+    "class": "/Script/Engine.RotatingMovementComponent"
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest.BP_LightTest_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_QuarterCorridorLight.t3d",
+  "light_base_defaults": {
+   "zone_type": "Zone.Quarter",
+   "should_start_on": true,
+   "lamp_config_asset": "/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering",
+   "override_config_flag": false,
+   "override_config": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "override_config_python_name": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "emissive_mesh_tag": "<n/a>",
+   "emissive_intensity_param_name": "EmissionMultiplicator",
+   "flicker_light_function_material": null
+  },
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterCorridorLight"
+  ],
+  "blueprint_variables_and_components": {
+   "SpotLight1": "None",
+   "LightComp": "None",
+   "RotatingMovement": "None",
+   "AmbianceSound": "None",
+   "Sparks": "None",
+   "Sphere": "None",
+   "FlickeringDynamicMaterial": "None",
+   "LastState": "False",
+   "FlickeringTimer": "()",
+   "MaterialInstance": "None",
+   "FlickerConfig": "(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000)",
+   "SoundConfig": "(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000)",
+   "Niagara Config": "(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000)",
+   "Emergency Settings Config": "(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000)",
+   "LightComponent": "None",
+   "LightMesh": "\"/Script/Engine.StaticMeshComponent'LightMesh'\"",
+   "LampConfigAsset": "\"/Script/ShipWorld.LightConfigAsset'/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering'\"",
+   "FlickerLightFunctionMaterial": "None",
+   "bOverrideConfig": "False",
+   "OverrideConfig": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "bIsPowered": "True",
+   "EmissiveMaterialSlot": "0",
+   "EmissiveIntensityParamName": "\"EmissionMultiplicator\"",
+   "ZoneType": "(TagName=\"Zone.Quarter\")",
+   "bShouldStartOn": "True",
+   "EmissiveDMI": "None"
+  }
+ },
+ "BP_QuarterEmergencyLight": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterEmergencyLight",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterEmergencyLight.BP_QuarterEmergencyLight_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterEmergencyLight.BP_QuarterEmergencyLight_C"
+   },
+   {
+    "variable": "LightMesh",
+    "inherited": true,
+    "name": "LightMesh",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": null,
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [],
+     "mobility": "STATIC",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAll",
+     "tags": []
+    }
+   },
+   {
+    "variable": "LightComp",
+    "inherited": true,
+    "name": "LightComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Sphere",
+    "inherited": true,
+    "name": "Sphere_GEN_VARIABLE",
+    "class": "/Script/Engine.SphereComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Trigger"
+   },
+   {
+    "variable": "Sparks",
+    "inherited": true,
+    "name": "Sparks_GEN_VARIABLE",
+    "class": "/Script/Niagara.NiagaraComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      180.0,
+      180.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "niagara": "/Game/01-Arts/FX/VFX/NS_LightSpark.NS_LightSpark"
+   },
+   {
+    "variable": "AmbianceSound",
+    "inherited": true,
+    "name": "AmbianceSound_GEN_VARIABLE",
+    "class": "/Script/Engine.AudioComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "sound": null
+   },
+   {
+    "variable": "RotatingMovement",
+    "inherited": true,
+    "name": "RotatingMovement_GEN_VARIABLE",
+    "class": "/Script/Engine.RotatingMovementComponent"
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest.BP_LightTest_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_QuarterEmergencyLight.t3d",
+  "light_base_defaults": {
+   "zone_type": "None",
+   "should_start_on": true,
+   "lamp_config_asset": "/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering1.DA_LightFlickering1",
+   "override_config_flag": false,
+   "override_config": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "override_config_python_name": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "emissive_mesh_tag": "<n/a>",
+   "emissive_intensity_param_name": "EmissionMultiplicator",
+   "flicker_light_function_material": null
+  },
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Lights/BP_QuarterEmergencyLight"
+  ],
+  "blueprint_variables_and_components": {
+   "LightComp": "None",
+   "RotatingMovement": "None",
+   "AmbianceSound": "None",
+   "Sparks": "None",
+   "Sphere": "None",
+   "FlickeringDynamicMaterial": "None",
+   "LastState": "False",
+   "FlickeringTimer": "()",
+   "MaterialInstance": "None",
+   "FlickerConfig": "(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000)",
+   "SoundConfig": "(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000)",
+   "Niagara Config": "(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000)",
+   "Emergency Settings Config": "(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000)",
+   "LightComponent": "None",
+   "LightMesh": "\"/Script/Engine.StaticMeshComponent'LightMesh'\"",
+   "LampConfigAsset": "\"/Script/ShipWorld.LightConfigAsset'/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering1.DA_LightFlickering1'\"",
+   "FlickerLightFunctionMaterial": "None",
+   "bOverrideConfig": "False",
+   "OverrideConfig": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "bIsPowered": "True",
+   "EmissiveMaterialSlot": "0",
+   "EmissiveIntensityParamName": "\"EmissionMultiplicator\"",
+   "ZoneType": "(TagName=\"\")",
+   "bShouldStartOn": "True",
+   "EmissiveDMI": "None"
+  }
+ },
+ "BP_EmergencyLight": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Lights/BP_EmergencyLight",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_EmergencyLight.BP_EmergencyLight_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_EmergencyLight.BP_EmergencyLight_C"
+   },
+   {
+    "variable": "LightMesh",
+    "inherited": true,
+    "name": "LightMesh",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/ModSci_EngiProps/Meshes/SM_AlarmLight.SM_AlarmLight",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/ModSci_EngiProps/Materials/AlarmLight/MI_AlarmLight_Glass_Inst.MI_AlarmLight_Glass_Inst",
+      "/Game/ModSci_Engineer/Materials/Lights/MI_Light_Red2.MI_Light_Red2",
+      "/Game/ModSci_EngiProps/Materials/AlarmLight/MI_AlarmLight.MI_AlarmLight"
+     ],
+     "mobility": "STATIC",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAll",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SpotLight",
+    "inherited": false,
+    "name": "SpotLight_GEN_VARIABLE",
+    "class": "/Script/Engine.SpotLightComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "light": {
+     "type": "SpotLightComponent",
+     "intensity": 100000.0,
+     "intensity_units": "UNITLESS",
+     "light_color": [
+      255,
+      251,
+      252,
+      255
+     ],
+     "use_temperature": false,
+     "temperature": 6500.0,
+     "attenuation_radius": 1000.0,
+     "source_radius": 21.3333,
+     "source_length": 0.0,
+     "cast_shadows": true,
+     "mobility": "STATIONARY",
+     "visible": true,
+     "affects_world": true,
+     "indirect_lighting_intensity": 1.0,
+     "volumetric_scattering_intensity": 1.0,
+     "inner_cone_angle": 0.0,
+     "outer_cone_angle": 44.0
+    }
+   },
+   {
+    "variable": "Sphere",
+    "inherited": true,
+    "name": "Sphere_GEN_VARIABLE",
+    "class": "/Script/Engine.SphereComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Trigger"
+   },
+   {
+    "variable": "Sparks",
+    "inherited": true,
+    "name": "Sparks_GEN_VARIABLE",
+    "class": "/Script/Niagara.NiagaraComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      180.0,
+      180.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "niagara": "/Game/01-Arts/FX/VFX/NS_LightSpark.NS_LightSpark"
+   },
+   {
+    "variable": "AmbianceSound",
+    "inherited": true,
+    "name": "AmbianceSound_GEN_VARIABLE",
+    "class": "/Script/Engine.AudioComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "sound": null
+   },
+   {
+    "variable": "LightComp",
+    "inherited": true,
+    "name": "LightComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "RotatingMovement",
+    "inherited": true,
+    "name": "RotatingMovement_GEN_VARIABLE",
+    "class": "/Script/Engine.RotatingMovementComponent"
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest.BP_LightTest_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_EmergencyLight.t3d",
+  "light_base_defaults": {
+   "zone_type": "Zone.Quarter",
+   "should_start_on": true,
+   "lamp_config_asset": "/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightEmergency.DA_LightEmergency",
+   "override_config_flag": false,
+   "override_config": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "override_config_python_name": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "emissive_mesh_tag": "<n/a>",
+   "emissive_intensity_param_name": "EmissionMultiplicator",
+   "flicker_light_function_material": null
+  },
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Lights/BP_EmergencyLight"
+  ],
+  "blueprint_variables_and_components": {
+   "SpotLight": "None",
+   "LightComp": "None",
+   "RotatingMovement": "None",
+   "AmbianceSound": "None",
+   "Sparks": "None",
+   "Sphere": "None",
+   "FlickeringDynamicMaterial": "None",
+   "LastState": "False",
+   "FlickeringTimer": "()",
+   "MaterialInstance": "None",
+   "FlickerConfig": "(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000)",
+   "SoundConfig": "(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000)",
+   "Niagara Config": "(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000)",
+   "Emergency Settings Config": "(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000)",
+   "LightComponent": "None",
+   "LightMesh": "\"/Script/Engine.StaticMeshComponent'LightMesh'\"",
+   "LampConfigAsset": "\"/Script/ShipWorld.LightConfigAsset'/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightEmergency.DA_LightEmergency'\"",
+   "FlickerLightFunctionMaterial": "None",
+   "bOverrideConfig": "False",
+   "OverrideConfig": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "bIsPowered": "True",
+   "EmissiveMaterialSlot": "1",
+   "EmissiveIntensityParamName": "\"EmissionMultiplicator\"",
+   "ZoneType": "(TagName=\"Zone.Quarter\")",
+   "bShouldStartOn": "True",
+   "EmissiveDMI": "None"
+  }
+ },
+ "BP_LEDStrip": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Lights/BP_LEDStrip",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_LEDStrip.BP_LEDStrip_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_LEDStrip.BP_LEDStrip_C"
+   },
+   {
+    "variable": "SpotLight",
+    "inherited": false,
+    "name": "SpotLight_GEN_VARIABLE",
+    "class": "/Script/Engine.SpotLightComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "light": {
+     "type": "SpotLightComponent",
+     "intensity": 0.0,
+     "intensity_units": "UNITLESS",
+     "light_color": [
+      255,
+      148,
+      92,
+      255
+     ],
+     "use_temperature": false,
+     "temperature": 6500.0,
+     "attenuation_radius": 1000.0,
+     "source_radius": 0.0,
+     "source_length": 0.0,
+     "cast_shadows": true,
+     "mobility": "MOVABLE",
+     "visible": true,
+     "affects_world": true,
+     "indirect_lighting_intensity": 1.0,
+     "volumetric_scattering_intensity": 1.0,
+     "inner_cone_angle": 0.0,
+     "outer_cone_angle": 44.0
+    }
+   },
+   {
+    "variable": "SpotLight",
+    "inherited": false,
+    "name": "SpotLight_GEN_VARIABLE",
+    "class": "/Script/Engine.SpotLightComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "light": {
+     "type": "SpotLightComponent",
+     "intensity": 0.0,
+     "intensity_units": "UNITLESS",
+     "light_color": [
+      255,
+      148,
+      92,
+      255
+     ],
+     "use_temperature": false,
+     "temperature": 6500.0,
+     "attenuation_radius": 1000.0,
+     "source_radius": 0.0,
+     "source_length": 0.0,
+     "cast_shadows": true,
+     "mobility": "MOVABLE",
+     "visible": true,
+     "affects_world": true,
+     "indirect_lighting_intensity": 1.0,
+     "volumetric_scattering_intensity": 1.0,
+     "inner_cone_angle": 0.0,
+     "outer_cone_angle": 44.0
+    }
+   },
+   {
+    "variable": "LightComp",
+    "inherited": false,
+    "name": "LightComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      -80.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Sparks",
+    "inherited": false,
+    "name": "Sparks_GEN_VARIABLE",
+    "class": "/Script/Niagara.NiagaraComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      180.0,
+      180.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "niagara": "/Game/01-Arts/FX/VFX/NS_LightSpark.NS_LightSpark"
+   },
+   {
+    "variable": "AmbianceSound",
+    "inherited": false,
+    "name": "AmbianceSound_GEN_VARIABLE",
+    "class": "/Script/Engine.AudioComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "sound": null
+   },
+   {
+    "variable": "Sphere",
+    "inherited": false,
+    "name": "Sphere_GEN_VARIABLE",
+    "class": "/Script/Engine.SphereComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Trigger"
+   },
+   {
+    "variable": "LightMesh",
+    "inherited": true,
+    "name": "LightMesh",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Walls/Type_D/SM_Wall_Tall_Corner_A_Deco_A.SM_Wall_Tall_Corner_A_Deco_A",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Smooth_Surface/MI_Smooth_Surface_Patterned_A.MI_Smooth_Surface_Patterned_A",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01_Metal.MI_Trims_01_Metal",
+      "/Game/Galaxy/Materials/Architecture/Light/MI_Plain_Light_01.MI_Plain_Light_01"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "RotatingMovement",
+    "inherited": false,
+    "name": "RotatingMovement_GEN_VARIABLE",
+    "class": "/Script/Engine.RotatingMovementComponent"
+   }
+  ],
+  "timelines": [
+   {
+    "name": "PulseTimeline_Template",
+    "length": 1.0,
+    "auto_play": false,
+    "loop": true
+   },
+   {
+    "curve": "CurveFloat_0",
+    "keys": "<CurveFloat: Failed to find property 'float_curve' for attribute 'float_curve' on 'CurveFloat'>"
+   }
+  ],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "registry_ImplementedInterfaces": "((Interface=\"/Script/Engine.BlueprintGeneratedClass'/Game/Lights.Lights_C'\"))",
+  "cdo_t3d": "bp_t3d/BP_LEDStrip.t3d",
+  "light_base_defaults": {
+   "zone_type": "None",
+   "should_start_on": true,
+   "lamp_config_asset": "/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering",
+   "override_config_flag": false,
+   "override_config": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "override_config_python_name": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "emissive_mesh_tag": "<n/a>",
+   "emissive_intensity_param_name": "EmissionMultiplicator",
+   "flicker_light_function_material": null
+  },
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Lights/BP_LEDStrip"
+  ],
+  "blueprint_variables_and_components": {
+   "SpotLight": "None",
+   "LightComp": "None",
+   "RotatingMovement": "None",
+   "AmbianceSound": "None",
+   "Sparks": "None",
+   "Sphere": "None",
+   "PulseTimeline_Pulse_761E034D4544AA81A0C336BC6C377DEF": "0.000000",
+   "PulseTimeline__Direction_761E034D4544AA81A0C336BC6C377DEF": "Forward",
+   "PulseTimeline": "None",
+   "FlickeringDynamicMaterial": "None",
+   "LastState": "False",
+   "FlickeringTimer": "()",
+   "MaterialInstance": "None",
+   "FlickerConfig": "(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000)",
+   "SoundConfig": "(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000)",
+   "Niagara Config": "(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000)",
+   "Emergency Settings Config": "(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000)",
+   "LightComponent": "None",
+   "LightMesh": "\"/Script/Engine.StaticMeshComponent'LightMesh'\"",
+   "LampConfigAsset": "\"/Script/ShipWorld.LightConfigAsset'/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering'\"",
+   "FlickerLightFunctionMaterial": "None",
+   "bOverrideConfig": "False",
+   "OverrideConfig": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "bIsPowered": "True",
+   "EmissiveMaterialSlot": "2",
+   "EmissiveIntensityParamName": "\"EmissionMultiplicator\"",
+   "ZoneType": "(TagName=\"\")",
+   "bShouldStartOn": "True",
+   "EmissiveDMI": "None"
+  }
+ },
+ "BP_NeonBarLight": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Lights/BP_NeonBarLight",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_NeonBarLight.BP_NeonBarLight_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_NeonBarLight.BP_NeonBarLight_C"
+   },
+   {
+    "variable": "LightMesh",
+    "inherited": true,
+    "name": "LightMesh",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/ModSci_EngiProps/Meshes/SM_Light_B.SM_Light_B",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/ModSci_Engineer/Materials/MI_Trim_A_Shiny3.MI_Trim_A_Shiny3",
+      "/Game/ModSci_Engineer/Materials/Lights/MI_Light_White.MI_Light_White",
+      "/Game/ModSci_EngiProps/Materials/Light_B/MI_Light_B.MI_Light_B"
+     ],
+     "mobility": "STATIC",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAll",
+     "tags": []
+    }
+   },
+   {
+    "variable": "RectLight",
+    "inherited": false,
+    "name": "RectLight_GEN_VARIABLE",
+    "class": "/Script/Engine.RectLightComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "light": {
+     "type": "RectLightComponent",
+     "intensity": 2000.0,
+     "intensity_units": "UNITLESS",
+     "light_color": [
+      255,
+      255,
+      255,
+      255
+     ],
+     "use_temperature": false,
+     "temperature": 6500.0,
+     "attenuation_radius": 535.4933,
+     "source_radius": "<n/a>",
+     "source_length": "<n/a>",
+     "cast_shadows": true,
+     "mobility": "MOVABLE",
+     "visible": true,
+     "affects_world": true,
+     "indirect_lighting_intensity": 1.0,
+     "volumetric_scattering_intensity": 1.0,
+     "source_width": 106.6667,
+     "source_height": 1.0,
+     "barn_door_angle": 88.0
+    }
+   },
+   {
+    "variable": "Sphere",
+    "inherited": true,
+    "name": "Sphere_GEN_VARIABLE",
+    "class": "/Script/Engine.SphereComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Trigger"
+   },
+   {
+    "variable": "Sparks",
+    "inherited": true,
+    "name": "Sparks_GEN_VARIABLE",
+    "class": "/Script/Niagara.NiagaraComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      180.0,
+      180.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "niagara": "/Game/01-Arts/FX/VFX/NS_LightSpark.NS_LightSpark"
+   },
+   {
+    "variable": "AmbianceSound",
+    "inherited": true,
+    "name": "AmbianceSound_GEN_VARIABLE",
+    "class": "/Script/Engine.AudioComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "sound": null
+   },
+   {
+    "variable": "LightComp",
+    "inherited": true,
+    "name": "LightComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "RotatingMovement",
+    "inherited": true,
+    "name": "RotatingMovement_GEN_VARIABLE",
+    "class": "/Script/Engine.RotatingMovementComponent"
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest.BP_LightTest_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_NeonBarLight.t3d",
+  "light_base_defaults": {
+   "zone_type": "None",
+   "should_start_on": true,
+   "lamp_config_asset": "/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering",
+   "override_config_flag": false,
+   "override_config": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "override_config_python_name": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "emissive_mesh_tag": "<n/a>",
+   "emissive_intensity_param_name": "EmissionMultiplicator",
+   "flicker_light_function_material": null
+  },
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Lights/BP_NeonBarLight"
+  ],
+  "blueprint_variables_and_components": {
+   "RectLight": "None",
+   "LightComp": "None",
+   "RotatingMovement": "None",
+   "AmbianceSound": "None",
+   "Sparks": "None",
+   "Sphere": "None",
+   "FlickeringDynamicMaterial": "None",
+   "LastState": "False",
+   "FlickeringTimer": "()",
+   "MaterialInstance": "None",
+   "FlickerConfig": "(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000)",
+   "SoundConfig": "(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000)",
+   "Niagara Config": "(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000)",
+   "Emergency Settings Config": "(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000)",
+   "LightComponent": "None",
+   "LightMesh": "\"/Script/Engine.StaticMeshComponent'LightMesh'\"",
+   "LampConfigAsset": "\"/Script/ShipWorld.LightConfigAsset'/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering'\"",
+   "FlickerLightFunctionMaterial": "None",
+   "bOverrideConfig": "False",
+   "OverrideConfig": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "bIsPowered": "True",
+   "EmissiveMaterialSlot": "1",
+   "EmissiveIntensityParamName": "\"EmissionMultiplicator\"",
+   "ZoneType": "(TagName=\"\")",
+   "bShouldStartOn": "True",
+   "EmissiveDMI": "None"
+  }
+ },
+ "BP_LightTest": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest.BP_LightTest_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest.BP_LightTest_C"
+   },
+   {
+    "variable": "LightMesh",
+    "inherited": true,
+    "name": "LightMesh",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": null,
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [],
+     "mobility": "STATIC",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAll",
+     "tags": []
+    }
+   },
+   {
+    "variable": "LightComp",
+    "inherited": false,
+    "name": "LightComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      -0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Sphere",
+    "inherited": false,
+    "name": "Sphere_GEN_VARIABLE",
+    "class": "/Script/Engine.SphereComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Trigger"
+   },
+   {
+    "variable": "Sparks",
+    "inherited": false,
+    "name": "Sparks_GEN_VARIABLE",
+    "class": "/Script/Niagara.NiagaraComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -90.0,
+      180.0,
+      180.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "niagara": "/Game/01-Arts/FX/VFX/NS_LightSpark.NS_LightSpark"
+   },
+   {
+    "variable": "AmbianceSound",
+    "inherited": false,
+    "name": "AmbianceSound_GEN_VARIABLE",
+    "class": "/Script/Engine.AudioComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "sound": null
+   },
+   {
+    "variable": "RotatingMovement",
+    "inherited": false,
+    "name": "RotatingMovement_GEN_VARIABLE",
+    "class": "/Script/Engine.RotatingMovementComponent"
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.LightBase'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "registry_ImplementedInterfaces": "((Interface=\"/Script/Engine.BlueprintGeneratedClass'/Game/Lights.Lights_C'\"))",
+  "cdo_t3d": "bp_t3d/BP_LightTest.t3d",
+  "light_base_defaults": {
+   "zone_type": "None",
+   "should_start_on": true,
+   "lamp_config_asset": "/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering",
+   "override_config_flag": false,
+   "override_config": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "override_config_python_name": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "emissive_mesh_tag": "<n/a>",
+   "emissive_intensity_param_name": "EmissionMultiplicator",
+   "flicker_light_function_material": null
+  },
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Lights/BP_LightTest"
+  ],
+  "blueprint_variables_and_components": {
+   "LightComp": "None",
+   "RotatingMovement": "None",
+   "AmbianceSound": "None",
+   "Sparks": "None",
+   "Sphere": "None",
+   "FlickeringDynamicMaterial": "None",
+   "LastState": "False",
+   "FlickeringTimer": "()",
+   "MaterialInstance": "None",
+   "FlickerConfig": "(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000)",
+   "SoundConfig": "(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000)",
+   "Niagara Config": "(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000)",
+   "Emergency Settings Config": "(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000)",
+   "LightComponent": "None",
+   "LightMesh": "\"/Script/Engine.StaticMeshComponent'LightMesh'\"",
+   "LampConfigAsset": "\"/Script/ShipWorld.LightConfigAsset'/Game/03-Game_Settings/Data/ProceduralMap/Lights/DA_LightFlickering.DA_LightFlickering'\"",
+   "FlickerLightFunctionMaterial": "None",
+   "bOverrideConfig": "False",
+   "OverrideConfig": "(Flicker=(bShouldFlicker=False,FlickerSpeed=2.000000,FlickerIntensityMin=0.500000,FlickerFrequencyVariance=0.500000,FlickerChance=0.300000,FlickerDuration=0.100000,FlickerMinIntensityRatio=0.000000),Sound=(bSoundEnabled=False,AmbientSound=None,FlickerSound=None,AmbientVolume=0.500000,FlickerVolume=1.000000),Niagara=(bSparkEnabled=False,SparkSystem=None,SparkScale=(X=1.000000,Y=1.000000,Z=1.000000),bHasAlertSound=False,AlertSound=None,AlertVolume=1.000000),EmergencySettings=(bReactsToPowerFailure=True,bIsEmergencyLight=False,EmergencyColor=(R=1.000000,G=0.000000,B=0.000000,A=1.000000),EmergencyIntensity=300.000000,bShouldPulse=False,PulseSpeed=1.000000,PulseMinIntensityRatio=0.100000,PulseMaxIntensityRatio=1.000000,bIsRotatingLight=False,RotationSpeed=180.000000))",
+   "bIsPowered": "True",
+   "EmissiveMaterialSlot": "0",
+   "EmissiveIntensityParamName": "\"EmissionMultiplicator\"",
+   "ZoneType": "(TagName=\"\")",
+   "bShouldStartOn": "True",
+   "EmissiveDMI": "None"
+  }
+ },
+ "BP_Elevator": {
+  "path": "/Game/02_Blueprints/ProceduralMap/BP_Elevator",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/BP_Elevator.BP_Elevator_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/BP_Elevator.BP_Elevator_C"
+   },
+   {
+    "variable": "DoorArrow1",
+    "inherited": false,
+    "name": "DoorArrow1_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      -384.048,
+      -4.426
+     ],
+     "rotation_pyr": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "DoorArrow",
+    "inherited": false,
+    "name": "DoorArrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      -10.62
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Box",
+    "inherited": false,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      -196.714,
+      204.088
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      5.25,
+      4.5,
+      4.75
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   },
+   {
+    "variable": "Arrow1",
+    "inherited": false,
+    "name": "Arrow1_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      -384.048,
+      -4.426
+     ],
+     "rotation_pyr": [
+      0.0,
+      270.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SK_Elevator_Door_A",
+    "inherited": false,
+    "name": "SK_Elevator_Door_A_GEN_VARIABLE",
+    "class": "/Script/Engine.SkeletalMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.233,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "skeletal_mesh": "/Game/Galaxy/Meshes/Architecture/Doors/Animated/Sk_Elevator_Door_A/SK_Elevator_Door_A.SK_Elevator_Door_A"
+   },
+   {
+    "variable": "SM_Elevator_Cap",
+    "inherited": false,
+    "name": "SM_Elevator_Cap_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Elevator/SM_Elevator_Cap.SM_Elevator_Cap",
+     "relative": {
+      "location": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Marble/MI_Marble_03.MI_Marble_03",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Metal_Alpha_Emissive_ON.MI_Detail_02_Trims_Metal_Alpha_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01_Metal.MI_Trims_01_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Elevator",
+    "inherited": false,
+    "name": "SM_Elevator_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Elevator/SM_Elevator.SM_Elevator",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Marble/MI_Marble_03.MI_Marble_03",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Metal_Alpha_Emissive_ON.MI_Detail_02_Trims_Metal_Alpha_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Wood/MI_Wood_02_Vertical.MI_Wood_02_Vertical",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01_Metal.MI_Trims_01_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Elevator_Cap",
+    "inherited": false,
+    "name": "SM_Elevator_Cap_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Elevator/SM_Elevator_Cap.SM_Elevator_Cap",
+     "relative": {
+      "location": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Marble/MI_Marble_03.MI_Marble_03",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Metal_Alpha_Emissive_ON.MI_Detail_02_Trims_Metal_Alpha_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01_Metal.MI_Trims_01_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Arrow",
+    "inherited": false,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      -10.62
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Overlap",
+    "inherited": true,
+    "name": "Overlap_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   },
+   {
+    "variable": "Overlap",
+    "inherited": true,
+    "name": "Overlap_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": true,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Connexions",
+    "inherited": true,
+    "name": "Connexions_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "BoxComponent",
+    "inherited": true,
+    "name": "BoxComponent",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "OverlapAllDynamic",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   }
+  ],
+  "timelines": [
+   {
+    "name": "Timeline_Template",
+    "length": 5.0,
+    "auto_play": false,
+    "loop": false
+   },
+   {
+    "curve": "CurveFloat_0",
+    "keys": "<CurveFloat: Failed to find property 'float_curve' for attribute 'float_curve' on 'CurveFloat'>"
+   }
+  ],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/BP_Room_Base.BP_Room_Base_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.BaseRoomData'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_Elevator.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/BP_Elevator"
+  ],
+  "blueprint_variables_and_components": {
+   "DoorArrow1": "None",
+   "DoorArrow": "None",
+   "Box": "None",
+   "Arrow1": "None",
+   "SK_Elevator_Door_A": "None",
+   "SM_Elevator_Cap": "None",
+   "SM_Elevator": "None",
+   "Arrow": "None",
+   "Timeline_NewTrack_0_1ADF63DA477DC71BF43EA7BC2FA352B0": "0.000000",
+   "Timeline__Direction_1ADF63DA477DC71BF43EA7BC2FA352B0": "Forward",
+   "Timeline": "None",
+   "Floor/Elevator": "()",
+   "CurrentFloorPosition": "0",
+   "NewFloorReached": "()",
+   "NewVar_0": "(X=0.000000,Y=0.000000,Z=0.000000)",
+   "Overlap": "None",
+   "OverlappingComp": "None",
+   "Connexions": "None",
+   "RoomType_0": "NewEnumerator3",
+   "MinimapVersion": "\"/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/BP_ElevatorMini.BP_ElevatorMini_C'\"",
+   "DataRoom": "(LevelPath=None,RoomType=Room,ZoneType=(TagName=\"Zone.Engine\"),MiniVersion=None)",
+   "BoxComponent": "\"/Script/Engine.BoxComponent'BoxComponent'\"",
+   "DebugName": "\"\"",
+   "ZoneType": "(TagName=\"\")",
+   "RoomType": "Room",
+   "MiniVersion": "None",
+   "SourceDataAsset": "None",
+   "OwningLevel": "None"
+  }
+ },
+ "BP_ElevatorMini": {
+  "path": "/Game/02_Blueprints/ProceduralMap/BP_ElevatorMini",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/BP_ElevatorMini.BP_ElevatorMini_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/BP_ElevatorMini.BP_ElevatorMini_C"
+   },
+   {
+    "variable": "SimplifiedVersion",
+    "inherited": false,
+    "name": "SimplifiedVersion_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": null,
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Cylinder",
+    "inherited": false,
+    "name": "Cylinder_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      79.046,
+      -257.167,
+      208.47
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      3.75,
+      4.25,
+      3.25
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cylinder.Cylinder",
+     "relative": {
+      "location": [
+       79.046,
+       -257.167,
+       208.47
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       3.75,
+       4.25,
+       3.25
+      ]
+     },
+     "materials": [
+      "/Engine/ArtTools/RenderToTexture/Materials/M_DebugSphereBounds_01.M_DebugSphereBounds_01"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Cylinder",
+    "inherited": false,
+    "name": "Cylinder_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      79.046,
+      -257.167,
+      208.47
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      3.75,
+      4.25,
+      3.25
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cylinder.Cylinder",
+     "relative": {
+      "location": [
+       79.046,
+       -257.167,
+       208.47
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       3.75,
+       4.25,
+       3.25
+      ]
+     },
+     "materials": [
+      "/Engine/ArtTools/RenderToTexture/Materials/M_DebugSphereBounds_01.M_DebugSphereBounds_01"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_ElevatorMini.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/BP_ElevatorMini"
+  ],
+  "blueprint_variables_and_components": {
+   "Cylinder": "None",
+   "SimplifiedVersion": "None"
+  }
+ },
+ "BP_TransitionDoor": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionDoor",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionDoor.BP_TransitionDoor_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionDoor.BP_TransitionDoor_C"
+   },
+   {
+    "variable": "Cube",
+    "inherited": false,
+    "name": "Cube_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      150.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.0,
+      3.5,
+      3.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cube.Cube",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       150.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.0,
+       3.5,
+       3.0
+      ]
+     },
+     "materials": [
+      "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "NoCollision",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Cube",
+    "inherited": false,
+    "name": "Cube_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      150.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.0,
+      3.5,
+      3.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cube.Cube",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       150.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.0,
+       3.5,
+       3.0
+      ]
+     },
+     "materials": [
+      "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "NoCollision",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Arrow",
+    "inherited": false,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      360.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": false,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      360.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": false,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Box",
+    "inherited": false,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "variable": "Box",
+    "inherited": false,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": false,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SimpleDoor",
+    "inherited": false,
+    "name": "SimpleDoor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SimpleDoor",
+    "inherited": false,
+    "name": "SimpleDoor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "DefaultSceneRoot",
+    "inherited": false,
+    "name": "DefaultSceneRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_TransitionDoor.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionDoor"
+  ],
+  "blueprint_variables_and_components": {
+   "SimpleDoor": "None",
+   "Box": "None",
+   "OverlappingComp": "None",
+   "Arrow": "None",
+   "Cube": "None",
+   "DefaultSceneRoot": "None",
+   "SimpleDoorMesh": "None",
+   "AttachPointArrow": "None",
+   "ShowTransition": "False"
+  }
+ },
+ "BP_TransitionSimpleDoor": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionSimpleDoor",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionSimpleDoor.BP_TransitionSimpleDoor_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionSimpleDoor.BP_TransitionSimpleDoor_C"
+   },
+   {
+    "variable": "DefaultSceneRoot",
+    "inherited": false,
+    "name": "DefaultSceneRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": false,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": false,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Mesh",
+    "inherited": false,
+    "name": "Mesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Mesh",
+    "inherited": false,
+    "name": "Mesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_TransitionSimpleDoor.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionSimpleDoor"
+  ],
+  "blueprint_variables_and_components": {
+   "Arrow": "None",
+   "Mesh": "None",
+   "DefaultSceneRoot": "None"
+  }
+ },
+ "DoorArrow": {
+  "path": "/Game/02_Blueprints/ProceduralMap/DoorArrow",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/DoorArrow.DoorArrow_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/DoorArrow.DoorArrow_C"
+   },
+   {
+    "variable": "ArrowComponent",
+    "inherited": true,
+    "name": "ArrowComponent",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": false,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "ChildActor",
+    "inherited": false,
+    "name": "ChildActor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "ChildActor",
+    "inherited": false,
+    "name": "ChildActor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Door",
+    "inherited": false,
+    "name": "Door_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Door",
+    "inherited": false,
+    "name": "Door_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/Engine.Actor",
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/Engine.Actor",
+  "native_parent": "/Script/Engine.Actor",
+  "registry_ParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.BaseDoorSlot'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/ShipWorld.BaseDoorSlot'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/DoorArrow.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/DoorArrow"
+  ],
+  "blueprint_variables_and_components": {
+   "ChildActor": "None",
+   "Door": "None",
+   "Arrow": "None",
+   "DoorData": "(RoomType_11_29BD44684100D300F7CD44B7BDD568A5=NewEnumerator0,RoomRef_27_26D945A444ED0619ACFC4F865406269D=None,DoorType_30_11E730964B5BB713BCB976BA941429AB=NewEnumerator4)",
+   "TransitionMapping": "\"/Game/03-Game_Settings/Data/ProceduralMap/Transition/BDA_TransitionMap.BDA_TransitionMap_C'/Game/03-Game_Settings/Data/ProceduralMap/Transition/DA_MappingTransitions.DA_MappingTransitions'\"",
+   "IsSoloTransition": "True",
+   "WantedDoorType": "NewEnumerator6",
+   "ActivateDebugVisu": "True",
+   "bIsUsed": "False",
+   "DebugName": "\"\"",
+   "ZoneType": "(TagName=\"\")",
+   "ArrowComponent": "\"/Script/Engine.ArrowComponent'ArrowComponent'\"",
+   "DoorType": "(TagName=\"\")",
+   "ParentRoom": "None",
+   "LevelRoomData": "None"
+  }
+ },
+ "BP_TubeDoorSimple": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/BP_TubeDoorSimple",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/BP_TubeDoorSimple.BP_TubeDoorSimple_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/BP_TubeDoorSimple.BP_TubeDoorSimple_C"
+   },
+   {
+    "variable": "SM_Floor_Trim_28",
+    "inherited": false,
+    "name": "SM_Floor_Trim_28_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Side_A.SM_Floor_4x4_A_Side_A",
+     "relative": {
+      "location": [
+       0.0,
+       -130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01.MI_Trims_01",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Tan.MI_Trims_02_Tan"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SkeletalMesh",
+    "inherited": false,
+    "name": "SkeletalMesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SkeletalMeshComponent",
+    "relative": {
+     "location": [
+      500.0,
+      0.0,
+      110.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "skeletal_mesh": "/Game/Galaxy/Meshes/Architecture/Doors/Animated/SK_Door_A/SK_Door_A.SK_Door_A"
+   },
+   {
+    "variable": "SkeletalMesh",
+    "inherited": false,
+    "name": "SkeletalMesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SkeletalMeshComponent",
+    "relative": {
+     "location": [
+      500.0,
+      0.0,
+      110.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "skeletal_mesh": "/Game/Galaxy/Meshes/Architecture/Doors/Animated/SK_Door_A/SK_Door_A.SK_Door_A"
+   },
+   {
+    "variable": "SM_Floor_Trim_14",
+    "inherited": false,
+    "name": "SM_Floor_Trim_14_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      400.0,
+      130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Trim_A.SM_Floor_4x4_A_Trim_A",
+     "relative": {
+      "location": [
+       400.0,
+       130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       180.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Metal.MI_Trims_02_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_Trim_14",
+    "inherited": false,
+    "name": "SM_Floor_Trim_14_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      400.0,
+      130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Trim_A.SM_Floor_4x4_A_Trim_A",
+     "relative": {
+      "location": [
+       400.0,
+       130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       180.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Metal.MI_Trims_02_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_Trim_06",
+    "inherited": false,
+    "name": "SM_Floor_Trim_06_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Trim_A.SM_Floor_4x4_A_Trim_A",
+     "relative": {
+      "location": [
+       0.0,
+       -130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Metal.MI_Trims_02_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_Trim_06",
+    "inherited": false,
+    "name": "SM_Floor_Trim_06_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Trim_A.SM_Floor_4x4_A_Trim_A",
+     "relative": {
+      "location": [
+       0.0,
+       -130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Metal.MI_Trims_02_Metal",
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel_Metal.MI_Large_Panel_Metal"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_08",
+    "inherited": false,
+    "name": "SM_Floor_08_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      400.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_1x2_A.SM_Floor_1x2_A",
+     "relative": {
+      "location": [
+       400.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       180.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_01/MI_Detail_01_Trims_Emissive_ON.MI_Detail_01_Trims_Emissive_ON"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_08",
+    "inherited": false,
+    "name": "SM_Floor_08_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      400.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_1x2_A.SM_Floor_1x2_A",
+     "relative": {
+      "location": [
+       400.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       180.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_01/MI_Detail_01_Trims_Emissive_ON.MI_Detail_01_Trims_Emissive_ON"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_03",
+    "inherited": false,
+    "name": "SM_Floor_03_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_2x3_A.SM_Floor_2x3_A",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel.MI_Large_Panel"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_03",
+    "inherited": false,
+    "name": "SM_Floor_03_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_2x3_A.SM_Floor_2x3_A",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel.MI_Large_Panel"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Door_A_Ext_08",
+    "inherited": false,
+    "name": "SM_Door_A_Ext_08_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      500.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Extension_C.SM_Door_A_Extension_C",
+     "relative": {
+      "location": [
+       500.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Door_A_Ext_08",
+    "inherited": false,
+    "name": "SM_Door_A_Ext_08_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      500.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Extension_C.SM_Door_A_Extension_C",
+     "relative": {
+      "location": [
+       500.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_Trim_27",
+    "inherited": false,
+    "name": "SM_Floor_Trim_27_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      400.0,
+      130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Side_A.SM_Floor_4x4_A_Side_A",
+     "relative": {
+      "location": [
+       400.0,
+       130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       180.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01.MI_Trims_01",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Tan.MI_Trims_02_Tan"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_Trim_27",
+    "inherited": false,
+    "name": "SM_Floor_Trim_27_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      400.0,
+      130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      180.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Side_A.SM_Floor_4x4_A_Side_A",
+     "relative": {
+      "location": [
+       400.0,
+       130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       180.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01.MI_Trims_01",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Tan.MI_Trims_02_Tan"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Box_0",
+    "inherited": false,
+    "name": "Box_0_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      480.0,
+      0.0,
+      130.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      9.196,
+      8.752,
+      10.23
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   },
+   {
+    "variable": "SM_Floor_Trim_28",
+    "inherited": false,
+    "name": "SM_Floor_Trim_28_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -130.0,
+      10.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_4x4_A_Side_A.SM_Floor_4x4_A_Side_A",
+     "relative": {
+      "location": [
+       0.0,
+       -130.0,
+       10.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01.MI_Trims_01",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02_Tan.MI_Trims_02_Tan"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh4",
+    "inherited": false,
+    "name": "StaticMesh4_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      480.0,
+      -0.0,
+      -10.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Frame_A.SM_Door_A_Frame_A",
+     "relative": {
+      "location": [
+       480.0,
+       -0.0,
+       -10.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Smooth_Surface/MI_Smooth_Surface.MI_Smooth_Surface",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "DefaultSceneRoot",
+    "inherited": true,
+    "name": "DefaultSceneRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Mesh",
+    "inherited": true,
+    "name": "Mesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Mesh",
+    "inherited": true,
+    "name": "Mesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SharedRoot",
+    "inherited": false,
+    "name": "SharedRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      -0.0,
+      0.0,
+      3.962
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "StaticMesh4",
+    "inherited": false,
+    "name": "StaticMesh4_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      480.0,
+      -0.0,
+      -10.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Frame_A.SM_Door_A_Frame_A",
+     "relative": {
+      "location": [
+       480.0,
+       -0.0,
+       -10.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Smooth_Surface/MI_Smooth_Surface.MI_Smooth_Surface",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh",
+    "inherited": false,
+    "name": "StaticMesh_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      130.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Extension_A.SM_Door_A_Extension_A",
+     "relative": {
+      "location": [
+       130.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       90.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_01/MI_Detail_01_Trims_Emissive_ON.MI_Detail_01_Trims_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Alpha.MI_Detail_02_Trims_Alpha"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh3",
+    "inherited": false,
+    "name": "StaticMesh3_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Frame_A.SM_Door_A_Frame_A",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       90.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Smooth_Surface/MI_Smooth_Surface.MI_Smooth_Surface",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh3",
+    "inherited": false,
+    "name": "StaticMesh3_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Frame_A.SM_Door_A_Frame_A",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       90.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Smooth_Surface/MI_Smooth_Surface.MI_Smooth_Surface",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh2",
+    "inherited": false,
+    "name": "StaticMesh2_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      450.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Extension_C.SM_Door_A_Extension_C",
+     "relative": {
+      "location": [
+       450.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh2",
+    "inherited": false,
+    "name": "StaticMesh2_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      450.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Extension_C.SM_Door_A_Extension_C",
+     "relative": {
+      "location": [
+       450.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh1",
+    "inherited": false,
+    "name": "StaticMesh1_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -0.001,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Entrance.SM_Door_A_Entrance",
+     "relative": {
+      "location": [
+       0.0,
+       -0.001,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       90.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02.MI_Trims_02",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_01/MI_Detail_01_Trims_Emissive_ON.MI_Detail_01_Trims_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Silver.MI_Trims_04_Silver",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Alpha.MI_Detail_02_Trims_Alpha"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh1",
+    "inherited": false,
+    "name": "StaticMesh1_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      -0.001,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Entrance.SM_Door_A_Entrance",
+     "relative": {
+      "location": [
+       0.0,
+       -0.001,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       90.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02.MI_Trims_02",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_01/MI_Detail_01_Trims_Emissive_ON.MI_Detail_01_Trims_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Silver.MI_Trims_04_Silver",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Alpha.MI_Detail_02_Trims_Alpha"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "StaticMesh",
+    "inherited": false,
+    "name": "StaticMesh_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      130.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      90.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_A_Extension_A.SM_Door_A_Extension_A",
+     "relative": {
+      "location": [
+       130.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       90.0,
+       -0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_01/MI_Detail_01_Trims_Emissive_ON.MI_Detail_01_Trims_Emissive_ON",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold",
+      "/Game/Galaxy/Materials/Architecture/Metal/Detail_02/MI_Detail_02_Trims_Alpha.MI_Detail_02_Trims_Alpha"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionSimpleDoor.BP_TransitionSimpleDoor_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_TubeDoorSimple.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/BP_TubeDoorSimple"
+  ],
+  "blueprint_variables_and_components": {
+   "StaticMesh4": "None",
+   "StaticMesh3": "None",
+   "StaticMesh2": "None",
+   "StaticMesh1": "None",
+   "StaticMesh": "None",
+   "SM_Floor_Trim_28": "None",
+   "SkeletalMesh": "None",
+   "SM_Floor_Trim_14": "None",
+   "SM_Floor_Trim_06": "None",
+   "SM_Floor_08": "None",
+   "SM_Floor_03": "None",
+   "SM_Door_A_Ext_08": "None",
+   "SM_Floor_Trim_27": "None",
+   "Box_0": "None",
+   "SharedRoot": "None",
+   "Arrow": "None",
+   "Mesh": "None",
+   "DefaultSceneRoot": "None"
+  }
+ },
+ "TransitionDoorChildTubeSolo": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/TransitionDoorChildTubeSolo",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/TransitionDoorChildTubeSolo.TransitionDoorChildTubeSolo_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/TransitionDoorChildTubeSolo.TransitionDoorChildTubeSolo_C"
+   },
+   {
+    "variable": "Box_0",
+    "inherited": false,
+    "name": "Box_0_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      480.0,
+      0.0,
+      130.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      9.196,
+      8.752,
+      10.23
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "OverlapAllDynamic",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   },
+   {
+    "variable": "Cube",
+    "inherited": true,
+    "name": "Cube_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      150.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.0,
+      3.5,
+      3.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cube.Cube",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       150.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.0,
+       3.5,
+       3.0
+      ]
+     },
+     "materials": [
+      "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "NoCollision",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Cube",
+    "inherited": true,
+    "name": "Cube_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      150.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.0,
+      3.5,
+      3.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cube.Cube",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       150.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.0,
+       3.5,
+       3.0
+      ]
+     },
+     "materials": [
+      "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "NoCollision",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      360.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      360.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Box",
+    "inherited": true,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": true,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Box",
+    "inherited": true,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": true,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SimpleDoor",
+    "inherited": true,
+    "name": "SimpleDoor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SimpleDoor",
+    "inherited": true,
+    "name": "SimpleDoor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "DefaultSceneRoot",
+    "inherited": true,
+    "name": "DefaultSceneRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionDoor.BP_TransitionDoor_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/TransitionDoorChildTubeSolo.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Transitions/TubeATransition/TransitionDoorChildTubeSolo"
+  ],
+  "blueprint_variables_and_components": {
+   "Box_0": "None",
+   "SimpleDoor": "None",
+   "Box": "None",
+   "OverlappingComp": "None",
+   "Arrow": "None",
+   "Cube": "None",
+   "DefaultSceneRoot": "None",
+   "SimpleDoorMesh": "None",
+   "AttachPointArrow": "None",
+   "ShowTransition": "False"
+  }
+ },
+ "BP_WoodenDoorSimple": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/BP_WoodenDoorSimple",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/BP_WoodenDoorSimple.BP_WoodenDoorSimple_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/BP_WoodenDoorSimple.BP_WoodenDoorSimple_C"
+   },
+   {
+    "variable": "SM_Door_B_Frame_A_0",
+    "inherited": false,
+    "name": "SM_Door_B_Frame_A_0_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      40.0,
+      200.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_B_Frame_A.SM_Door_B_Frame_A",
+     "relative": {
+      "location": [
+       40.0,
+       200.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Smooth_Surface/MI_Smooth_Surface.MI_Smooth_Surface",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_01/MI_Trims_01.MI_Trims_01",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_04/MI_Trims_04_Gold.MI_Trims_04_Gold"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Floor_03_0",
+    "inherited": false,
+    "name": "SM_Floor_03_0_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.129,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Floors/SM_Floor_2x3_A.SM_Floor_2x3_A",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.129,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Metal/Large_Panel/MI_Large_Panel.MI_Large_Panel"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "SM_Door_B_Static_0",
+    "inherited": false,
+    "name": "SM_Door_B_Static_0_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      40.0,
+      200.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      -0.0,
+      -90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Game/Galaxy/Meshes/Architecture/Doors/SM_Door_B_Static.SM_Door_B_Static",
+     "relative": {
+      "location": [
+       40.0,
+       200.0,
+       0.0
+      ],
+      "rotation_pyr": [
+       -0.0,
+       -90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "materials": [
+      "/Game/Galaxy/Materials/Architecture/Wood/MI_Wood_02_Vertical.MI_Wood_02_Vertical",
+      "/Game/Galaxy/Materials/Architecture/Metal/Trims_02/MI_Trims_02.MI_Trims_02"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "BlockAllDynamic",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Collision",
+    "inherited": false,
+    "name": "Collision_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      20.0,
+      0.0,
+      100.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      3.979,
+      3.427,
+      3.979
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     32.0,
+     32.0,
+     32.0
+    ]
+   },
+   {
+    "variable": "Mesh",
+    "inherited": true,
+    "name": "Mesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Mesh",
+    "inherited": true,
+    "name": "Mesh_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "DefaultSceneRoot",
+    "inherited": true,
+    "name": "DefaultSceneRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionSimpleDoor.BP_TransitionSimpleDoor_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/BP_WoodenDoorSimple.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/BP_WoodenDoorSimple"
+  ],
+  "blueprint_variables_and_components": {
+   "SM_Door_B_Frame_A_0": "None",
+   "SM_Floor_03_0": "None",
+   "SM_Door_B_Static_0": "None",
+   "Collision": "None",
+   "Arrow": "None",
+   "Mesh": "None",
+   "DefaultSceneRoot": "None"
+  }
+ },
+ "TransitionDoorSolo": {
+  "path": "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/TransitionDoorSolo",
+  "generated_class": "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/TransitionDoorSolo.TransitionDoorSolo_C",
+  "components": [
+   {
+    "variable": "None",
+    "inherited": false,
+    "class": "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/TransitionDoorSolo.TransitionDoorSolo_C"
+   },
+   {
+    "variable": "Cube",
+    "inherited": true,
+    "name": "Cube_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      150.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.0,
+      3.5,
+      3.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cube.Cube",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       150.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.0,
+       3.5,
+       3.0
+      ]
+     },
+     "materials": [
+      "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "NoCollision",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Cube",
+    "inherited": true,
+    "name": "Cube_GEN_VARIABLE",
+    "class": "/Script/Engine.StaticMeshComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      150.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      0.0,
+      3.5,
+      3.0
+     ]
+    },
+    "attach_parent": null,
+    "static_mesh": {
+     "mesh": "/Engine/BasicShapes/Cube.Cube",
+     "relative": {
+      "location": [
+       0.0,
+       0.0,
+       150.0
+      ],
+      "rotation_pyr": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.0,
+       3.5,
+       3.0
+      ]
+     },
+     "materials": [
+      "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+     ],
+     "mobility": "MOVABLE",
+     "visible": true,
+     "cast_shadow": true,
+     "collision_profile": "NoCollision",
+     "tags": []
+    }
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      360.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Arrow",
+    "inherited": true,
+    "name": "Arrow_GEN_VARIABLE",
+    "class": "/Script/Engine.ArrowComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      360.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": true,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "Box",
+    "inherited": true,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "variable": "Box",
+    "inherited": true,
+    "name": "Box_GEN_VARIABLE",
+    "class": "/Script/Engine.BoxComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null,
+    "collision_profile": "Custom",
+    "box_extent": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "variable": "OverlappingComp",
+    "inherited": true,
+    "name": "OverlappingComp_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SimpleDoor",
+    "inherited": true,
+    "name": "SimpleDoor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "SimpleDoor",
+    "inherited": true,
+    "name": "SimpleDoor_GEN_VARIABLE",
+    "class": "/Script/Engine.ChildActorComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   },
+   {
+    "variable": "DefaultSceneRoot",
+    "inherited": true,
+    "name": "DefaultSceneRoot_GEN_VARIABLE",
+    "class": "/Script/Engine.SceneComponent",
+    "relative": {
+     "location": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation_pyr": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "attach_parent": null
+   }
+  ],
+  "timelines": [],
+  "parent_chain": [
+   "/Script/CoreUObject.Object",
+   "_ObjectBase"
+  ],
+  "parent_class": "/Script/CoreUObject.Object",
+  "native_parent": "/Script/CoreUObject.Object",
+  "registry_ParentClass": "/Script/Engine.BlueprintGeneratedClass'/Game/02_Blueprints/ProceduralMap/Transitions/BP_TransitionDoor.BP_TransitionDoor_C'",
+  "registry_NativeParentClass": "/Script/CoreUObject.Class'/Script/Engine.Actor'",
+  "registry_BlueprintType": "BPTYPE_Normal",
+  "cdo_t3d": "bp_t3d/TransitionDoorSolo.t3d",
+  "all_matches": [
+   "/Game/02_Blueprints/ProceduralMap/Transitions/WoodenDoorTransition/TransitionDoorSolo"
+  ],
+  "blueprint_variables_and_components": {
+   "SimpleDoor": "None",
+   "Box": "None",
+   "OverlappingComp": "None",
+   "Arrow": "None",
+   "Cube": "None",
+   "DefaultSceneRoot": "None",
+   "SimpleDoorMesh": "None",
+   "AttachPointArrow": "None",
+   "ShowTransition": "False"
+  }
+ }
+}
