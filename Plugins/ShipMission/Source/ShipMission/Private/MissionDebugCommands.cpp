@@ -5,6 +5,7 @@
 //   mission.status / mission.fail / mission.abort
 
 #include "MissionRunSubsystem.h"
+#include "ShipMissionLog.h"
 #include "MissionDefinition.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -25,7 +26,7 @@ namespace ShipMissionDebug
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, Message);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[Mission] %s"), *Message);
+		UE_LOG(LogShipMission, Log, TEXT("[Mission] %s"), *Message);
 	}
 
 	static const TCHAR* StateName(EMissionRunState State)

@@ -10,7 +10,10 @@
 
 
 struct FActiveContext;
+class AController;
+class APawn;
 class UContextDataAsset;
+class UEnhancedInputLocalPlayerSubsystem;
 
 UENUM(BlueprintType)
 enum class EContextState : uint8
@@ -77,18 +80,26 @@ public:
 	
 
 protected:
-	// Called when the game starts
 	virtual void BeginPlay() override;
-	
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 	TArray<FActiveContext> ActiveContexts;
 
+	/** Adds the context's input mapping to the local player (if the owner is controlled by one). */
 	void ApplyContextToInput(const FActiveContext& Context);
-	
+
+	/** Input subsystem of the local player controlling the owner, or null. */
+	UEnhancedInputLocalPlayerSubsystem* GetInputSubsystem(const AController* Controller) const;
+	AController* GetOwnerController() const;
+
+	/** Contexts are often added before the pawn is possessed (BeginPlay): their input mappings
+	 *  are moved to the new controller here. */
+	UFUNCTION()
+	void HandleControllerChanged(APawn* Pawn, AController* OldController, AController* NewController);
+
 	EContextState CurrentState = EContextState::Active;
 
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+public:
 
 	FOnContextAdded OnContextAdded;
 	FOnContextRemoved OnContextRemoved;

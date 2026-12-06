@@ -1,5 +1,6 @@
 // DialogueComponent.cpp
 #include "DialogueComponent.h"
+#include "DialogueSystemLog.h"
 #include "DialogueDataAsset.h"
 #include "DialogueWidgetBase.h"
 #include "Sound/SoundBase.h"
@@ -100,7 +101,7 @@ void UDialogueComponent::PlayNode(FName NodeID)
 
 		if (PresentedChoices.Num() == 0)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[DialogueComponent] Node '%s' has choices but none satisfy CurrentContextTags — ending dialogue."), *NodeID.ToString());
+			UE_LOG(LogDialogue, Warning, TEXT("[DialogueComponent] Node '%s' has choices but none satisfy CurrentContextTags — ending dialogue."), *NodeID.ToString());
 			EndDialogue();
 			return;
 		}

@@ -1,4 +1,5 @@
 #include "Core/SaveableActorReference.h"
+#include "SaveFrameworkLog.h"
 #include "Core/SaveGuidComponent.h"
 #include "GameFramework/Actor.h"
 
@@ -15,7 +16,7 @@ void FSaveableActorReference::RefreshCachedId()
 		}
 		else
 		{
-			UE_LOG(LogTemp, Warning, TEXT("SaveFramework: %s has no SaveGuidComponent, it cannot be referenced by GUID."), *Actor->GetName());
+			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework: %s has no SaveGuidComponent, it cannot be referenced by GUID."), *Actor->GetName());
 		}
 	}
 }
