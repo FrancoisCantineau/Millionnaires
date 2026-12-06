@@ -167,9 +167,9 @@ void USplineFollowerComponent::DiscoverAndSortStations()
 		}
 	}
 
-	Stations.Sort([](const TObjectPtr<AMetroStation>& A, const TObjectPtr<AMetroStation>& B)
+	Stations.Sort([](const AMetroStation& A, const AMetroStation& B)
 	{
-		return A->DistanceAlongSpline < B->DistanceAlongSpline;
+		return A.DistanceAlongSpline < B.DistanceAlongSpline;
 	});
 }
 
