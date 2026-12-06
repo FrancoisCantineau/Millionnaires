@@ -6,8 +6,8 @@ import unreal
 
 from . import kit
 
-SRC = "/Game/Millionnaires/World/Lights/Configs/"
-DST = "/Game/Millionnaires/World/Lights/Configs/Quarters/"
+SRC = "/Game/30-Game_Settings/Data/ProceduralMap/Lights/"
+DST = "/Game/30-Game_Settings/Data/ProceduralMap/Lights/Quarters/"
 
 eal = unreal.EditorAssetLibrary
 

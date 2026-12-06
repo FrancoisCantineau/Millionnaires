@@ -1,6 +1,6 @@
 # Zone des quartiers d'équipage — L_Quarters
 
-Niveau : `/Game/Millionnaires/Maps/Quarters/L_Quarters`, construit entièrement par script
+Niveau : `/Game/40-Levels/Quarters/L_Quarters`, construit entièrement par script
 (kit `/Game/Galaxy` uniquement). Le plan d'origine est dans [plan-zone-quartiers.md](plan-zone-quartiers.md).
 
 ## Reconstruire
@@ -15,15 +15,15 @@ Ajouter `--nosave` en argument du script pour un essai sans sauvegarde.
 
 - `Content/Python/quarters_builder/kit.py` : accès au kit, placement, regroupement des murs/sols en HISM.
 - `pieces.py` : murs, sols, volées d'escalier, portes (cabine, ascenseur, sas), lampes.
-- `configs.py` : configs de lampes `DA_Q_*` dans `/Game/Millionnaires/World/Lights/Configs/Quarters/`.
+- `configs.py` : configs de lampes `DA_Q_*` dans `/Game/30-Game_Settings/Data/ProceduralMap/Lights/Quarters/`.
 - `build.py` : plan de la zone, éclairage, PPV / brouillard.
 - `dressing.py` : finition (phase 4) — modules muraux Galaxy (Wall_Attachment, Wall_Pipes, Wall_Tech, Feature_Display,
   pilastres), tuyaux et câbles, écrans allumés, traces de vie, extincteurs, panneaux, haut-parleurs, drone ;
-  matériaux `M_Q_Screen` / `M_Q_Planet` et leurs instances dans `/Game/Millionnaires/Art/Materials/Quarters/`.
+  matériaux `M_Q_Screen` / `M_Q_Planet` et leurs instances dans `/Game/10-Arts/Materials/Quarters/`.
 - `tests.py` (lancé par `qb_test.py` dans l'éditeur complet) : captures 1920x1080 + tests PIE, résultats dans `Saved/QuartersTests/results.json`.
 
 ```powershell
-& "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe" "<chemin>\Millionnaires.uproject" /Game/Millionnaires/Maps/Quarters/L_Quarters -ExecCmds="py qb_test.py"
+& "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe" "<chemin>\Millionnaires.uproject" /Game/40-Levels/Quarters/L_Quarters -ExecCmds="py qb_test.py"
 ```
 
 (`QB_TEST_CAPTURES=0` pour sauter les captures, `QB_TEST_PIE=0` pour sauter les tests PIE,

@@ -18,7 +18,7 @@ import os
 
 import unreal
 
-LEVEL = "/Game/Millionnaires/Maps/Quarters/L_Quarters"
+LEVEL = "/Game/40-Levels/Quarters/L_Quarters"
 OUT = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "QuartersTests")
 RES = (1920, 1080)
 
