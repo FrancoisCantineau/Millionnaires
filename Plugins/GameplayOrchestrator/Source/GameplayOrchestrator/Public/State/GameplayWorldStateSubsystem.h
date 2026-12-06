@@ -2,9 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
-#include "InstancedStruct.h"
 #include "Subsystems/GameInstanceSubsystem.h"
-#include "Core/SaveableSubsystemInterface.h"
+#include "StructUtils/InstancedStruct.h"
 #include "GameplayWorldStateSubsystem.generated.h"
 
 /**
@@ -62,10 +61,11 @@ struct GAMEPLAYORCHESTRATOR_API FWorldStateSnapshot
  * Un Actor lit TOUJOURS son état d'ici à son BeginPlay, jamais l'inverse.
  *
  * GameInstanceSubsystem => persiste indépendamment du streaming des niveaux.
- * N'écrit JAMAIS sur disque lui-même (voir ISaveableSubsystem).
+ * N'écrit JAMAIS sur disque lui-même : le plugin OrchestratorSaveBridge appelle
+ * CaptureState / RestoreState et passe les données à SaveFramework.
  */
 UCLASS()
-class GAMEPLAYORCHESTRATOR_API UGameplayWorldStateSubsystem : public UGameInstanceSubsystem, public ISaveableSubsystem
+class GAMEPLAYORCHESTRATOR_API UGameplayWorldStateSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
@@ -108,11 +108,11 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Gameplay Orchestrator|World State")
 	TArray<AActor*> GetRegisteredActors(FGameplayTag IdentityTag) const;
 
-	// --- ISaveableSubsystem --------------------------------------------------
+	// --- Sauvegarde (appelée par OrchestratorSaveBridge) ----------------------
 
-	virtual FGameplayTag GetSaveSectionId() const override;
-	virtual FInstancedStruct CaptureState() const override;
-	virtual void RestoreState(const FInstancedStruct& InData) override;
+	/** États persistants (SaveGame et Permanent) sous forme de FWorldStateSnapshot. */
+	FInstancedStruct CaptureState() const;
+	void RestoreState(const FInstancedStruct& InData);
 
 	// --- Debug ---------------------------------------------------------------
 

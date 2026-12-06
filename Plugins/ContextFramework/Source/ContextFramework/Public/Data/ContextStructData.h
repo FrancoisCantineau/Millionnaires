@@ -1,11 +1,11 @@
-﻿#pragma once
+#pragma once
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "ContextStructData.generated.h"
 
 USTRUCT(BlueprintType)
-struct FContextHandle
+struct CONTEXTFRAMEWORK_API FContextHandle
 {
 	GENERATED_BODY()
 

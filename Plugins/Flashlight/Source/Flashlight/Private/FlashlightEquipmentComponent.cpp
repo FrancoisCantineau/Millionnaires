@@ -5,6 +5,10 @@
 #include "FlashlightModule.h"
 #include "GameFramework/Actor.h"
 #include "InputTriggers.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Flashlight_Toggle, "Action.Flashlight.Toggle");
+
 
 UFlashlightEquipmentComponent::UFlashlightEquipmentComponent()
 {
@@ -12,7 +16,7 @@ UFlashlightEquipmentComponent::UFlashlightEquipmentComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false; // ticks only while the light is on
 	PrimaryComponentTick.TickInterval = 0.1f;
 
-	ToggleInputTag = FGameplayTag::RequestGameplayTag(FName("Action.Flashlight.Toggle"), /*ErrorIfNotFound*/ false);
+	ToggleInputTag = TAG_Action_Flashlight_Toggle;
 }
 
 void UFlashlightEquipmentComponent::BeginPlay()

@@ -2,6 +2,7 @@
 
 
 #include "Map/Light/LightBase.h"
+#include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -292,7 +293,7 @@ void ALightBase::UnsubscribeFromIncidentManager()
 
 void ALightBase::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
-	if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Light"))) return;
+	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light)) return;
 	
 	if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType) return;
  
@@ -301,7 +302,7 @@ void ALightBase::OnIncidentTriggeredDelegate(FShipIncident Incident)
 
 void ALightBase::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-	if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Light"))) return;
+	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light)) return;
 	if (Incident.AffectedZone.IsValid() && Incident.AffectedZone != ZoneType) return;
  
 	SetNormalMode();

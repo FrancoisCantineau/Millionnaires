@@ -10,8 +10,7 @@ public class SaveFramework : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
-			"Engine",
-			"StructUtils" // gives us FInstancedStruct, used to store any USTRUCT generically
+			"Engine" // FInstancedStruct (StructUtils/InstancedStruct.h) lives in CoreUObject since UE 5.5
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

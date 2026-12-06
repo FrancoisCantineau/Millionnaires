@@ -108,11 +108,6 @@ void UGameplayWorldStateSubsystem::NotifyRegisteredActors(FGameplayTag Key, FGam
 	}
 }
 
-FGameplayTag UGameplayWorldStateSubsystem::GetSaveSectionId() const
-{
-	return FGameplayTag::RequestGameplayTag(FName("Save.GameplayWorldStateSubsystem"), false);
-}
-
 FInstancedStruct UGameplayWorldStateSubsystem::CaptureState() const
 {
 	FWorldStateSnapshot Snapshot;

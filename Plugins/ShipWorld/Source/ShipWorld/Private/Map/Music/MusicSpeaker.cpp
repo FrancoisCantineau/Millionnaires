@@ -1,5 +1,6 @@
 // MusicSpeaker.cpp
 #include "Map/Music/MusicSpeaker.h"
+#include "ShipWorldTags.h"
 #include "Components/SphereComponent.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundEffectSource.h"
@@ -405,7 +406,7 @@ void AMusicSpeaker::UnsubscribeFromIncidentManager()
 void AMusicSpeaker::OnIncidentTriggeredDelegate(FShipIncident Incident)
 {
 	// NOTE: reuses "Incident.AffectsSystem.Power" — add this tag if you haven't already.
-	if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Power")))
+	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Power))
 	{
 		return;
 	}
@@ -425,7 +426,7 @@ void AMusicSpeaker::OnIncidentTriggeredDelegate(FShipIncident Incident)
 
 void AMusicSpeaker::OnIncidentResolvedDelegate(FShipIncident Incident)
 {
-	if (!Incident.AffectedSystems.HasTag(FGameplayTag::RequestGameplayTag("Incident.AffectsSystem.Power")))
+	if (!Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Power))
 	{
 		return;
 	}
