@@ -2,7 +2,8 @@
 
 Unreal console:
     py reorganize_content.py --dry     writes the plan to Saved/Reorganize/plan.json, moves nothing
-    py reorganize_content.py           moves, fixes up redirectors, updates Config/*.ini paths
+    py reorganize_content.py           moves, updates Config/*.ini paths
+    py reorganize_content.py --fix-redirectors   (fresh editor session) re-saves referencers, deletes redirectors
 
 Why packs stay at the root: moving a pack re-saves every one of its assets (gigabytes of git
 churn without LFS) and breaks Fab updates, which install to a fixed folder. The root ends up as
@@ -11,6 +12,19 @@ churn without LFS) and breaks Fab updates, which install to a fixed folder. The 
 Moves go through AssetTools.rename_assets, which updates every referencer and leaves
 redirectors; the script then fixes up the redirectors and deletes them. Name collisions at the
 destination are reported and skipped (never overwritten).
+
+Run of 2026-12-06, lessons (read before running it again):
+- Run it in the full editor, not the -run=pythonscript commandlet. In the commandlet many
+  redirectors were never written to disk, some sources stayed as copies, and assets re-saved
+  later lost the references they could no longer resolve (properties set to None).
+- An asset name present in Config/*.ini or Saved/Config/*.ini makes rename_assets show a
+  "Find/Replace in config?" dialog that -unattended answers Cancel, cancelling the whole batch.
+- World Partition maps (WP_MAPS) are moved by Save As, since rename_assets leaves their
+  unloaded external actors behind.
+- What finally made the move safe: one +PackageRedirects line per moved package in the
+  [CoreRedirects] section of Config/DefaultEngine.ini (old path -> new path), damaged assets
+  restored from git, then every package still naming an old path loaded and re-saved.
+  Those redirects stay: they also keep the third-party packs' references to our assets working.
 """
 import json
 import os
@@ -144,6 +158,20 @@ RULES = [
     ("/Game/06-Assets/Galaxy", G + "/Art/Meshes/GalaxyDoors"),
 ]
 
+# World Partition maps: rename_assets moves only their loaded actors (in a commandlet: none), so the
+# bulk move skips them; "--wp-maps" (full editor) re-saves each one under its new path with Save As,
+# which writes every external actor, then deletes the old map and its actors.
+WP_MAPS = [
+    "/Game/04-Levels/Testing/L_Lucie",
+    "/Game/04-Levels/Testing/L_Lucie1",
+    "/Game/04-Levels/Testing/L_RoomModif",
+    "/Game/04-Levels/Testing/L_TestProcedural",
+    "/Game/04-Levels/Testing/L_TestProcedural1",
+    "/Game/04-Levels/Testing/Rooms/Engine/NewWorld",
+    "/Game/04-Levels/Testing/Rooms/L_TestProcedural",
+    "/Game/FirstPerson/Lvl_FirstPerson",
+]
+
 # Folders emptied by the moves, deleted at the end if nothing is left in them.
 OLD_ROOTS = ["/Game/01-Arts", "/Game/02_Blueprints", "/Game/03-Game_Settings", "/Game/04-Levels",
              "/Game/05-UI", "/Game/06-Assets", "/Game/AI_TEST", "/Game/FirstPerson", "/Game/Variant_Shooter"]
@@ -182,14 +210,50 @@ def plan_moves():
         else:
             log("Rule source missing (skipped): %s" % src)
     plan, conflicts = [], []
+    wp = {}
     for old, folder, name in moves:
+        if old in WP_MAPS:
+            wp[old] = folder + "/" + name
+            continue
         new = folder + "/" + name
         if new in taken or (eal.does_asset_exist(new) and new != old):
             conflicts.append({"from": old, "to": new})
             continue
         taken.add(new)
         plan.append({"from": old, "to": new})
-    return plan, conflicts
+    return plan, conflicts, wp
+
+
+def external_actor_count(map_pkg):
+    folder = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()),
+                          "__ExternalActors__", map_pkg[len("/Game/"):])
+    return sum(len([f for f in files if f.endswith(".uasset")]) for _, _, files in os.walk(folder))
+
+
+def move_wp_maps(wp):
+    les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    for old, new in sorted(wp.items()):
+        if not eal.does_asset_exist(old):
+            log("WP map missing (skipped): " + old)
+            continue
+        before = external_actor_count(old)
+        if not les.load_level(old):
+            log("! could not load " + old)
+            continue
+        world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+        if not unreal.EditorLoadingAndSavingUtils.save_map(world, new):
+            log("! Save As failed for " + old)
+            continue
+        after = external_actor_count(new)
+        log("WP map %s -> %s : %d -> %d external actors" % (old, new, before, after))
+        open_blank_map()
+        if after >= before:
+            if eal.delete_asset(old):
+                log("  deleted old map " + old)
+            else:
+                log("  ! could not delete old map " + old)
+        else:
+            log("  ! actors missing, old map kept")
 
 
 def open_blank_map():
@@ -219,16 +283,45 @@ def do_moves(plan):
     log("Moved %d / %d assets" % (ok, len(data)))
 
 
+OWN_PREFIXES = (G + "/", "/Game/__ExternalActors__/Millionnaires/", "/Game/__ExternalObjects__/Millionnaires/")
+
+
+def _is_old_location(pkg):
+    return any(pkg == r or pkg.startswith(r + "/") for r in OLD_ROOTS) or pkg.count("/") == 2
+
+
 def fix_redirectors():
+    """AssetTools.fixup_referencers is not exposed to Python in 5.7. Run this in a FRESH editor
+    session after the moves (the registry of the moving session still lists the old referencers):
+    for each redirector left at an old location, re-save its referencers when they are all our
+    own content, then delete it. A redirector still used by a third-party pack is kept."""
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    registry.wait_for_completion()
     flt = unreal.ARFilter(class_paths=[unreal.TopLevelAssetPath("/Script/CoreUObject", "ObjectRedirector")],
                           package_paths=["/Game"], recursive_paths=True)
-    found = registry.get_assets(flt)
-    redirectors = [a.get_asset() for a in found]
-    redirectors = [r for r in redirectors if r]
-    if redirectors:
-        tools.fixup_referencers(redirectors)
-    log("Fixed up %d redirectors" % len(redirectors))
+    opts = unreal.AssetRegistryDependencyOptions(True, True, True, True, True)
+    redirector_pkgs = sorted({str(a.package_name) for a in registry.get_assets(flt)
+                              if _is_old_location(str(a.package_name))})
+    deleted, kept, resaved = 0, [], 0
+    for pkg in redirector_pkgs:
+        refs = [str(r) for r in (registry.get_referencers(unreal.Name(pkg), opts) or [])]
+        refs = [r for r in refs if r != pkg and r not in redirector_pkgs]
+        foreign = [r for r in refs if not r.startswith(OWN_PREFIXES)]
+        if foreign:
+            kept.append({"redirector": pkg, "referencers": foreign})
+            continue
+        for r in refs:
+            if eal.load_asset(r) is not None or unreal.load_package(r) is not None:
+                unreal.EditorLoadingAndSavingUtils.save_packages([unreal.load_package(r)], False)
+                resaved += 1
+        if eal.delete_asset(pkg):
+            deleted += 1
+        else:
+            kept.append({"redirector": pkg, "referencers": ["<delete failed>"]})
+    log("Re-saved %d referencers, deleted %d redirectors, kept %d" % (resaved, deleted, len(kept)))
+    for k in kept:
+        log("  kept %s <- %s" % (k["redirector"], ", ".join(k["referencers"][:5])))
+    return kept
 
 
 def delete_empty_folders():
@@ -263,23 +356,30 @@ def update_ini(plan):
 
 def main():
     dry = "--dry" in sys.argv
+    if "--fix-redirectors" in sys.argv:
+        fix_redirectors()
+        delete_empty_folders()
+        return
     # The plan reads the asset registry: in a commandlet or right after startup it may still be scanning.
     unreal.AssetRegistryHelpers.get_asset_registry().wait_for_completion()
-    plan, conflicts = plan_moves()
+    plan, conflicts, wp = plan_moves()
     out_dir = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "Reorganize")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "plan.json"), "w", encoding="utf-8") as f:
-        json.dump({"moves": plan, "conflicts": conflicts}, f, indent=1)
+        json.dump({"moves": plan, "conflicts": conflicts, "world_partition_maps": wp}, f, indent=1)
     log("%d moves planned, %d conflicts (skipped). Plan: Saved/Reorganize/plan.json" % (len(plan), len(conflicts)))
     if dry:
         return
+    if "--wp-maps" in sys.argv:
+        move_wp_maps(wp)
+        update_ini([{"from": k, "to": v} for k, v in wp.items()])
+        return
     open_blank_map()
     do_moves(plan)
-    fix_redirectors()
     unreal.EditorAssetLibrary.save_directory("/Game/Millionnaires", only_if_is_dirty=True, recursive=True)
     delete_empty_folders()
     update_ini(plan)
-    log("Done. Restart the editor, then check the Message Log for broken references.")
+    log("Done. Restart the editor and run: py reorganize_content.py --fix-redirectors")
 
 
 main()

@@ -2,7 +2,7 @@
   "id": "substation_b",
   "_comment": "Prototype room: substation B (objective of the first slice). Room space x 0..16 m, y 0..12 m, floor z=0.",
   "kit": "industrial_scifi",
-  "level": "/Game/04-Levels/RoomBuilder/L_RB_SubstationB",
+  "level": "/Game/Millionnaires/Maps/RoomBuilder/L_RB_SubstationB",
   "size_m": [
     16,
     12
