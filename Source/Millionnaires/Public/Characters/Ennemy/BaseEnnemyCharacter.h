@@ -1,35 +1,30 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
-#include "BehaviorTree/BehaviorTree.h"
 #include "Characters/BaseCharacter.h"
+#include "AI/AIBehaviorTreeSource.h"
+#include "BehaviorTree/BehaviorTree.h"
 #include "BaseEnnemyCharacter.generated.h"
 
+class UBehaviorTree;
+
 /**
- * 
+ * Base of the game's enemies: a BaseCharacter (GAS, stats, death) that tells the
+ * AEnemyAIController which behavior tree to run.
  */
 UCLASS()
-class ABaseEnnemyCharacter : public ABaseCharacter
+class MILLIONNAIRES_API ABaseEnnemyCharacter : public ABaseCharacter, public IAIBehaviorTreeSource
 {
 	GENERATED_BODY()
 
-	protected:
-
+protected:
 	ABaseEnnemyCharacter(const FObjectInitializer& ObjectInitializer);
 
-	virtual void BeginPlay() override;
+public:
+	/** Behavior tree run by the AI controller (unless the controller sets its own). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AI")
+	TObjectPtr<UBehaviorTree> BehaviorTree;
 
-public :
-	
-	//** Properties */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category = "Abilities", meta = (AllowPrivateAccess = "true"))
-	TArray<UAbilityBase*> AbilityComponents;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="AI")
-	UBehaviorTree* BehaviorTree;
-
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
-	UAbilityHandlerComponentBase* AbilityHandler;
+	//~ IAIBehaviorTreeSource
+	virtual UBehaviorTree* GetBehaviorTree_Implementation() const override { return BehaviorTree; }
 };
