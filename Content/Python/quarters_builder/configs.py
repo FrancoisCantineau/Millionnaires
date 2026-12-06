@@ -67,5 +67,5 @@ def ensure():
     out["sky"] = _apply(_get("DA_Q_Starlight", "DA_LightEmergency"),
                         flicker={"should_flicker": False},
                         emergency={"is_emergency_light": True, "emergency_color": unreal.LinearColor(1.0, 0.93, 0.85, 1.0),
-                                   "emergency_intensity": 3.0e8, "should_pulse": False}, sound=False)
+                                   "emergency_intensity": 3.5e8, "should_pulse": False}, sound=False)
     return out
