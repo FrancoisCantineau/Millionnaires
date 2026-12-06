@@ -29,7 +29,7 @@ CUBE = "/Engine/BasicShapes/Cube"
 
 PANEL_H = 300.0
 SLAB = 10.0
-ROUGH = 0.68
+ROUGH = 0.8
 
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
@@ -69,6 +69,11 @@ class Placer(kit.Placer):
     def finish(self, actor, label):
         actor.tags = [unreal.Name(TAG), unreal.Name("S0_" + self.chunk.replace("/", "_"))]
         actor.set_folder_path(unreal.Name(self.folder))
+        # Always loaded: the train runs ~250 m from the player and the zone is one piece.
+        try:
+            actor.set_editor_property("is_spatially_loaded", False)
+        except Exception:
+            pass
         key = self.chunk + "/" + label
         n = self.counts.get(key, 0) + 1
         self.counts[key] = n
@@ -102,30 +107,74 @@ class Placer(kit.Placer):
 # ---------------------------------------------------------------------------
 
 _matte = {}
+_matte_logged = set()
 
 
-def matte(mi):
+# Copies of pack masters with bUsedWithInstancedStaticMeshes set (the packs' own masters lack it and are
+# not ours to re-save): our matte instances hang off these, with the pack chain's values flattened in.
+ISM_MASTERS = {"MAT_Trims_Master": "/Game/10-Arts/Materials/Masters/MAT_Trims_Master_ISM",
+               "MM_base_master": "/Game/10-Arts/Materials/Masters/MM_base_master_ISM"}
+
+
+def _to_ism_master(m):
+    base = m.get_base_material()
+    path = ISM_MASTERS.get(base.get_name()) if base else None
+    if not path or not eal.does_asset_exist(path):
+        return
+    new = eal.load_asset(path)
+    sc = {n: mel.get_material_instance_scalar_parameter_value(m, n) for n in mel.get_scalar_parameter_names(base)}
+    ve = {n: mel.get_material_instance_vector_parameter_value(m, n) for n in mel.get_vector_parameter_names(base)}
+    tx = {n: mel.get_material_instance_texture_parameter_value(m, n) for n in mel.get_texture_parameter_names(base)}
+    sw = {}
+    for n in mel.get_static_switch_parameter_names(base):
+        try:
+            sw[n] = mel.get_material_instance_static_switch_parameter_value(m, n)
+        except Exception:
+            pass
+    mel.set_material_instance_parent(m, new)
+    for n, v in sc.items():
+        mel.set_material_instance_scalar_parameter_value(m, n, v)
+    for n, v in ve.items():
+        mel.set_material_instance_vector_parameter_value(m, n, v)
+    for n, v in tx.items():
+        if v is not None:
+            mel.set_material_instance_texture_parameter_value(m, n, v)
+    for n, v in sw.items():
+        mel.set_material_instance_static_switch_parameter_value(m, n, v)
+    mel.update_material_instance(m)
+
+
+def matte(mi, folder=MATS):
     if mi is None:
         return None
     name = mi.get_name()
-    if "Glass" in name or "Emissive" in name:
+    if "Glass" in name or "Emissive" in name or "LightBox" in name or "LED" in name:
         return mi
     if name in _matte:
         return _matte[name]
-    path = MATS + "/" + name + "_Matte"
+    path = folder + "/" + name + "_Matte"
     if eal.does_asset_exist(path):
         m = eal.load_asset(path)
     else:
         tools = unreal.AssetToolsHelpers.get_asset_tools()
-        m = tools.create_asset(name + "_Matte", MATS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        m = tools.create_asset(name + "_Matte", folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         mel.set_material_instance_parent(m, mi)
+        _to_ism_master(m)
     try:
         names = [str(n) for n in mel.get_scalar_parameter_names(m)]
     except Exception:
         names = []
-    for p in ("Roughness_Primary", "Roughness_Secondary", "Roughness"):
-        if p in names:
-            mel.set_material_instance_scalar_parameter_value(m, p, ROUGH)
+    set_ = []
+    for p in names:
+        lp = p.lower()
+        if "rough" in lp and "contrast" not in lp:
+            # multipliers / scales act on a texture: push them up, absolute values set to ROUGH
+            v = 1.6 if ("mult" in lp or "scale" in lp) else ROUGH
+            mel.set_material_instance_scalar_parameter_value(m, p, v)
+            set_.append("%s=%.2f" % (p, v))
+    if name not in _matte_logged:
+        _matte_logged.add(name)
+        log("matte %s: %s" % (name, ", ".join(set_) or "no roughness parameter (%s)" % ", ".join(names[:12])))
     mel.update_material_instance(m)
     eal.save_loaded_asset(m, False)
     _matte[name] = m
@@ -555,6 +604,14 @@ def build_sky(P):
     for a in sub.get_all_level_actors():
         if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and "saturn" in a.static_mesh_component.static_mesh.get_name().lower():
             have = True
+            # The planet's simple collision (BlockAll, 70 km wide box with the rings) encloses the
+            # whole station: the PlayerStart was rejected and the pawn pushed out onto its surface.
+            smc = a.static_mesh_component
+            if smc.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION:
+                a.modify()
+                smc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                smc.set_collision_profile_name("NoCollision")
+                log("saturn %s: collision turned off" % a.get_actor_label())
     if not have and eal.does_asset_exist(SATURN):
         m = eal.load_asset(SATURN)
         s = P.spawn(unreal.StaticMeshActor, W(-30000.0, -420000.0, 40000.0), 20.0, "Saturn")
@@ -583,67 +640,359 @@ def _add_component(actor, cls):
     return unreal.SubobjectDataBlueprintFunctionLibrary.get_object(unreal.SubobjectDataBlueprintFunctionLibrary.get_data(handle))
 
 
-def build_station(P, L):
-    P.at("Station")
+STATION_MATS = "/Game/10-Arts/Materials/Station"
+TM = "/Game/TheMetro/Meshes/"
+
+LOOP_R = 4000.0              # radius of the loop's two half-turns
+LOOP_EXT = 4000.0            # straight tunnel beyond each end of the station's track room
+TECH_X0, TECH_X1 = -5500.0, -2500.0   # "Technique" service platform along the return leg
+TECH_W = 900.0               # its depth from the track axis (walkway: 280..500)
+WAGON_FLOOR = 90.0           # WagonTest: floor 90 cm below the actor pivot
+WAGON_HALF_W = 165.0         # WagonTest: half width of the body
+
+for _l in ("ScreenDoor", "Tunnel"):
+    kit.BATCH_LABELS.add(_l)
+
+
+def tm_mats(mesh):
+    """Matte copies (in our tree) of a TheMetro mesh's materials, slot by slot."""
+    m = kit.asset(TM + mesh)
+    if m is None:
+        return None
+    return [matte(sm.material_interface, STATION_MATS) for sm in m.static_materials]
+
+
+def loop_path(L):
+    """Closed polyline of the line's track axis (local cm), driven in the +x direction along the station.
+
+    Returns (points, info): info has yc (track axis y at the station), yr (return leg y), xw, xe."""
     v = L.by_id["voie"]
-    quai = L.by_id["quai"]
     yc = (v.bbox[1] + v.bbox[3]) * 0.5
+    vx0, vx1 = v.bbox[0], v.bbox[2]
+    xw, xe = vx0 - LOOP_EXT, vx1 + LOOP_EXT
+    yr = yc + 2.0 * LOOP_R
+    pts = []
+    xs = sorted(set([xw, vx0, vx1] + [x for x in range(int(xw), int(xe), 1000)]))
+    pts += [(float(x), yc) for x in xs if x < xe - 1.0]
+    for k in range(37):                       # east half-turn, turning left (towards +y)
+        a = math.radians(-90.0 + 180.0 * k / 36.0)
+        pts.append((xe + LOOP_R * math.cos(a), yc + LOOP_R + LOOP_R * math.sin(a)))
+    xs = sorted(set([TECH_X0, TECH_X1] + [x for x in range(int(xw), int(xe), 1000)]), reverse=True)
+    pts += [(float(x), yr) for x in xs if xw + 1.0 < x < xe - 1.0]
+    for k in range(36):                       # west half-turn
+        a = math.radians(90.0 + 180.0 * k / 36.0)
+        pts.append((xw + LOOP_R * math.cos(a), yc + LOOP_R + LOOP_R * math.sin(a)))
+    return pts, {"yc": yc, "yr": yr, "xw": xw, "xe": xe, "vx0": vx0, "vx1": vx1}
+
+
+def _left(d):
+    return (-d[1], d[0])
+
+
+def _vertex_normals(pts):
+    n = len(pts)
+    out = []
+    for i in range(n):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[(i + 1) % n]
+        d0 = _unit(p1[0] - p0[0], p1[1] - p0[1])
+        d1 = _unit(p2[0] - p1[0], p2[1] - p1[1])
+        l0, l1 = _left(d0), _left(d1)
+        m = _unit(l0[0] + l1[0], l0[1] + l1[1])
+        k = 1.0 / max(0.5, m[0] * l1[0] + m[1] * l1[1])
+        out.append((m[0] * k, m[1] * k))
+    return out
+
+
+def _unit(x, y):
+    d = math.hypot(x, y) or 1.0
+    return (x / d, y / d)
+
+
+def build_tunnel(P, L, pts, info):
+    """The loop's tunnel outside the station: track bed, walkway, walls, ceiling (generated meshes)."""
+    v = L.by_id["voie"]
+    s = L.by_id["secours"]
+    zr, zc, zw = v.z0, v.z1, s.z0
+    N = _vertex_normals(pts)
+    n = len(pts)
+    yc, yr = info["yc"], info["yr"]
+    groups = {"wall": [], "floor": [], "walk": [], "ceil": []}
+
+    def off(i, o):
+        return (pts[i][0] + N[i][0] * o, pts[i][1] + N[i][1] * o)
+
+    def quad(i, j, o0, o1):
+        return [off(i, o0), off(j, o0), off(j, o1), off(i, o1)]
+
+    tunnel_len = 0.0
+    for i in range(n):
+        j = (i + 1) % n
+        a, b = pts[i], pts[j]
+        in_station = abs(a[1] - yc) < 1.0 and abs(b[1] - yc) < 1.0 and min(a[0], b[0]) >= info["vx0"] - 1.0 and max(a[0], b[0]) <= info["vx1"] + 1.0
+        if in_station:
+            continue
+        tunnel_len += math.hypot(b[0] - a[0], b[1] - a[1])
+        plat = abs(a[1] - yr) < 1.0 and abs(b[1] - yr) < 1.0 and min(a[0], b[0]) >= TECH_X0 - 1.0 and max(a[0], b[0]) <= TECH_X1 + 1.0
+        wl = TECH_W if plat else 500.0
+        groups["wall"].append((quad(i, j, -300.0, -280.0), zr - SLAB, zc, 300.0))
+        groups["wall"].append((quad(i, j, wl - 20.0, wl), zr - SLAB, zc, 300.0))
+        groups["floor"].append((quad(i, j, -300.0, 280.0), zr - SLAB, zr, 300.0))
+        groups["walk"].append((quad(i, j, 280.0, wl), zr - SLAB, zw, 300.0))
+        groups["ceil"].append((quad(i, j, -300.0, wl), zc, zc + SLAB, 300.0))
+    # Service platform end walls (between the walkway wall line and the platform's back wall)
+    for x0 in (TECH_X0, TECH_X1 - 20.0):
+        groups["wall"].append((geom.rect_pts(x0, yr - TECH_W, x0 + 20.0, yr - 480.0), zr - SLAB, zc, 300.0))
+    mats = {"wall": matte(kit.asset("MI_Large_Panel_Metal_Dark") or kit.asset("MI_Large_Panel_Metal")),
+            "floor": matte(kit.asset("MI_Large_Panel_Metal_Dark") or kit.asset("MI_Large_Panel_Metal")),
+            "walk": matte(kit.asset("MI_Large_Panel_Metal")),
+            "ceil": matte(kit.asset("MI_Smooth_Surface_Metal_Dark") or kit.asset("MI_Smooth_Surface_Metal"))}
+    P.at("Station/Tunnel")
+    for k, slabs in groups.items():
+        name = "SM_S0_tunnel_" + k
+        m = _gen_mesh(name, slabs)
+        a = P.spawn(unreal.StaticMeshActor, W(0.0, 0.0, 0.0), 0.0, "Tunnel_" + k)
+        a.static_mesh_component.set_static_mesh(m)
+        a.static_mesh_component.set_material(0, mats[k])
+    log("tunnel: %.0f m outside the station, %d prisms" % (tunnel_len / 100.0, sum(len(g) for g in groups.values())))
+    return tunnel_len
+
+
+def build_track(P, L, pts):
+    """Sleepers every 70 cm and two rails all around the loop."""
+    v = L.by_id["voie"]
     zr = v.z0
-    cube = eal.load_asset(CUBE)
     rail_mat = matte(kit.asset("MI_Smooth_Surface_Metal_Dark") or kit.asset("MI_Smooth_Surface_Metal"))
     sleeper_mat = matte(kit.asset("MI_Large_Panel_Metal_Dark") or kit.asset("MI_Large_Panel_Metal"))
-    x0, x1 = v.bbox[0] + 100.0, v.bbox[2] - 100.0
-    # Ballast-free slab track: sleepers every 70 cm, two rails 143.5 cm apart.
-    n = int((x1 - x0) // 70.0)
+    P.at("Station/Track")
+    n = len(pts)
+    carry = 0.0
+    sleepers = 0
     for i in range(n):
-        x = x0 + i * 70.0
-        P.meshm(CUBE, W(x + 35.0, yc, zr + 8.0), 0.0, (0.24, 2.6, 0.16), "Sleeper", [sleeper_mat], shadow=False)
-    for dy in (-71.75, 71.75):
-        seg = 2000.0
-        x = x0
-        while x < x1 - 1.0:
-            ln = min(seg, x1 - x)
-            P.meshm(CUBE, W(x + ln * 0.5, yc + dy, zr + 16.0 + 8.0), 0.0, (ln / 100.0, 0.07, 0.16), "Rail", [rail_mat])
-            x += ln
-    rail_top = zr + 32.0
-    # Metro line: spline along the track, line component tagged Zone.Metro.Line1
-    line = P.spawn(unreal.Actor, W(x0, yc, rail_top), 0.0, "MetroLine1")
+        a, b = pts[i], pts[(i + 1) % n]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy)
+        if ln < 1.0:
+            continue
+        ux, uy = dx / ln, dy / ln
+        lx, ly = -uy, ux
+        yaw = math.degrees(math.atan2(dy, dx))
+        mx, my = (a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5
+        for g in (-71.75, 71.75):
+            P.meshm(CUBE, W(mx + lx * g, my + ly * g, zr + 24.0), yaw, ((ln + 4.0) / 100.0, 0.07, 0.16), "Rail", [rail_mat])
+        s = carry
+        while s < ln:
+            P.meshm(CUBE, W(a[0] + ux * s, a[1] + uy * s, zr + 8.0), yaw, (0.24, 2.6, 0.16), "Sleeper", [sleeper_mat], shadow=False)
+            sleepers += 1
+            s += 70.0
+        carry = s - ln
+    log("track: %d sleepers" % sleepers)
+
+
+def build_screen_doors(P, L):
+    """Platform screen doors (TheMetro kit) along the platform edge: 6 m modules, 4 m glazed frame + 2 m doors.
+    A gap is left at the level crossing at the end of the platform."""
+    q = L.by_id["quai"]
+    z = q.z0
+    cross = getattr(L, "crossing", None)
+    x_end = (cross["x"] - cross["w"] * 0.5 - 150.0) if cross else q.bbox[2] - 20.0
+    # Platform nose: the edge overhangs the track bed up to 15 cm from the train's side.
+    v = L.by_id["voie"]
+    yc = (v.bbox[1] + v.bbox[3]) * 0.5
+    edge = yc - WAGON_HALF_W - 15.0
+    nose = [(q.bbox[0] + 20.0, q.bbox[3] - 1.0), (x_end, q.bbox[3] - 1.0), (x_end, edge), (q.bbox[0] + 20.0, edge)]
+    m = _gen_mesh("SM_S0_pg_platform_nose", [(nose, z - 25.0, z, 300.0)])
+    P.at("Station/ScreenDoors")
+    a = P.spawn(unreal.StaticMeshActor, W(0.0, 0.0, 0.0), 0.0, "PlatformNose")
+    a.static_mesh_component.set_static_mesh(m)
+    a.static_mesh_component.set_material(0, matte(kit.asset("MI_Large_Panel_Metal")))
+    mats = {k: tm_mats(k) for k in ("SM_Doors_4m", "SM_Doors_1m", "SM_DoorsTop_2m", "SM_Footplate_2m", "SM_Footplate_4m")}
+    glass2, glass1 = tm_mats("SM_Glass_2m"), tm_mats("SM_Glass_1m")
+    if mats["SM_Doors_4m"] is None:
+        log("TheMetro meshes missing: no screen doors")
+        return
+    P.at("Station/ScreenDoors")
+    F = q.bbox[0] + 20.0 + 400.0
+    modules = 0
+    while F + 200.0 <= x_end:
+        put = lambda mesh, dx, dy, dz, mm, sc=(1.0, 1.0, 1.0): P.meshm(TM + mesh, W(F + dx, edge + dy, z + dz), -90.0, sc, "ScreenDoor", mm)
+        put("SM_Doors_4m", 0.0, -30.0, 7.0, mats["SM_Doors_4m"])
+        put("SM_Glass_2m", -205.0, -28.0, 17.0, glass2)
+        put("SM_Glass_2m", -10.0, -28.0, 17.0, glass2)
+        put("SM_Doors_1m", 99.0, -19.0, 7.0, mats["SM_Doors_1m"])
+        put("SM_Doors_1m", 210.0, -19.0, 7.0, mats["SM_Doors_1m"])
+        put("SM_Glass_1m", 90.0, -18.0, 17.0, glass1, (1.0, 0.94, 1.0))
+        put("SM_Glass_1m", 200.0, -18.0, 17.0, glass1, (1.0, 0.94, 1.0))
+        put("SM_DoorsTop_2m", 200.0, -10.0, 227.0, mats["SM_DoorsTop_2m"])
+        put("SM_Footplate_4m", 0.0, 0.0, 2.0, mats["SM_Footplate_4m"])
+        put("SM_Footplate_2m", 200.0, 0.0, 2.0, mats["SM_Footplate_2m"])
+        F += 600.0
+        modules += 1
+    # Service gate at the crossing: two barrier posts
+    if cross:
+        pm = tm_mats("SM_PoleBarrier_01a")
+        for x in (cross["x"] - cross["w"] * 0.5 - 60.0, cross["x"] + cross["w"] * 0.5 + 60.0):
+            P.meshm(TM + "SM_PoleBarrier_01a", W(x, edge - 40.0, z), 0.0, (1.0, 1.0, 1.0), "Barrier", pm)
+    # Advertising light boxes on the back wall, facing the track
+    lb = tm_mats("SM_LightBox_02a")
+    for i in range(4):
+        x = q.bbox[0] + 1200.0 + i * 2400.0 + 300.0
+        P.meshm(TM + "SM_LightBox_02a", W(x, q.bbox[1] + 20.0 + 9.0, z + 60.0), -90.0, (1.0, 1.0, 1.0), "LightBox", lb)
+    log("screen doors: %d modules up to x=%.0f" % (modules, F - 400.0))
+
+
+def build_crossing(P, L):
+    """Steps down from the platform into the track bed and up onto the walkway, at the end of the platform."""
+    c = getattr(L, "crossing", None)
+    if not c:
+        return
+    v = L.by_id["voie"]
+    q = L.by_id["quai"]
+    s = L.by_id["secours"]
+    zr = v.z0
+    mats = style_mats(pieces.PANEL, "dark")[:1]
+    P.at("Station/Crossing")
+    rise = (q.z0 - zr) / 3.0
+    y_q, y_s = v.bbox[1] + 20.0, v.bbox[3] - 20.0
+    for k in (1, 2):
+        top = q.z0 - rise * k
+        h = top - (zr - SLAB)
+        # platform side: steps going down towards the track (y increasing)
+        y0 = y_q + (k - 1) * 50.0
+        P.meshm(CUBE, W(c["x"], y0 + 25.0, zr - SLAB + h * 0.5), 0.0, (c["w"] / 100.0, 0.5, h / 100.0), "Step", mats)
+        # walkway side: mirror
+        y1 = y_s - k * 50.0
+        P.meshm(CUBE, W(c["x"], y1 + 25.0, zr - SLAB + h * 0.5), 0.0, (c["w"] / 100.0, 0.5, h / 100.0), "Step", mats)
+
+
+def build_tech_platform(P, L, info, cfg):
+    """The 'Technique' service platform on the hidden return leg: an abandoned works corner (the secret)."""
+    v = L.by_id["voie"]
+    s = L.by_id["secours"]
+    yr = info["yr"]
+    z = s.z0
+    P.at("Station/Technique")
+    yb = yr - TECH_W + 20.0         # back wall face
+    tf = tm_mats("SM_TableFold_01a")
+    if tf is not None:
+        P.meshm(TM + "SM_TableFold_01a", W(-4700.0, yb + 230.0, z), 90.0, (1.0, 1.0, 1.0), "Table", tf)
+        P.meshm(TM + "SM_TableFold_01b", W(-4250.0, yb + 120.0, z), 15.0, (1.0, 1.0, 1.0), "Table", tm_mats("SM_TableFold_01b"))
+        for k, mesh in enumerate(("SM_TarpVertical_01a", "SM_TarpVertical_01b", "SM_TarpVertical_01c")):
+            P.meshm(TM + mesh, W(-3300.0, yr - 500.0 - 138.0 * k, z), 0.0, (1.0, 1.0, 1.0), "Tarp", tm_mats(mesh), collision=False)
+        P.meshm(TM + "SM_Electricbox_01a", W(-3900.0, yb, z + 120.0), 90.0, (1.0, 1.0, 1.0), "ElectricBox", tm_mats("SM_Electricbox_01a"))
+    # Work lamp, flickering, and a dim steady one by the entry
+    pieces.point_lamp(P, W(-4500.0, yb + 120.0, v.z1 - 40.0), "Zone.Metro.Line1", -1, cfg["flicker"], intensity=2.0, radius=700.0,
+                      temp=3000.0, label="WorkLamp", mesh=None)
+    pieces.point_lamp(P, W(-2800.0, yb + 120.0, v.z1 - 40.0), "Zone.Metro.Line1", -1, cfg["steady"], intensity=0.8, radius=500.0,
+                      temp=2600.0, label="WorkLamp", mesh=None)
+    t = P.spawn(unreal.TargetPoint, W(-4700.0, yb + 230.0, z + 90.0), 0.0, "SecretCache")
+    if t:
+        t.tags = list(t.tags) + [unreal.Name("Stage0_Secret")]
+
+
+def build_tunnel_lamps(P, L, pts, info, cfg):
+    """Sparse amber lamps along the tunnel walkway (cut with the line), red emergency ones in between."""
+    v = L.by_id["voie"]
+    N = _vertex_normals(pts)
+    n = len(pts)
+    acc, made = 0.0, 0
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        if abs(a[1] - info["yc"]) < 1.0 and abs(b[1] - info["yc"]) < 1.0 and info["vx0"] - 1.0 <= min(a[0], b[0]) and max(a[0], b[0]) <= info["vx1"] + 1.0:
+            continue
+        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+        acc += ln
+        if acc < 1500.0:
+            continue
+        acc = 0.0
+        made += 1
+        p = (a[0] + N[i][0] * 470.0, a[1] + N[i][1] * 470.0)
+        if made % 2:
+            pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["steady"], intensity=1.2, radius=550.0,
+                              temp=2400.0, label="TunnelLamp", mesh=None)
+        else:
+            pieces.point_lamp(P, W(p[0], p[1], v.z1 - 60.0), "Zone.Metro.Line1", -1, cfg["emergency"], intensity=0.01, radius=500.0,
+                              color=(255, 20, 0), label="TunnelEmergency", mesh=None, start_on=False)
+    log("tunnel lamps: %d" % made)
+
+
+def _spline_distance(sp, loc, fallback):
+    try:
+        k = sp.find_input_key_closest_to_world_location(unreal.Vector(*loc))
+        return sp.get_distance_along_spline_at_spline_input_key(k)
+    except Exception as ex:
+        log("spline distance via API failed (%s), using %.0f" % (ex, fallback))
+        return fallback
+
+
+def build_station(P, L, cfg=None):
+    cfg = cfg or configs()
+    v = L.by_id["voie"]
+    quai = L.by_id["quai"]
+    pts, info = loop_path(L)
+    yc, yr = info["yc"], info["yr"]
+    # The wagon blueprint's pivot is 90 cm above its floor: the line runs at platform level + 90.
+    rail_top = quai.z0 + WAGON_FLOOR
+    build_tunnel(P, L, pts, info)
+    build_track(P, L, pts)
+    build_screen_doors(P, L)
+    build_crossing(P, L)
+    build_tech_platform(P, L, info, cfg)
+    build_tunnel_lamps(P, L, pts, info, cfg)
+    P.at("Station")
+    # Metro line: closed spline along the track axis, line component tagged Zone.Metro.Line1
+    line = P.spawn(unreal.Actor, W(pts[0][0], pts[0][1], rail_top), 0.0, "MetroLine1")
     sp = _add_component(line, unreal.SplineComponent)
     mlc = _add_component(line, unreal.MetroLineComponent)
     if mlc:
         mlc.set_editor_property("zone_type", kit.tag("Zone.Metro.Line1"))
-    if sp:
-        pts = [unreal.Vector(*W(x0 + (x1 - x0) * t, yc, rail_top)) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
-        sp.set_spline_points(pts, unreal.SplineCoordinateSpace.WORLD, True)
-        for i in range(len(pts)):
-            sp.set_spline_point_type(i, unreal.SplinePointType.LINEAR, True)
-    # Station: middle-east of the platform, attached to the line (auto-discovered by the trains)
-    sx = quai.bbox[0] + (quai.bbox[2] - quai.bbox[0]) * 0.62
-    st = P.spawn(unreal.MetroStation, W(sx, yc, rail_top), 0.0, "Station_Quartiers")
-    st.attach_to_actor(line, "", unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD,
-                       unreal.AttachmentRule.KEEP_WORLD, False)
-    st.set_editor_property("dwell_time", 12.0)
-    dist = sx - x0
-    # Train: head (spline follower, its test cube hidden) and dressed wagons behind it
+    sp.set_spline_points([unreal.Vector(*W(x, y, rail_top)) for (x, y) in pts], unreal.SplineCoordinateSpace.WORLD, False)
+    sp.set_closed_loop(True, True)
+    length = sp.get_spline_length()
+    # Train: measured from the wagon blueprint
     head_cls = eal.load_blueprint_class(TRAIN_BP)
     wagon_cls = eal.load_blueprint_class(WAGON_BP)
-    head = P.spawn(head_cls, W(sx - 3.0, yc, rail_top), 0.0, "Train_Head")
-    wagons = []
-    wlen = 1800.0
-    probe = P.spawn(wagon_cls, W(sx - 2000.0, yc, rail_top), 0.0, "Train_Wagon")
+    probe = P.spawn(wagon_cls, W(0.0, yc, rail_top), 0.0, "Train_Wagon")
+    wlen, front, half_w = 1800.0, 900.0, 160.0
     if probe:
-        o, e = probe.get_actor_bounds(True)
-        if e.x > 100.0:
-            wlen = e.x * 2.0 + 60.0
-        wagons.append(probe)
-    for i in range(1, 4):
-        w = P.spawn(wagon_cls, W(sx - 3.0 - wlen * (i + 0.5), yc, rail_top), 0.0, "Train_Wagon")
+        # the wagon is dressed with child actors: measure their pivots (meshes reach ~25 cm beyond)
+        rel = [c.get_editor_property("relative_location") for c in probe.get_components_by_class(unreal.ChildActorComponent)]
+        if rel:
+            x0, x1 = min(r.x for r in rel), max(r.x for r in rel)
+            wlen = (x1 - x0) + 50.0 + 30.0
+            front = x1 + 25.0
+            half_w = max(abs(r.y) for r in rel) + 10.0
+        log("wagon: %d dressing pieces, length %.0f, front %.0f, half width %.0f" % (len(rel), wlen, front, half_w))
+    nwag = 4
+    # Quarters station: the train centred on the platform (the head leads in +x)
+    qmid = (quai.bbox[0] + quai.bbox[2]) * 0.5
+    sx = min(qmid + nwag * wlen * 0.5, quai.bbox[2] - 300.0)
+    # The spline starts at the Quarters stop, so the train starts there (its head 3 cm before, at the
+    # end of the loop) even if the follower's initial distance is not applied.
+    k = next(i for i, p in enumerate(pts) if abs(p[1] - yc) < 1.0 and p[0] > sx + 1.0)
+    rot = [(sx, yc)] + pts[k:] + [p for p in pts[:k] if not (abs(p[1] - yc) < 1.0 and abs(p[0] - sx) < 1.0)]
+    sp.set_spline_points([unreal.Vector(*W(x, y, rail_top)) for (x, y) in rot], unreal.SplineCoordinateSpace.WORLD, False)
+    sp.set_closed_loop(True, True)
+    length = sp.get_spline_length()
+    st = P.spawn(unreal.MetroStation, W(sx, yc, rail_top), 0.0, "Station_Quartiers")
+    # Technique: the front wagon along the service platform (the return leg runs in -x)
+    st2 = P.spawn(unreal.MetroStation, W(TECH_X0 + 150.0, yr, rail_top), 180.0, "Station_Technique")
+    for s_, dw in ((st, 12.0), (st2, 6.0)):
+        s_.attach_to_actor(line, "", unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD,
+                           unreal.AttachmentRule.KEEP_WORLD, False)
+        s_.set_editor_property("dwell_time", dw)
+    dist = 0.0
+    head = P.spawn(head_cls, W(sx - 3.0, yc, rail_top), 0.0, "Train_Head")
+    wagons = [probe] if probe else []
+    for i in range(1, nwag):
+        w = P.spawn(wagon_cls, W(0.0, yc, rail_top), 0.0, "Train_Wagon")
         if w:
             wagons.append(w)
-    if probe:
-        probe.set_actor_location(unreal.Vector(*W(sx - 3.0 - wlen * 0.5, yc, rail_top)), False, False)
-    for w in wagons:
-        w.set_editor_property("desired_distance_behind", wlen)
+    for i, w in enumerate(wagons):
+        behind = front + 20.0 if i == 0 else wlen
+        w.set_editor_property("desired_distance_behind", behind)
+        # editor placement: where the train will stand at the start
+        cx = sx - 3.0 - (front + 20.0) - i * wlen
+        w.set_actor_location(unreal.Vector(*W(cx, yc, rail_top)), False, False)
     if head:
         for c in head.get_components_by_class(unreal.StaticMeshComponent):
             c.set_visibility(False)
@@ -652,14 +1001,14 @@ def build_station(P, L):
         f = head.get_component_by_class(unreal.SplineFollowerComponent)
         if f:
             f.set_editor_property("spline_owner", line)
-            f.set_editor_property("initial_distance_along_spline", max(0.0, dist - 3.0))
+            f.set_editor_property("initial_distance_along_spline", length - 3.0)
             f.set_editor_property("wagons", wagons)
-            f.set_editor_property("stations", [st])
+            f.set_editor_property("stations", [])          # auto-discovered (attached), sorted along the loop
             f.set_editor_property("cruise_speed", 1400.0)
             f.set_editor_property("brake_distance", 2500.0)
         else:
             log("train head has no SplineFollowerComponent")
-    log("train: wagon length %.0f, %d wagons, station at %.0f cm along the line" % (wlen, len(wagons), dist))
+    log("line: loop %.0f m, wagon %.0f cm x%d (half width %.0f), quarters stop at %.0f cm" % (length / 100.0, wlen, len(wagons), half_w, dist))
     # Departures board in the hall, facing the stairs from the platform
     sig_cls = eal.load_blueprint_class(SIGNAL_BP)
     hg = L.by_id["hall_g"]
@@ -687,23 +1036,86 @@ def build_station(P, L):
             t = P.spawn(unreal.TargetPoint, W(layout._f(m["x"]), layout._f(m["y"]), layout.DECK_Z[m["deck"]] + 20.0), 0.0, "Crowbar")
             if t:
                 t.tags = list(t.tags) + [unreal.Name("Stage0_Crowbar")]
+    _report_overlaps(pts, info, v)
     return st
+
+
+def _report_overlaps(pts, info, v):
+    """Logs foreign actors inside the loop tunnel's bounding box (a hint of clashes with other content)."""
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    lo = W(min(xs) - 500.0, min(ys) - 1000.0, v.z0 - 50.0)
+    hi = W(max(xs) + 500.0, max(ys) + 500.0, v.z1 + 50.0)
+    sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    hits = []
+    for a in sub.get_all_level_actors():
+        if unreal.Name(TAG) in a.tags or isinstance(a, (unreal.LevelInstance,)):
+            continue
+        try:
+            o, e = a.get_actor_bounds(False)
+        except Exception:
+            continue
+        if e.x > 20000 or e.y > 20000:
+            continue
+        if (o.x + e.x > lo[0] and o.x - e.x < hi[0] and o.y + e.y > lo[1] and o.y - e.y < hi[1] and o.z + e.z > lo[2] and o.z - e.z < hi[2]
+                and not (abs(o.y - W(0, info["yc"])[1]) < 1500.0 and info["vx0"] + ORIGIN[0] < o.x < info["vx1"] + ORIGIN[0])):
+            hits.append(a.get_actor_label())
+    log("foreign actors in the loop's box: %d %s" % (len(hits), hits[:25]))
 
 
 # ---------------------------------------------------------------------------
 # Player start
 # ---------------------------------------------------------------------------
 
+def _free_spot(r, radius=40.0, half=92.0):
+    """Nearest point to the room centre where the player capsule touches nothing.
+
+    The game mode drops a PlayerStart whose capsule overlaps geometry when it cannot find a
+    teleport spot next to it ("FindPlayerStart: ... NO PLAYERSTART"): the cabin centre is
+    furnished, so the start must sit in a clear patch of floor.
+    """
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    types = [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2]
+    cx, cy = r.center()
+    cands = []
+    for i in range(-12, 13):
+        for j in range(-12, 13):
+            x, y = cx + i * 25.0, cy + j * 25.0
+            if r.depth(x, y) > radius + 30.0:
+                cands.append(((x - cx) ** 2 + (y - cy) ** 2, x, y))
+    cands.sort()
+    for _, x, y in cands:
+        p = unreal.Vector(*W(x, y, r.z0 + half + 4.0))
+        hits = unreal.SystemLibrary.capsule_overlap_actors(world, p, radius, half, types, None, [])
+        if not hits:
+            log("player start: free spot in %s at (%.0f, %.0f), %.0f cm from the centre" % (r.id, x, y, math.hypot(x - cx, y - cy)))
+            return (x, y)
+        if (x, y) == (cands[0][1], cands[0][2]):
+            log("player start: centre of %s blocked by %s" % (r.id, ", ".join(sorted(set(h.get_actor_label() for h in hits)))))
+    log("player start: no free spot found in %s, using the centre" % r.id)
+    return (cx, cy)
+
+
 def move_player_start(L):
     r = L.by_id["c_o3"]
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    c = r.center()
+    c = _free_spot(r)
+    found = None
     for a in sub.get_all_level_actors():
         if isinstance(a, unreal.PlayerStart):
+            before = a.get_actor_location()
+            a.modify()
             a.set_actor_location(unreal.Vector(*W(c[0], c[1], r.z0 + 100.0)), False, False)
             a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False)
-            log("player start -> %s" % a.get_actor_location())
-            return a
+            # World Partition: a spatially loaded PlayerStart far from the origin is not streamed in
+            # yet when the game mode looks for it ("FindPlayerStart: ... NO PLAYERSTART"), so the
+            # pawn spawned at the origin, out of the level. Always loaded instead.
+            a.set_editor_property("is_spatially_loaded", False)
+            log("player start %s (%s): %s -> %s" % (a.get_actor_label(), a.get_class().get_name(), before, a.get_actor_location()))
+            found = found or a
+    if found is None:
+        log("no PlayerStart in the level")
+    return found
 
 
 # ---------------------------------------------------------------------------
@@ -731,13 +1143,14 @@ def run(save=True, sections=None):
         build_doors(P, L)
     if "stairs" in todo:
         build_stairs(P, L)
+    cfg = configs()
     if "lamps" in todo:
-        build_lamps(P, L, configs())
+        build_lamps(P, L, cfg)
     P.flush()
     if "sky" in todo:
         build_sky(P)
     if "station" in todo:
-        build_station(P, L)
+        build_station(P, L, cfg)
         P.flush()
     if "start" in todo:
         move_player_start(L)
@@ -745,5 +1158,10 @@ def run(save=True, sections=None):
     if save:
         world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
         unreal.EditorLoadingAndSavingUtils.save_map(world, MAP)
+        # World Partition: modified existing actors (player start, sun) live in their own packages
+        unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+        sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+        pk = [x.get_package() for x in sub.get_all_level_actors() if isinstance(x, (unreal.PlayerStart, unreal.DirectionalLight))]
+        unreal.EditorLoadingAndSavingUtils.save_packages(pk, True)
         log("saved")
     return L

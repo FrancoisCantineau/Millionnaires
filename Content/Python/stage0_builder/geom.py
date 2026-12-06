@@ -163,3 +163,30 @@ def sample_loop(loop, step):
             out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s + L * t))
         s += L
     return out, s
+
+
+def clip_halfplane(loop, k, sign, c):
+    """Part of a polygon on the side sign * (p[k] - c) <= 0 (Sutherland-Hodgman, one plane)."""
+    def inside(p):
+        return sign * (p[k] - c) <= 1e-6
+
+    def cut(p, q):
+        t = (c - p[k]) / (q[k] - p[k])
+        return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+    out = []
+    n = len(loop)
+    for i in range(n):
+        p, q = loop[i], loop[(i + 1) % n]
+        if inside(q):
+            if not inside(p):
+                out.append(cut(p, q))
+            out.append(q)
+        elif inside(p):
+            out.append(cut(p, q))
+    clean = []
+    for p in out:
+        if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 0.5:
+            clean.append(p)
+    if len(clean) > 1 and math.hypot(clean[0][0] - clean[-1][0], clean[0][1] - clean[-1][1]) <= 0.5:
+        clean.pop()
+    return clean

@@ -2700,5 +2700,153 @@
    3100.0
   ]
  },
- "instance_switched": true
+ "instance_switched": true,
+ "pass2": {
+  "removed": [
+   {
+    "label": "Ceiling_A_Long115",
+    "mesh": "SM_Custom_Exterior_Shell_A",
+    "reason": "coque extÃ©rieure d'un seul tenant (SM_Custom_Exterior_Shell_A) : gÃ©omÃ©trie x -116..-54 m dans l'emprise",
+    "bounds_cm": [
+     -11629.1,
+     -1358.4,
+     -1020.0,
+     8230.3,
+     6000.0,
+     2555.3
+    ]
+   },
+   {
+    "label": "Ceiling_A_Long56",
+    "mesh": "SM_Exterior_Shell_A",
+    "reason": "panneau de coque vertical Ã  x -21 m",
+    "bounds_cm": [
+     -2100.0,
+     -1680.0,
+     -1020.0,
+     -1180.0,
+     -330.0,
+     838.4
+    ]
+   },
+   {
+    "label": "Ceiling_A_Long153",
+    "mesh": "SM_Exterior_Shell_A",
+    "reason": "panneau de coque vertical Ã  x -20.6 m",
+    "bounds_cm": [
+     -2060.0,
+     820.0,
+     391.6,
+     -1140.0,
+     2170.0,
+     2250.0
+    ]
+   },
+   {
+    "label": "Ceiling_A_Long157",
+    "mesh": "SM_Exterior_Shell_A",
+    "reason": "panneau de coque vertical Ã  x -20.6 m",
+    "bounds_cm": [
+     -2060.0,
+     3520.0,
+     391.6,
+     -1140.0,
+     4870.0,
+     2250.0
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B122",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     694.8,
+     1394.8,
+     -350.0,
+     905.2,
+     1605.2
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B128",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     694.8,
+     1144.8,
+     -350.0,
+     905.2,
+     1355.2
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B148",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     4794.8,
+     1394.8,
+     -350.0,
+     5005.2,
+     1605.2
+    ]
+   },
+   {
+    "label": "SM_Pipe_Medium_B154",
+    "mesh": "SM_Pipe_Medium_B",
+    "reason": "tuyau extÃ©rieur x -23.5..-22.5 m, pont p3",
+    "bounds_cm": [
+     -2350.0,
+     4794.8,
+     1144.8,
+     -350.0,
+     5005.2,
+     1355.2
+    ]
+   },
+   {
+    "label": "SM_Wall_High_45_Medium_A47",
+    "mesh": "SM_Wall_High_45_Medium_A",
+    "reason": "mur de coque Ã  x -19.3 m",
+    "bounds_cm": [
+     -1930.0,
+     -2170.0,
+     40.0,
+     -1530.0,
+     930.0,
+     3140.0
+    ]
+   },
+   {
+    "label": "Door_A_Static2",
+    "mesh": "SM_Door_A_Static",
+    "reason": "porte ronde ouest fermÃ©e et statique, remplacÃ©e par une AShipDoor",
+    "bounds_cm": [
+     -1740.0,
+     -182.9,
+     -73.0,
+     -1680.0,
+     183.1,
+     293.0
+    ]
+   }
+  ],
+  "added": [
+   {
+    "label": "QR1_WestDoor",
+    "class": "ShipDoor",
+    "loc": [
+     -1680.001221,
+     0.0078,
+     0.0
+    ],
+    "yaw": 0.0,
+    "mesh": "SK_Door_A + A_Door_A_Anim"
+   }
+  ],
+  "copy_actor_count_after": 3394
+ }
 }

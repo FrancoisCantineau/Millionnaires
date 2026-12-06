@@ -125,12 +125,28 @@ class Room(object):
             sweep = math.radians(self.d.get("sweep", 60))
             mid = math.radians(-90.0 + self.d.get("rot", 0))
             a0, a1 = mid - sweep / 2, mid + sweep / 2
+            # Square ends: a radial end face is slanted, and the straight connector meeting it left a
+            # gap too narrow to walk through. The arc is drawn a little longer, then cut by an x or y line
+            # through the middle of each radial end face.
+            clips = []
+            for (ae, sg) in ((a0, -1.0), (a1, 1.0)):
+                ox, oy = -rx * math.sin(ae) * sg, ry * math.cos(ae) * sg
+                k = 0 if abs(ox) >= abs(oy) else 1
+                po = (cx + rx * math.cos(ae), cy + ry * math.sin(ae))
+                pi_ = (cx + (rx - t) * math.cos(ae), cy + (ry - t) * math.sin(ae))
+                clips.append((k, 1.0 if (ox, oy)[k] > 0 else -1.0, (po[k] + pi_[k]) * 0.5))
+            ext = math.radians(25.0)
+            a0, a1 = a0 - ext, a1 + ext
             outer = geom.ellipse_pts(cx, cy, rx, ry, a0, a1, closed=False)
             n = len(outer) - 1
             inner = [(cx + (rx - t) * math.cos(a0 + (a1 - a0) * i / n), cy + (ry - t) * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
             loop = geom.ccw(outer + list(reversed(inner)))
             polys = [[outer[i], outer[i + 1], inner[i + 1], inner[i]] for i in range(n)]
-            return [loop], polys
+            for (k, sg, c) in clips:
+                loop = geom.clip_halfplane(loop, k, sg, c)
+                polys = [geom.clip_halfplane(p, k, sg, c) for p in polys]
+                polys = [p for p in polys if len(p) >= 3 and geom.polygon_area(p) > 1.0]
+            return [geom.ccw(loop)], [geom.ccw(p) for p in polys]
         if s == "poly":
             loop = geom.ccw(self.d["_pts"])
             return [loop], [loop]
@@ -193,6 +209,9 @@ class Layout(object):
             R[rid].hole_railing = True
         # ring1 is on the garden floor: its inner edge is open onto the garden (no wall, no railing).
         R["ring1"].inner_open = True
+        # The track and its walkway run on into the loop tunnel (build.py): no end walls.
+        R["voie"].open_ends = True
+        R["secours"].open_ends = True
         # The dome caps the shaft at the top ring's ceiling.
         j.height = R["ring3"].z1 - j.z0
         # Mezzanine inside the double-height lounge: no ceiling of its own.
@@ -328,6 +347,13 @@ class Layout(object):
                 continue
             if kind in ("conduit",):
                 continue
+            if {a.id, b.id} == {"quai", "secours"}:
+                # The walkway is across the track: a level crossing with steps at the end of the platform
+                # (a corridor over the track would block the train). build.py places the steps.
+                qx = R["quai"].bbox[2] - 160.0
+                self.crossing = {"x": qx, "w": 140.0, "label": ln["id"]}
+                self.notes.append("lien %s : traversée de voie à x = %.1f m (marches)" % (ln["id"], qx / 100))
+                continue
             self.open_link(a, b, deck, ln)
 
     def open_link(self, a, b, deck, ln):
@@ -381,27 +407,231 @@ class Layout(object):
         v.no_ceiling = H >= min(a.height, b.height) - 1.0
         v.links = (a.id, b.id)
 
-    def connector(self, a, b, deck, pa, pb, ln):
-        dx, dy = pb[0] - pa[0], pb[1] - pa[1]
-        width = DOOR_W + 2 * INSET
+    # -- connectors -------------------------------------------------------
+    def _wall_axis(self, r, p, other):
+        """Axis (0 = x, 1 = y) of the wall normal of room r at boundary point p."""
+        if r.landings:
+            # shafts: the side the other room lies on
+            b = r.bbox
+            gx = max(b[0] - other[0], other[0] - b[2], 0.0)
+            gy = max(b[1] - other[1], other[1] - b[3], 0.0)
+            return 0 if gx >= gy else 1
+        gx = abs(r.depth(p[0] + 15.0, p[1]) - r.depth(p[0] - 15.0, p[1]))
+        gy = abs(r.depth(p[0], p[1] + 15.0) - r.depth(p[0], p[1] - 15.0))
+        return 0 if gx >= gy else 1
+
+    def _landing_span(self, r, deck, p, axis, width):
+        """Shaft r entered across `axis`: (centre, width) of a passage that opens onto the landing only."""
+        rects = r.landings.get(deck, []) if r.landings else []
+        if not rects:
+            return None
+        t = 1 - axis
+        lr = min(rects, key=lambda q: abs((q[t] + q[t + 2]) * 0.5 - p[t]))
+        lo, hi = lr[t], lr[t + 2]
+        bb = r.bbox
+        lo, hi = max(lo, bb[t]), min(hi, bb[t + 2])
+        w = min(width, hi - lo + 2 * INSET)
+        half = w / 2 - INSET
+        c = min(max(p[t], lo + half), hi - half)
+        return c, w
+
+    def _slide(self, r, deck, p, axis, target, w):
+        """p moved along its wall (normal `axis`) to the line `target`, if the whole opening stays on that wall."""
+        t = 1 - axis
+        q = [p[0], p[1]]
+        q[t] = target
+        for s in (-(w / 2 - INSET), 0.0, w / 2 - INSET):
+            u = [q[0], q[1]]
+            u[t] += s
+            # 30 cm: the opening may sit on a gently curved wall (ellipse, ring); the leg reaches 70 cm in
+            if abs(r.depth(u[0], u[1])) > 30.0 or not self.in_landing(r, deck, u[0], u[1], 0.0):
+                return None
+            if self._wall_axis(r, u, u) != axis:
+                return None
+        return (q[0], q[1])
+
+    def _fit(self, r, deck, p, axis, w, toward=None):
+        """p moved the least along its wall so that an opening w wide lies wholly on that wall
+        (closest points often fall on a corner)."""
+        t = 1 - axis
+        best = None
+        for s in range(0, 401, 10):
+            for sg in ((1, -1) if s else (1,)):
+                q = self._slide(r, deck, p, axis, p[t] + sg * s, w)
+                if q:
+                    cost = s + (abs(q[t] - toward) * 0.25 if toward is not None else 0.0)
+                    if best is None or cost < best[0]:
+                        best = (cost, q)
+            if best is not None and s > best[0] + 60.0:
+                break
+        return list(best[1]) if best else list(p)
+
+    def _plan_connector(self, a, b, deck, pa, pb):
+        """Axis-aligned legs from pa to pb. Returns (path, legs) with legs = [(k, line, lo, hi, width)]."""
+        W0 = DOOR_W + 2 * INSET
         ext = 70.0
-        if abs(dx) >= abs(dy):
-            yc = (pa[1] + pb[1]) * 0.5
-            xa, xb = min(pa[0], pb[0]) - ext, max(pa[0], pb[0]) + ext
-            pts = geom.rect_pts(xa, yc - width / 2, xb, yc + width / 2)
+        na, nb = self._wall_axis(a, pa, pb), self._wall_axis(b, pb, pa)
+        wa = wb = W0
+        pa, pb = list(pa), list(pb)
+        for (r, p, ax, key) in ((a, pa, na, "a"), (b, pb, nb, "b")):
+            span = self._landing_span(r, deck, p, ax, W0) if r.landings else None
+            if span:
+                p[1 - ax] = span[0]
+                if key == "a":
+                    wa = span[1]
+                else:
+                    wb = span[1]
+        w = min(wa, wb)
+        # Openings on room walls: wholly on the wall, as close as possible to the other end.
+        if not a.landings:
+            pa = self._fit(a, deck, pa, na, W0, pb[1 - na] if na == nb else None)
+        if not b.landings:
+            pb = self._fit(b, deck, pb, nb, W0, pa[1 - nb] if na == nb else None)
+        if na == nb:
+            t = 1 - na
+            if abs(pb[t] - pa[t]) > 60.0:
+                q = None
+                if not b.landings:
+                    q = self._slide(b, deck, pb, nb, pa[t], w)
+                    if q:
+                        pb = list(q)
+                if q is None and not a.landings:
+                    q = self._slide(a, deck, pa, na, pb[t], w)
+                    if q:
+                        pa = list(q)
+            if abs(pb[t] - pa[t]) <= 60.0:
+                if a.landings:
+                    line = pa[t]
+                elif b.landings:
+                    line = pb[t]
+                else:
+                    line = (pa[t] + pb[t]) * 0.5
+                pa[t] = pb[t] = line
+                path = [tuple(pa), tuple(pb)]
+            elif abs(pb[na] - pa[na]) >= 60.0:
+                m = (pa[na] + pb[na]) * 0.5
+                c1, c2 = list(pa), list(pb)
+                c1[na] = m
+                c2[na] = m
+                path = [tuple(pa), tuple(c1), tuple(c2), tuple(pb)]
+            else:
+                path = [tuple(pa), tuple(pb)]
         else:
-            xc = (pa[0] + pb[0]) * 0.5
-            ya, yb = min(pa[1], pb[1]) - ext, max(pa[1], pb[1]) + ext
-            pts = geom.rect_pts(xc - width / 2, ya, xc + width / 2, yb)
+            c = [0.0, 0.0]
+            c[na] = pb[na]
+            c[1 - na] = pa[1 - na]
+            path = [tuple(pa), tuple(c), tuple(pb)]
+        legs = []
+        segs = list(zip(path[:-1], path[1:]))
+        for i, (p, q) in enumerate(segs):
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            k = 0 if (abs(dx) >= abs(dy) if len(segs) == 1 else abs(dx) > abs(dy)) else 1
+            line = (p[1 - k] + q[1 - k]) * 0.5
+            first, last = i == 0, i == len(segs) - 1
+            ww = wa if first and a.landings else (wb if last and b.landings else W0)
+            if len(segs) == 1:
+                ww = w
+                if abs(p[1 - k] - q[1 - k]) > 1.0:
+                    ww = max(ww, abs(p[1 - k] - q[1 - k]) + W0)   # side by side: cover both openings
+            e_p = ext if first else W0 / 2     # beyond p: into room a, or across the corner square
+            e_q = ext if last else W0 / 2
+            if p[k] <= q[k]:
+                lo, hi = p[k] - e_p, q[k] + e_q
+            else:
+                lo, hi = q[k] - e_q, p[k] + e_p
+            a_pt, b_pt = [0.0, 0.0], [0.0, 0.0]
+            a_pt[k], b_pt[k] = p[k], q[k]
+            a_pt[1 - k] = b_pt[1 - k] = line
+            legs.append((k, line, lo, hi, ww, (tuple(a_pt), tuple(b_pt))))
+        return path, legs
+
+    def _leg_rect(self, leg):
+        k, line, lo, hi, ww = leg[:5]
+        if k == 0:
+            return (lo, line - ww / 2, hi, line + ww / 2)
+        return (line - ww / 2, lo, line + ww / 2, hi)
+
+    def _blocked(self, legs, a, b, deck):
+        """Legs crossing a stair or lift shaft (other than the linked rooms) or another room of the deck."""
+        z0 = DECK_Z[deck]
+        for leg in legs:
+            x0, y0, x1, y1 = self._leg_rect(leg)
+            for r in self.built():
+                if r is a or r is b or getattr(r, "kind", None) == "connector" or r.id.startswith("door_"):
+                    continue
+                if not (r.z0 < z0 + 300.0 and r.z1 > z0):
+                    continue
+                bb = r.bbox
+                if x1 <= bb[0] + 1 or x0 >= bb[2] - 1 or y1 <= bb[1] + 1 or y0 >= bb[3] - 1:
+                    continue
+                if r.landings or r.type in SHAFT_TYPES:
+                    return r.id
+                # ordinary room: only if the leg's centre line runs inside it
+                (pa, pb) = leg[5]
+                for f in (0.25, 0.5, 0.75):
+                    x, y = pa[0] + (pb[0] - pa[0]) * f, pa[1] + (pb[1] - pa[1]) * f
+                    if r.depth(x, y) > 40.0:
+                        return r.id
+        return None
+
+    def _pairs(self, a, b, deck, limit=60):
+        sa = [p for p in self.boundary_samples(a, 40.0) if self.in_landing(a, deck, p[0], p[1], 0.0)]
+        sb = [p for p in self.boundary_samples(b, 40.0) if self.in_landing(b, deck, p[0], p[1], 0.0)]
+        out = []
+        for p in sa:
+            for q in sb:
+                out.append(((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2, p, q))
+        out.sort(key=lambda o: o[0])
+        # spread the candidates: skip pairs a few cm from one already listed
+        keep = []
+        for o in out:
+            if all(math.hypot(o[1][0] - k[1][0], o[1][1] - k[1][1]) > 90.0 or math.hypot(o[2][0] - k[2][0], o[2][1] - k[2][1]) > 90.0 for k in keep):
+                keep.append(o)
+            if len(keep) >= limit:
+                break
+        return keep
+
+    def connector(self, a, b, deck, pa, pb, ln):
+        """Corridor between the closest points pa (on a) and pb (on b).
+
+        Straight when the two openings face each other; otherwise an elbow (L) or a dog-leg (Z) made of
+        overlapping straight legs, each leaving its room square to the wall (a straight box between two
+        offset points used to pinch or miss the openings). Legs entering a stair shaft open onto its
+        landing only, and no leg may cut through a shaft or another room (else the corridor slabs cut
+        through the flights)."""
+        dist = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+        path, legs = self._plan_connector(a, b, deck, pa, pb)
+        hit = self._blocked(legs, a, b, deck)
+        if hit:
+            first_hit = hit
+            for (_d, p, q) in self._pairs(a, b, deck):
+                if math.sqrt(_d) > dist + 900.0:
+                    break
+                path2, legs2 = self._plan_connector(a, b, deck, p, q)
+                if not self._blocked(legs2, a, b, deck):
+                    path, legs, hit = path2, legs2, None
+                    break
+            self.notes.append("connecteur %s : tracé direct par %s, %s" % (ln["id"], first_hit,
+                              "contourné" if hit is None else "PAS de tracé libre trouvé"))
+            if hit and (self.by_id.get(hit) is not None and (self.by_id[hit].landings or self.by_id[hit].type in SHAFT_TYPES)):
+                self.problems.append("connecteur %s (%s -> %s) traverse %s" % (ln["id"], a.id, b.id, hit))
         z0 = DECK_Z[deck]
         h = min(320.0, a.height if a.type not in SHAFT_TYPES else 320.0, b.height if b.type not in SHAFT_TYPES else 320.0)
         h = max(h, 300.0)
         crampd = max(a.cramped or 0, b.cramped or 0)
         light = a.light if a.type not in SHAFT_TYPES else b.light
-        v = self.add_volume("conn_" + ln["id"], pts, deck, z0, h, a, kind="connector", light=light, cramped=crampd)
-        v.links = (a.id, b.id)
-        v.open_ends = True
-        self.notes.append("connecteur %s (%s -> %s) : %.1f m" % (ln["id"], a.id, b.id, math.hypot(dx, dy) / 100))
+        vols = []
+        for i, leg in enumerate(legs):
+            x0, y0, x1, y1 = self._leg_rect(leg)
+            rid = "conn_" + ln["id"] + ("" if i == 0 else "_" + "abc"[i])
+            v = self.add_volume(rid, geom.rect_pts(x0, y0, x1, y1), deck, z0, h, a, kind="connector", light=light, cramped=crampd)
+            v.open_ends = len(legs) == 1
+            v.route_pts = list(leg[5])
+            vols.append(v)
+        for i, v in enumerate(vols):
+            v.links = (a.id if i == 0 else vols[i - 1].id, b.id if i == len(vols) - 1 else vols[i + 1].id)
+        shape = {1: "droit", 2: "coudé", 3: "en baïonnette"}[len(vols)]
+        self.notes.append("connecteur %s (%s -> %s) : %.1f m, %s" % (ln["id"], a.id, b.id, dist / 100, shape))
 
     def locked_door(self, a, b, deck, ln):
         """A closed, locked door on the built side: the promise of a later stage."""
@@ -517,7 +747,8 @@ class Layout(object):
                 t = i / N
                 x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
                 vals.append((t, r.depth(x, y)))
-            for th in (COINCIDENT, OVERLAP):
+            # -(INSET + 15): the reach of the open-edge rule (platform edge, hall onto the platform)
+            for th in (COINCIDENT, OVERLAP, -(INSET + 15.0)):
                 for (t0, d0), (t1, d1) in zip(vals[:-1], vals[1:]):
                     if (d0 > th) != (d1 > th):
                         lo, hi = t0, t1
@@ -538,6 +769,7 @@ class Layout(object):
 
     def apply_frames(self, pieces):
         out = []
+        emitted = set()
         for p in pieces:
             replaced = False
             for f in self.frames:
@@ -566,7 +798,12 @@ class Layout(object):
                 if s1 < L - 1.0:
                     out.append(dict(p, a=pt(s1), b=pt(L)))
                 fa, fb = pt(max(0.0, s0)), pt(min(L, s1))
-                out.append(dict(p, a=fa, b=fb, z0=f["z"], z1=f["z"] + 300.0, kind="frame", frame=f["label"], host=f["rooms"][0]))
+                # one whole frame per door, whatever the number of wall pieces it cuts
+                key = (f["label"], p["room"])
+                if key not in emitted:
+                    emitted.add(key)
+                    out.append(dict(p, a=pt(s0), b=pt(s1), z0=f["z"], z1=f["z"] + 300.0, kind="frame", frame=f["label"],
+                                    host=f["rooms"][0]))
                 if p["z1"] > f["z"] + 301.0:
                     out.append(dict(p, a=fa, b=fb, z0=f["z"] + 300.0, z1=p["z1"]))
                 if p["z0"] < f["z"] - 1.0:
@@ -677,7 +914,7 @@ class Layout(object):
             pieces += self.wall_pieces(r)
         pieces = self.apply_frames(pieces)
         pieces = self.apply_glass(pieces)
-        self.walls = self._drop_slivers(pieces)
+        self.walls = self._merge(self._drop_slivers(pieces))
         # floors and ceilings
         for i, r in enumerate(self.built()):
             off = (r.idx % 7) * 0.15
@@ -694,6 +931,20 @@ class Layout(object):
             nx, ny = f["n"]
             self.doors.append({"p": f["p"], "n": f["n"], "z": f["z"], "locked": f["locked"], "label": f["label"], "room": f["zone_room"]})
         return self
+
+    def _merge(self, pieces):
+        """Joins consecutive collinear pieces of the same wall (same room, kind, heights) split for nothing."""
+        out = []
+        for p in pieces:
+            q = out[-1] if out else None
+            if (q is not None and q["kind"] == p["kind"] and p["kind"] in ("wall", "railing") and q["room"] == p["room"]
+                    and abs(q["z0"] - p["z0"]) < 0.5 and abs(q["z1"] - p["z1"]) < 0.5
+                    and abs(q["n"][0] - p["n"][0]) < 1e-3 and abs(q["n"][1] - p["n"][1]) < 1e-3
+                    and math.hypot(q["b"][0] - p["a"][0], q["b"][1] - p["a"][1]) < 1.0):
+                out[-1] = dict(q, b=p["b"])
+                continue
+            out.append(p)
+        return out
 
     def _drop_slivers(self, pieces):
         """Bisection leaves wall stubs a few cm long at the edge of openings: drop those inside a passage volume."""
@@ -730,6 +981,8 @@ class Layout(object):
             add(a, b)
         add("esc_sal", "salon")
         add("esc_sal", "mezz")
+        if getattr(self, "crossing", None):
+            add("quai", "secours")
         return g
 
     def path(self, start, goal):
