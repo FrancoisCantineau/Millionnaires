@@ -105,7 +105,9 @@ void UCameraFeelComponent::UpdateHeadBob(float DeltaSeconds)
 		return;
 	}
 
-	HeadBobTime += DeltaSeconds * HeadBobFrequency * (bSprinting ? HeadBobSprintFrequencyMultiplier : 1.0f);
+	HeadBobTime += DeltaSeconds * UE_TWO_PI * HeadBobFrequency * (bSprinting ? HeadBobSprintFrequencyMultiplier : 1.0f);
+	// Wrap on the full lateral period (4*PI) to keep float precision over long sessions.
+	HeadBobTime = FMath::Fmod(HeadBobTime, 2.0f * UE_TWO_PI);
 
 	const float TargetAmpV = HeadBobAmplitudeV * (bSprinting ? HeadBobSprintVerticalMultiplier : 1.0f);
 	const float TargetAmpH = HeadBobAmplitudeH * (bSprinting ? HeadBobSprintLateralMultiplier : 1.0f);
@@ -117,7 +119,7 @@ void UCameraFeelComponent::UpdateHeadBob(float DeltaSeconds)
 
 	const float BobV = FMath::Sin(HeadBobTime) * CurrentHeadBobAmplitudeV * HeadBobAlpha;
 	const float BobH = HalfStep * CurrentHeadBobAmplitudeH * HeadBobAlpha;
-	const float BobFwd = FMath::Sin(HeadBobTime * 2.0f) * (bSprinting ? 4.0f : 2.0f) * HeadBobAlpha;
+	const float BobFwd = FMath::Sin(HeadBobTime * 2.0f) * (bSprinting ? 0.3f : 0.15f) * HeadBobAlpha;
 	BobTranslation = FVector(BobFwd, BobH, BobV);
 
 	const float RollAmp = HeadBobRollAmplitude * (bSprinting ? HeadBobSprintLateralMultiplier : 1.0f);
@@ -148,7 +150,7 @@ void UCameraFeelComponent::UpdateBreathing(float DeltaSeconds)
 	BreathingTime += DeltaSeconds * CurrentBreathingFrequency;
 
 	const float SwayV = FMath::Sin(BreathingTime) * CurrentBreathingAmplitudeV * ActiveAlpha;
-	const float SwayFwd = FMath::Sin(BreathingTime * 2.0f) * (bSprinting ? 3.5f : 3.0f) * ActiveAlpha;
+	const float SwayFwd = FMath::Sin(BreathingTime * 2.0f) * (bSprinting ? 0.3f : 0.15f) * ActiveAlpha;
 	BreathTranslation = FVector(SwayFwd, 0.f, SwayV);
 }
 
