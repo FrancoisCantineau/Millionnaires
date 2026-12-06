@@ -111,7 +111,7 @@ void UAttackModeComponentBase::Attack()
 	
 	FGameplayEventData EventData;
 	EventData.Instigator = WeaponOwner;
-	EventData.Target = OwnerWeapon;
+	EventData.Target = OwnerWeapon.Get();
 	EventData.OptionalObject = this; 
 	EventData.EventMagnitude = DamagesMultiplier; 
     
