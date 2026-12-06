@@ -9,7 +9,7 @@
 class USpotLightComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBatteryChanged, float, NewPercentage);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bIsOn);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bLightOn);
 
 /**
  * A battery-powered flashlight carried by its owner. Creates a spot light attached to the owner's
