@@ -211,6 +211,8 @@ private:
 
 	TWeakObjectPtr<UPlanetWeatherSubsystem> Weather;
 	mutable TWeakObjectPtr<AActor> CachedPlanet;
+	/** The planet's biggest mesh, found once (FindPlanetMesh runs every frame). */
+	mutable TWeakObjectPtr<UStaticMeshComponent> CachedPlanetMesh;
 	TArray<FFlashPulse> Pulses;
 	float CurrentFlash = 0.f;
 	FVector LightningWorldDir = FVector::UpVector;

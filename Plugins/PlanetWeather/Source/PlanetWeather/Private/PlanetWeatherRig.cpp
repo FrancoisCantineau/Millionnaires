@@ -107,7 +107,11 @@ UStaticMeshComponent* APlanetWeatherRig::FindPlanetMesh() const
 	{
 		return nullptr;
 	}
-	TArray<UStaticMeshComponent*> Meshes;
+	if (UStaticMeshComponent* Cached = CachedPlanetMesh.Get(); Cached && Cached->GetOwner() == PlanetActor && Cached->GetStaticMesh())
+	{
+		return Cached;
+	}
+	TInlineComponentArray<UStaticMeshComponent*> Meshes;
 	PlanetActor->GetComponents(Meshes);
 	UStaticMeshComponent* Best = nullptr;
 	float BestRadius = -1.f;
@@ -119,6 +123,7 @@ UStaticMeshComponent* APlanetWeatherRig::FindPlanetMesh() const
 			BestRadius = Mesh->Bounds.SphereRadius;
 		}
 	}
+	CachedPlanetMesh = Best;
 	return Best;
 }
 
