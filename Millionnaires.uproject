@@ -486,6 +486,30 @@
 		{
 			"Name": "OnboardingLightSenseBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "Terminals",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsAccessBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsZeroGravityBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsPlanetWeatherBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
