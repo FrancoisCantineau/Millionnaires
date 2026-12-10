@@ -12,6 +12,7 @@
 
 class UMeshComponent;
 
+/** Drives a lamp's light components and emissive meshes from a light config: on, off, flicker, power cuts. */
 UCLASS(BlueprintType, Blueprintable)
 class SHIPWORLD_API ULightBaseComponent : public UActorComponent
 {

@@ -1,10 +1,16 @@
 #include "DeckMapView.h"
+#include "Text/GameTextSettings.h"
 
 #include "DeckMapDefinition.h"
 #include "DeckMapSubsystem.h"
 #include "SDeckMapView.h"
 
 #define LOCTEXT_NAMESPACE "DeckMap"
+
+FText FDeckMapStyle::GetAllDecksLabel() const
+{
+	return AllDecksLabel.IsEmpty() ? GameText::Get(TEXT("DeckMap.AllDecks"), LOCTEXT("AllDecks", "All decks")) : AllDecksLabel;
+}
 
 UDeckMapView::UDeckMapView()
 {
@@ -183,7 +189,7 @@ FText UDeckMapView::GetFocusedDeckName() const
 	{
 		return Current->Decks[Deck].Name;
 	}
-	return Style.AllDecksLabel;
+	return Style.GetAllDecksLabel();
 }
 
 void UDeckMapView::Orbit(float DeltaYaw, float DeltaPitch)

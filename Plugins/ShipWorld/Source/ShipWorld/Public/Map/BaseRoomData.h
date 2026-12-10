@@ -27,6 +27,7 @@ struct FDoorSlotData
 	FTransform Transform;
 };
 
+/** A room placed by the map generator: its bounds, door slots and zone. */
 UCLASS()
 class SHIPWORLD_API ABaseRoomData : public AActor
 {

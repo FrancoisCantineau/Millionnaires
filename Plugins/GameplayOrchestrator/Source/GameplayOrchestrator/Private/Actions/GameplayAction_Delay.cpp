@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "GameplayOrchestrator/Public/Actions/GameplayAction_Delay.h"
+#include "Actions/GameplayAction_Delay.h"
 #include "Actions/GameplayActionRuntime.h"
 #include "Core/GameplayEventContext.h"
 

@@ -1,4 +1,5 @@
 #include "LootContainer.h"
+#include "Text/GameTextSettings.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
@@ -37,7 +38,6 @@ ALootContainer::ALootContainer()
 	Inventory = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory"));
 	Inventory->NumSlots = 12;
 
-	ContainerName = LOCTEXT("DefaultName", "Casier");
 	ContainerTags.AddTag(LootTags::Container_Locker);
 }
 
@@ -160,31 +160,37 @@ void ALootContainer::Interact_Implementation(AActor* Interactor)
 	}
 }
 
+FText ALootContainer::GetContainerDisplayName() const
+{
+	return ContainerName.IsEmpty() ? GameText::Get(TEXT("Loot.DefaultContainerName"), LOCTEXT("DefaultName", "Locker")) : ContainerName;
+}
+
 FText ALootContainer::GetInteractionDisplayName_Implementation() const
 {
+	const FText Name = GetContainerDisplayName();
 	if (bLocked)
 	{
-		return FText::Format(LOCTEXT("PromptLocked", "{0} (verrouill\u00E9)"), ContainerName);
+		return FText::Format(GameText::Get(TEXT("Loot.Prompt.Locked"), LOCTEXT("PromptLocked", "{0} (locked)")), Name);
 	}
 
 	switch (State)
 	{
 	case ELootContainerState::Closed:
 		return bOpenedOnce
-			? FText::Format(LOCTEXT("PromptOpen", "Ouvrir {0}"), ContainerName)
-			: FText::Format(LOCTEXT("PromptSearch", "Fouiller {0}"), ContainerName);
+			? FText::Format(GameText::Get(TEXT("Loot.Prompt.Open"), LOCTEXT("PromptOpen", "Open {0}")), Name)
+			: FText::Format(GameText::Get(TEXT("Loot.Prompt.Search"), LOCTEXT("PromptSearch", "Search {0}")), Name);
 	case ELootContainerState::Searching:
-		return LOCTEXT("PromptSearching", "Fouille...");
+		return GameText::Get(TEXT("Loot.Prompt.Searching"), LOCTEXT("PromptSearching", "Searching..."));
 	case ELootContainerState::Open:
 		if (!IsEmpty())
 		{
-			return FText::Format(LOCTEXT("PromptTake", "Prendre : {0}"), ULootLibrary::DescribeDrops(GetContents()));
+			return FText::Format(GameText::Get(TEXT("Loot.Prompt.Take"), LOCTEXT("PromptTake", "Take: {0}")), ULootLibrary::DescribeDrops(GetContents()));
 		}
 		return bCanCloseWhenEmpty
-			? FText::Format(LOCTEXT("PromptCloseEmpty", "Fermer {0} (vide)"), ContainerName)
-			: FText::Format(LOCTEXT("PromptEmpty", "{0} (vide)"), ContainerName);
+			? FText::Format(GameText::Get(TEXT("Loot.Prompt.CloseEmpty"), LOCTEXT("PromptCloseEmpty", "Close {0} (empty)")), Name)
+			: FText::Format(GameText::Get(TEXT("Loot.Prompt.Empty"), LOCTEXT("PromptEmpty", "{0} (empty)")), Name);
 	}
-	return ContainerName;
+	return Name;
 }
 
 void ALootContainer::ApplyLockState_Implementation(bool bNewLocked, AActor* LockInstigator)

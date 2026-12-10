@@ -28,7 +28,7 @@ class LOOTSYSTEM_API ULootableBodyComponent : public UActorComponent, public IIn
 public:
 	ULootableBodyComponent();
 
-	/** Shown in the prompt ("Fouiller {0}"). Empty = "le corps". */
+	/** Shown in the prompt (Loot.Prompt.Search, "Search {0}"). Empty = game text Loot.DefaultBodyName ("the body"). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	FText BodyName;
 

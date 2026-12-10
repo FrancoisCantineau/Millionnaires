@@ -10,6 +10,7 @@ class UInputAction;
 
 class UTextBlock;
 
+/** Base widget of a running input challenge: glyph of the expected input, timer and progress, success and failure. */
 UCLASS()
 class INPUTCHALLENGE_API UInputChallengeWidget : public UUserWidget
 {

@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Inventory Weapons (bridge)",
+	"Description": "Bridge between InventorySystem and WeaponSystem: an Ammo item fragment and a component that lets weapons reload from the ammo carried in the owner's inventories. Disable it and weapons use their own reserve.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "InventoryWeapons",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "WeaponSystem", "Enabled": true }
+	]
+}

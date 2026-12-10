@@ -26,6 +26,7 @@ struct FMetroArrivalInfo
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnMetroLineLifecycle, UMetroLineComponent* /*Line*/);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMetroLineHeldChanged, UMetroLineComponent*, Line, bool, bHeld);
 
 /**
  * Placed on the same Actor as a metro line's spline (the "SplineOwner" trains reference).
@@ -57,9 +58,25 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MetroLine")
 	TArray<FMetroArrivalInfo> GetNextArrivals(AMetroStation* Station, int32 MaxCount = 2) const;
 
-	/** Holds (or releases) every train of this line. Trains that register later inherit the hold. */
+	/** Holds (or releases) every train of this line. Trains that register later inherit the hold.
+	 *  Same as HoldLine / ReleaseLine with the reason "Default". */
 	UFUNCTION(BlueprintCallable, Category = "MetroLine")
 	void SetLineHeld(bool bHeld);
+
+	/** Holds the line for a reason (an incident bridge, a quest, a breakdown). The line runs again
+	 *  only when every reason is released, so two systems never release each other's hold. */
+	UFUNCTION(BlueprintCallable, Category = "MetroLine")
+	void HoldLine(FName Reason);
+
+	UFUNCTION(BlueprintCallable, Category = "MetroLine")
+	void ReleaseLine(FName Reason);
+
+	UFUNCTION(BlueprintPure, Category = "MetroLine")
+	bool IsHeldFor(FName Reason) const { return HoldReasons.Contains(Reason); }
+
+	/** The line stopped or runs again (station panels, announcements). */
+	UPROPERTY(BlueprintAssignable, Category = "MetroLine")
+	FOnMetroLineHeldChanged OnLineHeldChanged;
 
 	UFUNCTION(BlueprintPure, Category = "MetroLine")
 	bool IsLineHeld() const { return bLineHeld; }
@@ -77,4 +94,8 @@ private:
 	TArray<TObjectPtr<USplineFollowerComponent>> RegisteredTrains;
 
 	bool bLineHeld = false;
+
+	TSet<FName> HoldReasons;
+
+	void UpdateHeld();
 };

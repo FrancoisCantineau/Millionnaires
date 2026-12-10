@@ -252,6 +252,30 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ZoneLootBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravity",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "Atmosphere",
 			"Enabled": true
 		},
@@ -268,11 +292,71 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Upgrades",
+			"Enabled": true
+		},
+		{
+			"Name": "FlashlightUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "WeaponUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ShopUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchUpgradesBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CrewRescue",
 			"Enabled": true
 		},
 		{
 			"Name": "ShipLife",
+			"Enabled": true
+		},
+		{
+			"Name": "ServiceAutomata",
+			"Enabled": true
+		},
+		{
+			"Name": "ServiceShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ServiceZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherAtmosphereBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherFlashlightBridge",
 			"Enabled": true
 		},
 		{
@@ -289,6 +373,174 @@
 		},
 		{
 			"Name": "DispatchDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "GameClockSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "InventoryWeapons",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsCombat",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsMovement",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecovery",
+			"Enabled": true
+		},
+		{
+			"Name": "RecoveryCombat",
+			"Enabled": true
+		},
+		{
+			"Name": "OrchestratorShipBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchPlayerRecovery",
+			"Enabled": true
+		},
+		{
+			"Name": "Passages",
+			"Enabled": true
+		},
+		{
+			"Name": "PassagesShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PassagesShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PassagesCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Sabotage",
+			"Enabled": true
+		},
+		{
+			"Name": "Survivors",
+			"Enabled": true
+		},
+		{
+			"Name": "SabotageShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurvivorsSabotageBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurvivorsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Intercom",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRescueIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewMoments",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchCrewMoments",
+			"Enabled": true
+		},
+		{
+			"Name": "Onboarding",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingLightSenseBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Terminals",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsAccessBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsZeroGravityBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsPlanetWeatherBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurfaceCrawler",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperation",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteDrones",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationShipWorldBridge",
 			"Enabled": true
 		}
 	],

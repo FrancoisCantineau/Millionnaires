@@ -21,9 +21,7 @@
 
 
 
-/**
- * 
- */
+/** Attack executor for hitscan weapons: line traces from the muzzle, with spread. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API ULineTraceExecutor : public UAttackExecutorBase
 {

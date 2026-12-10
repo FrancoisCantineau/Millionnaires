@@ -12,6 +12,7 @@
 struct FActiveContext;
 class UContextDataAsset;
 
+/** Says which actions (gameplay tags) the character may perform right now: contexts block or allow actions, with block counters. Implements IActionGateInterface. */
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class CONTEXTFRAMEWORK_API UActionComponent : public UActorComponent, public IActionGateInterface
 {

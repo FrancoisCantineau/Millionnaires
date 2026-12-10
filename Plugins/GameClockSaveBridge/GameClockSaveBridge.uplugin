@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Game Clock ↔ Save (bridge)",
+	"Description": "Saves the game clock (GameplayCore) through SaveFramework (global record \"GameClock\").",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GameClockSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

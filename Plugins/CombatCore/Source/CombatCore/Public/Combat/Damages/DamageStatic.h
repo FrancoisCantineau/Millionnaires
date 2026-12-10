@@ -7,9 +7,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "DamageStatic.generated.h"
 
-/**
- * 
- */
+/** Blueprint helpers to apply damage described by an FDamageData: on one actor at an impact point, or in a radius. */
 UCLASS()
 class COMBATCORE_API UDamageStatic : public UBlueprintFunctionLibrary
 {

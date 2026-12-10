@@ -10,8 +10,11 @@
 #include "Animation/AnimInstance.h"
 #include "Components/ArrowComponent.h"
 #include "NativeGameplayTags.h"
+#include "Event/GameplayEventBus.h"
 
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Move, "Action.Move");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Traversal_Started, "Event.Traversal.Started");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Traversal_Finished, "Event.Traversal.Finished");
 
 
 // ============================================================
@@ -83,6 +86,21 @@ void UTraversalComponent::StartTraversal(ATraversalActor* Target)
         CurrentContextHandle = ContextComponent->AddContext(Context);
     }
     OwnerCharacter->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+
+    ActiveTraversalType = Target->GetTraversalType();
+    PublishTraversalEvent(true);
+}
+
+void UTraversalComponent::PublishTraversalEvent(bool bStarted) const
+{
+    UGameplayEventBus* Bus = UGameplayEventBus::Get(this);
+    if (!Bus || !OwnerCharacter)
+    {
+        return;
+    }
+    const FName TypeName(*StaticEnum<ETraversalType>()->GetNameStringByValue(static_cast<int64>(ActiveTraversalType)));
+    Bus->PublishEventWithDetails(bStarted ? FGameplayTag(TAG_Event_Traversal_Started) : FGameplayTag(TAG_Event_Traversal_Finished),
+        OwnerCharacter, FGameplayTagContainer(), 0.f, TypeName, OwnerCharacter);
 }
 
 // ============================================================
@@ -350,6 +368,10 @@ void UTraversalComponent::RestoreCharacterAfterTraversal()
         OwnerCharacter->bUseControllerRotationYaw = bSavedUseControllerRotationYaw;
         OwnerCharacter->GetCharacterMovement()->bOrientRotationToMovement = bSavedOrientRotationToMovement;
         bHasSavedCharacterSettings = false;
+
+        // Once per traversal: the saved settings mark one that really started.
+        PublishTraversalEvent(false);
+        ActiveTraversalType = ETraversalType::None;
     }
 
     // ContextTransitionComponent also does this on context removal; harmless to repeat, and needed

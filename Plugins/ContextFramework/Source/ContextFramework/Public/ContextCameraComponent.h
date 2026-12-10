@@ -9,6 +9,7 @@ class UContextCameraSetupDataAsset;
 struct FActiveContext;
 class APlayerController;
 
+/** Camera of the active context: look limits, neck-like head turn and focus on a target, blended from the context's camera setup. */
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class CONTEXTFRAMEWORK_API UContextCameraComponent : public UActorComponent
 {

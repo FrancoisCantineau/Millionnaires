@@ -7,9 +7,7 @@
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 #include "AmmoWidgetBase.generated.h"
 
-/**
- * 
- */
+/** Base HUD widget of the equipped weapon's ammo or heat. */
 UCLASS()
 class WEAPONSYSTEM_API UAmmoWidgetBase : public UUserWidget
 {

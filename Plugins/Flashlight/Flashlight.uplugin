@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
 		{ "Name": "EnhancedInput", "Enabled": true }
 	]
 }

@@ -15,8 +15,7 @@ class UCharacterInterface : public UInterface
 	GENERATED_BODY()
 };
 
-/**
- */
+/** State tags on a character (add, remove, query), so systems can mark and read states without knowing the character class. */
 class CHARACTERCONTRACTS_API ICharacterInterface
 {
 	GENERATED_BODY()

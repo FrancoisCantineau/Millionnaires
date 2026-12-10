@@ -15,9 +15,7 @@
 #include "Weapons/Components/Effect/WeaponEffectBaseComponent.h"
 #include "DisapearEffectComponent.generated.h"
 
-/**
- * 
- */
+/** Weapon hit effect that destroys the actor that was hit (debug / special weapons). */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UDisapearEffectComponent : public UWeaponEffectBaseComponent
 {

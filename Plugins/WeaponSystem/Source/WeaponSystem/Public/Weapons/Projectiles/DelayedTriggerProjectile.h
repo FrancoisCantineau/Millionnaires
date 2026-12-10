@@ -6,9 +6,7 @@
 #include "Weapons/Projectiles/ProjectileBase.h"
 #include "DelayedTriggerProjectile.generated.h"
 
-/**
- * 
- */
+/** Projectile that processes its hit a delay after impact (DelayTimer), like a timed grenade. */
 UCLASS(Blueprintable)
 class WEAPONSYSTEM_API ADelayedTriggerProjectile : public AProjectileBase
 {

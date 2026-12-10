@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Passages ↔ Ship World (bridge)",
+	"Description": "Ship incidents drive the passages: power cuts stop elevators and motorised bulkheads (a moving cabin can get stuck between floors), fires and incidents marked Bulkhead seal the bulkheads of their zone until resolved.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PassagesShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Passages", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

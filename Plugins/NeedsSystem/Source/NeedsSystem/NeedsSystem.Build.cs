@@ -6,12 +6,15 @@ public class NeedsSystem : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		// Base engine modules only: this plugin must stay standalone.
+		// Base plugins only (GameplayCore: ship clock + event bus; SaveFramework: ISaveable).
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",
 			"CoreUObject",
-			"Engine"
+			"Engine",
+			"GameplayTags",
+			"GameplayCore",
+			"SaveFramework"
 		});
 	}
 }

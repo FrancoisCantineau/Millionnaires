@@ -218,3 +218,41 @@ public:
 	}
 };
 ```
+
+<!-- BEGIN GENERATED -->
+
+## Reference (generated from the code)
+
+**Kind:** Reusable  
+**Copy into another project:** `Plugins/SaveFramework`  
+**Engine plugins:** none  
+Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
+
+### Components to add (in Blueprint, on the actor that needs them)
+
+| Class | |
+|---|---|
+| `USaveGuidComponent` | Drop this on any actor to give it a stable identity (GUID) across sessions AND generic persistence behaviour (position, active/visible) handled automatically — no custom code required. |
+
+### Subsystems (start by themselves)
+
+| Class | |
+|---|---|
+| `UGlobalSaveableRegistrySubsystem` | Registry for session-long systems that need persistence but aren't tied to a placed actor with a GUID — a quest manager, an economy system, a procedural map generator's result. |
+| `USaveFrameworkSubsystem` | Single public entry point for the rest of the game. |
+| `USaveFrameworkWorldState` | CONTRACT: USaveFrameworkWorldState is the source of truth ONLY for actors that are NOT currently loaded. |
+| `USaveableRegistrySubsystem` | Tracks which SaveGuidComponents are currently loaded, so other systems (the save subsystem, the world state) never have to search the world. |
+
+### Interfaces to implement
+
+| Class | |
+|---|---|
+| `ISaveable` | Something that writes its state into a save record and reads it back (actors, components, subsystems). |
+
+### Blueprint function libraries
+
+| Class | |
+|---|---|
+| `USaveFrameworkFunctionLibrary` | Small Blueprint-facing utilities. |
+
+<!-- END GENERATED -->

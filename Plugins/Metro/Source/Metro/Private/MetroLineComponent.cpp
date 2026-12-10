@@ -81,6 +81,31 @@ TArray<FMetroArrivalInfo> UMetroLineComponent::GetNextArrivals(AMetroStation* St
 
 void UMetroLineComponent::SetLineHeld(bool bHeld)
 {
+	if (bHeld)
+	{
+		HoldLine(TEXT("Default"));
+	}
+	else
+	{
+		ReleaseLine(TEXT("Default"));
+	}
+}
+
+void UMetroLineComponent::HoldLine(FName Reason)
+{
+	HoldReasons.Add(Reason);
+	UpdateHeld();
+}
+
+void UMetroLineComponent::ReleaseLine(FName Reason)
+{
+	HoldReasons.Remove(Reason);
+	UpdateHeld();
+}
+
+void UMetroLineComponent::UpdateHeld()
+{
+	const bool bHeld = HoldReasons.Num() > 0;
 	if (bLineHeld == bHeld)
 	{
 		return;
@@ -94,4 +119,5 @@ void UMetroLineComponent::SetLineHeld(bool bHeld)
 			Train->SetHeldByIncident(bHeld);
 		}
 	}
+	OnLineHeldChanged.Broadcast(this, bHeld);
 }

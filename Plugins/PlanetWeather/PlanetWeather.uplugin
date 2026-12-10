@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Planet Weather",
+	"Description": "Weather on a planet seen from space (or a sky seen from the ground): data-driven events (storms, aurorae, lightning, eclipses, solar flares, debris showers...) forecast ahead, with ramp-in / peak / ramp-out on the game clock, effect channels other systems read (interference, darkness, agitation...), lightning strikes and interference glitches. A rig drives an animated shell around the planet mesh, the sun and planet-shine lights, and optional global material parameters; an interference component makes screens and speakers crackle. Saved. Talks to the rest of the game through the event bus and bridges.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlanetWeather",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

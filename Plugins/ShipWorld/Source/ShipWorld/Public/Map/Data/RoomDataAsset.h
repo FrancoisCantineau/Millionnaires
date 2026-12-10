@@ -7,9 +7,7 @@
 #include "Engine/DataAsset.h"
 #include "RoomDataAsset.generated.h"
 
-/**
- * 
- */
+/** A room the map generator can place (FRoomStruct). */
 UCLASS()
 class SHIPWORLD_API URoomDataAsset : public UDataAsset
 {

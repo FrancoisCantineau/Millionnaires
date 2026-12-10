@@ -14,9 +14,7 @@
 #include "Weapons/Components/Attack/AttackModeComponentBase.h"
 #include "InstantAttackModeComponent.generated.h"
 
-/**
- * 
- */
+/** Attack mode that fires once per trigger press, or continuously in full auto. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UInstantAttackModeComponent : public UAttackModeComponentBase
 {

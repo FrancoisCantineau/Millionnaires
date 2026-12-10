@@ -23,8 +23,8 @@ AShipPowerPanel::AShipPowerPanel()
 	StatusLight->SetCastShadows(false);
 	StatusLight->SetLightColor(PoweredColor);
 
-	RepairPrompt = NSLOCTEXT("ShipPowerPanel", "Repair", "RÃ©tablir le courant");
-	PoweredPrompt = NSLOCTEXT("ShipPowerPanel", "Powered", "Alimentation rÃ©tablie");
+	RepairPrompt = NSLOCTEXT("ShipPowerPanel", "Repair", "R\u00E9tablir le courant");
+	PoweredPrompt = NSLOCTEXT("ShipPowerPanel", "Powered", "Alimentation r\u00E9tablie");
 }
 
 void AShipPowerPanel::BeginPlay()
@@ -57,36 +57,12 @@ void AShipPowerPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AShipPowerPanel::CutPower()
 {
-	UIncidentManager* IM = GetIncidentManager();
-	if (!IM)
+	if (UIncidentManager* IM = GetIncidentManager())
 	{
-		return;
-	}
-
-	for (const FGameplayTag& Zone : Zones)
-	{
-		bool bAlreadyCut = false;
-		for (const FShipIncident& Existing : IM->GetActiveIncidentsInZone(Zone))
+		for (const FGameplayTag& Zone : Zones)
 		{
-			if (Existing.IncidentTag == ShipWorldTags::Incident_Power)
-			{
-				bAlreadyCut = true;
-				break;
-			}
+			IM->CutPower(Zone); // does nothing in a zone already cut
 		}
-		if (bAlreadyCut)
-		{
-			continue;
-		}
-
-		FShipIncident Incident;
-		Incident.IncidentTag = ShipWorldTags::Incident_Power;
-		Incident.AffectedZone = Zone;
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Power);
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Light);
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Transit);
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Door);
-		IM->TriggerIncident(Incident);
 	}
 	RefreshStatus();
 }
@@ -99,24 +75,14 @@ bool AShipPowerPanel::Repair()
 		return false;
 	}
 
-	TArray<FGuid> ToResolve;
+	// The panel feeds its zones and their sub-zones (Zone.Quarter also feeds Zone.Quarter.Deck2).
+	int32 Restored = 0;
 	for (const FGameplayTag& Zone : Zones)
 	{
-		for (const FShipIncident& Existing : IM->GetActiveIncidentsInZone(Zone))
-		{
-			if (Existing.IncidentTag == ShipWorldTags::Incident_Power
-				|| Existing.AffectedSystems.HasTagExact(ShipWorldTags::Incident_AffectsSystem_Power))
-			{
-				ToResolve.AddUnique(Existing.IncidentID);
-			}
-		}
-	}
-	for (const FGuid& ID : ToResolve)
-	{
-		IM->ResolveIncident(ID);
+		Restored += IM->RestorePower(Zone, -1, true);
 	}
 	RefreshStatus();
-	return ToResolve.Num() > 0;
+	return Restored > 0;
 }
 
 bool AShipPowerPanel::IsPowerCut() const
@@ -128,7 +94,7 @@ bool AShipPowerPanel::IsPowerCut() const
 	}
 	for (const FGameplayTag& Zone : Zones)
 	{
-		if (IM->IsSystemAffected(ShipWorldTags::Incident_AffectsSystem_Power, Zone))
+		if (IM->IsPowerCut(Zone))
 		{
 			return true;
 		}

@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Terminals",
+	"Description": "In-world retro computer terminals (CRT look: phosphor glow, scanlines, flicker, text typed out, keyboard only). Pages, folders and files described as data, password-protected folders and files whose codes are found in the world, user accounts and badges with rights, mails and logs that teach knowledge, security camera feeds, and commands that drive other systems through handlers (power, doors, gravity, elevators...). Power loss and interference. Game-agnostic.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Terminals",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "ContextFramework", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

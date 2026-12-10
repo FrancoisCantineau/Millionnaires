@@ -26,8 +26,12 @@
 
 struct FWeaponContextStruct;
 class UAttackExecutorBase;
+class UWeaponResourceComponentBase;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponAttackPerformed);
 struct FGameplayEffectSpecHandle;
 
+/** A weapon actor: data asset, attack mode, executor and resource (ammo or heat) as components, with optional durability and buffs. */
 UCLASS(Blueprintable, Abstract)
 class WEAPONSYSTEM_API AWeaponBase : public AActor, public IAbilitySystemInterface
 {
@@ -63,6 +67,21 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void InterruptAttack();
+
+	/** The reload key: clears a jam if the weapon is jammed (durability), else reloads its ammo. */
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void RequestReload();
+
+	/** Ammo / heat component of this weapon, if any. */
+	UFUNCTION(BlueprintPure, Category = "Weapon")
+	UWeaponResourceComponentBase* GetResourceComponent() const;
+
+	/** An attack really happened (not blocked by a jam or a broken weapon): recoil, HUD, sounds. */
+	UPROPERTY(BlueprintAssignable, Category = "Weapon")
+	FOnWeaponAttackPerformed OnAttackPerformed;
+
+	/** Tag of the noise reported to the AI hearing sense for each attack. */
+	static const FName AttackNoiseTag;
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 

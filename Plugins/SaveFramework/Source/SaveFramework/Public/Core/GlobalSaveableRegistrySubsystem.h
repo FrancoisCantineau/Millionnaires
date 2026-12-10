@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "StructUtils/InstancedStruct.h"
 #include "GlobalSaveableRegistrySubsystem.generated.h"
 
 /**
@@ -30,6 +31,22 @@ public:
 
 	const TMap<FName, TWeakObjectPtr<UObject>>& GetRegistered() const { return Registered; }
 
+	/**
+	 * State for a key that is not registered yet (LoadGame ran before the object existed, or a level
+	 * travel carried it over). It is applied the moment that key registers, then forgotten.
+	 * A state already pending for the key is replaced.
+	 */
+	void SetPendingState(FName Key, const FInstancedStruct& State);
+
+	/** Drops every pending state (new game). */
+	void ClearPendingStates() { Pending.Reset(); }
+
+	const TMap<FName, FInstancedStruct>& GetPendingStates() const { return Pending; }
+
+	bool HasPendingState(FName Key) const { return Pending.Contains(Key); }
+
 private:
 	TMap<FName, TWeakObjectPtr<UObject>> Registered;
+
+	TMap<FName, FInstancedStruct> Pending;
 };

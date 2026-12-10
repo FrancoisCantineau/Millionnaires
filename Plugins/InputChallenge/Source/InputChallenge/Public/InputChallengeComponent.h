@@ -34,6 +34,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnChallengeEnded);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnChallengeMistake);
 
 
+/** Runs quick-time input challenges (spam, hold, sequence) on its owner, with a time limit, and reports success or failure. */
 UCLASS(ClassGroup=(InputChallenge), meta=(BlueprintSpawnableComponent))
 class INPUTCHALLENGE_API UInputChallengeComponent : public UActorComponent, public IInputReceiverInterface
 {

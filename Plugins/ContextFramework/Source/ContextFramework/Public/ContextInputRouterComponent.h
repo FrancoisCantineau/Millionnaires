@@ -14,6 +14,7 @@ class UInputAction;
 class UContextComponent;
 struct FInputActionInstance;
 
+	/** Applies the input mapping of the active context and routes its input actions to the current receiver (IInputReceiverInterface). */
 	UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 	class CONTEXTFRAMEWORK_API UContextInputRouterComponent : public UActorComponent
 	{

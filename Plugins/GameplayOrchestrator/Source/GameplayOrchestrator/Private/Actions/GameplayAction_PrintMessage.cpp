@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "GameplayOrchestrator/Public/Actions/GameplayAction_PrintMessage.h"
+#include "Actions/GameplayAction_PrintMessage.h"
 #include "GameplayOrchestratorLog.h"
 #include "Core/GameplayEventContext.h"
 

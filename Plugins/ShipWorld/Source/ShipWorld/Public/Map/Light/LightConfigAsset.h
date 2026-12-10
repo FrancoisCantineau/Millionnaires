@@ -7,9 +7,7 @@
 #include "Engine/DataAsset.h"
 #include "LightConfigAsset.generated.h"
 
-/**
- * 
- */
+/** A lamp's light settings, shared by every lamp using this asset. */
 UCLASS()
 class SHIPWORLD_API ULightConfigAsset : public UPrimaryDataAsset
 {

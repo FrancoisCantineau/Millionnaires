@@ -1,4 +1,5 @@
 #include "LootableBodyComponent.h"
+#include "Text/GameTextSettings.h"
 
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -192,10 +193,10 @@ FText ULootableBodyComponent::GetInteractionDisplayName_Implementation() const
 	}
 	if (Searcher.IsValid())
 	{
-		return LOCTEXT("Searching", "Fouille en cours...");
+		return GameText::Get(TEXT("Loot.Prompt.SearchingBody"), LOCTEXT("Searching", "Searching..."));
 	}
-	const FText Name = BodyName.IsEmpty() ? LOCTEXT("TheBody", "le corps") : BodyName;
-	return FText::Format(LOCTEXT("Search", "Fouiller {0}"), Name);
+	const FText Name = BodyName.IsEmpty() ? GameText::Get(TEXT("Loot.DefaultBodyName"), LOCTEXT("TheBody", "the body")) : BodyName;
+	return FText::Format(GameText::Get(TEXT("Loot.Prompt.Search"), LOCTEXT("Search", "Search {0}")), Name);
 }
 
 void ULootableBodyComponent::Publish(const FGameplayTag& EventTag, AActor* Who, UObject* Payload) const

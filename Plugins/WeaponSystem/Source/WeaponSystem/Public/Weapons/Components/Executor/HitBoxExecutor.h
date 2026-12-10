@@ -9,9 +9,7 @@
 
 
 
-/**
- * 
- */
+/** Attack executor for melee: a hit box that damages each actor it overlaps once per attack. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UHitBoxExecutor : public UAttackExecutorBase
 {

@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player Recovery",
+	"Description": "What happens when the player goes down, without game over. Crew relay (UCrewRelaySubsystem): during a mission, take over the next crew member (roster from ICrewRosterProvider or the settings), the body stays to be looted and carried (UBodyCarrierComponent) to an infirmary ARecoveryPoint. Otherwise wake up at the best ARecoveryPoint (URecoveryComponent), the ship clock moves on. Death triggers it through the RecoveryCombat bridge.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerRecovery",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

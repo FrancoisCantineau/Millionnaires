@@ -50,6 +50,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnContextTagChangedBP, FGameplayTa
 
 
 
+/** The character's context stack (walk, ladder, crawl, vehicle...): pushes and pops contexts and broadcasts the active one. */
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class CONTEXTFRAMEWORK_API UContextComponent : public UActorComponent
 {

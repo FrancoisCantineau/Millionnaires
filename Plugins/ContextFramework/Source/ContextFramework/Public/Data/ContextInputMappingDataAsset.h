@@ -26,9 +26,7 @@ struct CONTEXTFRAMEWORK_API FInputTagMapping
 	TArray<ETriggerEvent> Events;
 };
 
-/**
- * 
- */
+/** Input mapping of a context: its mapping context, and the gameplay tag and trigger events each input action is forwarded with. */
 UCLASS(Blueprintable)
 class CONTEXTFRAMEWORK_API UContextInputMappingDataAsset : public UPrimaryDataAsset
 {

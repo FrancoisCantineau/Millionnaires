@@ -138,6 +138,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Crew")
 	bool ReturnMissingAgent(FName AgentId, float Health01 = 0.3f);
 
+	/** Sends an agent in the ship to sleep for Hours of Dispatch time (0 = settings default): unavailable, recovers faster. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Crew")
+	bool RestAgent(FName AgentId, float Hours = 0.f);
+
+	/** Wakes a resting agent up now. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Crew")
+	bool WakeAgent(FName AgentId);
+
+	/** Changes the stress of every crew member in the ship (negative = relief). */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Crew")
+	void AddCrewStress(float Amount01);
+
 	/** Missing agents, with their last known zone (for rescue missions and FPS encounters). */
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Crew")
 	TArray<FDispatchAgentState> GetMissingAgents() const;
@@ -231,6 +243,14 @@ public:
 	/** Makes an offer from a definition right now (ignores weights). Invalid guid if no target. */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
 	FGuid CreateOffer(UDispatchMissionDefinition* Definition, bool bRequestedByPlayer = false);
+
+	/**
+	 * Same as CreateOffer, aimed at Zone instead of the definition's own targetZone: a repair where
+	 * the problem is, a rescue where the call came from. The zone service still describes the zone
+	 * (name, danger, travel). Invalid guid if the zone already has an offer or a team out.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
+	FGuid CreateOfferInZone(UDispatchMissionDefinition* Definition, FGameplayTag Zone, bool bRequestedByPlayer = false);
 
 	/**
 	 * "We need food": makes an offer for the best requestable mission bringing Resource back,
@@ -436,6 +456,9 @@ private:
 
 	void LoadSettingsContent();
 	void ListenToRecruitEvents();
+	void ListenToMoraleEvents();
+	/** Panic / flight of the most stressed members of a team (on arrival: bCanFlee). */
+	void CheckTeamNerve(const FGuid& MissionId, bool bCanFlee);
 	void ResetRuntime();
 
 	// State
@@ -490,5 +513,7 @@ private:
 	bool bInitialized = false;
 	/** True while an event's effects run (wipeout is checked once they are all applied). */
 	bool bApplyingEffects = false;
+	/** True while an agent is lost by running off (the others say the Fled line). */
+	bool bLosingByFlight = false;
 	float CrewTickAccumulator = 0.f;
 };

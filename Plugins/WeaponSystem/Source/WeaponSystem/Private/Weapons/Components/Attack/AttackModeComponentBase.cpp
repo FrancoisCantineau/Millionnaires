@@ -60,23 +60,58 @@ void UAttackModeComponentBase::StartAttacking()
 		UE_LOG(LogWeaponSystem, Error, TEXT("WeaponData is null on %s"), *GetName());
 		return;
 	}
-	Attack();
-	// raise the attacking flag
+
 	bIsAttacking = true;
-/*
-	if (CanAttack())
+	TryAttack();
+
+	// Full auto: keep attacking at the fire rate while the trigger is held.
+	if (OwnerWeapon->WeaponData->bFullAuto)
 	{
-		Attack();
-	}
-	else
-	{
-		// if we're full auto, schedule the next attack
-		if (OwnerWeapon->WeaponData->bFullAuto)
+		if (UWorld* World = GetWorld())
 		{
-			GetWorld()->GetTimerManager().SetTimer(ReattackTimer, this, &UAttackModeComponentBase::Attack, CooldownBetweenAttacks, false);
+			World->GetTimerManager().SetTimer(ReattackTimer, this, &UAttackModeComponentBase::AutoAttack, FMath::Max(GetAttackCooldown(), 0.02f), true);
 		}
 	}
-	*/
+}
+
+void UAttackModeComponentBase::AutoAttack()
+{
+	if (!bIsAttacking)
+	{
+		if (UWorld* World = GetWorld())
+		{
+			World->GetTimerManager().ClearTimer(ReattackTimer);
+		}
+		return;
+	}
+	TryAttack();
+}
+
+bool UAttackModeComponentBase::TryAttack()
+{
+	if (!CanAttack())
+	{
+		return false;
+	}
+	Attack();
+	return true;
+}
+
+float UAttackModeComponentBase::GetAttackCooldown() const
+{
+	float Rate = 0.f;
+	if (OwnerWeapon)
+	{
+		if (const UWeaponAttributeSet* Attributes = OwnerWeapon->WeaponAttributesSet.Get())
+		{
+			Rate = Attributes->GetAttackRate();
+		}
+		if (Rate <= 0.f && OwnerWeapon->WeaponData)
+		{
+			Rate = OwnerWeapon->WeaponData->AttackRate;
+		}
+	}
+	return Rate > 0.f ? 1.f / Rate : 0.f;
 }
 
 void UAttackModeComponentBase::StopAttacking()
@@ -102,6 +137,11 @@ void UAttackModeComponentBase::Attack()
 	{
 		return;
 	}
+
+	if (const UWorld* World = GetWorld())
+	{
+		TimeOfLastAttack = World->GetTimeSeconds();
+	}
 	AActor* WeaponOwner = OwnerWeapon->GetOwner(); // Le joueur
 	UAbilitySystemComponent* OwnerASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(WeaponOwner);
     
@@ -125,10 +165,18 @@ void UAttackModeComponentBase::Attack()
 
 bool UAttackModeComponentBase::CanAttack() const
 {
-	float TimeSinceLastAttack = GetWorld()->GetTimeSeconds() - TimeOfLastAttack;
-	return TimeSinceLastAttack >= CooldownBetweenAttacks;
+	const UWorld* World = GetWorld();
+	if (!World || !OwnerWeapon)
+	{
+		return false;
+	}
+	if (const UWeaponResourceComponentBase* Resource = OwnerWeapon->GetResourceComponent())
+	{
+		if (Resource->IsReloading())
+		{
+			return false;
+		}
+	}
+	// TimeOfLastAttack starts at 0: the first attack is always allowed.
+	return TimeOfLastAttack <= 0.f || World->GetTimeSeconds() - TimeOfLastAttack >= GetAttackCooldown();
 }
-
-
-
-

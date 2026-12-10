@@ -1,54 +1,49 @@
 #include "HungerComponent.h"
+
 #include "NeedsSystemModule.h"
+#include "NeedsTags.h"
 
 UHungerComponent::UHungerComponent()
 {
-	PrimaryComponentTick.bCanEverTick = true;
-	// Hunger moves slowly: no need to update every frame.
-	PrimaryComponentTick.TickInterval = 0.5f;
+	NeedTag = TAG_Need_Hunger;
+	DisplayName = NSLOCTEXT("Needs", "Hunger", "Hunger");
+	DecayPerGameHour = 4.f;
+
+	FNeedStage Hungry;
+	Hungry.StageTag = TAG_Need_Hunger_Hungry;
+	Hungry.DisplayName = NSLOCTEXT("Needs", "Hungry", "Hungry");
+	Hungry.BelowRatio = 0.5f;
+	Stages.Add(Hungry);
+
+	FNeedStage Famished;
+	Famished.StageTag = TAG_Need_Hunger_Famished;
+	Famished.DisplayName = NSLOCTEXT("Needs", "Famished", "Famished");
+	Famished.BelowRatio = 0.2f;
+	Stages.Add(Famished);
+
+	FNeedStage Starving;
+	Starving.StageTag = TAG_Need_Hunger_Starving;
+	Starving.DisplayName = NSLOCTEXT("Needs", "Starving", "Starving");
+	Starving.BelowRatio = 0.f;
+	Stages.Add(Starving);
 }
 
 void UHungerComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	Satiety = MaxSatiety * StartingRatio;
-	bIsStarving = Satiety <= StarvingThreshold;
-	OnSatietyChanged.Broadcast(Satiety, MaxSatiety);
+	bIsStarving = GetValue() <= StarvingThreshold;
+	OnSatietyChanged.Broadcast(GetValue(), GetMaxValue());
 }
 
-void UHungerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UHungerComponent::HandleValueChanged()
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	if (!bDecayPaused && DecayPerSecond > 0.f && Satiety > 0.f)
-	{
-		AddSatiety(-DecayPerSecond * DeltaTime);
-	}
-}
-
-float UHungerComponent::AddSatiety(float Amount)
-{
-	const float Previous = Satiety;
-	SetSatiety(Satiety + Amount);
-	return Satiety - Previous;
-}
-
-void UHungerComponent::SetSatiety(float NewSatiety)
-{
-	const float Clamped = FMath::Clamp(NewSatiety, 0.f, MaxSatiety);
-	if (FMath::IsNearlyEqual(Clamped, Satiety))
-	{
-		return;
-	}
-
-	Satiety = Clamped;
-	OnSatietyChanged.Broadcast(Satiety, MaxSatiety);
+	OnSatietyChanged.Broadcast(GetValue(), GetMaxValue());
 	UpdateStarving();
 }
 
 void UHungerComponent::UpdateStarving()
 {
-	const bool bNowStarving = Satiety <= StarvingThreshold;
+	const bool bNowStarving = GetValue() <= StarvingThreshold;
 	if (bNowStarving != bIsStarving)
 	{
 		bIsStarving = bNowStarving;

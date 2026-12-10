@@ -25,7 +25,7 @@ void UQuestObjective_Counter::ObjectiveActivate()
 			BusSubscriptionHandle = Bus->SubscribeNative(ListenEventTag, this, [this](const FEventContext& Context)
 			{
 				HandleEvent(Context);
-			});
+			}, bIncludeChildTags);
 		}
 	}
 }
@@ -36,10 +36,18 @@ void UQuestObjective_Counter::HandleEvent(const FEventContext& Context)
 	{
 		return;
 	}
+	if (!RequiredEventTags.IsEmpty() && !Context.AdditionalTags.HasAll(RequiredEventTags))
+	{
+		return;
+	}
+	if (!RequiredEventName.IsNone() && Context.Name != RequiredEventName)
+	{
+		return;
+	}
 
 	CurrentCount = FMath::Min(CurrentCount + 1, TargetCount);
 
-	UE_LOG(LogQuest, Warning, TEXT("QuestObjective_Counter: %d / %d (tag: %s)"), CurrentCount, TargetCount, *ListenEventTag.ToString());
+	UE_LOG(LogQuest, Log, TEXT("QuestObjective_Counter: %d / %d (tag: %s)"), CurrentCount, TargetCount, *ListenEventTag.ToString());
 
 	if (CurrentCount >= TargetCount)
 	{
@@ -60,6 +68,7 @@ void UQuestObjective_Counter::UnsubscribeFromBus()
 			Bus->Unsubscribe(ListenEventTag, BusSubscriptionHandle);
 		}
 	}
+	BusSubscriptionHandle.Reset();
 }
 
 void UQuestObjective_Counter::ObjectiveComplete()
@@ -72,4 +81,10 @@ void UQuestObjective_Counter::ObjectiveFail()
 {
 	UnsubscribeFromBus();
 	Super::ObjectiveFail();
+}
+
+void UQuestObjective_Counter::ObjectiveAbort()
+{
+	UnsubscribeFromBus();
+	Super::ObjectiveAbort();
 }

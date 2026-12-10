@@ -10,6 +10,7 @@
 #include "Map/Events/IncidentManager.h"
 #include "LightBase.generated.h"
 
+/** A ship lamp actor: light components plus emissive meshes driven by ULightBaseComponent and the zone's power. */
 UCLASS()
 class SHIPWORLD_API ALightBase : public AActor
 {

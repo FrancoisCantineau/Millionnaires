@@ -125,6 +125,27 @@ void UQuestObjective::ObjectiveFail()
 	}
 }
 
+void UQuestObjective::ObjectiveAbort()
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(TimeLimitHandle);
+	}
+	CurrentState = EQuestObjectiveState::Inactive;
+}
+
+void UQuestObjective::SetRemainingTime(float Seconds)
+{
+	if (!bHasTimeLimit || CurrentState != EQuestObjectiveState::Active)
+	{
+		return;
+	}
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().SetTimer(TimeLimitHandle, this, &UQuestObjective::OnTimeLimitExpired, FMath::Max(0.01f, Seconds), false);
+	}
+}
+
 void UQuestObjective::TickObjective(float DeltaTime)
 {
 	// Override in child classes for custom tick logic

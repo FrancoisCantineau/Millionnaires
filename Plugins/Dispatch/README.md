@@ -52,3 +52,85 @@ Listened: `RecruitEventTags` (default `Event.Crew.Arrived`, payload = UDispatchA
 
 `dispatch.status`, `dispatch.offer Resource.Food`, `dispatch.send [n]`, `dispatch.recall`, `dispatch.skip <s>`,
 `dispatch.day`, `dispatch.stock Resource.Food 5`, `dispatch.heal`, `dispatch.newrun`, `dispatch.pause`, `dispatch.resume`.
+
+<!-- BEGIN GENERATED -->
+
+## Reference (generated from the code)
+
+**Kind:** Reusable  
+**Copy into another project:** `Plugins/Dispatch`, `Plugins/SaveFramework`, `Plugins/GameplayCore`  
+**Engine plugins:** EnhancedInput  
+Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
+
+### Components to add (in Blueprint, on the actor that needs them)
+
+| Class | |
+|---|---|
+| `UDispatchAgentComponent` | The body of a crew member in the control room. |
+| `UDispatchCameraManagerComponent` | Component that keeps track of available DispatchCameraSpot instances and handles camera cycling. |
+| `UDispatchCursorComponent` | Cursor component responsibilities: - trace under cursor - compute hover state - compute a "hold" radial progress (0..1) when hovering APawn or actors tagged HoverableTag - optional slow motion while hovering character... |
+| `UDispatchMissionManagerComponent` | The control room's handle on the Dispatch. |
+| `UDispatchMissionOfferClickProxyComponent` | Attach to any actor you want to be clickable for mission UI. |
+| `UDispatchMissionWorldIndicatorComponent` | World indicator driver for the Dispatch phase. |
+| `UDispatchUIManagerComponent` | UI manager component for Dispatch mode. |
+
+### Actors to place or subclass
+
+| Class | |
+|---|---|
+| `ADispatchCameraSpot` | Simple camera spot the DispatchPlayerController can blend to when cycling cameras. |
+| `ADispatchGameMode` | GameMode for the Dispatch control room. |
+| `ADispatchMissionNotificationPoint` | Notification point placed in the map. |
+| `ADispatchMissionOfferIndicatorActor` | World-space actor spawned for each mission offer. |
+| `ADispatchMissionSiteActor` | Mission site actor placed in the level. |
+| `ADispatchPlayerController` | Dispatch PlayerController. |
+
+### Data assets to create
+
+| Class | |
+|---|---|
+| `UDispatchAgentProfile` | What the Dispatch needs to know about an agent it can send on missions: identity for the UI and the numbers used by the success chance. |
+| `UDispatchGearDefinition` | A piece of gear that only exists for the Dispatch (no inventory item behind it). |
+| `UDispatchMissionDefinition` | Mission Definition: defines what a mission is, how it spawns, where it can spawn, and how long it stays available before expiring. |
+| `UDispatchRadioLines` | What the crew says on the radio at each step of a mission. |
+
+### Subsystems (start by themselves)
+
+| Class | |
+|---|---|
+| `UDispatchSubsystem` | The Dispatch itself: the crew, the control room stockpile, the offers and the missions running out there. |
+
+### Interfaces to implement
+
+| Class | |
+|---|---|
+| `IDispatchInteractableInterface` | Interface used by any actor that should react to hover and click events in the Dispatch room. |
+
+### Widgets
+
+| Class | |
+|---|---|
+| `UDispatchCursorRadialWidget` | Base widget used by Dispatch UI to display a radial progress at the mouse position. |
+| `UDispatchFadableWidget` | Base UMG widget with built-in fade in/out: - RequestVisible(true) -> fades to opacity 1 and becomes visible - RequestVisible(false) -> fades to opacity 0 then becomes hidden No UMG animation setup required. |
+
+### Project Settings pages
+
+| Class | |
+|---|---|
+| `UDispatchSettings` | Project Settings > Game > Dispatch. |
+
+### Gameplay tags it defines
+
+`Dispatch.Condition.Shaken`, `Dispatch.Condition.Wounded`, `Dispatch.Gear.Armor`, `Dispatch.Gear.Tool`, `Dispatch.Gear.Weapon`, `Dispatch.Log.Alert`, `Dispatch.Log.Radio`, `Dispatch.Log.Report`, `Dispatch.Log.System`, `Dispatch.Mission.Explore`, `Dispatch.Mission.Repair`, `Dispatch.Mission.Rescue`, `Dispatch.Mission.Scavenge`, `Event.Dispatch.Agent.Dead`, `Event.Dispatch.Agent.Fled`, `Event.Dispatch.Agent.Found`, `Event.Dispatch.Agent.Injured`, `Event.Dispatch.Agent.Missing`, `Event.Dispatch.Agent.Panicked`, `Event.Dispatch.Agent.Recruited`, `Event.Dispatch.Agent.Resting`, `Event.Dispatch.Agent.Returned`, `Event.Dispatch.Mission.Accepted`, `Event.Dispatch.Mission.Completed`, `Event.Dispatch.Mission.Failed`, `Event.Dispatch.Offer.Added`, `Event.Dispatch.Supply.Low`, `Event.Dispatch.Supply.Out`, `Resource.Food`, `Resource.Medical`
+
+### Event bus tags it reacts to or sends by name
+
+Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
+
+`Event.Crew.Arrived`, `Event.Crew.Taken`
+
+### Console commands
+
+`dispatch.day`, `dispatch.heal`, `dispatch.newrun`, `dispatch.offer`, `dispatch.pause`, `dispatch.recall`, `dispatch.resume`, `dispatch.send`, `dispatch.skip`, `dispatch.status`, `dispatch.stock`
+
+<!-- END GENERATED -->

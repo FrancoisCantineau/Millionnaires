@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Planet Weather ↔ Creature AI (bridge)",
+	"Description": "Creatures feel the weather: the Agitation and Darkness channels raise the threat director's aggression while they last. Disable it and creatures ignore the sky.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlanetWeatherCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureAI",
+			"Enabled": true
+		}
+	]
+}

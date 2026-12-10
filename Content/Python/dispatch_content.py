@@ -165,7 +165,7 @@ ZONES = [
      [("Resource.Food.Fresh", 18, 18, 0), ("Resource.Food.Preserved", 6, 6, 0)]),
     ("Zone.Food.Storeroom", "Réserve du pont équipage", "Étagères de conserves et caisses de pièces.",
      ["Zone.Trait.Crew", "Zone.Trait.Cramped"], 3, 0.15, True,
-     [("Resource.Food.Preserved", 12, 12, 0), ("Resource.Parts", 4, 4, 0), ("Resource.Tools", 2, 2, 0)]),
+     [("Resource.Food.Preserved", 12, 12, 0), ("Resource.Parts", 4, 4, 0), ("Resource.Tools", 2, 2, 0), ("Resource.Power", 2, 2, 0)]),
     ("Zone.Food.Hydroponics", "Serres hydroponiques", "Les cultures repoussent tant que l'eau circule.",
      ["Zone.Trait.Industrial"], 8, 0.3, False,
      [("Resource.Food.Fresh", 6, 15, 3), ("Resource.Water", 20, 30, 5)]),
@@ -180,7 +180,7 @@ ZONES = [
      [("Resource.Valuables", 15, 15, 0), ("Resource.Medical", 4, 4, 0), ("Resource.Weapons", 2, 2, 0), ("Resource.Ammo", 4, 4, 0)]),
     ("Zone.Technical.Workshop", "Atelier de maintenance", "Établis, outillage, pièces détachées.",
      ["Zone.Trait.Industrial"], 6, 0.35, True,
-     [("Resource.Parts", 12, 12, 0), ("Resource.Tools", 6, 6, 0), ("Resource.Ammo", 2, 2, 0)]),
+     [("Resource.Parts", 12, 12, 0), ("Resource.Tools", 6, 6, 0), ("Resource.Ammo", 2, 2, 0), ("Resource.Power", 3, 3, 0)]),
     ("Zone.Technical.Substation", "Sous-station B", "Le cœur électrique de la section. Quelque chose y vit.",
      ["Zone.Trait.Industrial", "Zone.Trait.Dark"], 10, 0.6, True,
      [("Resource.Parts", 10, 10, 0), ("Resource.Power", 5, 5, 0), ("Resource.Tools", 3, 3, 0)]),
@@ -192,10 +192,10 @@ ZONES = [
      [("Resource.Medical", 10, 10, 0)]),
     ("Zone.Security", "Poste de sécurité", "Armurerie et caméras. Verrouillé depuis l'incident.",
      ["Zone.Trait.Crew", "Zone.Trait.Sealed"], 6, 0.45, False,
-     [("Resource.Weapons", 4, 4, 0), ("Resource.Ammo", 12, 12, 0), ("Resource.Information", 2, 2, 0)]),
+     [("Resource.Weapons", 4, 4, 0), ("Resource.Ammo", 12, 12, 0), ("Resource.Information", 2, 2, 0), ("Resource.Power", 2, 2, 0)]),
     ("Zone.Cargo", "Soute cargo", "Immense, froide, noire. Des tonnes de réserves.",
      ["Zone.Trait.Industrial", "Zone.Trait.Cold", "Zone.Trait.Dark"], 12, 0.55, False,
-     [("Resource.Food.Preserved", 25, 25, 0), ("Resource.Parts", 15, 15, 0), ("Resource.Fuel", 10, 10, 0)]),
+     [("Resource.Food.Preserved", 25, 25, 0), ("Resource.Parts", 15, 15, 0), ("Resource.Fuel", 10, 10, 0), ("Resource.Power", 6, 6, 0)]),
 ]
 
 
@@ -334,6 +334,9 @@ RADIO = {
     "GearBroken": ["{Agent} : Mon {Resource} vient de lâcher.", "{Agent} : {Resource}, hors service."],
     "SupplyOut": ["Plus de {Resource}. L'équipage a faim.", "Réserves de {Resource} vides."],
     "AgentFound": ["{Agent} est vivant ! On l'a ramené.", "On a retrouvé {Agent}."],
+    "Panic": ["{Agent} : Je peux pas... je peux plus respirer ici. Ça bouge, là-bas !", "{Agent} : On n'a rien à faire ici. On rentre. MAINTENANT."],
+    "Fled": ["{Agent} vient de partir en courant, droit dans le noir.", "{Agent} a lâché sa lampe et a filé. Quelque part par là, dans la zone."],
+    "Resting": ["{Agent} : Réveillez-moi s'il se passe quoi que ce soit. N'importe quoi.", "{Agent} : Juste deux heures. Juste deux."],
 }
 
 
@@ -451,6 +454,19 @@ EXPLORATIONS = [
     ("DA_DM_Explo_Suites", "Reconnaissance : suites", "Zone.Passenger.Suites", "Des passagers s'y sont peut-être enfermés."),
 ]
 
+# Repairs (DispatchShipWorldBridge): never offered at random, the bridge offers them in the zone of a
+# matching incident and a success resolves it. asset, title, description, skills, agents, base chance
+REPAIRS = [
+    ("DA_DM_Repair_Power", "Réparation : courant", "Une sous-station a lâché. Quelqu'un doit aller réarmer les disjoncteurs.",
+     {"Engineering": 0.8, "Security": 0.2}, (1, 2), 0.6),
+    ("DA_DM_Repair_Fire", "Intervention : incendie", "Un feu gagne une zone. Extincteurs, portes coupe-feu, et vite.",
+     {"Engineering": 0.5, "Medical": 0.2, "Combat": 0.3}, (2, 3), 0.5),
+    ("DA_DM_Repair_Hull", "Colmater une brèche", "La coque fuit. Il faut sceller la section avant qu'elle se vide.",
+     {"Engineering": 0.9, "Science": 0.1}, (2, 3), 0.45),
+    ("DA_DM_Repair_Gravity", "Relancer la gravité", "Le générateur de gravité de la zone a décroché.",
+     {"Engineering": 0.6, "Science": 0.4}, (1, 2), 0.55),
+]
+
 
 def setup_mission_common(asset, title, desc, mtype, skills, agents, base):
     setp(asset, "missionId", unreal.Name(asset.get_name()))
@@ -501,6 +517,19 @@ def build_missions():
                          bScalesWithDifficulty=False, ChancePerZoneDanger=0.0, Target=unreal.DispatchEventTarget.MOST_SKILLED_AGENT,
                          MitigatingSkill=skill("Science")))
         setp(asset, "events", evs)
+        save(asset)
+        log("  + %s" % name)
+
+    for (name, title, desc, skills, agents, base) in REPAIRS:
+        asset = make_asset(MISSION_DIR, name, unreal.DispatchMissionDefinition)
+        if not asset:
+            continue
+        setup_mission_common(asset, title, desc, "Dispatch.Mission.Repair", skills, agents, base)
+        setp(asset, "bScriptOnly", True)
+        setp(asset, "bRequestable", False)
+        setp(asset, "maxConcurrent", 4)
+        setp(asset, "workDurationRangeSec", v2(25.0, 50.0))
+        setp(asset, "events", common_events(asset))
         save(asset)
         log("  + %s" % name)
 

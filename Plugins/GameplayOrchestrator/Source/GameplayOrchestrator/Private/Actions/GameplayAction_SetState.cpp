@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "GameplayOrchestrator/Public/Actions/GameplayAction_SetState.h"
+#include "Actions/GameplayAction_SetState.h"
 
 void UGameplayAction_SetState::Execute_Implementation(const FEventContext& Context)
 {

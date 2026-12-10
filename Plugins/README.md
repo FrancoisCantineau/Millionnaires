@@ -1,10 +1,33 @@
 # Plugins
 
 Every gameplay feature of Millionnaires lives in a plugin and can be removed by disabling that plugin.
+Every plugin outside the "specific to this game" table is meant to be dropped into another Unreal
+project (another genre too: roguelike, survival, shooter) as is.
+
+## Reusing a plugin in another project
+
+1. Open the plugin's own `README.md`: its **Copy into another project** line lists the plugin folders
+   to copy (the plugin and the base plugins it needs), and the engine plugins to enable.
+2. Copy those folders into the other project's `Plugins/`, enable them (`.uproject` or Edit > Plugins),
+   regenerate the project files and build.
+3. Gameplay tags are native (`UE_DEFINE_GAMEPLAY_TAG`): nothing to import. Optional tags a plugin
+   reads from config are listed in its README.
+4. Settings are in Project Settings (pages listed in each README). Nothing points to `/Game/...`
+   in C++: assets are chosen in settings or on the components.
+5. Player-facing texts are English by default. Change the wording or write them in your language,
+   without a localization pass, in **Project Settings > Game > Game Texts** (keys in each README).
+   Millionnaires' French wording is in `Config/DefaultGame.ini`, section `GameTextSettings`.
+6. Two plugins talk only through a **bridge** plugin or through **event bus tags by name** (soft links:
+   harmless when the other plugin is absent). Copy a bridge only if you copy both sides.
+
+Keeping it that way (run before a PR, no Unreal needed):
+- `python3 Tools/CodeChecks/check_all.py`: includes vs Build.cs, engine modules, exports, reflection.
+- `python3 Tools/PluginDocs/generate_plugin_readmes.py`: rewrites the generated part of every plugin
+  README from the code (`--check` only reports stale ones).
 
 Rules:
 - **Base plugins** (GameplayCore, ContextFramework, SaveFramework, the *Contracts* plugins, Consumables) depend on nothing of the game. Every other plugin may depend on them.
-- **Feature plugins** depend only on base plugins. They never know each other.
+- **Feature plugins** depend on base plugins and, when one is built on another, on that lower feature (WeaponSystem on CombatCore, CreatureAI on EnemyAI, LootSystem on InventorySystem). Never on a plugin specific to this game, never on a bridge, never on the game module (`Tools/CodeChecks/check_layers.py` checks it).
 - **Bridge plugins** (category `Gameplay|Bridges`) are the small glue between two feature plugins. Disable a bridge and the two features simply stop talking.
 - Feature components are added to characters **in Blueprint**. The player pawn forwards its input to every component implementing `IInputReceiverInterface`, so a feature reacts to its own input tag without the player knowing it.
 - Each plugin logs in its own category (`LogQuest`, `LogWeaponSystem`...).
@@ -13,7 +36,7 @@ Rules:
 
 | Plugin | Role |
 |---|---|
-| GameplayCore | Event bus, input receiver and action gate contracts, weighted random. |
+| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random. |
 | ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
 | SaveFramework | Game-agnostic save and persistence. |
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
@@ -35,7 +58,8 @@ Rules:
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
 | Flashlight | Battery flashlight with toggle input. | GameplayCore |
 | CameraFeel | Head bob, breathing, sprint FOV. | none |
-| NeedsSystem | Hunger. | none |
+| NeedsSystem | Needs on the game clock (stages, decay, modifiers, saved); hunger preset. | GameplayCore, SaveFramework |
+| PlayerRecovery | No game over: during a mission take over the next crew member (body stays, can be carried to an infirmary), otherwise wake up at a recovery point. | GameplayCore |
 | InputChallenge | Quick-time challenges (spam, hold, sequence). | GameplayCore, InputGlyphCore |
 | InputGlyphCore | Key and action icons. | none |
 | QuestSystem | Quests and objectives, driven by the event bus. | GameplayCore |
@@ -49,8 +73,21 @@ Rules:
 | AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShopSystem | Currency as items (wallet), catalogs, glass display kiosk with a robotic arm and a hatch, selling valuables. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
+| SurfaceCrawler | Movement for small pawns that crawl on floors, walls and ceilings (or ground only, with slopes), smooth corners, falls when it lets go; procedural spider legs from simple meshes. | none |
+| RemoteOperation | Remote-controlled machines driven from a held controller plugged into a port: screen view (camera feed drawn like a CRT with battery, signal, static, marks) or direct view (look at the machine for real while steering it). Battery, radio range through walls and relays, integrity, data-driven abilities (use, grab, lamp, scan and mark, lure, hop), the exposed body yanks the cable when hit. Any pawn can be a machine. | GameplayCore, InteractionContracts, InventorySystem |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
+| Passages | Elevators (glass ones too, stuck between floors on a power loss), bulkheads sealing on alerts with a loud manual crank, one-way chutes, crawl spaces and vent grilles (unscrewed from outside, kicked out from inside, open for good). Driven by bridges: power, seal orders, shortcuts, maps, creatures. | GameplayCore, InteractionContracts, SaveFramework |
+| ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
+| ZeroGravity | Areas that lose their gravity (off, or unstable: cuts out and slams back): floating bodies that push off, grab and use small thrusters, drifting objects that fall when gravity returns, AI bodies that float or cling. Volumes, per-area states, event bus events. | GameplayCore, ContextFramework |
+| PlanetWeather | Weather of a planet seen from space: data-driven events forecast ahead and played on the game clock (ramp in, peak, ramp out), effect channels other systems read, lightning strikes and interference bursts, a rig that draws an animated shell over the planet (storms, lightning, aurorae, veil) and drives the sun and planet-shine lights, an interference component for screens and speakers, saved. | GameplayCore, SaveFramework |
+| Sabotage | A hidden culprit among suspects sabotages on the game clock: acts prepared then committed at placed sites, clues revealing the culprit's traits, alibis, testimonies that may be lies, catching it in the act, evidence board and suspect cards to accuse. | GameplayCore, InteractionContracts, SaveFramework |
+| Survivors | Barricaded survivors talked to through an intercom: deals (bring an item, wait for an event) against items, money, knowledge, an open door or any bus event; trust; dishonest ones break promises. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
+| Intercom | Two-way intercom: boxes in the rooms, calls ringing at consoles, physical buttons (answer, questions, hang up), rings again then missed, caller profiles as data. Impostor calls (a stolen voice) can only replay heard lines and have no breath on the line; rationed. Heard voices saved. | GameplayCore, InteractionContracts, SaveFramework |
+| CrewMoments | Moments with the crew in a hub (shared meal, records, keepsakes given back, sleep): lower stress and play short scenes where the crew confides (codes, clues, knowledge). Crew comes from a provider interface. Saved. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
+| Upgrades | Progression with scavenged materials: data-driven upgrade trees (material costs, stat modifiers, work hours on the game clock, prerequisites, schematics to find), crafting recipes, salvage, workbench with a built-in screen, saved. Applied to gear by extensions that bridges provide. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
+| Onboarding | Teach the game without help screens: lessons as data (right moment, proof, hint ladder from a voice line to a blinking console to a discreet text), learned alone = never taught, scenario of the opening hour, hint mode setting (full, diegetic, off). Saved. | GameplayCore, SaveFramework |
+| Terminals | Retro CRT control terminals, keyboard only: pages, mails and files, folders and files locked by passwords the player finds in the world (Tab types a learned code), accounts and badges with rights, lockout and alarm, live camera feeds, commands sent to handlers (lock, function, bus event, learn), signal loss and power, saved. Extension slot for future in-terminal steps. | GameplayCore, ContextFramework, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -81,8 +118,57 @@ Rules:
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
 | OrchestratorSaveBridge | Saves the orchestrator world state. |
 | QuestSaveBridge | Saves the quests. |
+| GameClockSaveBridge | Saves the game clock. |
+| InventoryWeapons | Inventory and weapons: ammo items, weapons reload from the owner's inventories. |
+| NeedsCombat | Needs and health: a need stage drains or restores health. |
+| NeedsMovement | Needs and movement: a need stage slows down, sprinting drains needs faster. |
+| RecoveryCombat | Player recovery and combat: death starts the black-out and revives at the recovery point. |
+| OrchestratorShipBridge | Orchestrator actions for the ship: incidents, power, missions. |
+| DispatchPlayerRecovery | Dispatch and player recovery: the next crew member taken over comes from the Dispatch crew. |
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
+| ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| DispatchShipWorldBridge | Dispatch and the ship's incidents: incidents on the dispatch log, teams out where an incident starts lose success chance and gain stress, power / fire / hull / gravity incidents become repair offers in their zone, a successful repair resolves them. |
+| PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
+| PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. |
+| DeckMapPassagesBridge | Deck maps and passages: opened grilles and chutes reveal their link, sealed bulkheads and stuck elevators block theirs. |
+| PassagesCreatureBridge | Creatures and passages: behaviour Travel Through Vents (in at one vent, knocking through the ducts, out near the player). |
+| ServiceShipWorldBridge | Service automata and the ship: power cuts in their zone cut their mains (battery, freeze, reboot). |
+| PlanetWeatherShipWorldBridge | Weather and the ship: interference bursts sputter the lamps near the player, weather events start incidents (rules in settings). |
+| PlanetWeatherCreatureBridge | Weather and creatures: Agitation and Darkness raise the threat director's aggression. |
+| PlanetWeatherDispatchBridge | Weather and the Dispatch: forecasts on the log, static on the radio, lower success and more stress for teams out in a storm. |
+| PlanetWeatherAtmosphereBridge | Weather and fear: Dread and Darkness add lasting tension, starts and strong strikes a jolt. |
+| PlanetWeatherDeckMapBridge | Weather on the ship map: a pin with the forecast, notes and danger on zones exposed to the sky. |
+| PlanetWeatherFlashlightBridge | Interference bursts make the player's flashlight flicker. |
+| ServiceZoneBridge | Service automata and zone resources: step Take Zone Resource (dispensers run dry with the zone), zone of a walking robot. |
+| ZeroGravityShipWorldBridge | Zero gravity and the ship: incidents reaching the gravity make their zone unstable or weightless, gravity generator panel to repair it. |
+| ZeroGravityCreatureBridge | Zero gravity and creatures: Weightless / Adrift brain states, Zero-G Lunge behaviour. |
+| ZeroGravityWeaponsBridge | Zero gravity and weapons: firing while floating pushes you backwards. |
+| ZeroGravityCombatBridge | Zero gravity and health: hard impacts (walls, falls when gravity returns) hurt. |
+| ZeroGravityUpgradesBridge | Zero gravity and upgrades: the suit's thrusters, grip, push-off and impact tolerance improve at the workbench (Stat.Suit.*). |
+| SabotageShipWorldBridge | Sabotage and the ship: acts become incidents in their zone (power cut by default), an "unauthorized access" alert while one is prepared (never for the ship's AI), repaired sabotage noted on the board. |
+| SurvivorsSabotageBridge | Survivors and sabotage: a survivor can be the culprit (away while preparing, noted when it does not answer), answering gives an alibi, meeting puts it on the board, detained or hostile after an accusation, deal reward "Sabotage testimony". |
+| SurvivorsShipWorldBridge | Survivors and the ship: deal condition "Power on in a zone", intercoms dead during a power cut of their zone. |
+| CrewRescueIntercomBridge | Crew rescue and intercom: lost crewmates call the control room from the nearest box; missed calls count until the crewmate is taken; their voices feed what impostors can replay. |
+| CreatureIntercomBridge | Creatures and intercom: behaviour Fake Intercom Call (the Mimic calls with a stolen voice, then waits in ambush by the box). |
+| DispatchCrewMoments | Dispatch and crew moments: the Dispatch crew, its stress, the control room stores and sleep (RestAgent) are the moments' crew. |
+| FlashlightUpgradesBridge | Upgrades and flashlight: battery, drain, brightness, range, beam, shielding against interference. |
+| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); repair recipes. |
+| ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
+| DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |
+| OnboardingDialogueBridge | Onboarding and dialogue: onboarding lines on the radio (Comms), speakers mapped by id (MERIDIAN the ship AI, Mara). |
+| OnboardingIntercomBridge | Onboarding and intercom: action Intercom Call (a crewmate calls the control room, answering it is the lesson). |
+| OnboardingDeckMapBridge | Onboarding and deck maps: actions Map Route / Map Marker; map clicks published on the bus (Event.DeckMap.*). |
+| OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |
+| TerminalsShipWorldBridge | Terminals and the ship: cut, restore, toggle or reroute power per zone (a reroute takes it from another zone), open and close ship doors, incident dashboard; terminals go dark in a power cut and blur during chosen incidents. |
+| TerminalsAccessBridge | Terminals and access control: release or engage access locks remotely, key badges in the inventory log in, codes learned by Access count on terminals. |
+| TerminalsZeroGravityBridge | Terminals and zero gravity: switch an area's gravity off, unstable or back (saved); a failing generator still wins. |
+| TerminalsPassagesBridge | Terminals and passages: call elevators, seal or unseal a zone's bulkheads, override a bulkhead, open a passage. |
+| TerminalsPlanetWeatherBridge | Terminals and planet weather: storm interference blurs terminal screens, interference bursts make them lose the signal. |
+| RemoteDrones | Remote operation and surface crawler: ready-made spider drone (walls, ceilings, ducts) and remote cart (driven by sight). |
+| RemoteOperationCombatBridge | Remote operation and health: health lost by the operator's body yanks the controller cable. |
+| RemoteOperationCreatureBridge | Remote operation and creatures: creatures touching a driven machine damage it. |
+| RemoteOperationShipWorldBridge | Remote operation and the ship: control stations, ports and radio relays tagged with a zone lose power during its power cuts (links through them drop). |
 
 ## The game module
 

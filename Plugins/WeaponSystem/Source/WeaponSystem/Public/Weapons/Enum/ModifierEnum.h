@@ -8,6 +8,9 @@
 
 #pragma once
 
+#include "CoreMinimal.h"
+#include "ModifierEnum.generated.h"
+
 UENUM(BlueprintType)
 enum class EModifierType : uint8
 {

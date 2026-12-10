@@ -38,8 +38,18 @@ class SAVEFRAMEWORK_API USaveFrameworkSaveGame : public USaveGame
 	GENERATED_BODY()
 
 public:
+	/** Format version the file was written with (see USaveFrameworkSubsystem::CurrentSaveVersion).
+	 *  1 = before versioning. Games migrate old files in USaveFrameworkSubsystem::OnMigrateSave. */
 	UPROPERTY()
 	int32 SaveVersion = 1;
+
+	/** Free version number owned by the game (its own data layout), stored as is. */
+	UPROPERTY()
+	int32 GameVersion = 0;
+
+	/** When the file was last written (UTC). */
+	UPROPERTY()
+	FDateTime SavedAtUtc;
 
 	UPROPERTY()
 	TMap<FGuid, FSaveFrameworkRecord> Records;

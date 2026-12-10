@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Onboarding ↔ Light Sense (bridge)",
+	"Description": "Onboarding condition Player In Darkness (measured by LightSense, the player's own lights ignored): the right moment to teach the flashlight, or to hide.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OnboardingLightSenseBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Onboarding",
+			"Enabled": true
+		},
+		{
+			"Name": "LightSense",
+			"Enabled": true
+		}
+	]
+}

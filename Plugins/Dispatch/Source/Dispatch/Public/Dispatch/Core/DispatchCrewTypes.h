@@ -90,13 +90,17 @@ struct DISPATCH_API FDispatchAgentState
 	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Dispatch|Crew", meta = (Categories = "Zone"))
 	FGameplayTag LastKnownZone;
 
+	/** Resting: Dispatch time (elapsed seconds) the agent wakes up at. */
+	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Dispatch|Crew")
+	double RestUntilSeconds = 0.0;
+
 	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Dispatch|Crew")
 	int32 MissionsSucceeded = 0;
 
 	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Dispatch|Crew")
 	int32 MissionsFailed = 0;
 
-	bool IsInShip() const { return Status == EDispatchAgentStatus::Available || Status == EDispatchAgentStatus::Recovering; }
+	bool IsInShip() const { return Status == EDispatchAgentStatus::Available || Status == EDispatchAgentStatus::Recovering || Status == EDispatchAgentStatus::Resting; }
 	bool IsAlive() const { return Status != EDispatchAgentStatus::Dead; }
 	bool IsInCrew() const { return Status != EDispatchAgentStatus::Dead && Status != EDispatchAgentStatus::NotRecruited && Status != EDispatchAgentStatus::Missing; }
 };

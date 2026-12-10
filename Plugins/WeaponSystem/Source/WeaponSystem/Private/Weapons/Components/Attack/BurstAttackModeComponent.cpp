@@ -14,7 +14,8 @@
 
 void UBurstAttackModeComponent::Attack()
 {
-	if (!CanAttack())
+	// Only the first shot of a burst waits for the fire rate; the others follow TimeBetweenBurstShots.
+	if (ShotsFired == 0 && !CanAttack())
 		return;
 
 	if (ShotsFired == 0)

@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Remote Operation ↔ Ship World (bridge)",
+	"Description": "Remote control stations, ports and radio relays lose power with their zone: a power cut drops the links through them until the power comes back.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RemoteOperationShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RemoteOperation", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

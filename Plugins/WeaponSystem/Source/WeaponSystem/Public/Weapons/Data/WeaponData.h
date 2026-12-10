@@ -20,9 +20,7 @@
 
 class UGameplayEffect;
 class UAttackExecutorBase;
-/**
- * 
- */
+/** Data of a weapon: name, type, icon, damage, range, rate, ammo, reload, mesh, socket, sounds, montage, anim instance, AI noise, movement while held and executor. */
 UCLASS(BlueprintType)
 class WEAPONSYSTEM_API UWeaponData : public UDataAsset
 {
@@ -92,6 +90,15 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
 	FName AttachSocketName;
 
+
+	/** Noise */
+	/** Loudness of one attack for the AI hearing sense (1 = a normal gunshot, 0 = silent). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Noise", meta = (ClampMin = "0"))
+	float NoiseLoudness = 1.f;
+
+	/** How far the attack can be heard, in cm. 0 = the listener's own hearing range. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Noise", meta = (ClampMin = "0"))
+	float NoiseRange = 3000.f;
 
 	/** Movements */
 	

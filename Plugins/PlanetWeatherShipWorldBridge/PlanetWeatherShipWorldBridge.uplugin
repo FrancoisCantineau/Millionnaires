@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Planet Weather ↔ Ship World (bridge)",
+	"Description": "Weather reaches the ship: interference bursts make the lamps near the player sputter or blink out, and weather events can start ship incidents (a surge in a random zone at the peak of a magnetic storm, a hull breach in a debris shower), resolved or not when the weather ends. Disable it and the weather stays outside.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlanetWeatherShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "ShipWorld",
+			"Enabled": true
+		}
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Intercom",
+	"Description": "Two-way intercom: stations placed around the level, calls that ring at the consoles, physical buttons to answer, ask questions and hang up, calls that ring again then are missed. Callers answer from a data asset (caller profile). An impostor caller (a creature imitating a voice) can only replay lines it has heard: off-topic answers, a place that does not match the calling station, and no breath nor room tone on the line. Impostors are rationed. Heard voices are saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Intercom",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

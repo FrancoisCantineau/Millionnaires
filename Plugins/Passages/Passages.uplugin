@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Passages",
+	"Description": "Ways through a building or a ship besides corridors: elevators (glass ones too) that can get stuck between floors, heavy bulkhead doors sealing on alerts with a noisy manual crank, one-way chutes, crawl spaces and vent grilles (unscrewed from outside, kicked open from inside, then open for good). Power, sealing and openings are driven by bridges or Blueprint.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Passages",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

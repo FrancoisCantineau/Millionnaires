@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Planet Weather ↔ Deck Map (bridge)",
+	"Description": "The ship map shows the weather: a pin with the forecast or the running event on a chosen room or zone, and notes and danger on the zones exposed to the sky. Disable it and the map says nothing of the weather.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlanetWeatherDeckMapBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMap",
+			"Enabled": true
+		}
+	]
+}

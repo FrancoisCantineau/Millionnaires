@@ -8,7 +8,9 @@
 
 class AWeaponBase;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAmmoChanged, int, CurrentResourceAmount, int, MaxResourceAmount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadEvent);
 
+/** Base of what a weapon consumes to fire (ammo, heat): can it fire, consume, reload, and the text shown on the HUD. */
 UCLASS(Abstract, Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WEAPONSYSTEM_API UWeaponResourceComponentBase : public UActorComponent
 {
@@ -67,5 +69,20 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FOnAmmoChanged OnResourceChanged;
+
+	/** A timed reload / cool-down started: play the animation and sound. */
+	UPROPERTY(BlueprintAssignable, Category = "Ammo")
+	FOnWeaponReloadEvent OnReloadStarted;
+
+	UPROPERTY(BlueprintAssignable, Category = "Ammo")
+	FOnWeaponReloadEvent OnReloadFinished;
+
+	/** A reload in progress was stopped (weapon put away...): nothing was reloaded. */
+	UPROPERTY(BlueprintAssignable, Category = "Ammo")
+	FOnWeaponReloadEvent OnReloadCancelled;
+
+	/** Stops a reload in progress. Does nothing by default. */
+	UFUNCTION(BlueprintCallable, Category = "Ammo")
+	virtual void CancelReload() {}
 		
 };

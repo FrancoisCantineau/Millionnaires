@@ -125,8 +125,13 @@ public:
 
 	// --- Settings ----------------------------------------------------------------------------
 
+	/** Empty = game text Shop.DefaultKioskName ("Vending machine"). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kiosk")
 	FText KioskName;
+
+	/** KioskName, or the default name when it is empty. */
+	UFUNCTION(BlueprintPure, Category = "Kiosk")
+	FText GetKioskDisplayName() const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kiosk")
 	TObjectPtr<UShopCatalog> Catalog;
@@ -146,9 +151,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kiosk", meta = (ClampMin = "0.0"))
 	float ConfirmSeconds = 3.f;
 
-	/** Lines shown on the screen when idle, at random (an automated greeting to dead passengers). */
+	/**
+	 * Lines shown on the screen when idle, at random. Empty = the game texts Shop.IdleLine.*
+	 * (Project Settings > Game Texts), else two neutral English lines.
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kiosk|Screen")
 	TArray<FText> IdleLines;
+
+	/** IdleLines, or the game's / default lines when it is empty. */
+	UFUNCTION(BlueprintPure, Category = "Kiosk|Screen")
+	TArray<FText> GetIdleLines() const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kiosk|Arm", meta = (ClampMin = "5.0"))
 	float UpperArmLength = 55.f;

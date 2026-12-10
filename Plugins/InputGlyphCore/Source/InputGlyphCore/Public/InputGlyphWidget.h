@@ -10,9 +10,7 @@
 
 class UImage;
 class UTexture2D;
-/**
- * 
- */
+/** Shows the icon of an input action's key, with a fill progress and success / failure feedback. */
 UCLASS()
 class INPUTGLYPHCORE_API UInputGlyphWidget : public UUserWidget
 {

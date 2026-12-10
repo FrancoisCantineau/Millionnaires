@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Shop Upgrades Bridge",
+	"Description": "Bridge: upgrade and recipe prices can ask for money, paid from the wallet (currency items of ShopSystem). Upgrades + ShopSystem.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ShopUpgradesBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "InventorySystem",
+			"Enabled": true
+		},
+		{
+			"Name": "Upgrades",
+			"Enabled": true
+		},
+		{
+			"Name": "ShopSystem",
+			"Enabled": true
+		}
+	]
+}

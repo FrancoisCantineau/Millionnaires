@@ -39,3 +39,38 @@ Caps and regen always come from the assets, so rebalancing applies to old saves.
 ## Depends on
 
 SaveFramework (base plugin). Nothing else of the game.
+
+<!-- BEGIN GENERATED -->
+
+## Reference (generated from the code)
+
+**Kind:** Reusable  
+**Copy into another project:** `Plugins/ZoneResources`, `Plugins/SaveFramework`  
+**Engine plugins:** none  
+Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
+
+### Actors to place or subclass
+
+| Class | |
+|---|---|
+| `AZoneVolume` | A box placed in a level that says "this space belongs to Zone X". |
+
+### Data assets to create
+
+| Class | |
+|---|---|
+| `UZoneDefinition` | One zone of the world: a room, a section, a deck, a dungeon floor. |
+
+### Subsystems (start by themselves)
+
+| Class | |
+|---|---|
+| `UZoneResourceSubsystem` | The memory of what is left where. |
+
+### Project Settings pages
+
+| Class | |
+|---|---|
+| `UZoneResourceSettings` | Project Settings > Game > Zone Resources. |
+
+<!-- END GENERATED -->

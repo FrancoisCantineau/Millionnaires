@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Recovery ↔ Combat (bridge)",
+	"Description": "Death does not end the game: the death behaviour 'Wake Up (recovery)' starts the PlayerRecovery black-out, then revives the character (ragdoll off, death ability cancelled, part of the health back) at the recovery point.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RecoveryCombat",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "GameplayAbilities", "Enabled": true }
+	]
+}

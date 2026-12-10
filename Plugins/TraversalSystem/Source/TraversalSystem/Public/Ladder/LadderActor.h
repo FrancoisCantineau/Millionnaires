@@ -7,6 +7,7 @@
 class UInstancedStaticMeshComponent;
 class UBoxComponent;
 
+/** A ladder: an interaction volume and instanced steps (count, spacing) climbed with the traversal component. */
 UCLASS()
 class TRAVERSALSYSTEM_API ALadderActor : public ATraversalActor
 {

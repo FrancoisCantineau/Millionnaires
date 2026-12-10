@@ -11,6 +11,7 @@ class UContextComponent;
 class APlayerController;
 
 
+/** Plays the enter and end montages of a context when it starts or ends. */
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class CONTEXTFRAMEWORK_API UContextTransitionComponent : public UActorComponent
 {

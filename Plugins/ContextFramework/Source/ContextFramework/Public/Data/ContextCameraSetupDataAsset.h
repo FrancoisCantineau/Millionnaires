@@ -6,9 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "ContextCameraSetupDataAsset.generated.h"
 
-/**
- * 
- */
+/** Camera setup of a context: view target or not, blend time, yaw and pitch limits, neck turn limits and responsiveness. */
 UCLASS()
 class CONTEXTFRAMEWORK_API UContextCameraSetupDataAsset : public UPrimaryDataAsset
 {

@@ -13,6 +13,7 @@ class UContextComponent;
 class ATraversalActor;
 class UAnimMontage;
 
+/** Lets a character use traversal actors (ladders, gaps, ducts): enters their context, moves along them and exits. */
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent), Blueprintable)
 class TRAVERSALSYSTEM_API UTraversalComponent : public UActorComponent, public IInputReceiverInterface
 {
@@ -103,6 +104,10 @@ private:
 
     /** Character settings changed by StartTraversal, put back when the traversal ends. */
     void RestoreCharacterAfterTraversal();
+
+    /** Event.Traversal.Started / Finished on the event bus (Name = Ladder, Duct, Ledge, NarrowPassage). */
+    void PublishTraversalEvent(bool bStarted) const;
+    ETraversalType ActiveTraversalType = ETraversalType::None;
     bool bSavedUseControllerRotationYaw = true;
     bool bSavedOrientRotationToMovement = false;
     bool bHasSavedCharacterSettings = false;

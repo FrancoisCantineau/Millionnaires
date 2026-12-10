@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Crew Moments (bridge)",
+	"Description": "The Dispatch crew takes part in crew moments: members in the ship (available, recovering, resting = asleep), their stress (moments lower it), the control room stores (a meal eats rations), and sleep (Dispatch RestAgent).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchCrewMoments",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "CrewMoments", "Enabled": true }
+	]
+}

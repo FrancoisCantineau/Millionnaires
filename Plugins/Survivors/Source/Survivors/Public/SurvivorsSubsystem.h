@@ -1,0 +1,95 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Core/ISaveable.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "SurvivorTypes.h"
+#include "SurvivorsSubsystem.generated.h"
+
+class USurvivorComponent;
+
+/** What the save keeps of one survivor. */
+USTRUCT(BlueprintType)
+struct SURVIVORS_API FSurvivorSaveEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	ESurvivorState State = ESurvivorState::Barricaded;
+
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	float Trust = 0.f;
+
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	bool bMet = false;
+
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	bool bDoorOpened = false;
+
+	/** Deals proposed to the player. */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	TArray<FName> Offered;
+
+	/** Deals done. */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	TArray<FName> Completed;
+
+	/** Deals whose awaited event happened. */
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Survivor")
+	TArray<FName> EventsSeen;
+};
+
+USTRUCT()
+struct SURVIVORS_API FSurvivorsSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	TMap<FName, FSurvivorSaveEntry> Survivors;
+};
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSurvivorRegistered, USurvivorComponent*);
+
+/** Every survivor's state (saved, global record "Survivors") and the survivors loaded now. */
+UCLASS()
+class SURVIVORS_API USurvivorsSubsystem : public UGameInstanceSubsystem, public ISaveable
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	static USurvivorsSubsystem* Get(const UObject* WorldContextObject);
+
+	/** Loaded survivor with this id, or null. */
+	UFUNCTION(BlueprintPure, Category = "Survivors")
+	USurvivorComponent* FindSurvivor(FName SurvivorId) const;
+
+	UFUNCTION(BlueprintPure, Category = "Survivors")
+	TArray<USurvivorComponent*> GetLoadedSurvivors() const;
+
+	/** Saved state of a survivor (false if never seen). */
+	UFUNCTION(BlueprintPure, Category = "Survivors")
+	bool GetSavedEntry(FName SurvivorId, FSurvivorSaveEntry& OutEntry) const;
+
+	const FSurvivorSaveEntry* FindEntry(FName SurvivorId) const { return Data.Survivors.Find(SurvivorId); }
+	void WriteEntry(FName SurvivorId, const FSurvivorSaveEntry& Entry);
+
+	/** Forgets every survivor's state (new game). Loaded survivors go back to their start. */
+	UFUNCTION(BlueprintCallable, Category = "Survivors")
+	void ResetAll();
+
+	void RegisterSurvivor(USurvivorComponent* Survivor);
+	void UnregisterSurvivor(USurvivorComponent* Survivor);
+
+	/** A survivor was loaded (bridges attach to it). */
+	FOnSurvivorRegistered OnSurvivorRegistered;
+
+	//~ ISaveable
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
+
+private:
+	FSurvivorsSaveData Data;
+	TMap<FName, TWeakObjectPtr<USurvivorComponent>> Loaded;
+};

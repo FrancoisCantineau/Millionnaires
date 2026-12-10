@@ -10,6 +10,7 @@ class AActor;
 class UInventoryComponent;
 class UItemDefinition;
 
+/** Uses consumable items from inventories: is it consumable, can it be used, use the item in a slot or the first item with an effect tag. */
 UCLASS()
 class INVENTORYCONSUMABLES_API UConsumableItemLibrary : public UBlueprintFunctionLibrary
 {

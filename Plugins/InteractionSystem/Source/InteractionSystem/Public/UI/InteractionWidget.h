@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "InteractionWidget.generated.h"
 
+/** Base widget of the interaction prompt: shows or hides the focused target's text. */
 UCLASS()
 class INTERACTIONSYSTEM_API UInteractionWidget : public UUserWidget
 {

@@ -2,6 +2,8 @@
 
 #include "GameFramework/Actor.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 
 UWeaponDurabilityComponent::UWeaponDurabilityComponent()
 {
@@ -14,11 +16,26 @@ void UWeaponDurabilityComponent::BeginPlay()
 	CurrentDurability = FMath::Clamp(CurrentDurability, 0.f, MaxDurability);
 }
 
+void UWeaponDurabilityComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(ClearJamTimer);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
 bool UWeaponDurabilityComponent::TryUse()
 {
 	if (IsBroken())
 	{
 		PlaySoundAtOwner(BrokenSound);
+		return false;
+	}
+
+	if (bJammed)
+	{
+		PlaySoundAtOwner(JammedClickSound ? JammedClickSound.Get() : JamSound.Get());
 		return false;
 	}
 
@@ -29,6 +46,7 @@ bool UWeaponDurabilityComponent::TryUse()
 		const float JamChance = MaxJamChance * (1.f - Percent / JamThreshold);
 		if (FMath::FRand() < JamChance)
 		{
+			bJammed = true;
 			PlaySoundAtOwner(JamSound);
 			OnJammed.Broadcast();
 			return false;
@@ -99,4 +117,36 @@ void UWeaponDurabilityComponent::PlaySoundAtOwner(USoundBase* Sound) const
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetOwner()->GetActorLocation());
 	}
+}
+
+bool UWeaponDurabilityComponent::ClearJam()
+{
+	if (!bJammed || bClearingJam)
+	{
+		return false;
+	}
+
+	bClearingJam = true;
+	UWorld* World = GetWorld();
+	if (JamClearTime > 0.f && World)
+	{
+		World->GetTimerManager().SetTimer(ClearJamTimer, this, &UWeaponDurabilityComponent::FinishClearingJam, JamClearTime, false);
+	}
+	else
+	{
+		FinishClearingJam();
+	}
+	return true;
+}
+
+void UWeaponDurabilityComponent::FinishClearingJam()
+{
+	bClearingJam = false;
+	bJammed = false;
+	OnJamCleared.Broadcast();
+}
+
+float UWeaponDurabilityComponent::GetSpreadMultiplier() const
+{
+	return FMath::Lerp(FMath::Max(MaxSpreadMultiplier, 1.f), 1.f, FMath::Clamp(GetDurabilityPercent(), 0.f, 1.f));
 }

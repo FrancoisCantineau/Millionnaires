@@ -16,6 +16,7 @@
 #include "DeathHandlerComponent.generated.h"
 
 
+/** Runs the death behaviours set on it (ragdoll, wake-up...) when its owner dies (State.Dead). */
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class COMBATCORE_API UDeathHandlerComponent : public UActorComponent
 {
