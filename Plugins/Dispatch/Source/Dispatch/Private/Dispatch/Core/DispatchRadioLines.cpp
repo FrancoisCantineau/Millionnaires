@@ -78,4 +78,25 @@ void UDispatchRadioLines::FillMissingWithDefaults()
 	});
 }
 
+FText UDispatchRadioLines::GetResourceName(FGameplayTag Resource) const
+{
+	for (FGameplayTag Tag = Resource; Tag.IsValid(); Tag = Tag.RequestDirectParent())
+	{
+		if (const FText* Name = ResourceNames.Find(Tag))
+		{
+			if (!Name->IsEmpty())
+			{
+				return *Name;
+			}
+		}
+	}
+	FString Name = Resource.ToString();
+	int32 Dot = INDEX_NONE;
+	if (Name.FindLastChar(TEXT('.'), Dot))
+	{
+		Name.RightChopInline(Dot + 1);
+	}
+	return FText::FromString(Name);
+}
+
 #undef LOCTEXT_NAMESPACE

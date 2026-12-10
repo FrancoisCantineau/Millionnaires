@@ -39,6 +39,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Content")
 	TMap<FGameplayTag, float> StartingStockpile;
 
+	/** Gear in the control room armory at the start of a new game. */
+	UPROPERTY(Config, EditAnywhere, Category = "Content")
+	TArray<FDispatchStockpileItem> StartingArmory;
+
 	// ---------- Time ----------
 
 	/** Length of a day in dispatch seconds (same as the game clock). */

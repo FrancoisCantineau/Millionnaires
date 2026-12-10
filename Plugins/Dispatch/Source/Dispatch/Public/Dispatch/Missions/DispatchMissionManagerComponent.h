@@ -200,7 +200,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Locations")
     bool bUseMissionSites = true;
 
-    /// <summary>On BeginPlay, push the definitions and spawn settings above into the Dispatch. Off = use Project Settings > Dispatch only.</summary>
+    /// <summary>Legacy: on BeginPlay, push the definitions and spawn settings above into the Dispatch, only when Project Settings > Dispatch lists no mission.</summary>
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
     bool bConfigureDispatch = true;
 

@@ -40,7 +40,9 @@ void UDispatchMissionManagerComponent::BeginPlay()
         return;
     }
 
-    if (bConfigureDispatch)
+    // Project Settings > Dispatch is the source of truth; this component's list is the legacy
+    // way, used only when the settings list no mission (old test levels keep working).
+    if (bConfigureDispatch && GetDefault<UDispatchSettings>()->MissionDefinitions.Num() == 0)
     {
         TArray<UDispatchMissionDefinition*> Defs;
         for (const TObjectPtr<UDispatchMissionDefinition>& Def : availableDefinitions)

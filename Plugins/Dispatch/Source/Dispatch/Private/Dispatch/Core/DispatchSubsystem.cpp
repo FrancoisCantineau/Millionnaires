@@ -220,6 +220,8 @@ void UDispatchSubsystem::StartNewRun()
 		}
 	}
 
+	StockpileItems = Settings->StartingArmory;
+	StockpileItems.RemoveAll([](const FDispatchStockpileItem& Line) { return Line.Item.IsNull() || Line.Count <= 0; });
 	StockpileResources = Settings->StartingStockpile;
 	if (StockpileResources.Num() == 0)
 	{
@@ -1049,7 +1051,7 @@ void UDispatchSubsystem::ApplyUpkeep()
 		}
 
 		FRandomStream Rng = MakeRng(Day * 31 + GetTypeHash(Rule.Resource));
-		SayLine(FGuid(), NAME_None, GetRadioLines()->SupplyOut, Rng, DispatchTags::Log_Alert, 0.f, NAME_None, ShortTagName(Rule.Resource));
+		SayLine(FGuid(), NAME_None, GetRadioLines()->SupplyOut, Rng, DispatchTags::Log_Alert, 0.f, NAME_None, GetRadioLines()->GetResourceName(Rule.Resource));
 		PublishGameplayEvent(DispatchTags::Event_Dispatch_Supply_Out, NAME_None, FGameplayTag(), Rule.Resource);
 	}
 }
@@ -1067,7 +1069,7 @@ void UDispatchSubsystem::CheckLowSupplies()
 		{
 			LowSupplyAlerted.Add(Rule.Resource);
 			FRandomStream Rng = MakeRng(Day * 17 + GetTypeHash(Rule.Resource));
-			SayLine(FGuid(), NAME_None, GetRadioLines()->LowSupply, Rng, DispatchTags::Log_Alert, Days, NAME_None, ShortTagName(Rule.Resource));
+			SayLine(FGuid(), NAME_None, GetRadioLines()->LowSupply, Rng, DispatchTags::Log_Alert, Days, NAME_None, GetRadioLines()->GetResourceName(Rule.Resource));
 			PublishGameplayEvent(DispatchTags::Event_Dispatch_Supply_Low, NAME_None, FGameplayTag(), Rule.Resource);
 		}
 	}
@@ -1251,7 +1253,7 @@ bool UDispatchSubsystem::BuildOffer(UDispatchMissionDefinition* Definition, int3
 		if (OutReason)
 		{
 			*OutReason = Definition->haulResource.IsValid()
-				? FText::Format(LOCTEXT("NoZoneWith", "No known place still has {0} (or the team is already there)."), ShortTagName(Definition->haulResource))
+				? FText::Format(LOCTEXT("NoZoneWith", "No known place still has {0} (or the team is already there)."), GetRadioLines()->GetResourceName(Definition->haulResource))
 				: LOCTEXT("NoZone", "No place available for this mission right now.");
 		}
 		return false;
@@ -1407,7 +1409,7 @@ FGuid UDispatchSubsystem::RequestMissionForResource(FGameplayTag Resource, FText
 	}
 	if (Candidates.Num() == 0)
 	{
-		OutReason = FText::Format(LOCTEXT("NoMissionFor", "No mission brings back {0}."), ShortTagName(Resource));
+		OutReason = FText::Format(LOCTEXT("NoMissionFor", "No mission brings back {0}."), GetRadioLines()->GetResourceName(Resource));
 		return FGuid();
 	}
 	Candidates.Sort([](const UDispatchMissionDefinition& A, const UDispatchMissionDefinition& B) { return A.offerWeight > B.offerWeight; });
@@ -2594,7 +2596,7 @@ FText UDispatchSubsystem::FormatLine(const FText& Pattern, FName AgentId, const 
 	FFormatNamedArguments Args;
 	Args.Add(TEXT("Agent"), GetAgentDisplayName(AgentId));
 	Args.Add(TEXT("Zone"), Target ? (Target->ZoneName.IsEmpty() ? ShortTagName(Target->Zone) : Target->ZoneName) : FText::GetEmpty());
-	Args.Add(TEXT("Resource"), !ResourceOverride.IsEmpty() ? ResourceOverride : (Target ? ShortTagName(Target->Resource) : FText::GetEmpty()));
+	Args.Add(TEXT("Resource"), !ResourceOverride.IsEmpty() ? ResourceOverride : (Target ? GetRadioLines()->GetResourceName(Target->Resource) : FText::GetEmpty()));
 	FNumberFormattingOptions Format;
 	Format.MaximumFractionalDigits = 1;
 	Args.Add(TEXT("Amount"), FText::AsNumber(Amount, &Format));

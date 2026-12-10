@@ -78,6 +78,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Radio", meta = (TitleProperty = "Text"))
 	TArray<FDispatchRadioLine> AgentFound;
 
+	/** How {Resource} is said (Resource.Food -> "vivres"). A tag without entry uses its parent's, then its last word. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Names", meta = (Categories = "Resource"))
+	TMap<FGameplayTag, FText> ResourceNames;
+
+	/** Spoken name of a resource (see ResourceNames). */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Radio")
+	FText GetResourceName(FGameplayTag Resource) const;
+
 	/** Fills empty lists with short English defaults (used when no asset is set). */
 	void FillMissingWithDefaults();
 };
