@@ -23,6 +23,10 @@ when code is written without the editor (cloud sessions):
 - `check_unity.py`: unity build clashes: the same file-scope name (anonymous or private namespace,
   `static`, `UE_DEFINE_GAMEPLAY_TAG_STATIC`, `DEFINE_LOG_CATEGORY_STATIC`) in two `.cpp` of one module,
   and `LOCTEXT_NAMESPACE` defined without `#undef`.
+- `check_delegates.py`: `AddDynamic` / `BindDynamic` handlers are `UFUNCTION`s whose parameters match
+  the delegate declaration exactly.
+- `check_config.py`: `[/Script/Module.Class]` sections of `Config/*.ini` name a real class, and their
+  keys are properties of it (a wrong key is silently ignored by Unreal).
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -35,6 +39,8 @@ python3 Tools/CodeChecks/check_uht.py
 python3 Tools/CodeChecks/check_layers.py
 python3 Tools/CodeChecks/check_tags.py
 python3 Tools/CodeChecks/check_unity.py
+python3 Tools/CodeChecks/check_delegates.py
+python3 Tools/CodeChecks/check_config.py
 python3 Tools/CodeChecks/check_all.py
 ```
 
