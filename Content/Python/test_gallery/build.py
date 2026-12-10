@@ -105,7 +105,7 @@ SOUTH = [
     ("Moments", "MOMENTS D'EQUIPAGE", bays_systems.moments),
     ("Creatures", "CREATURES (ENCLOS)", bays_systems.creatures),
     ("Dispatch", "DISPATCH ET CARTE DU VAISSEAU", bays_systems.dispatch),
-    ("Drone", "DRONE TELEPILOTE (a venir)", bays_systems.placeholder),
+    ("Drone", "DRONE TELEPILOTE", bays_systems.drone),
 ]
 
 

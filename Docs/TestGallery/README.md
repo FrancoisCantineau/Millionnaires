@@ -37,7 +37,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Métro (renvoie vers L_TestProcedural1) | Moments d'équipage |
 | Mission et retour | Créatures (4 enclos) |
 | Infirmerie et relais d'équipage | Dispatch et carte du vaisseau |
-| Terminaux rétro | Drone télépiloté (à venir) |
+| Terminaux rétro | Drone télépiloté |
 
 ## Quoi vérifier, baie par baie
 
@@ -76,6 +76,13 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - **Dispatch** : écran de la carte ; `dispatch.status`, `dispatch.offer Resource.Food`, `dispatch.send`,
   `dispatch.skip 120`. Pont incidents : `ship.gravityfail Zone.Test.Gravity major` crée l'offre
   « Relancer la gravité » ; une réussite résout l'incident.
+- **Terminaux** : `terminal.list` ; messagerie, dossier de Brandt (code sur la photo posée à côté),
+  compte brandt, caméras Cam1/Cam2, porte de coursive et armurerie ; `ship.powercut Zone.Test.Terminals`
+  éteint l'écran ; `terminal.signal TG_Terminal 0.2` brouille.
+- **Drone** : prendre la manette, utiliser le poste ; le drone grimpe aux murs et au plafond, entre dans
+  la salle fermée par le trou au ras du sol, saisit la caisse ; `remote.battery 0.1`, `remote.damage 50`,
+  `remote.recover`. `ship.powercut Zone.Test.Drone` éteint le poste et coupe le lien (pont
+  RemoteOperationShipWorldBridge).
 
 ## Retouches à la main après construction (aussi dans le rapport)
 
@@ -97,4 +104,4 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 
 Une fonction `def ma_baie(bay)` dans `bays_world.py` ou `bays_systems.py` (repère local `bay.L(dx, dy, z)`,
 `dy` = profondeur), une ligne dans `NORTH` ou `SOUTH` de `build.py`, un tag `Zone.Test.<Nom>` dans
-`Config/Tags/TestGallery.ini`. La baie Drone attend sa PR. Baie Terminaux : lancer `py terminals_content.py` avant `py tg_build.py`, puis ajouter à la main un composant Access Lock sur la porte « Armory » (aucun acteur natif n'en porte) et vérifier les Linked Actors du terminal (Door, Armory, Cam1, Cam2).
+`Config/Tags/TestGallery.ini`. Baie Drone : lancer `py remote_operation_setup.py` avant (poste, drone, voiturette, manette). Baie Terminaux : lancer `py terminals_content.py` avant `py tg_build.py`, puis ajouter à la main un composant Access Lock sur la porte « Armory » (aucun acteur natif n'en porte) et vérifier les Linked Actors du terminal (Door, Armory, Cam1, Cam2).

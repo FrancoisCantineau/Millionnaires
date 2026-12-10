@@ -227,6 +227,48 @@ def dispatch(bay):
     ], dy=400.0, z=420.0)
 
 
+def drone(bay):
+    """Remote operation (PR 89): a station, a spider drone, a cart, and a sealed room the drone
+    reaches through a floor-level hole; the room holds a prop to grab and a battery."""
+    P = bay.P
+    bay.shell()
+    zone = bay.zone
+    rc = "/Game/20-Blueprints/RemoteOperation/"
+    term = P.spawn(util.bp_class(rc + "BP_RemoteTerminal") or util.native_class("RemoteOperation", "RemoteTerminal"),
+                   bay.L(-450, 200, 0), bay.yaw_to_hub, "RemoteTerminal", extra_tags=(zone,))
+    if term is None:
+        util.note(bay.name, "warn", "No remote terminal: run py remote_operation_setup.py first")
+    P.spawn(util.bp_class(rc + "BP_SpiderDrone") or util.native_class("RemoteDrones", "SpiderDrone"),
+            bay.L(-150, 300, 40), label="SpiderDrone", extra_tags=(zone,))
+    P.spawn(util.bp_class(rc + "BP_RemoteCart") or util.native_class("RemoteDrones", "RemoteCart"),
+            bay.L(150, 300, 40), label="RemoteCart", extra_tags=(zone,))
+    controller = util.asset(DATA + "/Item/DA_Item_RemoteController")
+    item = P.native("ItemSystem", "ItemActor", bay.L(-450, 400, 60), label="Controller")
+    if item and controller:
+        util.setp(item, "Item", controller)
+    elif item:
+        util.note(bay.name, "warn", "DA_Item_RemoteController missing: remote.IgnoreController 1 to test without it")
+    # Sealed room: walls all around, a 40 cm hole at floor level in the front wall, the ceiling open.
+    cx, cy, w, d = 250.0, 850.0, 700.0, 500.0
+    P.box(bay.L(cx, cy + d / 2, 150), (w, 20, 300), "SealedBack")
+    P.box(bay.L(cx - w / 2, cy, 150), (20, d, 300), "SealedLeft")
+    P.box(bay.L(cx + w / 2, cy, 150), (20, d, 300), "SealedRight")
+    P.box(bay.L(cx - 200, cy - d / 2, 150), (w - 400 + 20, 20, 300), "SealedFrontL")
+    P.box(bay.L(cx + 220, cy - d / 2, 150), (w - 440 + 20, 20, 300), "SealedFrontR")
+    P.box(bay.L(cx, cy - d / 2, 170), (60, 20, 260), "SealedFrontTop")
+    P.physics_box(bay.L(cx, cy + 100, 30), (30, 30, 30), "GrabMe")
+    battery = util.asset(DATA + "/Item/DA_Item_Battery")
+    bat = P.native("ItemSystem", "ItemActor", bay.L(cx + 200, cy + 150, 40), label="BatteryInside")
+    if bat and battery:
+        util.setp(bat, "Item", battery)
+    P.box(bay.L(400, 300, 100), (300, 300, 200), "ClimbBlock")
+    bay.sign([
+        "Prendre la manette, utiliser le poste : piloter le drone (murs, plafond, trou au ras du sol de la salle).",
+        "remote.list | remote.link | remote.battery <0..1> | remote.damage <n> | remote.view | remote.IgnoreController 1",
+        "ship.powercut Zone.Test.Drone : le poste s'eteint, le lien tombe | une creature au contact abime l'engin",
+    ])
+
+
 def placeholder(bay):
     bay.shell()
     bay.sign(["Baie reservee : sera remplie quand la PR correspondante sera integree."])
