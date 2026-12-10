@@ -220,6 +220,19 @@ float UZoneResourceSubsystem::GetDanger(FGameplayTag Zone) const
 	return FMath::Clamp(Danger, 0.f, 1.f);
 }
 
+float UZoneResourceSubsystem::GetDangerModifier(FGameplayTag Zone, FName Source) const
+{
+	const FZoneDangerModifier* Found = DangerModifiers.FindByPredicate([&](const FZoneDangerModifier& M) { return M.Zone == Zone && M.Source == Source; });
+	return Found ? Found->Value : 0.f;
+}
+
+void UZoneResourceSubsystem::AddDangerModifier(FGameplayTag Zone, FName Source, float Delta, float MinValue, float MaxValue)
+{
+	const float Lo = FMath::Min(MinValue, MaxValue);
+	const float Hi = FMath::Max(MinValue, MaxValue);
+	SetDangerModifier(Zone, Source, FMath::Clamp(GetDangerModifier(Zone, Source) + Delta, Lo, Hi));
+}
+
 void UZoneResourceSubsystem::SetDangerModifier(FGameplayTag Zone, FName Source, float Value)
 {
 	if (!Zone.IsValid())

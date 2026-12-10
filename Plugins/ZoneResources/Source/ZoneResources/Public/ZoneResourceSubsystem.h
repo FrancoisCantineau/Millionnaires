@@ -69,6 +69,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Zone Resources", meta = (Categories = "Zone"))
 	void SetDangerModifier(FGameplayTag Zone, FName Source, float Value);
 
+	/** Current value of one danger modifier (0 when absent). */
+	UFUNCTION(BlueprintPure, Category = "Zone Resources", meta = (Categories = "Zone"))
+	float GetDangerModifier(FGameplayTag Zone, FName Source) const;
+
+	/** Adds Delta to the modifier Zone/Source (creates it). Handy for "a team saw a creature there". */
+	UFUNCTION(BlueprintCallable, Category = "Zone Resources", meta = (Categories = "Zone"))
+	void AddDangerModifier(FGameplayTag Zone, FName Source, float Delta, float MinValue = -1.f, float MaxValue = 1.f);
+
 	UFUNCTION(BlueprintCallable, Category = "Zone Resources")
 	void ClearDangerModifiersFromSource(FName Source);
 

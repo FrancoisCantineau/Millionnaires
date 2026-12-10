@@ -200,6 +200,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DispatchZoneBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CombatCore",
 			"Enabled": true
 		},

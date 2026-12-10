@@ -8,6 +8,7 @@
 #include "DispatchAgentProfile.generated.h"
 
 class UTexture2D;
+class APawn;
 
 /**
  * What the Dispatch needs to know about an agent it can send on missions:
@@ -76,6 +77,10 @@ public:
 	/** Gear owned when joining the crew. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
 	TArray<FDispatchLoadoutEntry> StartingLoadout;
+
+	/** Character the player takes over when this crew member relays a fallen one (FPS mode). Empty = default player pawn. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")
+	TSoftClassPtr<APawn> PlayablePawnClass;
 
 	/** Part of the crew from the start. Off = must be found and hired (lost crewmate). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dispatch|Agent")

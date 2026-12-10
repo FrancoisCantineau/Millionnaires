@@ -43,6 +43,7 @@ Rules:
 | Metro | Spline metro lines: stations, head train (accel, brake, dwell), chained wagons, arrival ETAs, hold/release. | none |
 | LightAwareness | Third-party (MIT) light detection. | none |
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
+| Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -51,7 +52,6 @@ Rules:
 | ShipWorld | The ship: rooms, lights, broadcast, incidents, world state save. | SaveFramework |
 | ShipMission | A mission run with the ship clock and escalation cues. | GameplayCore |
 | ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
-| Dispatch | Top-down dispatch mode: missions offered on a map, agents sent with success chances. | none |
 
 ## Bridges
 
@@ -67,6 +67,7 @@ Rules:
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
 | OrchestratorSaveBridge | Saves the orchestrator world state. |
 | QuestSaveBridge | Saves the quests. |
+| DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
 
 ## The game module
 
