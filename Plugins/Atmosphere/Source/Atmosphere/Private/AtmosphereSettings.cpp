@@ -34,7 +34,7 @@ FGameplayTagContainer UAtmosphereSettings::GetUnpoweringIncidents() const
 		return UnpoweringIncidents;
 	}
 	FGameplayTagContainer Defaults;
-	const FGameplayTag Power = FGameplayTag::RequestGameplayTag(TEXT("Incident.Power"), false);
+	const FGameplayTag Power = FGameplayTag::RequestGameplayTag(TEXT("Incident.AffectsSystem.Power"), false);
 	if (Power.IsValid())
 	{
 		Defaults.AddTag(Power);

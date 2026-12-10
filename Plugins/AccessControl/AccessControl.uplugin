@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Access Control",
+	"Description": "Keys, badges, door codes and forced locks. A lock component makes any lockable actor (door, locker, safe) openable with a key item (hierarchical key ids: a master key opens a whole wing), a code learned by reading a document, a noisy tool (crowbar) or a remote event (power restored). Unlocked locks and learned codes are saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AccessControl",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

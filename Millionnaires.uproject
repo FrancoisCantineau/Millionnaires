@@ -234,6 +234,10 @@
 		{
 			"Name": "AtmosphereShipWorldBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "AccessControl",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

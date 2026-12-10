@@ -35,7 +35,7 @@ public:
 	FGameplayTag IncidentEndedEvent;
 
 	/** Only incidents carrying one of these tags (in AdditionalTags) make a zone "unpowered".
-	 *  Empty = every incident. */
+	 *  Left empty in the ini = Incident.AffectsSystem.Power (ShipWorld). */
 	UPROPERTY(Config, EditAnywhere, Category = "Ambience")
 	FGameplayTagContainer UnpoweringIncidents;
 
