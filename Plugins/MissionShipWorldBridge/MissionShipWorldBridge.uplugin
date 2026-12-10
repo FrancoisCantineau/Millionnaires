@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Mission ↔ Ship World (bridge)",
-	"Description": "Plays mission cues in the ship: voice lines on the zone speakers, power cuts and power restores as ShipWorld incidents (lights, speakers, metro).",
+	"Description": "Plays mission cues in the ship (voice lines on the zone speakers, power cuts and restores as ShipWorld incidents) and links missions to incidents: an incident offers or starts its mission, a mission success resolves its incident.",
 	"Category": "Gameplay|Bridges",
 	"CreatedBy": "François",
 	"CanContainContent": false,

@@ -14,7 +14,8 @@ public class MissionShipWorldBridge : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"ShipMission",
-			"ShipWorld"
+			"ShipWorld",
+			"DeveloperSettings"
 		});
 	}
 }
