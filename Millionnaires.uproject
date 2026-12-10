@@ -204,6 +204,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DispatchInventoryBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CombatCore",
 			"Enabled": true
 		},
