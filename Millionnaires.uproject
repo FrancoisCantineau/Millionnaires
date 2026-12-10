@@ -246,6 +246,10 @@
 		{
 			"Name": "CrewRescue",
 			"Enabled": true
+		},
+		{
+			"Name": "ShipLife",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
