@@ -1,5 +1,9 @@
 #include "Event/GameplayEventBus.h"
 
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+
 void UGameplayEventBus::Broadcast(FGameplayTag EventTag, const FEventContext& Context)
 {
 	// Collect first (callbacks may subscribe/unsubscribe while running), walking up the tag hierarchy:
@@ -57,6 +61,22 @@ void UGameplayEventBus::Broadcast(FGameplayTag EventTag, const FEventContext& Co
 void UGameplayEventBus::PublishEvent(FGameplayTag EventTag, AActor* Sender, AActor* Instigator)
 {
 	Broadcast(EventTag, FEventContext::Make(EventTag, Sender, Instigator));
+}
+
+void UGameplayEventBus::PublishEventWithDetails(FGameplayTag EventTag, AActor* Sender, const FGameplayTagContainer& AdditionalTags, float Magnitude, FName Name, AActor* Instigator)
+{
+	FEventContext Context = FEventContext::Make(EventTag, Sender, Instigator);
+	Context.AdditionalTags = AdditionalTags;
+	Context.Magnitude = Magnitude;
+	Context.Name = Name;
+	Broadcast(EventTag, Context);
+}
+
+UGameplayEventBus* UGameplayEventBus::Get(const UObject* WorldContextObject)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
+	return GameInstance ? GameInstance->GetSubsystem<UGameplayEventBus>() : nullptr;
 }
 
 void UGameplayEventBus::SubscribeToEvent(FGameplayTag EventTag, FGameplayEventDelegate Event, bool bIncludeChildTags)

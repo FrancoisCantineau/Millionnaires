@@ -35,6 +35,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Gameplay Core|Event Bus", meta = (DefaultToSelf = "Sender"))
 	void PublishEvent(FGameplayTag EventTag, AActor* Sender, AActor* Instigator = nullptr);
 
+	/** Same as PublishEvent, with the optional details most listeners filter on (zone, item, severity...). */
+	UFUNCTION(BlueprintCallable, Category = "Gameplay Core|Event Bus", meta = (DefaultToSelf = "Sender", AutoCreateRefTerm = "AdditionalTags"))
+	void PublishEventWithDetails(FGameplayTag EventTag, AActor* Sender, const FGameplayTagContainer& AdditionalTags, float Magnitude = 0.f, FName Name = NAME_None, AActor* Instigator = nullptr);
+
+	/** Shortcut for C++ callers: the bus of WorldContextObject's game instance, or null. */
+	static UGameplayEventBus* Get(const UObject* WorldContextObject);
+
 	/** Blueprint subscription to one tag (and optionally its child tags). */
 	UFUNCTION(BlueprintCallable, Category = "Gameplay Core|Event Bus")
 	void SubscribeToEvent(FGameplayTag EventTag, FGameplayEventDelegate Event, bool bIncludeChildTags = false);
