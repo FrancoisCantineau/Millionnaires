@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Remote Operation ↔ Creature AI (bridge)",
+	"Description": "Creatures smash remote machines they touch: a driven drone that crawls into a creature gets torn apart. The rest needs no glue: lure noises are heard by AI hearing, a machine's lamp is a light LightSense measures, and creatures hunt the operator's body since the player never leaves it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RemoteOperationCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RemoteOperation", "Enabled": true },
+		{ "Name": "CreatureAI", "Enabled": true }
+	]
+}

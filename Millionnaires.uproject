@@ -326,6 +326,26 @@
 		{
 			"Name": "DispatchPlayerRecovery",
 			"Enabled": true
+		},
+		{
+			"Name": "SurfaceCrawler",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperation",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteDrones",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationCreatureBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
