@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Deck Map (bridge)",
+	"Description": "Shows the Dispatch on the deck maps: offers and teams out by zone, missing crew; clicking an offer or a team opens its Dispatch details.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchDeckMapBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "DeckMap", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true }
+	]
+}

@@ -27,6 +27,16 @@ void AShipScreenActor::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (ResolutionScale > 1.f)
+	{
+		WidgetComponent->SetDrawSize(WidgetComponent->GetDrawSize() * ResolutionScale);
+		FVector Scale = WidgetComponent->GetRelativeScale3D();
+		// The widget lies in the component's Y-Z plane: shrink only that face.
+		Scale.Y /= ResolutionScale;
+		Scale.Z /= ResolutionScale;
+		WidgetComponent->SetRelativeScale3D(Scale);
+	}
+
 	if (DefaultWidgetClass)
 	{
 		GetWorldTimerManager().SetTimer(WidgetInitTimer, this, &AShipScreenActor::InitDefaultWidget, FMath::Max(WidgetInitDelay, 0.01f), false);
@@ -60,6 +70,8 @@ void AShipScreenActor::Interact_Implementation(AActor* Interactor)
 	Context.SnapTarget = CameraViewPoint;
 	Context.InteractionPoint = WidgetComponent;
 	Context.LookTarget = WidgetComponent;
+	// The context's input mapping comes back here, then goes to the widget (see HandleInput).
+	Context.InputReceiver = this;
 	Contexts->AddContext(Context);
 }
 
@@ -73,5 +85,19 @@ void AShipScreenActor::SetScreenWidget(UUserWidget* InWidget)
 	if (InWidget)
 	{
 		WidgetComponent->SetWidget(InWidget);
+	}
+}
+
+UUserWidget* AShipScreenActor::GetScreenWidget() const
+{
+	return WidgetComponent ? WidgetComponent->GetUserWidgetObject() : nullptr;
+}
+
+void AShipScreenActor::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)
+{
+	UUserWidget* Widget = GetScreenWidget();
+	if (Widget && Widget->GetClass()->ImplementsInterface(UInputReceiverInterface::StaticClass()))
+	{
+		IInputReceiverInterface::Execute_HandleInput(Widget, Tag, Value, TriggerEvent);
 	}
 }

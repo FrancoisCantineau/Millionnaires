@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Deck Map",
+	"Description": "Stylised 3D map of a building, ship or dungeon, floor by floor: rooms as extruded shapes on stacked decks, links, route finding, live markers and zone states pushed by other plugins, a UMG widget (orbit, zoom, deck focus, click) and a ready-made screen widget. Data imported from a plan JSON. Game-agnostic.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DeckMap",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

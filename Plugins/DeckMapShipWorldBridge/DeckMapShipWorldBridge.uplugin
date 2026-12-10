@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Deck Map ↔ Ship World (bridge)",
+	"Description": "Shows ShipWorld incidents on the deck maps: power cuts darken the zone, other incidents make it pulse red, with a note.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DeckMapShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "DeckMap", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}
