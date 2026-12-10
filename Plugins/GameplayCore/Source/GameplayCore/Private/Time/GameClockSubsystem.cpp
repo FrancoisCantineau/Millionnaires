@@ -175,7 +175,20 @@ void UGameClockSubsystem::AdvanceTime(double Seconds)
 
 void UGameClockSubsystem::SetGameTime(double NewGameTimeSeconds)
 {
-	GameTimeSeconds = FMath::Max(NewGameTimeSeconds, 0.0);
+	const double NewTime = FMath::Max(NewGameTimeSeconds, 0.0);
+	const double Delta = NewTime - GameTimeSeconds;
+	GameTimeSeconds = NewTime;
+	if (FMath::IsNearlyZero(Delta))
+	{
+		return;
+	}
+
+	// Scheduled calls keep their remaining delay (the order does not change).
+	for (FScheduledCall& Call : Scheduled)
+	{
+		Call.FireTime += Delta;
+	}
+	OnTimeRebased.Broadcast(Delta);
 }
 
 void UGameClockSubsystem::MoveTimeTo(double NewTime)

@@ -16,4 +16,14 @@ namespace ShipWorldTags
 	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Incident_AffectsSystem_Light);
 	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Incident_AffectsSystem_Transit);
 	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Incident_AffectsSystem_Door);
+
+	/** Severity of an incident, added to the event bus context (AdditionalTags). */
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Incident_Severity_Minor);
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Incident_Severity_Major);
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Incident_Severity_Critical);
+
+	/** Published on the gameplay event bus by UIncidentManager. Subscribe to Event.Incident with child tags for all. */
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Triggered);
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Escalated);
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Resolved);
 }

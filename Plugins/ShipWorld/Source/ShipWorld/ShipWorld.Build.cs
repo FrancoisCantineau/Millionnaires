@@ -14,7 +14,9 @@ public class ShipWorld : ModuleRules
 			"GameplayTags",
 			"Niagara",
 			"SaveFramework",
-			"InteractionContracts"   // AShipPowerPanel is interactable
+			"InteractionContracts",  // AShipPowerPanel is interactable
+			"GameplayCore",          // ship clock, event bus
+			"DeveloperSettings"     // UShipWorldSettings
 		});
 	}
 }

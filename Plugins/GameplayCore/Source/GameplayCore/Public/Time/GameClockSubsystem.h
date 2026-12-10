@@ -10,6 +10,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameClockDayChanged, int32, NewDa
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnGameClockHourChanged, int32, NewHour, int32, Day);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameClockJumped, double, SecondsSkipped);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameClockPausedChanged, bool, bPaused);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameClockRebased, double, Delta);
 
 /** Blueprint callback of ScheduleIn / ScheduleAt. */
 DECLARE_DYNAMIC_DELEGATE_OneParam(FGameClockEventDelegate, int32, Handle);
@@ -123,7 +124,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Game Clock")
 	void AdvanceTime(double Seconds);
 
-	/** Sets the time directly (new game, load). Does not fire scheduled calls or day/hour events. */
+	/** Sets the time directly (new game, load). Does not fire scheduled calls or day/hour events: every
+	 *  scheduled call keeps its remaining delay, and OnTimeRebased tells systems that store game times
+	 *  (an incident's start time...) to shift them by the same delta. */
 	UFUNCTION(BlueprintCallable, Category = "Game Clock")
 	void SetGameTime(double NewGameTimeSeconds);
 
@@ -170,6 +173,11 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Game Clock")
 	FOnGameClockPausedChanged OnPausedChanged;
+
+	/** SetGameTime / RestoreSaveData moved the time by Delta without it passing. Systems that store
+	 *  absolute game times shift them by Delta (scheduled calls are already shifted). */
+	UPROPERTY(BlueprintAssignable, Category = "Game Clock")
+	FOnGameClockRebased OnTimeRebased;
 
 private:
 	struct FScheduledCall
