@@ -35,7 +35,7 @@ for base in (os.path.join(ROOT, 'Plugins'), os.path.join(ROOT, 'Source')):
                 data = json.loads(read(os.path.join(dirpath, fn)))
                 plugins[fn[:-8]] = {'dir': dirpath, 'deps': {p['Name'] for p in data.get('Plugins', [])},
                                     'modules': [m['Name'] for m in data.get('Modules', [])],
-                                    'default': data.get('EnabledByDefault', False)}
+                                    'default': data.get('EnabledByDefault', False) or data.get('Installed', False)}
             if fn.endswith('.Build.cs'):
                 name = fn[:-9]
                 text = strip_cs_comments(read(os.path.join(dirpath, fn)))

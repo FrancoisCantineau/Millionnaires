@@ -322,6 +322,10 @@
 		{
 			"Name": "OrchestratorShipBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "DispatchPlayerRecovery",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

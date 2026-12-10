@@ -9,7 +9,7 @@ class APawn;
 
 /** A crew member that can take over, used when no roster provider (Dispatch) is registered. */
 USTRUCT(BlueprintType)
-struct PLAYERRECOVERY_API FCrewRosterEntry
+struct PLAYERRECOVERY_API FCrewRelayFallbackMember
 {
 	GENERATED_BODY()
 
@@ -50,7 +50,7 @@ public:
 
 	/** Crew used when no roster provider is registered (no Dispatch). */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (TitleProperty = "CrewId"))
-	TArray<FCrewRosterEntry> FallbackRoster;
+	TArray<FCrewRelayFallbackMember> FallbackRoster;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "0.0", Units = "s"))
 	float RelayFadeOutTime = 2.5f;

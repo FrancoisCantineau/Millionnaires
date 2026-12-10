@@ -9,11 +9,22 @@ when code is written without the editor (cloud sessions):
 - `check_exports.py`: types of public headers used by another module without `MODULE_API`
   (link errors). Header-only types are harmless: check each hit.
 
+- `check_engine_deps.py`: engine headers (UMG, AIModule, GameplayAbilities, Niagara, EnhancedInput...)
+  used without their module in `Build.cs`. Add a line to its table when a new engine header appears.
+- `check_uht.py`: reflection mistakes UHT or the linker would stop on: missing or misplaced
+  `.generated.h`, missing `GENERATED_BODY`, another module's `_API` macro, two reflected types with
+  the same name, non-`uint8` Blueprint enums, nested containers in `UPROPERTY`, integer types
+  Blueprint does not support, `BlueprintNativeEvent` without `_Implementation`.
+- `check_all.py`: runs everything.
+
 Run from the repository root:
 
 ```
 python3 Tools/CodeChecks/check_includes.py
 python3 Tools/CodeChecks/check_exports.py
+python3 Tools/CodeChecks/check_engine_deps.py
+python3 Tools/CodeChecks/check_uht.py
+python3 Tools/CodeChecks/check_all.py
 ```
 
 They do not replace a compile: they only read the files.

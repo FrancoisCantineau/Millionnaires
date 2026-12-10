@@ -106,7 +106,7 @@ bool UCrewRelaySubsystem::PickNextMember(FName ExcludedCrewId, FName& OutCrewId,
 		return ICrewRosterProvider::Execute_GetNextRelayMember(RosterProvider, ExcludedCrewId, OutCrewId, OutPawnClass, OutDisplayName)
 			&& OutPawnClass != nullptr;
 	}
-	for (const FCrewRosterEntry& Entry : GetDefault<UPlayerRecoverySettings>()->FallbackRoster)
+	for (const FCrewRelayFallbackMember& Entry : GetDefault<UPlayerRecoverySettings>()->FallbackRoster)
 	{
 		if (Entry.CrewId.IsNone() || Entry.CrewId == ExcludedCrewId || DownCrewIds.Contains(Entry.CrewId))
 		{
