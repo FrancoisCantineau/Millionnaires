@@ -48,9 +48,11 @@ AShipDoor::AShipDoor()
 
 void AShipDoor::BeginPlay()
 {
+	// Before Super: components (a lock component...) may lock the door in their own BeginPlay.
+	bLocked = bStartLocked;
+
 	Super::BeginPlay();
 
-	bLocked = bStartLocked;
 	LeafClosedLocation = Leaf->GetRelativeLocation();
 	PlayTo(bStartOpen, true);
 

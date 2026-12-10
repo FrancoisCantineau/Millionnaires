@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Interaction Contracts",
-	"Description": "IInteractionInterface: what can be interacted with. Shared by Interaction, Item and Traversal plugins.",
+	"Description": "IInteractionInterface: what can be interacted with. ILockableInterface: what can be locked (doors, lockers, hatches). Shared by Interaction, Item, Traversal, Loot, Access and Shop plugins.",
 	"Category": "Gameplay|Contracts",
 	"CreatedBy": "François",
 	"CanContainContent": false,
