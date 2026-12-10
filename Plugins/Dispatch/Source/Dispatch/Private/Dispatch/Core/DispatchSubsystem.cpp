@@ -540,6 +540,31 @@ bool UDispatchSubsystem::ReturnMissingAgent(FName AgentId, float Health01)
 	return true;
 }
 
+bool UDispatchSubsystem::SetAgentInField(FName AgentId, bool bInField)
+{
+	FDispatchAgentState* Agent = FindAgent(AgentId);
+	if (!Agent)
+	{
+		return false;
+	}
+	if (bInField)
+	{
+		if (!Agent->IsInShip())
+		{
+			return Agent->Status == EDispatchAgentStatus::OnMission && !Agent->CurrentMissionId.IsValid();
+		}
+		Agent->CurrentMissionId.Invalidate();
+		SetAgentStatus(*Agent, EDispatchAgentStatus::OnMission);
+		return true;
+	}
+	if (Agent->Status != EDispatchAgentStatus::OnMission || Agent->CurrentMissionId.IsValid())
+	{
+		return false;
+	}
+	SetAgentStatus(*Agent, Agent->Health01 < GetDefault<UDispatchSettings>()->RecoveryHealthThreshold01 ? EDispatchAgentStatus::Recovering : EDispatchAgentStatus::Available);
+	return true;
+}
+
 TArray<FDispatchAgentState> UDispatchSubsystem::GetMissingAgents() const
 {
 	return Crew.FilterByPredicate([](const FDispatchAgentState& A) { return A.Status == EDispatchAgentStatus::Missing; });

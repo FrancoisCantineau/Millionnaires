@@ -142,6 +142,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Crew")
 	TArray<FDispatchAgentState> GetMissingAgents() const;
 
+	/**
+	 * Marks a crew member as out in the field outside any Dispatch mission (the player took
+	 * control of them in FPS). They count as away (OnMission, body hidden) until released.
+	 * bInField false brings them back (Available or Recovering by health). False if impossible.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Crew")
+	bool SetAgentInField(FName AgentId, bool bInField);
+
 	/** Link between a crew id and its body in the control room (Dispatch Agent component does it). */
 	void RegisterAgentPawn(FName AgentId, APawn* Pawn);
 	void UnregisterAgentPawn(FName AgentId, APawn* Pawn);
