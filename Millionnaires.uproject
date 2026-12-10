@@ -226,6 +226,10 @@
 		{
 			"Name": "GameClockSaveBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "InventoryWeapons",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

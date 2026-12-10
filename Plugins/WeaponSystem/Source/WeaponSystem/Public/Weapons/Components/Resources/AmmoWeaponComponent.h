@@ -1,68 +1,85 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-/* 
+/*
  * Millionaire Project, 2025
  * Created by:  "Francois"
- * Last Updated by: "Francois"
- * Class: "AttackModeComponentBase" Header
- * Notes: Implements the logic for ammos management (reload and uses of ammos).
+ * Class: "AmmoWeaponComponent" Header
+ * Notes: Magazine and reserve ammo, timed reload.
  */
 
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 #include "AmmoWeaponComponent.generated.h"
 
-
+/**
+ * Magazine + spare ammo, with a timed reload.
+ *
+ * - Consume() takes AmmoPerShot rounds from the magazine (EmptySound when empty, optional auto reload).
+ * - Reload() takes ReloadTime seconds (from this component, or the weapon data when ReloadTime < 0),
+ *   fires OnReloadStarted / OnReloadFinished, and fills the magazine from the spare ammo.
+ * - Spare ammo: if AmmoType is set and the weapon owner (or one of its components) implements
+ *   IWeaponAmmoSourceInterface, the rounds are taken from there (the ammo boxes of the inventory);
+ *   otherwise from CurrentReserveAmmo. MaxReserveAmmo = -1 means infinite spare ammo.
+ */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WEAPONSYSTEM_API UAmmoWeaponComponent : public UWeaponResourceComponentBase
 {
 	GENERATED_BODY()
 
 public:	
-	// Sets default values for this component's properties
 	UAmmoWeaponComponent();
 
 	virtual bool CanConsume() const override;
-	
 	virtual bool Consume() override;
-	
 	virtual void Reload() override;
-	
-	virtual float GetResourcePercent() const override { return 0; };
-
-	virtual bool IsReloading() const override {return false;};
-	
-	virtual bool CanReload()  override;
-	
-	virtual FString GetAmmoDisplayText() const override { return TEXT("∞"); }
-	
-	virtual void SetCurrentAmmo(int32 mCurrentAmmo) override { CurrentMagazine = mCurrentAmmo; };
-	
+	virtual void CancelReload() override;
+	virtual float GetResourcePercent() const override;
+	virtual bool IsReloading() const override { return bIsReloading; }
+	virtual bool CanReload() override;
+	virtual FString GetAmmoDisplayText() const override;
+	virtual void SetCurrentAmmo(int32 mCurrentAmmo) override;
 	virtual int GetCurrentAmmo() const override {return CurrentMagazine;}
-	
+
+	/** Spare rounds: from the ammo source if there is one, else CurrentReserveAmmo. -1 = infinite. */
+	UFUNCTION(BlueprintPure, Category = "Ammo|Reserve")
+	int32 GetReserveAmmo() const;
+
+	/** Adds spare rounds to the weapon's own reserve (picked up ammo when there is no ammo source). */
+	UFUNCTION(BlueprintCallable, Category = "Ammo|Reserve")
+	void AddReserveAmmo(int32 Amount);
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Magazine")
 	int32 MaxMagazineSize = 30;
-    
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Magazine")
 	int32 CurrentMagazine = 30;
-    
+
+	/** -1 = infinite spare ammo. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Reserve")
 	int32 MaxReserveAmmo = 120;
-    
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Reserve")
 	int32 CurrentReserveAmmo = 120;
-	
+
+	/** Kind of round (Ammo.Pistol, Ammo.Shells...). When set, spare ammo comes from the owner's ammo
+	 *  source (IWeaponAmmoSourceInterface) if it has one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Reserve")
+	FGameplayTag AmmoType;
+
+	/** Seconds a reload takes. < 0 = use the weapon data's Reload Time. 0 = instant. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Reload")
+	float ReloadTime = -1.f;
+
 protected:
-	// Called when the game starts
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	bool bIsReloading = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ammo")
 	bool bAutoReload = false;
-	
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ammo")
 	USoundBase* EmptySound;
 
@@ -70,13 +87,14 @@ protected:
 	USoundBase* ReloadSound;
 
 	void CompleteReload();
-	
+
 	UPROPERTY(EditAnywhere, Category = "Ammo|Consume")
 	int32 AmmoPerShot = 1;
 
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+private:
+	float GetEffectiveReloadTime() const;
+	UObject* FindAmmoSource() const;
+	void Broadcast();
 
-		
+	FTimerHandle ReloadTimerHandle;
 };

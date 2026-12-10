@@ -19,13 +19,17 @@ enum class EWeaponCondition : uint8
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnWeaponDurabilityChanged, float, Current, float, Max);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponJammed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponBroken);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponJamCleared);
 
 /**
  * Durability of a weapon. Add it to a weapon Blueprint to opt in; weapons without it work as before.
  * AWeaponBase::PerformAttack asks TryUse() before each attack:
  * - broken weapon: the attack does not happen (BrokenSound),
- * - worn weapon: it can jam (the attack does not happen, OnJammed: play a clear-the-jam animation),
+ * - worn weapon: it can jam. A jammed weapon stays jammed (each trigger pull only clicks) until
+ *   ClearJam() (AWeaponBase::RequestReload does it: the reload key clears a jam), which takes
+ *   JamClearTime seconds (OnJamCleared at the end),
  * - otherwise the attack happens and the weapon wears by WearPerAttack.
+ * A worn weapon is also less precise: AWeaponBase multiplies the spread by GetSpreadMultiplier().
  * Repair() at the control room workbench, with spare parts, etc.
  */
 UCLASS(ClassGroup = (Weapon), meta = (BlueprintSpawnableComponent))
@@ -55,8 +59,20 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Jam", meta = (ClampMin = "0", ClampMax = "1"))
 	float MaxJamChance = 0.25f;
 
+	/** Seconds to clear a jam (ClearJam). 0 = instant. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Jam", meta = (ClampMin = "0"))
+	float JamClearTime = 1.2f;
+
+	/** Spread multiplier of a weapon about to break (1 when new, grows as it wears). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Accuracy", meta = (ClampMin = "1"))
+	float MaxSpreadMultiplier = 2.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Sound")
 	TObjectPtr<USoundBase> JamSound = nullptr;
+
+	/** Played on each trigger pull while jammed (dry click). Falls back to JamSound. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Sound")
+	TObjectPtr<USoundBase> JammedClickSound = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Sound")
 	TObjectPtr<USoundBase> BrokenSound = nullptr;
@@ -83,6 +99,23 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Durability")
 	EWeaponCondition GetCondition() const;
 
+	UFUNCTION(BlueprintPure, Category = "Durability|Jam")
+	bool IsJammed() const { return bJammed; }
+
+	UFUNCTION(BlueprintPure, Category = "Durability|Jam")
+	bool IsClearingJam() const { return bClearingJam; }
+
+	/** Starts clearing the jam (JamClearTime). False if not jammed or already clearing. */
+	UFUNCTION(BlueprintCallable, Category = "Durability|Jam")
+	bool ClearJam();
+
+	/** 1 for a weapon in good shape, up to MaxSpreadMultiplier near breaking. */
+	UFUNCTION(BlueprintPure, Category = "Durability|Accuracy")
+	float GetSpreadMultiplier() const;
+
+	UPROPERTY(BlueprintAssignable, Category = "Durability")
+	FOnWeaponJamCleared OnJamCleared;
+
 	UPROPERTY(BlueprintAssignable, Category = "Durability")
 	FOnWeaponDurabilityChanged OnDurabilityChanged;
 
@@ -94,7 +127,13 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	void PlaySoundAtOwner(USoundBase* Sound) const;
+	void FinishClearingJam();
+
+	bool bJammed = false;
+	bool bClearingJam = false;
+	FTimerHandle ClearJamTimer;
 };

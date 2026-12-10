@@ -731,6 +731,7 @@ void UIncidentManager::Publish(const FGameplayTag& EventTag, const FShipIncident
 		Context.AdditionalTags.AddTag(Incident.AffectedZone);
 	}
 	Context.AdditionalTags.AddTag(ShipIncidents::SeverityTag(Incident.Severity));
+	Context.AdditionalTags.AppendTags(Incident.AffectedSystems); // Incident.AffectsSystem.Power...
 	Context.Magnitude = static_cast<float>(Incident.Severity);
 	Context.Name = FName(*Incident.IncidentID.ToString());
 	if (const UWorld* World = GetGameInstance()->GetWorld())

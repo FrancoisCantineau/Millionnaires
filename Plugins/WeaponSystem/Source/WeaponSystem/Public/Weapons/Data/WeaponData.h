@@ -93,6 +93,15 @@ public:
 	FName AttachSocketName;
 
 
+	/** Noise */
+	/** Loudness of one attack for the AI hearing sense (1 = a normal gunshot, 0 = silent). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Noise", meta = (ClampMin = "0"))
+	float NoiseLoudness = 1.f;
+
+	/** How far the attack can be heard, in cm. 0 = the listener's own hearing range. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Noise", meta = (ClampMin = "0"))
+	float NoiseRange = 3000.f;
+
 	/** Movements */
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Movement")

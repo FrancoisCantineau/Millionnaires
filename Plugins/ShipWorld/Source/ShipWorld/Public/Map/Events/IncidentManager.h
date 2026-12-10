@@ -160,7 +160,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnIncidentsRestored);
  *   severity, more systems, spreading to neighbour zones, announcements. Each step fires
  *   OnIncidentEscalated, then OnIncidentTriggered again so receivers pick up new systems.
  * - Every change is published on the gameplay event bus: Event.Incident.Triggered / Escalated /
- *   Resolved, with the incident tag, the zone and Incident.Severity.* in AdditionalTags,
+ *   Resolved, with the incident tag, the zone, Incident.Severity.* and the affected systems
+ *   (Incident.AffectsSystem.*) in AdditionalTags,
  *   Magnitude = severity (0 minor, 1 major, 2 critical), Name = incident id.
  * - Saved by SaveFramework (global record "Incidents"): age, escalation step and remaining duration.
  * - Power has its own helpers (CutPower / RestorePower / IsPowerCut), used by the power panels, the

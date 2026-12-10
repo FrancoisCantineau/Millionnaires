@@ -19,5 +19,8 @@ public class WeaponSystem : ModuleRules
 			"UMG",
 			"CombatCore"
 		});
+
+		// UAISense_Hearing: attacks are heard by the AI (engine module, no game plugin).
+		PrivateDependencyModuleNames.AddRange(new string[] { "AIModule" });
 	}
 }
