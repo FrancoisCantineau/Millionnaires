@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Zero Gravity",
+	"Description": "Areas that lose their gravity (off, or unstable: it cuts out and slams back at random). Characters float and move by pushing off surfaces, grabbing them and using small suit thrusters; physics objects and bodies drift, then everything falls when gravity comes back. AI bodies either float (helpless) or cling. Volumes, a subsystem with per-area states and event bus events.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ZeroGravity",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "ContextFramework", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

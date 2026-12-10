@@ -256,6 +256,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ZeroGravity",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "Atmosphere",
 			"Enabled": true
 		},

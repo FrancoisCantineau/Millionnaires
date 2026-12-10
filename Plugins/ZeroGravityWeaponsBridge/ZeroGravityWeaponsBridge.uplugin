@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Zero Gravity ↔ Weapons (bridge)",
+	"Description": "Firing while floating pushes the shooter backwards (recoil as thrust, scaled on the weapon's damage). Every weapon gets a Zero Gravity Recoil component at spawn unless its Blueprint already has one (tune it there).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ZeroGravityWeaponsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ZeroGravity", "Enabled": true },
+		{ "Name": "WeaponSystem", "Enabled": true }
+	]
+}
