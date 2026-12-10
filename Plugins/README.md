@@ -75,6 +75,7 @@ Rules:
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
+| ZeroGravity | Areas that lose their gravity (off, or unstable: cuts out and slams back): floating bodies that push off, grab and use small thrusters, drifting objects that fall when gravity returns, AI bodies that float or cling. Volumes, per-area states, event bus events. | GameplayCore, ContextFramework |
 
 ## Features specific to this game
 
@@ -115,6 +116,10 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| ZeroGravityShipWorldBridge | Zero gravity and the ship: incidents reaching the gravity make their zone unstable or weightless, gravity generator panel to repair it. |
+| ZeroGravityCreatureBridge | Zero gravity and creatures: Weightless / Adrift brain states, Zero-G Lunge behaviour. |
+| ZeroGravityWeaponsBridge | Zero gravity and weapons: firing while floating pushes you backwards. |
+| ZeroGravityCombatBridge | Zero gravity and health: hard impacts (walls, falls when gravity returns) hurt. |
 
 ## The game module
 
