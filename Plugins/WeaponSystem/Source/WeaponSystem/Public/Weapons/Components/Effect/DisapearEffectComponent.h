@@ -15,7 +15,7 @@
 #include "Weapons/Components/Effect/WeaponEffectBaseComponent.h"
 #include "DisapearEffectComponent.generated.h"
 
-/** Visual effect that makes an attack's mesh fade out and disappear. */
+/** Weapon hit effect that destroys the actor that was hit (debug / special weapons). */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UDisapearEffectComponent : public UWeaponEffectBaseComponent
 {

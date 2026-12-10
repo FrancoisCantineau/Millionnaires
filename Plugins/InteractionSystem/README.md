@@ -21,7 +21,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UInteractionWidget` | Base widget of the interaction prompt: receives the focused target's display name and the interact key. |
+| `UInteractionWidget` | Base widget of the interaction prompt: shows or hides the focused target's text. |
 
 ### Gameplay tags it defines
 

@@ -23,7 +23,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `AClassicTraversalActor` | Traversal actor moved along step by step with forward and backward input (ladders, long gaps). |
 | `AHugeGapTraversalActor` | A wide gap crossed step by step (planks, beams). |
-| `ALadderActor` | A ladder: climb up and down step by step, with hand-aware montages and top and bottom exits. |
+| `ALadderActor` | A ladder: an interaction volume and instanced steps (count, spacing) climbed with the traversal component. |
 | `AShortTraversalActor` | Traversal actor crossed in one montage (vault, small step). |
 | `ASmallGapTraversalActor` | A small gap jumped over in one montage. |
 

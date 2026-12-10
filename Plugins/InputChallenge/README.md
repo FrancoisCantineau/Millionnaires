@@ -21,12 +21,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UInputChallengeDefinition` | One quick-time challenge: type (spam, hold, sequence), inputs, target count or duration, time limit. |
+| `UInputChallengeDefinition` | One quick-time challenge: type (spam, hold, sequence), expected inputs, count, time limit, hold time, slow motion, widget. |
 
 ### Widgets
 
 | Class | |
 |---|---|
-| `UInputChallengeWidget` | Base widget of a running input challenge: progress, remaining time and the input glyphs to press. |
+| `UInputChallengeWidget` | Base widget of a running input challenge: glyph of the expected input, timer and progress, success and failure. |
 
 <!-- END GENERATED -->

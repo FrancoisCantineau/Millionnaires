@@ -27,6 +27,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UInputGlyphWidget` | Shows the icon of the key bound to an input action, updated when the input device changes. |
+| `UInputGlyphWidget` | Shows the icon of an input action's key, with a fill progress and success / failure feedback. |
 
 <!-- END GENERATED -->

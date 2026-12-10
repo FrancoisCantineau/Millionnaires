@@ -15,7 +15,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UDeathHandlerComponent` | Runs what happens when its owner dies: plays the death ability or montage, stops movement and input, and broadcasts the death so other systems react. |
+| `UDeathHandlerComponent` | Runs the death behaviours set on it (ragdoll, wake-up...) when its owner dies (State.Dead). |
 
 ### Interfaces to implement
 

@@ -55,7 +55,7 @@ struct FFloorSettingsStruct
 	TMap<FGameplayTag, FZoneEntry> ZoneSetup;
 };
 
-/** Settings of the map generator: room pool, counts and seed. */
+/** Settings of the map generator: room pool (weights, max occurrences), first room, room count, zones and floors. */
 UCLASS()
 class SHIPWORLD_API UGeneratorSettingsDataAsset : public UDataAsset
 {

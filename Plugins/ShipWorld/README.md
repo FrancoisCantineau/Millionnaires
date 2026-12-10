@@ -37,10 +37,10 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UGeneratorSettingsDataAsset` | Settings of the map generator: room pool, counts and seed. |
+| `UGeneratorSettingsDataAsset` | Settings of the map generator: room pool (weights, max occurrences), first room, room count, zones and floors. |
 | `UIncidentDefinition` | A kind of ship problem, as data: what it is called on the dashboard, what it reaches (lights, doors, metro...), how it gets worse with the ship clock and what is announced. |
-| `ULightConfigAsset` | Look and behaviour of a lamp: intensity, colour, attenuation, flicker and emissive settings. |
-| `URoomDataAsset` | A room the map generator can place: its class, size, door slots and zone type. |
+| `ULightConfigAsset` | A lamp's light settings, shared by every lamp using this asset. |
+| `URoomDataAsset` | A room the map generator can place (FRoomStruct). |
 
 ### Subsystems (start by themselves)
 

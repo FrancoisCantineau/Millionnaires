@@ -34,7 +34,7 @@ enum class EContextLifetimePolicy : uint8
 };
 
 
-/** Definition of a context: its tag, input mapping, camera setup, blocked actions and the state tags it gives the character. */
+/** Definition of a context: tag, lifetime, state tags, blocked actions, speed multiplier, enter and end montages, camera setup and input mapping. */
 UCLASS(Blueprintable)
 class CONTEXTFRAMEWORK_API UContextDataAsset : public UPrimaryDataAsset
 {

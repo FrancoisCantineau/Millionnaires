@@ -15,6 +15,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UConsumableItemLibrary` | Uses a consumable item from an inventory slot: runs its consumable effects, then removes one from the stack. |
+| `UConsumableItemLibrary` | Uses consumable items from inventories: is it consumable, can it be used, use the item in a slot or the first item with an effect tag. |
 
 <!-- END GENERATED -->

@@ -41,6 +41,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UInventoryFunctionLibrary` | Blueprint helpers around inventories: find the inventory of an actor, count, add, remove and move items. |
+| `UInventoryFunctionLibrary` | Blueprint helpers around inventories: an actor's inventories, transfer, add, room left and item count. |
 
 <!-- END GENERATED -->

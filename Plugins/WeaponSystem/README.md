@@ -20,13 +20,13 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | `UBeamAttackModeComponent` | Attack mode that fires a continuous beam while the trigger is held. |
 | `UBurstAttackModeComponent` | Attack mode that fires a burst of shots per trigger press. |
 | `UChargingAttackModeComponent` | Attack mode that charges while held and fires on release, stronger the longer it was charged. |
-| `UDisapearEffectComponent` | Visual effect that makes an attack's mesh fade out and disappear. |
-| `UHeatWeaponComponent` | Weapon resource based on heat instead of ammo: firing heats the weapon, it cools down over time and overheats at the limit. |
+| `UDisapearEffectComponent` | Weapon hit effect that destroys the actor that was hit (debug / special weapons). |
+| `UHeatWeaponComponent` | Weapon resource based on heat instead of ammo: each shot adds heat, cooling starts after a delay, and the weapon stops at the overheat threshold. |
 | `UHitBoxExecutor` | Attack executor for melee: a hit box that damages each actor it overlaps once per attack. |
 | `UInstantAttackModeComponent` | Attack mode that fires once per trigger press, or continuously in full auto. |
 | `ULineTraceExecutor` | Attack executor for hitscan weapons: line traces from the muzzle, with spread. |
 | `UProjectileExecutor` | Attack executor that spawns projectiles (UProjectileData). |
-| `UWeaponBuffComponent` | Temporary buffs and debuffs on a weapon's stats (damage, rate, range), additive or multiplicative. |
+| `UWeaponBuffComponent` | Buffs and debuffs on a weapon's damage, fire rate, range and critical stats, as additive or multiplicative modifiers. |
 | `UWeaponDurabilityComponent` | Durability of a weapon. |
 | `UWeaponResourceComponentBase` | Base of what a weapon consumes to fire (ammo, heat): can it fire, consume, reload, and the text shown on the HUD. |
 | `UWeaponsManagerComponent` | Equips weapons on the owning character: spawns them, attaches them to the mesh socket named in the weapon data, swaps the anim instance and the movement settings, and restores the character's own settings when unequip... |
@@ -35,16 +35,16 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `ADelayedTriggerProjectile` | Projectile that triggers its effect a delay after hitting (sticky grenade, mine). |
-| `AProjectileBase` | Base projectile: movement, hit detection and damage from its UProjectileData. |
-| `AWeaponBase` | A weapon actor with its own ability system: attack modes, executor, resource (ammo or heat), durability and buffs as components. |
+| `ADelayedTriggerProjectile` | Projectile that processes its hit a delay after impact (DelayTimer), like a timed grenade. |
+| `AProjectileBase` | Base projectile: collision, movement, trail, lifetime, and the damage given by the weapon when fired (FDamageData). |
+| `AWeaponBase` | A weapon actor: data asset, attack mode, executor and resource (ammo or heat) as components, with optional durability and buffs. |
 
 ### Data assets to create
 
 | Class | |
 |---|---|
-| `UProjectileData` | Data of a projectile: mesh, speed, gravity, lifetime, damage and effects. |
-| `UWeaponData` | Data of a weapon: mesh, socket, anim layer, attack stats, resource and the movement settings used while it is held. |
+| `UProjectileData` | Data of a projectile: type, penetration, impact and trail effects, impact sound and decal. |
+| `UWeaponData` | Data of a weapon: name, type, icon, damage, range, rate, ammo, reload, mesh, socket, sounds, montage, anim instance, AI noise, movement while held and executor. |
 
 ### Interfaces to implement
 

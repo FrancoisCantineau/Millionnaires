@@ -35,7 +35,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `UWeightedRandomLibrary` | Weighted random picks (by index or tag), from C++ and Blueprint. |
+| `UWeightedRandomLibrary` | Weighted random pick: an index drawn from a list of weights, from C++ and Blueprint. |
 
 ### Project Settings pages
 

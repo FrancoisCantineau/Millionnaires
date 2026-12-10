@@ -20,7 +20,7 @@
 
 class UGameplayEffect;
 class UAttackExecutorBase;
-/** Data of a weapon: mesh, socket, anim layer, attack stats, resource and the movement settings used while it is held. */
+/** Data of a weapon: name, type, icon, damage, range, rate, ammo, reload, mesh, socket, sounds, montage, anim instance, AI noise, movement while held and executor. */
 UCLASS(BlueprintType)
 class WEAPONSYSTEM_API UWeaponData : public UDataAsset
 {
