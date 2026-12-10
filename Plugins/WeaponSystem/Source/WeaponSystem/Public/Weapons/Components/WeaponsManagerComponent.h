@@ -10,6 +10,8 @@ class AWeaponBase;
 class ACharacter;
 class UAnimInstance;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnManagedWeaponEquipped, AWeaponBase*, Weapon);
+
 /**
  * Equips weapons on the owning character: spawns them, attaches them to the mesh socket
  * named in the weapon data, swaps the anim instance and the movement settings, and restores
@@ -27,6 +29,10 @@ class WEAPONSYSTEM_API UWeaponsManagerComponent : public UActorComponent
 
 public:
 	UWeaponsManagerComponent();
+
+	/** A weapon was just equipped (spawned or taken out). Upgrades, HUD... refresh on it. */
+	UPROPERTY(BlueprintAssignable, Category = "Weapons")
+	FOnManagedWeaponEquipped OnWeaponEquipped;
 
 	UFUNCTION(BlueprintCallable, Category = "Weapons")
 	void EquipWeapon(TSubclassOf<AWeaponBase> WeaponClass);

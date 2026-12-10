@@ -75,6 +75,7 @@ Rules:
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
+| Upgrades | Progression with scavenged materials: data-driven upgrade trees (material costs, stat modifiers, work hours on the game clock, prerequisites, schematics to find), crafting recipes, salvage, workbench with a built-in screen, saved. Applied to gear by extensions that bridges provide. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -115,6 +116,10 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| FlashlightUpgradesBridge | Upgrades and flashlight: battery, drain, brightness, range, beam, shielding against interference. |
+| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); repair recipes. |
+| ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
+| DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |
 
 ## The game module
 

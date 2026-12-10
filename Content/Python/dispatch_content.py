@@ -165,7 +165,7 @@ ZONES = [
      [("Resource.Food.Fresh", 18, 18, 0), ("Resource.Food.Preserved", 6, 6, 0)]),
     ("Zone.Food.Storeroom", "Réserve du pont équipage", "Étagères de conserves et caisses de pièces.",
      ["Zone.Trait.Crew", "Zone.Trait.Cramped"], 3, 0.15, True,
-     [("Resource.Food.Preserved", 12, 12, 0), ("Resource.Parts", 4, 4, 0), ("Resource.Tools", 2, 2, 0)]),
+     [("Resource.Food.Preserved", 12, 12, 0), ("Resource.Parts", 4, 4, 0), ("Resource.Tools", 2, 2, 0), ("Resource.Power", 2, 2, 0)]),
     ("Zone.Food.Hydroponics", "Serres hydroponiques", "Les cultures repoussent tant que l'eau circule.",
      ["Zone.Trait.Industrial"], 8, 0.3, False,
      [("Resource.Food.Fresh", 6, 15, 3), ("Resource.Water", 20, 30, 5)]),
@@ -180,7 +180,7 @@ ZONES = [
      [("Resource.Valuables", 15, 15, 0), ("Resource.Medical", 4, 4, 0), ("Resource.Weapons", 2, 2, 0), ("Resource.Ammo", 4, 4, 0)]),
     ("Zone.Technical.Workshop", "Atelier de maintenance", "Établis, outillage, pièces détachées.",
      ["Zone.Trait.Industrial"], 6, 0.35, True,
-     [("Resource.Parts", 12, 12, 0), ("Resource.Tools", 6, 6, 0), ("Resource.Ammo", 2, 2, 0)]),
+     [("Resource.Parts", 12, 12, 0), ("Resource.Tools", 6, 6, 0), ("Resource.Ammo", 2, 2, 0), ("Resource.Power", 3, 3, 0)]),
     ("Zone.Technical.Substation", "Sous-station B", "Le cœur électrique de la section. Quelque chose y vit.",
      ["Zone.Trait.Industrial", "Zone.Trait.Dark"], 10, 0.6, True,
      [("Resource.Parts", 10, 10, 0), ("Resource.Power", 5, 5, 0), ("Resource.Tools", 3, 3, 0)]),
@@ -192,10 +192,10 @@ ZONES = [
      [("Resource.Medical", 10, 10, 0)]),
     ("Zone.Security", "Poste de sécurité", "Armurerie et caméras. Verrouillé depuis l'incident.",
      ["Zone.Trait.Crew", "Zone.Trait.Sealed"], 6, 0.45, False,
-     [("Resource.Weapons", 4, 4, 0), ("Resource.Ammo", 12, 12, 0), ("Resource.Information", 2, 2, 0)]),
+     [("Resource.Weapons", 4, 4, 0), ("Resource.Ammo", 12, 12, 0), ("Resource.Information", 2, 2, 0), ("Resource.Power", 2, 2, 0)]),
     ("Zone.Cargo", "Soute cargo", "Immense, froide, noire. Des tonnes de réserves.",
      ["Zone.Trait.Industrial", "Zone.Trait.Cold", "Zone.Trait.Dark"], 12, 0.55, False,
-     [("Resource.Food.Preserved", 25, 25, 0), ("Resource.Parts", 15, 15, 0), ("Resource.Fuel", 10, 10, 0)]),
+     [("Resource.Food.Preserved", 25, 25, 0), ("Resource.Parts", 15, 15, 0), ("Resource.Fuel", 10, 10, 0), ("Resource.Power", 6, 6, 0)]),
 ]
 
 

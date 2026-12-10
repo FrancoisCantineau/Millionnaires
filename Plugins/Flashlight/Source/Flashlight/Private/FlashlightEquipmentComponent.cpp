@@ -101,6 +101,19 @@ void UFlashlightEquipmentComponent::CreateLightComponent()
 	SpotLightComponent->RegisterComponent();
 }
 
+void UFlashlightEquipmentComponent::ApplyLightSettings()
+{
+	CurrentBatteryCharge = FMath::Clamp(CurrentBatteryCharge, 0.f, MaxBatteryCharge);
+	if (SpotLightComponent)
+	{
+		SpotLightComponent->SetOuterConeAngle(OuterConeAngle);
+		SpotLightComponent->SetInnerConeAngle(FMath::Min(InnerConeAngle, OuterConeAngle));
+		SpotLightComponent->SetAttenuationRadius(AttenuationRadius);
+	}
+	UpdateLightIntensity();
+	BroadcastBattery();
+}
+
 void UFlashlightEquipmentComponent::EquipFlashlight(float InitialBatteryCharge)
 {
 	CurrentBatteryCharge = FMath::Clamp(InitialBatteryCharge, 0.0f, MaxBatteryCharge);
@@ -198,6 +211,13 @@ void UFlashlightEquipmentComponent::Interfere(float Duration, float Strength)
 {
 	const UWorld* World = GetWorld();
 	if (!World || Duration <= 0.f)
+	{
+		return;
+	}
+	const float Resistance = FMath::Clamp(InterferenceResistance, 0.f, 1.f);
+	Strength *= 1.f - Resistance;
+	Duration *= 1.f - 0.5f * Resistance;
+	if (Strength <= 0.f || Duration <= 0.f)
 	{
 		return;
 	}
