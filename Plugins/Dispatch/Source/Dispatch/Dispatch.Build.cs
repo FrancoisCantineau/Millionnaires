@@ -15,7 +15,15 @@ public class Dispatch : ModuleRules
 			"EnhancedInput",
 			"UMG",
 			"Slate",
-			"SlateCore"
+			"SlateCore",
+			"GameplayTags",
+			"DeveloperSettings",
+			"SaveFramework"
+		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"GameplayCore"
 		});
 	}
 }

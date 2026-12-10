@@ -85,6 +85,18 @@ public:
     UPROPERTY(BlueprintReadOnly, Category="Dispatch|UI|MissionDetails|Success")
     FDispatchMissionSuccessBreakdown successBreakdown;
 
+    /// <summary>Where the mission goes: zone name, resource, units left there, distance, danger.</summary>
+    UPROPERTY(BlueprintReadOnly, Category="Dispatch|UI|MissionDetails")
+    FDispatchMissionTarget target;
+
+    /// <summary>Radio log of the mission being viewed (empty for offers).</summary>
+    UPROPERTY(BlueprintReadOnly, Category="Dispatch|UI|MissionDetails")
+    TArray<FDispatchLogEntry> missionLog;
+
+    /// <summary>Why the current selection cannot be sent (empty when it can). Show it under the Accept button.</summary>
+    UPROPERTY(BlueprintReadOnly, Category="Dispatch|UI|MissionDetails|Agents")
+    FText acceptBlockedReason;
+
 #pragma endregion DATA_BINDING
 
 public:
