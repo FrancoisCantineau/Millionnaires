@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Service Automata ↔ Ship World (bridge)",
+	"Description": "Service automata lose their mains when a power cut reaches their zone (Power Zone / Floor, or the zone they walk in): they run on battery if they have one, then freeze in the dark and reboot when the power is back, sometimes broken. Disable it and automata ignore the ship's power.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ServiceShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ServiceAutomata", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}
