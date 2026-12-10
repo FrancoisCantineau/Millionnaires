@@ -206,6 +206,7 @@ void UDispatchSubsystem::TickMissions(float DeltaSeconds)
 			{
 				SayLine(Id, Now->activeAgentIds.Num() > 0 ? Now->activeAgentIds[0] : NAME_None, GetRadioLines()->Arrival, Rng, DispatchTags::Log_Radio);
 			}
+			CheckTeamNerve(Id, /*bCanFlee*/ true);
 			break;
 		}
 		case EDispatchMissionState::Working:
@@ -215,6 +216,7 @@ void UDispatchSubsystem::TickMissions(float DeltaSeconds)
 				if (!Now->IsFinished())
 				{
 					SetMissionState(*Now, EDispatchMissionState::Returning);
+					CheckTeamNerve(Id, /*bCanFlee*/ false);
 				}
 			}
 			break;

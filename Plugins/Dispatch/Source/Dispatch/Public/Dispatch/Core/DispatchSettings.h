@@ -146,6 +146,53 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Crew", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float StressOnCrewLoss01 = 0.15f;
 
+	// ---------- Morale (stress) ----------
+
+	/** Resting agents lose stress this many times faster. */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "1.0"))
+	float RestStressDecayMultiplier = 3.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "1.0"))
+	float RestFatigueDecayMultiplier = 3.f;
+
+	/** Hours of sleep when RestAgent is asked for 0. */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.5"))
+	float DefaultRestHours = 8.f;
+
+	/** From this stress, an agent may panic on arriving and on leaving the zone (radio, success down, team stressed). */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float PanicStress01 = 0.7f;
+
+	/** Chance per check at PanicStress01, rising to twice that at full stress. */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float PanicChance01 = 0.3f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float PanicSuccessPenalty01 = 0.08f;
+
+	/** Stress the rest of the team takes when one panics. */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float PanicStressToTeam01 = 0.05f;
+
+	/** From this stress, a panicking agent may run off on arrival and hide in the zone (Missing: can be found again). */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float FleeStress01 = 0.92f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float FleeChance01 = 0.35f;
+
+	/** Stress the whole crew loses when a missing member comes back. */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float StressReliefOnCrewFound01 = 0.15f;
+
+	/**
+	 * Bus events (by name, from any plugin) that change the stress of every crew member in the
+	 * ship: positive = worse. Defaults: a lost crewmate taken (CrewRescue) +0.12, a rescued
+	 * crewmate arriving -0.1.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Morale")
+	TMap<FName, float> CrewStressOnEvents;
+
 	/** Experience per skill point gained (profile rating + XP / this, capped at 10). */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew", meta = (ClampMin = "0.1"))
 	float SkillXPPerPoint = 6.f;

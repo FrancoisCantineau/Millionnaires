@@ -121,13 +121,13 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Dispatch.Condition.Shaken`, `Dispatch.Condition.Wounded`, `Dispatch.Gear.Armor`, `Dispatch.Gear.Tool`, `Dispatch.Gear.Weapon`, `Dispatch.Log.Alert`, `Dispatch.Log.Radio`, `Dispatch.Log.Report`, `Dispatch.Log.System`, `Dispatch.Mission.Explore`, `Dispatch.Mission.Repair`, `Dispatch.Mission.Rescue`, `Dispatch.Mission.Scavenge`, `Event.Dispatch.Agent.Dead`, `Event.Dispatch.Agent.Found`, `Event.Dispatch.Agent.Injured`, `Event.Dispatch.Agent.Missing`, `Event.Dispatch.Agent.Recruited`, `Event.Dispatch.Agent.Returned`, `Event.Dispatch.Mission.Accepted`, `Event.Dispatch.Mission.Completed`, `Event.Dispatch.Mission.Failed`, `Event.Dispatch.Offer.Added`, `Event.Dispatch.Supply.Low`, `Event.Dispatch.Supply.Out`, `Resource.Food`, `Resource.Medical`
+`Dispatch.Condition.Shaken`, `Dispatch.Condition.Wounded`, `Dispatch.Gear.Armor`, `Dispatch.Gear.Tool`, `Dispatch.Gear.Weapon`, `Dispatch.Log.Alert`, `Dispatch.Log.Radio`, `Dispatch.Log.Report`, `Dispatch.Log.System`, `Dispatch.Mission.Explore`, `Dispatch.Mission.Repair`, `Dispatch.Mission.Rescue`, `Dispatch.Mission.Scavenge`, `Event.Dispatch.Agent.Dead`, `Event.Dispatch.Agent.Fled`, `Event.Dispatch.Agent.Found`, `Event.Dispatch.Agent.Injured`, `Event.Dispatch.Agent.Missing`, `Event.Dispatch.Agent.Panicked`, `Event.Dispatch.Agent.Recruited`, `Event.Dispatch.Agent.Resting`, `Event.Dispatch.Agent.Returned`, `Event.Dispatch.Mission.Accepted`, `Event.Dispatch.Mission.Completed`, `Event.Dispatch.Mission.Failed`, `Event.Dispatch.Offer.Added`, `Event.Dispatch.Supply.Low`, `Event.Dispatch.Supply.Out`, `Resource.Food`, `Resource.Medical`
 
 ### Event bus tags it reacts to or sends by name
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Crew.Arrived`
+`Event.Crew.Arrived`, `Event.Crew.Taken`
 
 ### Console commands
 

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Rescue ↔ Intercom (bridge)",
+	"Description": "Lost crewmates call the control room on the intercom from the box nearest to them (their distress line as the opening, their caller profile for the answers). A missed call counts as unanswered (past the crewmate's Max Unanswered Calls it is taken); an answered one resets the count. Calls stop once the crewmate is found, hired or taken. Their voices feed the intercom's memory, which impostors replay.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewRescueIntercomBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewRescue", "Enabled": true },
+		{ "Name": "Intercom", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
