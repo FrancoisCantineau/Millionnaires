@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Player Recovery (bridge)",
+	"Description": "When the player's crew member goes down during an important mission, the next one taken over comes from the Dispatch crew (available, not hurt, not too scared). The fallen one is missing until the body is brought back to the infirmary. Disable it and Player Recovery uses its fallback roster.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "DispatchPlayerRecovery",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

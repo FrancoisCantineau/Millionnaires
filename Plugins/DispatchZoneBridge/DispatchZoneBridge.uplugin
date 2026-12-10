@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Zone Resources (bridge)",
+	"Description": "Plugs the Dispatch into the ship's zones: missions go to the most logical known zone that still has the resource, the haul is taken from that zone's finite stock, reported creatures raise a zone's danger, lost crew leave a mark. Disable it to run the Dispatch with fixed zones and infinite resources.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchZoneBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "ZoneResources", "Enabled": true }
+	]
+}
