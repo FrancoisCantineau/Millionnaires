@@ -246,6 +246,10 @@
 		{
 			"Name": "RecoveryCombat",
 			"Enabled": true
+		},
+		{
+			"Name": "OrchestratorShipBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
