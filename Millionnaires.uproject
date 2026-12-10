@@ -274,6 +274,22 @@
 		{
 			"Name": "ShipLife",
 			"Enabled": true
+		},
+		{
+			"Name": "DeckMap",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapShipMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchDeckMapBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

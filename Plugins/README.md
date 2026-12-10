@@ -49,6 +49,7 @@ Rules:
 | AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShopSystem | Currency as items (wallet), catalogs, glass display kiosk with a robotic arm and a hatch, selling valuables. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
+| DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
@@ -73,6 +74,9 @@ Rules:
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents (power cuts) in their zone. |
+| DeckMapShipWorldBridge | Deck maps and the ship: power cuts darken their zone, other incidents pulse red. |
+| DeckMapShipMissionBridge | Deck maps and missions: pending objectives as markers, route to the nearest one, then to the return area. |
+| DispatchDeckMapBridge | Dispatch and deck maps: offers, teams out and missing crew on their zone; clicking one opens its Dispatch details. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
 | OrchestratorSaveBridge | Saves the orchestrator world state. |

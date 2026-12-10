@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Deck Map ↔ Ship Mission (bridge)",
+	"Description": "Shows the running FPS mission on the deck maps: pending objectives as markers, the route to the nearest one, then to the return area.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DeckMapShipMissionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "DeckMap", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true }
+	]
+}

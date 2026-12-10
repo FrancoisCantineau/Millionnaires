@@ -42,6 +42,10 @@ public :
 	UPROPERTY(EditAnywhere)
 	TArray<FInputTagMapping> Mappings;
 
+	/** Adds the entry of Action, or replaces its tag and events (for setup scripts: the struct is not exposed to Python). */
+	UFUNCTION(BlueprintCallable, Category = "Context|Input")
+	void SetTagMapping(const UInputAction* Action, FGameplayTag Tag, const TArray<ETriggerEvent>& Events);
+
 #if WITH_EDITOR
 
 	UFUNCTION(CallInEditor)

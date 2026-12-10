@@ -5,6 +5,25 @@
 
 #include "InputMappingContext.h"
 #include "EnhancedActionKeyMapping.h"
+#include "InputAction.h"
+#include "InputTriggers.h"
+
+void UContextInputMappingDataAsset::SetTagMapping(const UInputAction* Action, FGameplayTag Tag, const TArray<ETriggerEvent>& Events)
+{
+	if (!Action)
+	{
+		return;
+	}
+	FInputTagMapping* Entry = Mappings.FindByPredicate([Action](const FInputTagMapping& M) { return M.Action == Action; });
+	if (!Entry)
+	{
+		Entry = &Mappings.AddDefaulted_GetRef();
+		Entry->Action = Action;
+	}
+	Entry->Tag = Tag;
+	Entry->Events = Events;
+	MarkPackageDirty();
+}
 
 #if WITH_EDITOR
 void UContextInputMappingDataAsset::RefreshMappings()
