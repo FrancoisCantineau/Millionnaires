@@ -3,9 +3,9 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Dispatch",
-	"Description": "Top-down dispatch mode: mission offers on a map, agents sent on missions with success chances, dispatch camera, cursor and UI.",
+	"Description": "Dispatch mode: crew roster, stockpile, mission offers driven by needs, missions with travel/work/return stages, random events, gear wear, radio log, saved. Control-room camera, cursor and UI are a view over UDispatchSubsystem. World data plugs in through bridges (zone service, loadout service).",
 	"Category": "Gameplay",
-	"CreatedBy": "Fran\u00e7ois",
+	"CreatedBy": "François",
 	"CanContainContent": false,
 	"Installed": false,
 	"Modules": [
@@ -18,6 +18,14 @@
 	"Plugins": [
 		{
 			"Name": "EnhancedInput",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
+			"Name": "SaveFramework",
 			"Enabled": true
 		}
 	]

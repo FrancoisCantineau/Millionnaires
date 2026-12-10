@@ -196,6 +196,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ZoneResources",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchInventoryBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CombatCore",
 			"Enabled": true
 		},

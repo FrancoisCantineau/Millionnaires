@@ -10,6 +10,7 @@
 #include "CoreMinimal.h"
 #include "TimerManager.h"
 #include "GameFramework/Actor.h"
+#include "GameplayTagContainer.h"
 #include "Dispatch/Missions/DispatchMissionTypes.h"
 #include "DispatchMissionSiteActor.generated.h"
 
@@ -42,6 +43,10 @@ public:
     /// <summary>Location used to match mission offers and notification points.</summary>
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Map|Site")
     EDispatchMissionLocation missionLocation = EDispatchMissionLocation::Any;
+
+    /// <summary>Zone this site stands for on the map (Zone.Food.Kitchen). Offers going to this zone (or a child zone) light it up. Wins over Mission Location.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Map|Site", meta=(Categories="Zone"))
+    FGameplayTag zoneTag;
 
     /// <summary>Actors to highlight & make clickable when this site has an active offer/mission.</summary>
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Map|Site")
@@ -87,6 +92,10 @@ public:
     /// <summary>Returns the mission location.</summary>
     UFUNCTION(BlueprintPure, Category="Dispatch|Map|Site")
     EDispatchMissionLocation GetMissionLocation() const { return missionLocation; }
+
+    /// <summary>Returns the zone tag of this site (may be empty).</summary>
+    UFUNCTION(BlueprintPure, Category="Dispatch|Map|Site")
+    FGameplayTag GetZoneTag() const { return zoneTag; }
 
     /// <summary>Rebuilds the cached primitive components list (site + target actors).</summary>
     UFUNCTION(BlueprintCallable, Category="Dispatch|Map|Site")

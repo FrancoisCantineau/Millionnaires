@@ -11,6 +11,7 @@
 
 #include "Dispatch/Agents/DispatchAgentComponent.h"
 #include "Dispatch/Missions/DispatchMissionManagerComponent.h"
+#include "Dispatch/Core/DispatchSubsystem.h"
 #include "GameFramework/Pawn.h"
 
 void UDispatchMissionDetailsWidget::SetFromOffer(const FGuid& InOfferId, const FDispatchMissionOffer& Offer)
@@ -22,6 +23,8 @@ void UDispatchMissionDetailsWidget::SetFromOffer(const FGuid& InOfferId, const F
     currentDefinition = Offer.definition;
     currentLocation = Offer.missionLocation;
     currentDifficulty = Offer.difficulty;
+    target = Offer.target;
+    missionLog.Reset();
 
     // Reset selection when switching offers.
     ClearSelectedAgents();
@@ -69,6 +72,9 @@ void UDispatchMissionDetailsWidget::SetFromMission(const FGuid& InMissionId, con
     currentDefinition = Mission.definition;
     currentLocation = Mission.missionLocation;
     currentDifficulty = Mission.difficulty;
+    target = Mission.target;
+    missionLog = Mission.log;
+    acceptBlockedReason = FText::GetEmpty();
 
     // Show assigned agents as selected.
     selectedAgents = Mission.assignedAgents;
@@ -268,6 +274,23 @@ void UDispatchMissionDetailsWidget::RebuildAgentEntries(const TArray<APawn*>& Ag
             Entry.portrait = Agent->GetPortrait();
             Entry.agentProfile = Agent->GetProfile();
             Entry.characterId = Agent->GetAgentId();
+
+            if (const UDispatchSubsystem* Dispatch = UDispatchSubsystem::Get(P))
+            {
+                FDispatchAgentState State;
+                if (Dispatch->GetAgentState(Entry.characterId, State))
+                {
+                    Entry.status = State.Status;
+                    Entry.health01 = State.Health01;
+                    Entry.stress01 = State.Stress01;
+                    Entry.bIsBusy = State.Status == EDispatchAgentStatus::OnMission;
+                }
+                FText Reason;
+                if (!Dispatch->CanAgentGo(Entry.characterId, Reason))
+                {
+                    Entry.unavailableReason = Reason;
+                }
+            }
         }
         else
         {
@@ -296,7 +319,20 @@ void UDispatchMissionDetailsWidget::RecomputeSuccessPreview()
         Agents.Add(PPtr.Get());
     }
 
-    successChance01 = UDispatchMissionManagerComponent::ComputeSuccessChance(GetCurrentDefinition(), currentDifficulty, currentLocation, Agents, successBreakdown);
+    const UDispatchSubsystem* Dispatch = UDispatchSubsystem::Get(this);
+    if (!Dispatch)
+    {
+        successChance01 = UDispatchMissionManagerComponent::ComputeSuccessChance(GetCurrentDefinition(), currentDifficulty, currentLocation, Agents, successBreakdown);
+        return;
+    }
+    const TArray<FName> AgentIds = UDispatchMissionManagerComponent::PawnsToAgentIds(Agents);
+    successChance01 = Dispatch->ComputeSuccessChance(GetCurrentDefinition(), currentDifficulty, target, AgentIds, successBreakdown);
+    // Only an offer can be accepted; a running mission has nothing to block.
+    acceptBlockedReason = FText::GetEmpty();
+    if (offerId.IsValid() && !missionId.IsValid())
+    {
+        Dispatch->CanAcceptOffer(offerId, AgentIds, acceptBlockedReason);
+    }
 }
 
 void UDispatchMissionDetailsWidget::BuildDifficultyEntriesFromDifficulty(const FDispatchMissionDifficulty& Difficulty)

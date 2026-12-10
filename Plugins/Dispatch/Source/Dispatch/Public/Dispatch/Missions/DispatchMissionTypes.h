@@ -8,6 +8,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
+#include "Dispatch/Core/DispatchCoreTypes.h"
 #include "DispatchMissionTypes.generated.h"
 
 class UDispatchMissionDefinition;
@@ -89,13 +91,23 @@ enum class EDispatchMissionSkill : uint8
     Logistics    UMETA(DisplayName="Logistics"),
 };
 
+/// <summary>How a mission picks its zone among those that still hold its resource.</summary>
+UENUM(BlueprintType)
+enum class EDispatchZonePreference : uint8
+{
+    Nearest   UMETA(DisplayName="Nearest"),
+    Safest    UMETA(DisplayName="Safest"),
+    Richest   UMETA(DisplayName="Richest"),
+    Balanced  UMETA(DisplayName="Balanced (distance, danger, amount)"),
+};
+
 #pragma endregion ENUMS
 
 
 
 /// <summary>Success chance model used by mission definitions.</summary>
 USTRUCT(BlueprintType)
-struct FDispatchMissionSuccessModel
+struct DISPATCH_API FDispatchMissionSuccessModel
 {
     GENERATED_BODY()
 
@@ -149,7 +161,7 @@ struct FDispatchMissionSuccessModel
 
 /// <summary>Computed breakdown (useful for UI debugging).</summary>
 USTRUCT(BlueprintType)
-struct FDispatchMissionSuccessBreakdown
+struct DISPATCH_API FDispatchMissionSuccessBreakdown
 {
     GENERATED_BODY()
 
@@ -170,11 +182,27 @@ struct FDispatchMissionSuccessBreakdown
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Success")
     float finalChance01 = 0.f;
+
+    /// <summary>Penalty from the team's stress, fatigue and wounds (0..1).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Success")
+    float conditionPenalty01 = 0.f;
+
+    /// <summary>Penalty from the target zone's danger (0..1).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Success")
+    float zoneDangerPenalty01 = 0.f;
+
+    /// <summary>Bonus from events during the mission (shortcut found, ...). Signed.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Success")
+    float eventModifier01 = 0.f;
+
+    /// <summary>Every term, readable, for the UI ("Zone danger -12%").</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Success")
+    TArray<FDispatchChanceTerm> terms;
 };
 
 /// <summary>UI entry representing a selectable agent (character) for missions.</summary>
 USTRUCT(BlueprintType)
-struct FDispatchSelectableAgentEntry
+struct DISPATCH_API FDispatchSelectableAgentEntry
 {
     GENERATED_BODY()
 
@@ -205,13 +233,27 @@ struct FDispatchSelectableAgentEntry
     /// <summary>Whether this agent is selected for the currently viewed mission.</summary>
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|UI|Agents")
     bool bIsSelected = false;
+
+    /// <summary>Crew status (available, recovering, on mission...).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|UI|Agents")
+    EDispatchAgentStatus status = EDispatchAgentStatus::Available;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|UI|Agents")
+    float health01 = 1.f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|UI|Agents")
+    float stress01 = 0.f;
+
+    /// <summary>Why the agent cannot be sent right now (empty when it can).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|UI|Agents")
+    FText unavailableReason;
 };
 
 #pragma region STRUCTS
 
 /// <summary>Difficulty bars on 10 (rolled per offer).</summary>
 USTRUCT(BlueprintType)
-struct FDispatchMissionDifficulty
+struct DISPATCH_API FDispatchMissionDifficulty
 {
     GENERATED_BODY()
 
@@ -230,7 +272,7 @@ struct FDispatchMissionDifficulty
 
 /// <summary>UI configuration for a difficulty bar (icon/title/slot visuals).</summary>
 USTRUCT(BlueprintType)
-struct FDispatchMissionDifficultyUIConfig
+struct DISPATCH_API FDispatchMissionDifficultyUIConfig
 {
     GENERATED_BODY()
 
@@ -261,7 +303,7 @@ struct FDispatchMissionDifficultyUIConfig
 
 /// <summary>Runtime difficulty row data computed from an offer/mission.</summary>
 USTRUCT(BlueprintType)
-struct FDispatchMissionDifficultyUIEntry
+struct DISPATCH_API FDispatchMissionDifficultyUIEntry
 {
     GENERATED_BODY()
 
@@ -290,7 +332,7 @@ struct FDispatchMissionDifficultyUIEntry
 
 /// <summary>A mission offer generated at runtime from a definition.</summary>
 USTRUCT(BlueprintType)
-struct FDispatchMissionOffer
+struct DISPATCH_API FDispatchMissionOffer
 {
     GENERATED_BODY()
 
@@ -337,11 +379,26 @@ struct FDispatchMissionOffer
     /// <summary>Remaining time before expiry (seconds).</summary>
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
     float timeRemainingSec = 60.f;
+
+    /// <summary>Where the mission goes (zone, resource, distance, danger). Empty zone for legacy offers.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    FDispatchMissionTarget target;
+
+    /// <summary>True when the offer was asked by the player ("we need food") rather than spawned by the ship.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    bool bRequestedByPlayer = false;
 };
 
 /// <summary>Active mission in progress (after accepting an offer).</summary>
+/** An event rolled for the current stage of a mission, waiting for its moment (internal, not reflected). */
+struct FDispatchPendingEvent
+{
+    int32 EventIndex = INDEX_NONE;
+    float TriggerAtStageTime = 0.f;
+};
+
 USTRUCT(BlueprintType)
-struct FDispatchActiveMission
+struct DISPATCH_API FDispatchActiveMission
 {
     GENERATED_BODY()
 
@@ -403,10 +460,68 @@ struct FDispatchActiveMission
     int32 seed = 0;
 
     /// <summary>Internal stage duration (seconds).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
     float stageDuration = 1.f;
 
     /// <summary>Internal stage time (seconds).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
     float stageTime = 0.f;
+
+    /// <summary>Crew members sent (ids, the source of truth; pawns are only their bodies in the control room).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    TArray<FName> agentIds;
+
+    /// <summary>Crew members still out there and alive (missing / dead ones are removed).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    TArray<FName> activeAgentIds;
+
+    /// <summary>Where the team goes.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    FDispatchMissionTarget target;
+
+    /// <summary>Known once the work stage ends.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    EDispatchMissionOutcome outcome = EDispatchMissionOutcome::None;
+
+    /// <summary>Signed change of the success chance caused by events (shortcut found, team scattered...).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Success")
+    float successModifier01 = 0.f;
+
+    /// <summary>What the team carries back.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    TArray<FDispatchHaulEntry> haul;
+
+    /// <summary>Radio and events of this mission.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    TArray<FDispatchLogEntry> log;
+
+    /// <summary>Casualties so far.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    TArray<FDispatchCasualty> casualties;
+
+    /// <summary>Ids of the events already fired (for once-per-mission events).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    TArray<FName> firedEventIds;
+
+    /// <summary>Dispatch time at accept.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    double startTime = 0.0;
+
+    /// <summary>Dispatch time when the mission ended (-1 while running).</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    double finishedTime = -1.0;
+
+    /// <summary>The team was called back by radio.</summary>
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Dispatch|Missions")
+    bool bRecalled = false;
+
+    /// <summary>Events rolled for the current stage, waiting for their moment (internal, not saved).</summary>
+    TArray<FDispatchPendingEvent> pendingEvents;
+
+    bool IsFinished() const
+    {
+        return state == EDispatchMissionState::Completed || state == EDispatchMissionState::Failed || state == EDispatchMissionState::Aborted;
+    }
 };
 
 #pragma endregion STRUCTS

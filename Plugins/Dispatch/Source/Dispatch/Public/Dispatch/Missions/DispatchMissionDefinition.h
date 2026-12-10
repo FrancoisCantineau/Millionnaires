@@ -9,10 +9,13 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
+#include "Dispatch/Core/DispatchCoreTypes.h"
 #include "Dispatch/Missions/DispatchMissionTypes.h"
 #include "DispatchMissionDefinition.generated.h"
 
 class UTexture2D;
+class UDispatchMissionEvent;
 
 /**
  * Mission Definition: defines what a mission is, how it spawns, where it can spawn,
@@ -104,4 +107,111 @@ public:
     FVector2D returnDurationRangeSec = FVector2D(6.f, 14.f);
 
 #pragma endregion STAGE_DURATIONS
+
+#pragma region TARGET
+
+    /// <summary>Kind of mission (Dispatch.Mission.Scavenge, .Repair, .Rescue, .Explore...). For the UI and conditions.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target", meta=(Categories="Dispatch.Mission"))
+    FGameplayTag missionType;
+
+    /// <summary>
+    /// Zone the mission goes to. With a Haul Resource: the search is limited to this zone and its children
+    /// (empty = the whole ship). Without: the exact place.
+    /// </summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target", meta=(Categories="Zone"))
+    FGameplayTag targetZone;
+
+    /// <summary>Resource the team brings back (Resource.Food). The zone picked is a logical place that still has some.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target", meta=(Categories="Resource"))
+    FGameplayTag haulResource;
+
+    /// <summary>How the zone is picked among those that still have the resource.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target")
+    EDispatchZonePreference zonePreference = EDispatchZonePreference::Balanced;
+
+    /// <summary>Zones with less of the resource than this are not worth the trip.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target", meta=(ClampMin="0.0"))
+    float minResourceInZone = 2.f;
+
+    /// <summary>Zones need all these traits (Zone.Trait.Industrial...).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target")
+    FGameplayTagContainer requiredZoneTraits;
+
+    /// <summary>Danger used when no zone data exists (0..1).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float baseDanger01 = 0.2f;
+
+    /// <summary>Travel and return durations come from the zone's distance instead of the ranges above.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target")
+    bool bScaleTravelWithZoneDistance = true;
+
+    /// <summary>Multiplies how much the team can carry back (heavy parts: lower).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Target", meta=(ClampMin="0.0"))
+    float haulMultiplier = 1.f;
+
+#pragma endregion TARGET
+
+#pragma region REWARDS
+
+    /// <summary>Extra rewards on success (and partially on partial success).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Rewards")
+    TArray<FDispatchRewardEntry> rewards;
+
+    /// <summary>Units of a random other resource found on a lucky roll (loot chance bar).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Rewards", meta=(ClampMin="0.0"))
+    float bonusFindAmount = 2.f;
+
+    /// <summary>Experience per agent on success (failure gives 40 %), spread over the weighted skills.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Rewards", meta=(ClampMin="0.0"))
+    float experience = 1.f;
+
+#pragma endregion REWARDS
+
+#pragma region EVENTS
+
+    /// <summary>What can happen out there. Each is rolled once per eligible stage.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Instanced, Category="Dispatch|Missions|Events")
+    TArray<TObjectPtr<UDispatchMissionEvent>> events;
+
+    /// <summary>Stress every agent takes just by going (0..1).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Events", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float stressPerMission01 = 0.05f;
+
+    /// <summary>Fatigue every agent takes (0..1).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Events", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float fatiguePerMission01 = 0.2f;
+
+#pragma endregion EVENTS
+
+#pragma region OFFERING
+
+    /// <summary>Relative chance to be offered (needs of the ship raise it).</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Offering", meta=(ClampMin="0.0"))
+    float offerWeight = 1.f;
+
+    /// <summary>Not offered before this day.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Offering", meta=(ClampMin="1"))
+    int32 minDay = 1;
+
+    /// <summary>Offers + running missions of this definition at the same time.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Offering", meta=(ClampMin="1"))
+    int32 maxConcurrent = 1;
+
+    /// <summary>Can be offered again after it was done once.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Offering")
+    bool bRepeatable = true;
+
+    /// <summary>The player can ask for it ("we need food") instead of waiting for the ship to offer it.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Offering")
+    bool bRequestable = true;
+
+    /// <summary>Only offered by scripts / requests, never by the automatic spawner.</summary>
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dispatch|Missions|Offering")
+    bool bScriptOnly = false;
+
+#pragma endregion OFFERING
+
+#if WITH_EDITOR
+    virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };
