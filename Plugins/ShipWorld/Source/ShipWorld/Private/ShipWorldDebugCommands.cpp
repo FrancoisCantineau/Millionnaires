@@ -4,10 +4,15 @@
 //   ship.powercut Zone.Quarter 2          lamps / doors of Zone.Quarter whose Floor is 2
 //   ship.powerrestore [Zone] [floor]      no argument = everything
 //   ship.incidents                        lists active incidents
+//   ship.incident <DefinitionPath> <Zone> [floor]   starts an incident from data
+//   ship.escalate                         applies the next escalation step of every incident
+//   ship.randomincident                   the incident director starts a random problem now
 
 #include "ShipWorldModule.h"
 #include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
+#include "Map/Events/IncidentDefinition.h"
+#include "Map/Events/IncidentDirector.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -53,21 +58,13 @@ static FAutoConsoleCommandWithWorldAndArgs GShipPowerCutCmd(
 			ShipWorldDebug::Print(TEXT("Usage: ship.powercut Zone.Quarter [floor] (unknown tag?)"));
 			return;
 		}
-		FShipIncident Incident;
-		Incident.IncidentTag = ShipWorldTags::Incident_Power;
-		Incident.AffectedZone = Zone;
-		Incident.AffectedFloor = Floor;
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Power);
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Light);
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Transit);
-		Incident.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Door);
-		IM->TriggerIncident(Incident);
+		IM->CutPower(Zone, Floor);
 		ShipWorldDebug::Print(FString::Printf(TEXT("Power cut: %s floor %d"), *Zone.ToString(), Floor));
 	}));
 
 static FAutoConsoleCommandWithWorldAndArgs GShipPowerRestoreCmd(
 	TEXT("ship.powerrestore"),
-	TEXT("ship.powerrestore [Zone tag] [floor]: resolves power cuts made on exactly that zone / floor; no argument = all incidents."),
+	TEXT("ship.powerrestore [Zone tag] [floor]: ends the power cuts of that zone and its sub-zones (floor -1 = any); no argument = all incidents."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		UIncidentManager* IM = ShipWorldDebug::Get(World);
@@ -84,16 +81,7 @@ static FAutoConsoleCommandWithWorldAndArgs GShipPowerRestoreCmd(
 		FGameplayTag Zone;
 		int32 Floor;
 		ShipWorldDebug::Parse(Args, Zone, Floor);
-		int32 Count = 0;
-		for (const FShipIncident& Incident : IM->GetActiveIncidents())
-		{
-			if (Incident.AffectedZone == Zone && Incident.AffectedFloor == Floor
-				&& Incident.AffectedSystems.HasTagExact(ShipWorldTags::Incident_AffectsSystem_Power))
-			{
-				IM->ResolveIncident(Incident.IncidentID);
-				++Count;
-			}
-		}
+		const int32 Count = IM->RestorePower(Zone, Floor, true);
 		ShipWorldDebug::Print(FString::Printf(TEXT("Restored %d cut(s) on %s floor %d"), Count, *Zone.ToString(), Floor));
 	}));
 
@@ -111,9 +99,62 @@ static FAutoConsoleCommandWithWorldAndArgs GShipIncidentsCmd(
 		ShipWorldDebug::Print(FString::Printf(TEXT("%d active incident(s)"), Active.Num()));
 		for (const FShipIncident& Incident : Active)
 		{
-			ShipWorldDebug::Print(FString::Printf(TEXT("  %s zone %s floor %d systems %s"), *Incident.IncidentTag.ToString(),
-				*Incident.AffectedZone.ToString(), Incident.AffectedFloor, *Incident.AffectedSystems.ToStringSimple()));
+			const FShipIncidentDisplay Display = IM->MakeDisplay(Incident);
+			ShipWorldDebug::Print(FString::Printf(TEXT("  %s zone %s floor %d severity %d step %d age %.0fs next %.0fs systems %s"),
+				*Incident.IncidentTag.ToString(), *Incident.AffectedZone.ToString(), Incident.AffectedFloor,
+				static_cast<int32>(Incident.Severity), Incident.EscalationStage, Display.AgeSeconds, Display.SecondsToNextEscalation,
+				*Incident.AffectedSystems.ToStringSimple()));
 		}
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipIncidentCmd(
+	TEXT("ship.incident"),
+	TEXT("ship.incident <IncidentDefinition path> <Zone tag> [floor]: starts an incident from data."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		UIncidentManager* IM = ShipWorldDebug::Get(World);
+		if (!IM || Args.Num() < 2)
+		{
+			ShipWorldDebug::Print(TEXT("Usage: ship.incident /Game/Path/DA_Incident.DA_Incident Zone.Quarter [floor]"));
+			return;
+		}
+		UIncidentDefinition* Definition = LoadObject<UIncidentDefinition>(nullptr, *Args[0]);
+		const FGameplayTag Zone = FGameplayTag::RequestGameplayTag(FName(*Args[1]), false);
+		const int32 Floor = Args.Num() > 2 ? FCString::Atoi(*Args[2]) : -1;
+		if (!Definition)
+		{
+			ShipWorldDebug::Print(FString::Printf(TEXT("No IncidentDefinition at %s"), *Args[0]));
+			return;
+		}
+		IM->TriggerIncidentFromDefinition(Definition, Zone, Floor);
+		ShipWorldDebug::Print(FString::Printf(TEXT("Incident %s started in %s"), *Definition->GetName(), *Zone.ToString()));
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipEscalateCmd(
+	TEXT("ship.escalate"),
+	TEXT("ship.escalate: applies the next escalation step of every active incident."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
+	{
+		UIncidentManager* IM = ShipWorldDebug::Get(World);
+		if (!IM)
+		{
+			return;
+		}
+		int32 Count = 0;
+		for (const FShipIncident& Incident : IM->GetActiveIncidents())
+		{
+			Count += IM->EscalateIncident(Incident.IncidentID) ? 1 : 0;
+		}
+		ShipWorldDebug::Print(FString::Printf(TEXT("%d incident(s) escalated."), Count));
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipRandomIncidentCmd(
+	TEXT("ship.randomincident"),
+	TEXT("The incident director starts a random problem now (Project Settings > Ship World > Incidents|Random)."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
+	{
+		UIncidentDirector* Director = World ? World->GetSubsystem<UIncidentDirector>() : nullptr;
+		ShipWorldDebug::Print(Director && Director->TriggerRandomIncident() ? TEXT("Random incident started.") : TEXT("No random incident (list empty, limits or no zone)."));
 	}));
 
 #endif

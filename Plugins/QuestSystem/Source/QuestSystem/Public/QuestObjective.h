@@ -64,6 +64,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Quest")
 	virtual void ObjectiveFail();
 
+	/** Stops the objective without reporting anything to the owner (the quest ended another way:
+	 *  forced completion, failure of another objective). Subclasses release what they hold
+	 *  (bus subscriptions...) and call Super. */
+	virtual void ObjectiveAbort();
+
+	/** Restarts the time limit with Seconds left (used when loading a save). No effect without a time limit. */
+	void SetRemainingTime(float Seconds);
+
 	/** Update objective logic */
 	virtual void TickObjective(float DeltaTime);
 

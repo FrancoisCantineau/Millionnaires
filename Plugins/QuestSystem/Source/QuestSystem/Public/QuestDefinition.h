@@ -41,6 +41,24 @@ struct FQuestObjectiveEntry
 	TArray<FName> Dependencies;
 };
 
+/** An event published on the GameplayEventBus when a quest ends (reward, unlock, story beat). */
+USTRUCT(BlueprintType)
+struct FQuestEventToPublish
+{
+	GENERATED_BODY()
+
+	/** Event.Shortcut.UnlockRequested, Event.Mission.Reward, a story tag... */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest")
+	FGameplayTag EventTag;
+
+	/** Details for the listeners (the shortcut to open, an item tag...). */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest")
+	FGameplayTagContainer AdditionalTags;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Quest")
+	float Magnitude = 0.f;
+};
+
 /**
  * Static, designer-authored content for a quest. Never changes at runtime -
  * actual progression lives in FQuestRuntimeState instead.
@@ -71,4 +89,21 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Quest")
 	TArray<FQuestObjectiveEntry> Objectives;
+
+	/** Quests that must be Completed before this one can start (StartQuest refuses otherwise). */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest|Flow")
+	TArray<FName> RequiredCompletedQuests;
+
+	/** Tags describing the quest (zone, character, chapter). Sent in AdditionalTags of every
+	 *  Event.Quest.* so listeners can filter. */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest|Flow")
+	FGameplayTagContainer QuestTags;
+
+	/** Published when the quest is completed (rewards and unlocks live in other systems). */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest|Flow")
+	TArray<FQuestEventToPublish> OnCompletedEvents;
+
+	/** Published when the quest fails. */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest|Flow")
+	TArray<FQuestEventToPublish> OnFailedEvents;
 };

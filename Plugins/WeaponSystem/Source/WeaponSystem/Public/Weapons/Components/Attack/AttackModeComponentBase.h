@@ -42,8 +42,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Attack Mode")
 	virtual void Attack();
 
+	/** True when the fire rate allows a new attack and the weapon is not reloading. */
 	UFUNCTION(BlueprintPure, Category = "Attack Mode")
 	virtual bool CanAttack() const;
+
+	/** Attacks if CanAttack. Returns true if it did. */
+	UFUNCTION(BlueprintCallable, Category = "Attack Mode")
+	bool TryAttack();
+
+	/** Seconds between two attacks: 1 / attack rate (weapon attribute set, else weapon data). */
+	UFUNCTION(BlueprintPure, Category = "Attack Mode")
+	float GetAttackCooldown() const;
 	
 protected:
 	// Called when the game starts
@@ -67,6 +76,9 @@ protected:
 	float CooldownBetweenAttacks = 0.f;
 
 	float DamagesMultiplier = 1.f;
+
+	/** Full auto: called on a timer while the trigger is held. */
+	void AutoAttack();
 
 	
 

@@ -43,6 +43,14 @@ struct GAMEPLAYCORE_API FEventContext
 	UPROPERTY(BlueprintReadWrite, Category = "Event Context")
 	TWeakObjectPtr<UObject> Payload;
 
+	/** Free number whose meaning is given by EventTag's contract (a severity, an amount, a count...). 0 by default. */
+	UPROPERTY(BlueprintReadWrite, Category = "Event Context")
+	float Magnitude = 0.f;
+
+	/** Free identifier whose meaning is given by EventTag's contract (a quest id, a slot name...). None by default. */
+	UPROPERTY(BlueprintReadWrite, Category = "Event Context")
+	FName Name;
+
 	FEventContext() = default;
 
 	static FEventContext Make(FGameplayTag InEventTag, AActor* InSender, AActor* InInstigator = nullptr)

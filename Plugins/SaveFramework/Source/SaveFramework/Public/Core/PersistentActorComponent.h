@@ -1,0 +1,80 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Core/ISaveable.h"
+#include "StructUtils/InstancedStruct.h"
+#include "PersistentActorComponent.generated.h"
+
+/** Saved state of one actor identified by a key, and of its saveable components. */
+USTRUCT()
+struct SAVEFRAMEWORK_API FPersistentActorSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool bHasTransform = false;
+
+	UPROPERTY()
+	FTransform Transform = FTransform::Identity;
+
+	/** Control rotation for a pawn (where the player was looking). */
+	UPROPERTY()
+	FRotator ControlRotation = FRotator::ZeroRotator;
+
+	/** State of the actor itself, if it implements ISaveable. */
+	UPROPERTY()
+	FInstancedStruct ActorState;
+
+	/** State of each component implementing ISaveable, by component name. */
+	UPROPERTY()
+	TMap<FName, FInstancedStruct> Components;
+};
+
+/**
+ * Saves an actor that is SPAWNED rather than placed (the player, a companion...), which a
+ * USaveGuidComponent cannot follow because it gets a new identity at every spawn.
+ *
+ * Add it in Blueprint and give a PersistentKey ("Player"). Every component of the owner that
+ * implements ISaveable (hunger, flashlight, weapons...) is saved with it, by component name, so
+ * removing a feature plugin simply removes its entry. The record is a global saveable named
+ * "Actor.<Key>": if the save is loaded before the actor spawns, the state waits and is applied
+ * when the actor appears.
+ *
+ * With bCarryOverLevelTravel the state also follows the actor through a level change (captured on
+ * EndPlay by level transition, applied to the next actor with the same key).
+ */
+UCLASS(ClassGroup = (Save), meta = (BlueprintSpawnableComponent, DisplayName = "Persistent Actor (by key)"))
+class SAVEFRAMEWORK_API UPersistentActorComponent : public UActorComponent, public ISaveable
+{
+	GENERATED_BODY()
+
+public:
+	UPersistentActorComponent();
+
+	/** Unique name of this actor in the save ("Player"). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Save")
+	FName PersistentKey = TEXT("Player");
+
+	/** Restore position and view. Off: the actor stays where the game spawned it. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Save")
+	bool bSaveTransform = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Save")
+	bool bCarryOverLevelTravel = true;
+
+	/** Components NOT to save, by name. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Save")
+	TArray<FName> ExcludedComponents;
+
+	UFUNCTION(BlueprintPure, Category = "Save")
+	FName GetGlobalKey() const;
+
+	//~ ISaveable
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+};

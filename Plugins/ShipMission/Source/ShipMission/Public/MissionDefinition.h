@@ -88,6 +88,56 @@ struct SHIPMISSION_API FMissionCue
 };
 
 /**
+ * An objective completed by events on the gameplay event bus, with no component to place: "repair
+ * the relay" = Event.Repair.Done with Objective.SubstationB.Relay in its tags, "find 3 fuses" =
+ * Event.Item.PickedUp with Item.Fuse, Count 3. Whoever publishes the event never knows a mission exists.
+ */
+USTRUCT(BlueprintType)
+struct SHIPMISSION_API FMissionEventObjective
+{
+	GENERATED_BODY()
+
+	/** Id of the objective (completes it like UMissionObjectiveComponent would). Required. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FGameplayTag ObjectiveTag;
+
+	/** Event that counts (child tags count too: Event.Repair also hears Event.Repair.Done). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FGameplayTag EventTag;
+
+	/** The event must carry all of these in its AdditionalTags (item, zone, target...). Empty = any. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FGameplayTagContainer RequiredEventTags;
+
+	/** How many such events complete it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective", meta = (ClampMin = "1"))
+	int32 Count = 1;
+
+	/** Dashboard / HUD text ("Rearmer le relais de la sous-station B"). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FText Description;
+};
+
+/** What succeeding gives. The mission only publishes it (Event.Mission.Reward); bridges and the game grant it. */
+USTRUCT(BlueprintType)
+struct SHIPMISSION_API FMissionReward
+{
+	GENERATED_BODY()
+
+	/** Money, sent as the event's Magnitude (the economy listens). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reward", meta = (ClampMin = "0"))
+	int32 Money = 0;
+
+	/** Free reward tags (Reward.Shortcut.Atrium, Reward.Crew.Mechanic...), sent in AdditionalTags. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reward")
+	FGameplayTagContainer RewardTags;
+
+	/** Shortcuts opened on success (published as Event.Shortcut.UnlockRequested, one per tag). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reward")
+	FGameplayTagContainer UnlockShortcuts;
+};
+
+/**
  * One FPS mission: a problem appears on the dashboard, the player leaves the control room, completes
  * the objectives (a repair...) and comes back. There is no countdown: the ship clock runs from the
  * moment the problem appears, and the AtElapsed cues make things worse the longer the player waits. Create one per mission (right click > Miscellaneous > Data Asset > MissionDefinition).
@@ -120,6 +170,37 @@ public:
 	/** Every objective must be completed (UMissionObjectiveComponent with the same tag). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives")
 	FGameplayTagContainer ObjectiveTags;
+
+	/** More objectives, completed by events on the event bus (no component needed). Also required. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives", meta = (TitleProperty = "ObjectiveTag"))
+	TArray<FMissionEventObjective> EventObjectives;
+
+	/** Published on success (Event.Mission.Reward). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Reward")
+	FMissionReward Reward;
+
+	/** Ship problem this mission fixes (Incident.Power...). Glue plugins use it: MissionShipWorldBridge
+	 *  offers the mission when such an incident starts and resolves the incident on success. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	FGameplayTag LinkedIncidentTag;
+
+	/** Zone of that problem (hierarchical). Empty = any zone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	FGameplayTag LinkedZone;
+
+	/** Every objective tag: ObjectiveTags plus the event objectives. */
+	FGameplayTagContainer GetRequiredObjectives() const
+	{
+		FGameplayTagContainer All = ObjectiveTags;
+		for (const FMissionEventObjective& Objective : EventObjectives)
+		{
+			if (Objective.ObjectiveTag.IsValid())
+			{
+				All.AddTag(Objective.ObjectiveTag);
+			}
+		}
+		return All;
+	}
 
 	/** Voice lines, escalation steps, power cuts, power restores... Each cue fires once per run. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Cues")

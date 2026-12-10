@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "GameplayTagContainer.h"
 #include "Weapons/Struct/WeaponMovementProperties.h"
 #include "WeaponsManagerComponent.generated.h"
 
@@ -42,8 +43,36 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Weapons")
 	AWeaponBase* GetEquippedWeapon() const { return EquippedWeapon; }
 
+	/** Every weapon held (equipped or stowed). */
+	UFUNCTION(BlueprintPure, Category = "Weapons")
+	TArray<AWeaponBase*> GetAllWeapons() const;
+
+	/**
+	 * Gives every weapon (with its ammo, wear, jam) to Receiver: they are stowed on the receiver,
+	 * which equips the first one if it had nothing in hand. Used when a body is searched.
+	 * Returns how many weapons moved.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Weapons")
+	int32 TransferWeaponsTo(UWeaponsManagerComponent* Receiver);
+
+	/** Take the weapons of a body this owner searches (event bus LootTakenEvent with BodyContainerTag,
+	 *  Sender = body, Instigator = searcher, as published by the loot system). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapons|Loot")
+	bool bTakeWeaponsFromSearchedBodies = true;
+
+	/** Names resolved at runtime, so the loot plugin can be absent. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapons|Loot")
+	FName LootTakenEvent = TEXT("Event.Loot.Taken");
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapons|Loot")
+	FName BodyContainerTag = TEXT("Container.Body");
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	/** Stows a weapon that came from someone else (owner, attachment, hidden). */
+	void ReceiveWeapon(AWeaponBase* Weapon);
 
 	AWeaponBase* SpawnWeapon(TSubclassOf<AWeaponBase> WeaponClass) const;
 	/** Attaches the weapon and applies its anim instance and movement settings. */
@@ -66,4 +95,8 @@ protected:
 
 	UPROPERTY()
 	TArray<TObjectPtr<AWeaponBase>> Inventory;
+
+private:
+	FGameplayTag LootTakenTag;
+	FDelegateHandle LootTakenHandle;
 };

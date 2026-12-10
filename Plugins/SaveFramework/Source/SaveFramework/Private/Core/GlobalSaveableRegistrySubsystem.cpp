@@ -20,6 +20,22 @@ void UGlobalSaveableRegistrySubsystem::RegisterGlobalSaveable(FName Key, UObject
 	}
 
 	Registered.Add(Key, Object);
+
+	// Late registration: a load (or a level travel) left a state waiting for this key.
+	FInstancedStruct State;
+	if (Pending.RemoveAndCopyValue(Key, State) && Object->Implements<USaveable>())
+	{
+		UE_LOG(LogSaveFramework, Log, TEXT("SaveFramework: applying pending state to late global saveable '%s'."), *Key.ToString());
+		ISaveable::Execute_RestoreState(Object, State);
+	}
+}
+
+void UGlobalSaveableRegistrySubsystem::SetPendingState(FName Key, const FInstancedStruct& State)
+{
+	if (!Key.IsNone())
+	{
+		Pending.Add(Key, State);
+	}
 }
 
 void UGlobalSaveableRegistrySubsystem::UnregisterGlobalSaveable(FName Key)

@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Needs System",
-	"Description": "Survival needs (hunger for now). Add UHungerComponent to a character in Blueprint. No dependency on the game or on other plugins: disable the plugin to remove hunger from the game.",
+	"Description": "Survival needs on the ship clock (UNeedComponent: stages, decay modifiers, save; UHungerComponent preset). Add them to a character in Blueprint. Depends only on the base plugins GameplayCore and SaveFramework: disable the plugin to remove needs from the game.",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
@@ -14,5 +14,9 @@
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
 	]
 }

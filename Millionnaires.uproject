@@ -290,6 +290,34 @@
 		{
 			"Name": "DispatchDeckMapBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "GameClockSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "InventoryWeapons",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsCombat",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsMovement",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecovery",
+			"Enabled": true
+		},
+		{
+			"Name": "RecoveryCombat",
+			"Enabled": true
+		},
+		{
+			"Name": "OrchestratorShipBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

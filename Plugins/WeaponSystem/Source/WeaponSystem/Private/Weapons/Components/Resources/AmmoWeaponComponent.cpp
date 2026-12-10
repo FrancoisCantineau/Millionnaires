@@ -1,23 +1,42 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
-/* 
+/*
  * Millionaire Project, 2025
  * Created by:  "Francois"
- * Last Updated by: "Francois"
- * Class: "AttackModeComponentBase" Source
- * Notes: Implements the logic for ammos management (reload and uses of ammos).
+ * Class: "AmmoWeaponComponent" Source
+ * Notes: Magazine and reserve ammo, timed reload.
  */
 
 #include "Weapons/Components/Resources/AmmoWeaponComponent.h"
 #include "WeaponSystemModule.h"
 #include "Weapons/WeaponBase.h"
+#include "Weapons/Data/WeaponData.h"
+#include "Weapons/Interfaces/WeaponAmmoSourceInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 UAmmoWeaponComponent::UAmmoWeaponComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
+}
 
+void UAmmoWeaponComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	CurrentMagazine = FMath::Clamp(CurrentMagazine, 0, MaxMagazineSize);
+	Broadcast();
+}
+
+void UAmmoWeaponComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(ReloadTimerHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void UAmmoWeaponComponent::Broadcast()
+{
+	ChangesApplied(CurrentMagazine, MaxMagazineSize);
 }
 
 bool UAmmoWeaponComponent::CanConsume() const
@@ -29,137 +48,158 @@ bool UAmmoWeaponComponent::Consume()
 {
 	if (!CanConsume())
 	{
-	
-		if (CurrentMagazine == 0 && EmptySound)
+		if (!bIsReloading && CurrentMagazine < AmmoPerShot)
 		{
-			UGameplayStatics::PlaySoundAtLocation(
-				this, 
-				EmptySound, 
-				OwnerWeapon->GetActorLocation()
-			);
+			if (EmptySound && OwnerWeapon)
+			{
+				UGameplayStatics::PlaySoundAtLocation(this, EmptySound, OwnerWeapon->GetActorLocation());
+			}
+			if (bAutoReload && CanReload())
+			{
+				Reload();
+			}
 		}
-        
-		
-		if (bAutoReload && CurrentMagazine == 0 && CanReload())
-		{
-			Reload();
-		}
-        
 		return false;
 	}
-    
-	CurrentMagazine -= AmmoPerShot;
-    
-	
-	if (CurrentMagazine == 0)
-	{
-        
-		if (bAutoReload && CanReload())
-		{
-			Reload();
-		}
-	}
-    
-	UE_LOG(LogWeaponSystem, Log, TEXT("Ammo: %d / %d (Reserve: %d)"), 
-		   CurrentMagazine, MaxMagazineSize, CurrentReserveAmmo);
 
-	ChangesApplied(CurrentMagazine, MaxMagazineSize);
-	
+	CurrentMagazine -= AmmoPerShot;
+	Broadcast();
+
+	if (CurrentMagazine < AmmoPerShot && bAutoReload && CanReload())
+	{
+		Reload();
+	}
 	return true;
+}
+
+UObject* UAmmoWeaponComponent::FindAmmoSource() const
+{
+	if (!AmmoType.IsValid() || !OwnerWeapon)
+	{
+		return nullptr;
+	}
+	return IWeaponAmmoSourceInterface::FindSource(OwnerWeapon->GetOwner());
+}
+
+int32 UAmmoWeaponComponent::GetReserveAmmo() const
+{
+	if (UObject* Source = FindAmmoSource())
+	{
+		return IWeaponAmmoSourceInterface::Execute_CountAmmo(Source, AmmoType);
+	}
+	return MaxReserveAmmo == -1 ? -1 : CurrentReserveAmmo;
+}
+
+void UAmmoWeaponComponent::AddReserveAmmo(int32 Amount)
+{
+	if (Amount <= 0 || MaxReserveAmmo == -1)
+	{
+		return;
+	}
+	CurrentReserveAmmo = FMath::Clamp(CurrentReserveAmmo + Amount, 0, FMath::Max(MaxReserveAmmo, 0));
+	Broadcast();
+}
+
+bool UAmmoWeaponComponent::CanReload()
+{
+	if (bIsReloading || CurrentMagazine >= MaxMagazineSize)
+	{
+		return false;
+	}
+	const int32 Reserve = GetReserveAmmo();
+	return Reserve == -1 || Reserve > 0;
+}
+
+float UAmmoWeaponComponent::GetEffectiveReloadTime() const
+{
+	if (ReloadTime >= 0.f)
+	{
+		return ReloadTime;
+	}
+	return (OwnerWeapon && OwnerWeapon->WeaponData) ? FMath::Max(OwnerWeapon->WeaponData->ReloadTime, 0.f) : 0.f;
 }
 
 void UAmmoWeaponComponent::Reload()
 {
 	if (!CanReload())
 	{
-		UE_LOG(LogWeaponSystem, Warning, TEXT("Cannot reload!"));
 		return;
 	}
-    
+
 	bIsReloading = true;
-    
-	
-	if (ReloadSound)
+	if (ReloadSound && OwnerWeapon)
 	{
-		UGameplayStatics::PlaySoundAtLocation(
-			this, 
-			ReloadSound, 
-			OwnerWeapon->GetActorLocation()
-		);
+		UGameplayStatics::PlaySoundAtLocation(this, ReloadSound, OwnerWeapon->GetActorLocation());
 	}
-	CompleteReload();
-  /*  
-	
 	OnReloadStarted.Broadcast();
-    
-	
-	GetWorld()->GetTimerManager().SetTimer(
-		ReloadTimerHandle,
-		this,
-		&UMagazineAmmoComponent::CompleteReload,
-		ReloadTime,
-		false
-	);
-    
-	UE_LOG(LogWeaponSystem, Log, TEXT("Reloading... (%.1fs)"), ReloadTime);*/
+
+	const float Duration = GetEffectiveReloadTime();
+	UWorld* World = GetWorld();
+	if (Duration > 0.f && World)
+	{
+		World->GetTimerManager().SetTimer(ReloadTimerHandle, this, &UAmmoWeaponComponent::CompleteReload, Duration, false);
+	}
+	else
+	{
+		CompleteReload();
+	}
 }
 
-bool UAmmoWeaponComponent::CanReload()
+void UAmmoWeaponComponent::CancelReload()
 {
-	if (bIsReloading)
-		return false;
-    
-	
-	if (CurrentMagazine >= MaxMagazineSize)
-		return false;
-    
-
-	if (MaxReserveAmmo != -1 && CurrentReserveAmmo <= 0)
-		return false;
-    
-	return true;
+	if (!bIsReloading)
+	{
+		return;
+	}
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(ReloadTimerHandle);
+	}
+	bIsReloading = false;
+	OnReloadCancelled.Broadcast();
 }
 
 void UAmmoWeaponComponent::CompleteReload()
 {
 	bIsReloading = false;
-    
-	int32 AmmoNeeded = MaxMagazineSize - CurrentMagazine;
-    
-	if (MaxReserveAmmo == -1)
+
+	const int32 Needed = MaxMagazineSize - CurrentMagazine;
+	int32 Loaded = 0;
+	if (UObject* Source = FindAmmoSource())
 	{
-		
-		CurrentMagazine = MaxMagazineSize;
+		Loaded = IWeaponAmmoSourceInterface::Execute_TakeAmmo(Source, AmmoType, Needed);
+	}
+	else if (MaxReserveAmmo == -1)
+	{
+		Loaded = Needed;
 	}
 	else
 	{
-	
-		int32 AmmoToReload = FMath::Min(AmmoNeeded, CurrentReserveAmmo);
-		CurrentMagazine += AmmoToReload;
-		CurrentReserveAmmo -= AmmoToReload;
+		Loaded = FMath::Min(Needed, CurrentReserveAmmo);
+		CurrentReserveAmmo -= Loaded;
 	}
-	
-    
-	UE_LOG(LogWeaponSystem, Log, TEXT("Reload complete! Ammo: %d / %d (Reserve: %d)"), 
-		   CurrentMagazine, MaxMagazineSize, CurrentReserveAmmo);
+	CurrentMagazine = FMath::Clamp(CurrentMagazine + FMath::Max(Loaded, 0), 0, MaxMagazineSize);
 
-	ChangesApplied(CurrentMagazine, MaxMagazineSize);
+	UE_LOG(LogWeaponSystem, Verbose, TEXT("Reload complete: %d / %d (reserve %d)"), CurrentMagazine, MaxMagazineSize, GetReserveAmmo());
+	Broadcast();
+	OnReloadFinished.Broadcast();
 }
 
-void UAmmoWeaponComponent::BeginPlay()
+float UAmmoWeaponComponent::GetResourcePercent() const
 {
-	Super::BeginPlay();
-
-	ChangesApplied(CurrentMagazine, MaxMagazineSize);
+	return MaxMagazineSize > 0 ? static_cast<float>(CurrentMagazine) / static_cast<float>(MaxMagazineSize) : 0.f;
 }
 
-
-
-void UAmmoWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+FString UAmmoWeaponComponent::GetAmmoDisplayText() const
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	
+	const int32 Reserve = GetReserveAmmo();
+	return Reserve < 0
+		? FString::Printf(TEXT("%d / -"), CurrentMagazine)
+		: FString::Printf(TEXT("%d / %d"), CurrentMagazine, Reserve);
 }
 
-
-
+void UAmmoWeaponComponent::SetCurrentAmmo(int32 mCurrentAmmo)
+{
+	CurrentMagazine = FMath::Clamp(mCurrentAmmo, 0, MaxMagazineSize);
+	Broadcast();
+}

@@ -16,6 +16,7 @@
 		}
 	],
 	"Plugins": [
-		{ "Name": "SaveFramework", "Enabled": true }
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
 	]
 }

@@ -14,6 +14,7 @@ void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 	USaveFrameworkWorldState* WorldState = GetGameInstance() ? GetGameInstance()->GetSubsystem<USaveFrameworkWorldState>() : nullptr;
 	if (!Registry || !WorldState)
 	{
+		OnGameSaved.Broadcast(SlotName, false);
 		return;
 	}
 
@@ -31,8 +32,12 @@ void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 	}
 	if (!SaveGameObject)
 	{
+		OnGameSaved.Broadcast(SlotName, false);
 		return;
 	}
+	SaveGameObject->SaveVersion = CurrentSaveVersion;
+	SaveGameObject->GameVersion = GameVersion;
+	SaveGameObject->SavedAtUtc = FDateTime::UtcNow();
 
 	// 1) Every currently loaded saveable gets a fresh, complete record.
 	for (const TWeakObjectPtr<USaveGuidComponent>& WeakComp : Registry->GetRegisteredComponents())
@@ -90,15 +95,44 @@ void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 				SaveGameObject->GlobalRecords.Add(Pair.Key, ISaveable::Execute_CaptureState(Obj));
 			}
 		}
+		// A key loaded but not registered yet (its owner is not spawned) keeps the loaded state.
+		for (const auto& Pair : GlobalRegistry->GetPendingStates())
+		{
+			if (!GlobalRegistry->GetRegistered().Contains(Pair.Key))
+			{
+				SaveGameObject->GlobalRecords.Add(Pair.Key, Pair.Value);
+			}
+		}
 	}
 
-	UGameplayStatics::SaveGameToSlot(SaveGameObject, SlotName, 0);
+	const bool bSaved = UGameplayStatics::SaveGameToSlot(SaveGameObject, SlotName, 0);
+	UE_LOG(LogSaveFramework, Log, TEXT("SaveFramework: saved slot '%s' (%d actors, %d systems) %s."), *SlotName,
+		SaveGameObject->Records.Num(), SaveGameObject->GlobalRecords.Num(), bSaved ? TEXT("OK") : TEXT("FAILED"));
+	OnGameSaved.Broadcast(SlotName, bSaved);
+}
+
+bool USaveFrameworkSubsystem::DoesSaveExist(const FString& SlotName) const
+{
+	return UGameplayStatics::DoesSaveGameExist(SlotName, 0);
+}
+
+void USaveFrameworkSubsystem::DeleteSave(const FString& SlotName)
+{
+	if (UGameplayStatics::DoesSaveGameExist(SlotName, 0))
+	{
+		UGameplayStatics::DeleteGameInSlot(SlotName, 0);
+	}
+	if (UGlobalSaveableRegistrySubsystem* GlobalRegistry = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGlobalSaveableRegistrySubsystem>() : nullptr)
+	{
+		GlobalRegistry->ClearPendingStates();
+	}
 }
 
 void USaveFrameworkSubsystem::LoadGame(const FString& SlotName)
 {
 	if (!UGameplayStatics::DoesSaveGameExist(SlotName, 0))
 	{
+		OnGameLoaded.Broadcast(SlotName, false);
 		return;
 	}
 
@@ -107,15 +141,33 @@ void USaveFrameworkSubsystem::LoadGame(const FString& SlotName)
 
 	if (!SaveGameObject)
 	{
+		OnGameLoaded.Broadcast(SlotName, false);
 		return;
+	}
+
+	if (SaveGameObject->SaveVersion > CurrentSaveVersion)
+	{
+		UE_LOG(LogSaveFramework, Error, TEXT("SaveFramework: slot '%s' was written by a newer version (%d > %d), not loaded."),
+			*SlotName, SaveGameObject->SaveVersion, CurrentSaveVersion);
+		OnGameLoaded.Broadcast(SlotName, false);
+		return;
+	}
+	if (SaveGameObject->SaveVersion < CurrentSaveVersion)
+	{
+		UE_LOG(LogSaveFramework, Log, TEXT("SaveFramework: migrating slot '%s' from version %d."), *SlotName, SaveGameObject->SaveVersion);
+		OnMigrateSave.Broadcast(SaveGameObject, SaveGameObject->SaveVersion);
+		SaveGameObject->SaveVersion = CurrentSaveVersion;
 	}
 
 	USaveableRegistrySubsystem* Registry = GetGameInstance() ? GetGameInstance()->GetSubsystem<USaveableRegistrySubsystem>() : nullptr;
 	USaveFrameworkWorldState* WorldState = GetGameInstance() ? GetGameInstance()->GetSubsystem<USaveFrameworkWorldState>() : nullptr;
 	if (!Registry || !WorldState)
 	{
+		OnGameLoaded.Broadcast(SlotName, false);
 		return;
 	}
+
+	TGuardValue<bool> LoadingGuard(bIsLoading, true);
 
 	for (const auto& Pair : SaveGameObject->Records)
 	{
@@ -166,8 +218,14 @@ void USaveFrameworkSubsystem::LoadGame(const FString& SlotName)
 				if (Obj && Obj->Implements<USaveable>())
 				{
 					ISaveable::Execute_RestoreState(Obj, Pair.Value);
+					continue;
 				}
 			}
+			// Not there yet (e.g. the player is spawned after the load): applied when it registers.
+			GlobalRegistry->SetPendingState(Pair.Key, Pair.Value);
 		}
 	}
+
+	UE_LOG(LogSaveFramework, Log, TEXT("SaveFramework: loaded slot '%s'."), *SlotName);
+	OnGameLoaded.Broadcast(SlotName, true);
 }

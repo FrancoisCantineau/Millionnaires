@@ -18,6 +18,8 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "GameFramework/Character.h"
 #include "Weapons/Components/Executor/AttackExecutorBase.h"
+#include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
+#include "Perception/AISense_Hearing.h"
 
 
 
@@ -111,21 +113,61 @@ UAbilitySystemComponent* AWeaponBase::GetAbilitySystemComponent() const
 	return AbilitySystemComponent;
 }
 
+const FName AWeaponBase::AttackNoiseTag(TEXT("WeaponAttack"));
+
 void AWeaponBase::PerformAttack(FWeaponContextStruct ContextStruct)
 {
-	// Optional durability: broken or jammed weapons don't attack. Weapons without the component are unchanged.
+	// Optional durability: broken or jammed weapons don't attack, worn ones spread more.
+	// Weapons without the component are unchanged.
 	if (UWeaponDurabilityComponent* Durability = FindComponentByClass<UWeaponDurabilityComponent>())
 	{
 		if (!Durability->TryUse())
 		{
 			return;
 		}
+		const float SpreadMultiplier = Durability->GetSpreadMultiplier();
+		ContextStruct.SpreadAngle *= SpreadMultiplier;
+		ContextStruct.VerticalSpreadAngle *= SpreadMultiplier;
 	}
 
 	if (AttackExecutor)
 	{
 		AttackExecutor->ExecuteAttack(ContextStruct);
 	}
+
+	ReportAttackNoise();
+	OnAttackPerformed.Broadcast();
+}
+
+void AWeaponBase::ReportAttackNoise() const
+{
+	if (!WeaponData || WeaponData->NoiseLoudness <= 0.f || !GetWorld())
+	{
+		return;
+	}
+	AActor* Shooter = GetOwner() ? GetOwner() : const_cast<AWeaponBase*>(this);
+	UAISense_Hearing::ReportNoiseEvent(GetWorld(), GetActorLocation(), WeaponData->NoiseLoudness, Shooter, WeaponData->NoiseRange, AttackNoiseTag);
+}
+
+void AWeaponBase::RequestReload()
+{
+	if (UWeaponDurabilityComponent* Durability = FindComponentByClass<UWeaponDurabilityComponent>())
+	{
+		if (Durability->IsJammed())
+		{
+			Durability->ClearJam();
+			return;
+		}
+	}
+	if (UWeaponResourceComponentBase* Resource = GetResourceComponent())
+	{
+		Resource->Reload();
+	}
+}
+
+UWeaponResourceComponentBase* AWeaponBase::GetResourceComponent() const
+{
+	return FindComponentByClass<UWeaponResourceComponentBase>();
 }
 
 void AWeaponBase::InterruptAttack()

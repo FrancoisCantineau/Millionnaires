@@ -13,7 +13,8 @@ public class Flashlight : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"EnhancedInput",
-			"GameplayCore", // IInputReceiverInterface
+			"GameplayCore", // IInputReceiverInterface, event bus
+			"SaveFramework", // ISaveable
 		});
 	}
 }

@@ -4,12 +4,29 @@
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
 #include "Interfaces/InputReceiverInterface.h"
+#include "Core/ISaveable.h"
 #include "FlashlightEquipmentComponent.generated.h"
 
 class USpotLightComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBatteryChanged, float, NewPercentage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bLightOn);
+
+/** Saved flashlight state. */
+USTRUCT()
+struct FLASHLIGHT_API FFlashlightSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	float BatteryCharge = 0.f;
+
+	UPROPERTY()
+	bool bEquipped = false;
+
+	UPROPERTY()
+	bool bOn = false;
+};
 
 /**
  * A battery-powered flashlight carried by its owner. Creates a spot light attached to the owner's
@@ -19,7 +36,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bLightOn
  * Add it to the character in Blueprint; remove it and there is simply no flashlight.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class FLASHLIGHT_API UFlashlightEquipmentComponent : public UActorComponent, public IInputReceiverInterface
+class FLASHLIGHT_API UFlashlightEquipmentComponent : public UActorComponent, public IInputReceiverInterface, public ISaveable
 {
 	GENERATED_BODY()
 
@@ -103,6 +120,51 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Flashlight")
 	USpotLightComponent* GetSpotLight() const { return SpotLightComponent; }
 
+	/**
+	 * Something disturbs the light (a creature close by, an electrical surge): it crackles for Duration
+	 * seconds. Strength 0..1: how often it drops and how deep. The higher the strength, the more often the
+	 * spot really goes to 0 for an instant (creatures that read real light intensity see it go dark).
+	 * The light stays "on" for the game (IsOn). A stronger or longer call extends the current one.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Flashlight|Flicker")
+	void Interfere(float Duration = 1.5f, float Strength = 1.f);
+
+	/** Same as Interfere (older name). */
+	UFUNCTION(BlueprintCallable, Category = "Flashlight|Flicker", meta = (DeprecatedFunction, DeprecationMessage = "Use Interfere."))
+	void ApplyInterference(float Duration = 2.f, float Strength = 0.6f) { Interfere(Duration, Strength); }
+
+	/** Listen to Event.Threat.Disturb on the event bus (Sender = creature, Location = where it is).
+	 *  Inside InterferenceRadius the light is disturbed, harder the closer the threat. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker")
+	bool bListenToThreatDisturb = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker", meta = (ClampMin = "0.0", Units = "cm"))
+	float InterferenceRadius = 1200.f;
+
+	/** Duration of a disturbance caused by Event.Threat.Disturb (Magnitude, if > 0, overrides it). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker", meta = (ClampMin = "0.0", Units = "s"))
+	float ThreatInterferenceDuration = 1.5f;
+
+	UFUNCTION(BlueprintPure, Category = "Flashlight|Flicker")
+	bool IsDisturbed() const;
+
+	/** Under this battery percentage the light starts to stutter, more and more often. 0 = never. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker", meta = (ClampMin = "0.0", ClampMax = "100.0"))
+	float LowBatteryFlickerThreshold = 15.f;
+
+	/** Dips per second when the battery is nearly empty (fewer just under the threshold). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker", meta = (ClampMin = "0.0"))
+	float LowBatteryFlickerRate = 2.5f;
+
+	/** Publish Event.Flashlight.On / Off on the gameplay event bus (the owner is the Sender). AI and
+	 *  ambience can react without knowing this plugin. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight")
+	bool bPublishOnEventBus = true;
+
+	//~ ISaveable (battery, equipped, on) - saved with the player by the Persistent Actor component
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
+
 	//~ IInputReceiverInterface
 	virtual void HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent) override;
 
@@ -130,4 +192,17 @@ private:
 	void CreateLightComponent();
 	void UpdateLightIntensity();
 	void BroadcastBattery();
+	void PublishToggle(bool bOn) const;
+	void HandleThreatDisturb(const struct FEventContext& Context);
+
+	FDelegateHandle ThreatDisturbHandle;
+
+	/** 0..1 multiplier applied to the intensity for flicker (1 = steady). */
+	float ComputeFlicker(float DeltaTime);
+
+	float InterferenceEndTime = -1.f;
+	float InterferenceStrength = 0.f;
+	/** End time of the current dip and its depth. */
+	float DipEndTime = -1.f;
+	float DipFactor = 1.f;
 };

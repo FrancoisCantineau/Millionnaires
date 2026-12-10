@@ -17,7 +17,11 @@ public class WeaponSystem : ModuleRules
 			"GameplayAbilities",
 			"Niagara",
 			"UMG",
-			"CombatCore"
+			"CombatCore",
+			"GameplayCore" // event bus (weapons taken from searched bodies)
 		});
+
+		// UAISense_Hearing: attacks are heard by the AI (engine module, no game plugin).
+		PrivateDependencyModuleNames.AddRange(new string[] { "AIModule" });
 	}
 }
