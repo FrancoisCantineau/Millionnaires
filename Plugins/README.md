@@ -75,6 +75,8 @@ Rules:
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
+| Sabotage | A hidden culprit among suspects sabotages on the game clock: acts prepared then committed at placed sites, clues revealing the culprit's traits, alibis, testimonies that may be lies, catching it in the act, evidence board and suspect cards to accuse. | GameplayCore, InteractionContracts, SaveFramework |
+| Survivors | Barricaded survivors talked to through an intercom: deals (bring an item, wait for an event) against items, money, knowledge, an open door or any bus event; trust; dishonest ones break promises. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
 
 ## Features specific to this game
 
@@ -115,6 +117,9 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| SabotageShipWorldBridge | Sabotage and the ship: acts become incidents in their zone (power cut by default), an "unauthorized access" alert while one is prepared (never for the ship's AI), repaired sabotage noted on the board. |
+| SurvivorsSabotageBridge | Survivors and sabotage: a survivor can be the culprit (away while preparing, noted when it does not answer), answering gives an alibi, meeting puts it on the board, detained or hostile after an accusation, deal reward "Sabotage testimony". |
+| SurvivorsShipWorldBridge | Survivors and the ship: deal condition "Power on in a zone", intercoms dead during a power cut of their zone. |
 
 ## The game module
 

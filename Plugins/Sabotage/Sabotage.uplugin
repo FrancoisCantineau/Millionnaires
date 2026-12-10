@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Sabotage",
+	"Description": "A hidden culprit among known suspects sabotages the world on a clock. Each act is prepared then committed at a placed site, and leaves a clue revealing one of the culprit's traits. The player deduces who it is (clues, alibis, testimonies that may be lies, documents), can catch the culprit in the act, and accuses at an evidence board. Saved, driven by data, talks through the event bus.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Sabotage",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

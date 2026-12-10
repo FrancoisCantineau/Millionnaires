@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Survivors",
+	"Description": "Barricaded survivors you talk to through an intercom or a door. They offer deals (bring an item, wait for something to happen) against rewards (items or money, knowledge such as a door code, opening their hideout, any bus event). Trust grows with each deal and opens their door. Dishonest ones break promises: fake goods, false information. Saved, data-driven, talks through the event bus.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Survivors",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}
