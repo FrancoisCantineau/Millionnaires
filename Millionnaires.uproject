@@ -222,6 +222,10 @@
 		{
 			"Name": "MovementSpeedSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "GameClockSaveBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
