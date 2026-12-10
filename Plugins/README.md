@@ -142,6 +142,7 @@ Rules:
 | ZeroGravityCreatureBridge | Zero gravity and creatures: Weightless / Adrift brain states, Zero-G Lunge behaviour. |
 | ZeroGravityWeaponsBridge | Zero gravity and weapons: firing while floating pushes you backwards. |
 | ZeroGravityCombatBridge | Zero gravity and health: hard impacts (walls, falls when gravity returns) hurt. |
+| ZeroGravityUpgradesBridge | Zero gravity and upgrades: the suit's thrusters, grip, push-off and impact tolerance improve at the workbench (Stat.Suit.*). |
 | SabotageShipWorldBridge | Sabotage and the ship: acts become incidents in their zone (power cut by default), an "unauthorized access" alert while one is prepared (never for the ship's AI), repaired sabotage noted on the board. |
 | SurvivorsSabotageBridge | Survivors and sabotage: a survivor can be the culprit (away while preparing, noted when it does not answer), answering gives an alibi, meeting puts it on the board, detained or hostile after an accusation, deal reward "Sabotage testimony". |
 | SurvivorsShipWorldBridge | Survivors and the ship: deal condition "Power on in a zone", intercoms dead during a power cut of their zone. |

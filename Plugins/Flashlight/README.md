@@ -19,6 +19,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Action.Flashlight.Toggle`, `Event.Flashlight.Off`, `Event.Flashlight.On`, `Event.Threat.Disturb`
+`Action.Flashlight.Toggle`, `Event.Flashlight.BatteryEmpty`, `Event.Flashlight.BatteryLow`, `Event.Flashlight.Off`, `Event.Flashlight.On`, `Event.Flashlight.Recharged`, `Event.Threat.Disturb`
 
 <!-- END GENERATED -->

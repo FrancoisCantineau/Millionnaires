@@ -490,6 +490,10 @@
 		{
 			"Name": "DispatchShipWorldBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityUpgradesBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
