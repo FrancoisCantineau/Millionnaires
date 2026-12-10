@@ -8,7 +8,6 @@
 	"CreatedBy": "François",
 	"CanContainContent": false,
 	"Installed": false,
-	"EnabledByDefault": false,
 	"Modules": [
 		{
 			"Name": "ZoneLootBridge",
