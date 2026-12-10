@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Remote Drones (bridge)",
+	"Description": "Ready-made remote machines built on Surface Crawler and Remote Operation: a spider drone that walks on walls and ceilings and fits in ducts (camera, lamp, use, grab, scan, lure, hop), and a small cart driven by sight (no camera, horn, headlight).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RemoteDrones",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RemoteOperation", "Enabled": true },
+		{ "Name": "SurfaceCrawler", "Enabled": true }
+	]
+}

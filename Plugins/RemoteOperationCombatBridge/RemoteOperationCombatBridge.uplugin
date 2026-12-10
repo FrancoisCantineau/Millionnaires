@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Remote Operation ↔ Combat (bridge)",
+	"Description": "The operator's body is exposed while driving a remote machine: health lost (GAS damage) yanks the controller's cable and brings the player back to their body.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RemoteOperationCombatBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RemoteOperation", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "GameplayAbilities", "Enabled": true }
+	]
+}
