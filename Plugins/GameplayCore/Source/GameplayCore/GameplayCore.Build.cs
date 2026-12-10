@@ -12,7 +12,8 @@ public class GameplayCore : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
-			"EnhancedInput"
+			"EnhancedInput",
+			"DeveloperSettings"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
