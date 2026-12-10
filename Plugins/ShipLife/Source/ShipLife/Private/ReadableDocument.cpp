@@ -42,9 +42,9 @@ FText AReadableDocument::GetInteractionDisplayName_Implementation() const
 {
 	if (Voice && VoiceAudio && VoiceAudio->IsPlaying())
 	{
-		return LOCTEXT("PromptStop", "Arrêter l'enregistrement");
+		return LOCTEXT("PromptStop", "Arr\u00EAter l'enregistrement");
 	}
-	const FText Verb = Voice ? LOCTEXT("Listen", "Écouter") : LOCTEXT("Read", "Lire");
+	const FText Verb = Voice ? LOCTEXT("Listen", "\u00C9couter") : LOCTEXT("Read", "Lire");
 	return Title.IsEmpty() ? Verb : FText::Format(LOCTEXT("PromptTitled", "{0} : {1}"), Verb, Title);
 }
 

@@ -267,7 +267,7 @@ FText UAccessLockComponent::GetInteractionDisplayName_Implementation() const
 	const AActor* Viewer = GetLocalViewer();
 	if (const UItemDefinition* Key = FindKeyFor(Viewer))
 	{
-		return FText::Format(LOCTEXT("UseKey", "Déverrouiller {0} ({1})"), Name, Key->DisplayName);
+		return FText::Format(LOCTEXT("UseKey", "D\u00E9verrouiller {0} ({1})"), Name, Key->DisplayName);
 	}
 	if (KnowsCode())
 	{
@@ -280,7 +280,7 @@ FText UAccessLockComponent::GetInteractionDisplayName_Implementation() const
 		return FText::Format(LOCTEXT("Force", "Forcer {0} avec {1} (bruyant)"), Name, Tool->DisplayName);
 	}
 	return LockedHint.IsEmpty()
-		? FText::Format(LOCTEXT("Locked", "{0} : verrouillé"), Name)
+		? FText::Format(LOCTEXT("Locked", "{0} : verrouill\u00E9"), Name)
 		: FText::Format(LOCTEXT("LockedHint", "{0} : {1}"), Name, LockedHint);
 }
 

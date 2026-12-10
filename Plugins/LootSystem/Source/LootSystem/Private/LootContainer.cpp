@@ -164,7 +164,7 @@ FText ALootContainer::GetInteractionDisplayName_Implementation() const
 {
 	if (bLocked)
 	{
-		return FText::Format(LOCTEXT("PromptLocked", "{0} (verrouillé)"), ContainerName);
+		return FText::Format(LOCTEXT("PromptLocked", "{0} (verrouill\u00E9)"), ContainerName);
 	}
 
 	switch (State)

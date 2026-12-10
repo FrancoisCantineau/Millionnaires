@@ -119,11 +119,11 @@ AShopKiosk::AShopKiosk()
 	}
 
 	KioskName = LOCTEXT("DefaultName", "Distributeur");
-	IdleLines.Add(LOCTEXT("Idle1", "Bienvenue à bord"));
-	IdleLines.Add(LOCTEXT("Idle2", "Votre satisfaction est notre priorité"));
-	IdleLines.Add(LOCTEXT("Idle3", "Bonne soirée, Mme Delacroix"));
-	IdleLines.Add(LOCTEXT("Idle4", "Dîner de gala : pont 3, 20 h"));
-	IdleLines.Add(LOCTEXT("Idle5", "Merci de votre fidélité, M. Valmont"));
+	IdleLines.Add(LOCTEXT("Idle1", "Bienvenue \u00E0 bord"));
+	IdleLines.Add(LOCTEXT("Idle2", "Votre satisfaction est notre priorit\u00E9"));
+	IdleLines.Add(LOCTEXT("Idle3", "Bonne soir\u00E9e, Mme Delacroix"));
+	IdleLines.Add(LOCTEXT("Idle4", "D\u00EEner de gala : pont 3, 20 h"));
+	IdleLines.Add(LOCTEXT("Idle5", "Merci de votre fid\u00E9lit\u00E9, M. Valmont"));
 }
 
 // --- Construction / layout --------------------------------------------------------------------
@@ -382,7 +382,7 @@ bool AShopKiosk::Purchase(int32 OfferIndex, AActor* Buyer)
 	}
 	else if (GetStockLeft(OfferIndex) == 0)
 	{
-		Refusal = LOCTEXT("RefuseStock", "Épuisé");
+		Refusal = LOCTEXT("RefuseStock", "\u00C9puis\u00E9");
 	}
 	else if (HasItemInHatch())
 	{
@@ -390,7 +390,7 @@ bool AShopKiosk::Purchase(int32 OfferIndex, AActor* Buyer)
 	}
 	else if (!UWalletLibrary::Spend(Buyer, Offer->Price, Catalog->CurrencyTag, Catalog->CurrencyItem))
 	{
-		Refusal = LOCTEXT("RefuseMoney", "Crédits insuffisants");
+		Refusal = LOCTEXT("RefuseMoney", "Cr\u00E9dits insuffisants");
 	}
 
 	if (!Refusal.IsEmpty())
@@ -635,7 +635,7 @@ void AShopKiosk::AdvanceState()
 		ActiveOffer = INDEX_NONE;
 		RefreshSlotVisuals();
 		SaveState();
-		SetScreen(LOCTEXT("ScreenReady", "Votre article est prêt"), FColor(120, 255, 150));
+		SetScreen(LOCTEXT("ScreenReady", "Votre article est pr\u00EAt"), FColor(120, 255, 150));
 		break;
 
 	case EShopKioskState::Releasing:
@@ -687,11 +687,11 @@ FText AShopKiosk::GetSlotPrompt(int32 OfferIndex) const
 	const int32 Stock = GetStockLeft(OfferIndex);
 	if (Stock == 0)
 	{
-		return FText::Format(LOCTEXT("SlotEmpty", "{0} : épuisé"), Name);
+		return FText::Format(LOCTEXT("SlotEmpty", "{0} : \u00E9puis\u00E9"), Name);
 	}
 	if (IsBusy())
 	{
-		return FText::Format(LOCTEXT("SlotBusy", "{0} : {1} cr (distributeur occupé)"), Name, Price);
+		return FText::Format(LOCTEXT("SlotBusy", "{0} : {1} cr (distributeur occup\u00E9)"), Name, Price);
 	}
 	if (HasItemInHatch())
 	{
