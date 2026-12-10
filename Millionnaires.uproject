@@ -312,6 +312,34 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherAtmosphereBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlanetWeatherFlashlightBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "DeckMap",
 			"Enabled": true
 		},

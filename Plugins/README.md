@@ -78,6 +78,7 @@ Rules:
 | Passages | Elevators (glass ones too, stuck between floors on a power loss), bulkheads sealing on alerts with a loud manual crank, one-way chutes, crawl spaces and vent grilles (unscrewed from outside, kicked out from inside, open for good). Driven by bridges: power, seal orders, shortcuts, maps, creatures. | GameplayCore, InteractionContracts, SaveFramework |
 | ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
 | ZeroGravity | Areas that lose their gravity (off, or unstable: cuts out and slams back): floating bodies that push off, grab and use small thrusters, drifting objects that fall when gravity returns, AI bodies that float or cling. Volumes, per-area states, event bus events. | GameplayCore, ContextFramework |
+| PlanetWeather | Weather of a planet seen from space: data-driven events forecast ahead and played on the game clock (ramp in, peak, ramp out), effect channels other systems read, lightning strikes and interference bursts, a rig that draws an animated shell over the planet (storms, lightning, aurorae, veil) and drives the sun and planet-shine lights, an interference component for screens and speakers, saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -123,6 +124,12 @@ Rules:
 | DeckMapPassagesBridge | Deck maps and passages: opened grilles and chutes reveal their link, sealed bulkheads and stuck elevators block theirs. |
 | PassagesCreatureBridge | Creatures and passages: behaviour Travel Through Vents (in at one vent, knocking through the ducts, out near the player). |
 | ServiceShipWorldBridge | Service automata and the ship: power cuts in their zone cut their mains (battery, freeze, reboot). |
+| PlanetWeatherShipWorldBridge | Weather and the ship: interference bursts sputter the lamps near the player, weather events start incidents (rules in settings). |
+| PlanetWeatherCreatureBridge | Weather and creatures: Agitation and Darkness raise the threat director's aggression. |
+| PlanetWeatherDispatchBridge | Weather and the Dispatch: forecasts on the log, static on the radio, lower success and more stress for teams out in a storm. |
+| PlanetWeatherAtmosphereBridge | Weather and fear: Dread and Darkness add lasting tension, starts and strong strikes a jolt. |
+| PlanetWeatherDeckMapBridge | Weather on the ship map: a pin with the forecast, notes and danger on zones exposed to the sky. |
+| PlanetWeatherFlashlightBridge | Interference bursts make the player's flashlight flicker. |
 | ServiceZoneBridge | Service automata and zone resources: step Take Zone Resource (dispensers run dry with the zone), zone of a walking robot. |
 | ZeroGravityShipWorldBridge | Zero gravity and the ship: incidents reaching the gravity make their zone unstable or weightless, gravity generator panel to repair it. |
 | ZeroGravityCreatureBridge | Zero gravity and creatures: Weightless / Adrift brain states, Zero-G Lunge behaviour. |
