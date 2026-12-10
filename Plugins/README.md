@@ -125,6 +125,7 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| DispatchShipWorldBridge | Dispatch and the ship's incidents: incidents on the dispatch log, teams out where an incident starts lose success chance and gain stress, power / fire / hull / gravity incidents become repair offers in their zone, a successful repair resolves them. |
 | PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
 | PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. |
 | DeckMapPassagesBridge | Deck maps and passages: opened grilles and chutes reveal their link, sealed bulkheads and stuck elevators block theirs. |
@@ -141,6 +142,7 @@ Rules:
 | ZeroGravityCreatureBridge | Zero gravity and creatures: Weightless / Adrift brain states, Zero-G Lunge behaviour. |
 | ZeroGravityWeaponsBridge | Zero gravity and weapons: firing while floating pushes you backwards. |
 | ZeroGravityCombatBridge | Zero gravity and health: hard impacts (walls, falls when gravity returns) hurt. |
+| ZeroGravityUpgradesBridge | Zero gravity and upgrades: the suit's thrusters, grip, push-off and impact tolerance improve at the workbench (Stat.Suit.*). |
 | SabotageShipWorldBridge | Sabotage and the ship: acts become incidents in their zone (power cut by default), an "unauthorized access" alert while one is prepared (never for the ship's AI), repaired sabotage noted on the board. |
 | SurvivorsSabotageBridge | Survivors and sabotage: a survivor can be the culprit (away while preparing, noted when it does not answer), answering gives an alibi, meeting puts it on the board, detained or hostile after an accusation, deal reward "Sabotage testimony". |
 | SurvivorsShipWorldBridge | Survivors and the ship: deal condition "Power on in a zone", intercoms dead during a power cut of their zone. |

@@ -283,6 +283,17 @@ FGuid UDispatchSubsystem::CreateOffer(UDispatchMissionDefinition* Definition, bo
 	return Offer.offerId;
 }
 
+FGuid UDispatchSubsystem::CreateOfferInZone(UDispatchMissionDefinition* Definition, FGameplayTag Zone, bool bRequestedByPlayer)
+{
+	if (!Definition || !Zone.IsValid())
+	{
+		return CreateOffer(Definition, bRequestedByPlayer);
+	}
+	// The zone service reads targetZone: aim it at Zone for the time of this one build only.
+	TGuardValue<FGameplayTag> AimedAt(Definition->targetZone, Zone);
+	return CreateOffer(Definition, bRequestedByPlayer);
+}
+
 FGuid UDispatchSubsystem::RequestMissionForResource(FGameplayTag Resource, FText& OutReason)
 {
 	OutReason = FText::GetEmpty();

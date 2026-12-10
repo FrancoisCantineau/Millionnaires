@@ -34,6 +34,16 @@ TArray<FTensionEventRule> UTensionProfile::MakeDefaultEventRules()
 	Rules.Add(MakeRule(TEXT("Event.Incident.Triggered"), 0.2f));
 	Rules.Add(MakeRule(TEXT("Event.Incident.Escalated"), 0.25f));
 	Rules.Add(MakeRule(TEXT("Event.Mission.PressureRaised"), 0.15f));
+	// Other ship systems, by name (rules of disabled plugins are dropped below).
+	Rules.Add(MakeRule(TEXT("Event.Gravity.Lost"), 0.35f));             // ZeroGravity: the floor lets go
+	Rules.Add(MakeRule(TEXT("Event.Gravity.Warning"), 0.1f));           // ZeroGravity: unstable area flickers
+	Rules.Add(MakeRule(TEXT("Event.Weather.Strike"), 0.12f));           // PlanetWeather: lightning on the hull
+	Rules.Add(MakeRule(TEXT("Event.Weather.Glitch"), 0.08f));           // PlanetWeather: electronics glitch
+	Rules.Add(MakeRule(TEXT("Event.Passage.Stuck"), 0.3f, 3000.f));     // Passages: elevator stuck between floors
+	Rules.Add(MakeRule(TEXT("Event.Passage.Sealed"), 0.15f, 4000.f));   // Passages: a bulkhead slams shut
+	Rules.Add(MakeRule(TEXT("Event.Service.Malfunction"), 0.1f, 2000.f)); // ServiceAutomata: a robot goes wrong
+	Rules.Add(MakeRule(TEXT("Event.Sabotage.Committed"), 0.15f));       // Sabotage: someone did this
+	Rules.Add(MakeRule(TEXT("Event.Crew.Taken"), 0.3f));                // CrewRescue: a crewmate went silent
 	// The player's own noise.
 	Rules.Add(MakeRule(TEXT("Event.Loot.Opened"), 0.03f, 800.f));
 

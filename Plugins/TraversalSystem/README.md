@@ -29,6 +29,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Action.Move`
+`Action.Move`, `Event.Traversal.Finished`, `Event.Traversal.Started`
 
 <!-- END GENERATED -->

@@ -245,6 +245,14 @@ public:
 	FGuid CreateOffer(UDispatchMissionDefinition* Definition, bool bRequestedByPlayer = false);
 
 	/**
+	 * Same as CreateOffer, aimed at Zone instead of the definition's own targetZone: a repair where
+	 * the problem is, a rescue where the call came from. The zone service still describes the zone
+	 * (name, danger, travel). Invalid guid if the zone already has an offer or a team out.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
+	FGuid CreateOfferInZone(UDispatchMissionDefinition* Definition, FGameplayTag Zone, bool bRequestedByPlayer = false);
+
+	/**
 	 * "We need food": makes an offer for the best requestable mission bringing Resource back,
 	 * sent to the most logical zone that still has some. Invalid guid if impossible (OutReason says why).
 	 */

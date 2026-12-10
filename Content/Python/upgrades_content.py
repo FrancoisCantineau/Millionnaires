@@ -307,6 +307,9 @@ B, D, BR, R, BM = "Stat.Flashlight.Battery", "Stat.Flashlight.Drain", "Stat.Flas
 SH, FT = "Stat.Flashlight.Shielding", "Stat.Flashlight.FlickerThreshold"
 W, JC, JT, DU, SP = "Stat.Weapon.Wear", "Stat.Weapon.JamChance", "Stat.Weapon.JamClearTime", "Stat.Weapon.Durability", "Stat.Weapon.Spread"
 MAG, RL = "Stat.Weapon.Magazine", "Stat.Weapon.ReloadTime"
+# Suit (ZeroGravityUpgradesBridge): only matters where gravity fails, so cheap-ish but needs electronics.
+ST, STP, STR, SPO, SG, SIT = ("Stat.Suit.ThrusterTank", "Stat.Suit.ThrusterPower", "Stat.Suit.ThrusterRefill",
+                              "Stat.Suit.PushOff", "Stat.Suit.Grip", "Stat.Suit.ImpactTolerance")
 
 # asset, id, name, description, group, order, required upgrades, schematic, ranks
 UPGRADE_TABLE = [
@@ -328,6 +331,16 @@ UPGRADE_TABLE = [
      [("Parasites -35 %", [("Wire", 3), ("Scrap", 2)], [modifier(SH, 1.0, 0.35)], 0.5),
       ("Parasites -65 %, la lampe ne bégaie plus qu'à 7 % de batterie", [("Superconductor", 1), ("Electronics", 2)],
        [modifier(SH, 1.0, 0.3), modifier(FT, 0.5)], 2.0)]),
+    ("DA_Upg_SuitThrusters", "Upgrade.Suit.Thrusters", "Propulseurs de combinaison",
+     "Sans gravité, quelques secondes de poussée de plus font la différence entre une paroi et le vide.",
+     "Upgrade.Group.Suit", 0, [], None,
+     [("Réservoir +50 %", [("PowerCell", 1), ("Scrap", 2)], [modifier(ST, 1.5)], 0.5),
+      ("Poussée +30 %, recharge +50 %", [("Electronics", 2), ("Wire", 2)], [modifier(STP, 1.3), modifier(STR, 1.5)], 1.0)]),
+    ("DA_Upg_SuitGrip", "Upgrade.Suit.Grip", "Gants et renforts",
+     "S'agripper plus vite, se pousser plus fort, encaisser les chocs quand la gravité revient.",
+     "Upgrade.Group.Suit", 1, [], None,
+     [("Prise +40 %, poussée sur paroi +20 %", [("Tape", 2), ("Scrap", 2)], [modifier(SG, 1.4), modifier(SPO, 1.2)], 0.5),
+      ("Renforts : les chocs blessent 30 % plus tard", [("Scrap", 4), ("Springs", 2)], [modifier(SIT, 1.3)], 1.0)]),
     ("DA_Upg_WeaponsMaintenance", "Upgrade.Weapons.Maintenance", "Entretien des armes",
      "Graisse, ressorts neufs, culasses nettoyées. Pour toutes les armes.",
      "Upgrade.Group.Weapons", 0, [], None,

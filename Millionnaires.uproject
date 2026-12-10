@@ -488,6 +488,14 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DispatchShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ZeroGravityUpgradesBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "Terminals",
 			"Enabled": true
 		},

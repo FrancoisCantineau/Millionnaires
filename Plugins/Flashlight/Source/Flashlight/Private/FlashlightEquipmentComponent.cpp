@@ -12,6 +12,9 @@
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Flashlight_Toggle, "Action.Flashlight.Toggle");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_On, "Event.Flashlight.On");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_Off, "Event.Flashlight.Off");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_BatteryLow, "Event.Flashlight.BatteryLow");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_BatteryEmpty, "Event.Flashlight.BatteryEmpty");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_Recharged, "Event.Flashlight.Recharged");
 // Same name as the one declared by CreatureAI: declaring it on both sides keeps the plugins independent.
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Threat_Disturb, "Event.Threat.Disturb");
 
@@ -274,9 +277,17 @@ void UFlashlightEquipmentComponent::PublishToggle(bool bOn) const
 
 void UFlashlightEquipmentComponent::RechargeBattery(float Amount, bool bFullRecharge)
 {
+	const float OldCharge = CurrentBatteryCharge;
 	CurrentBatteryCharge = bFullRecharge ? MaxBatteryCharge : FMath::Clamp(CurrentBatteryCharge + Amount, 0.0f, MaxBatteryCharge);
 	BroadcastBattery();
 	UpdateLightIntensity();
+	if (CurrentBatteryCharge > OldCharge && bPublishOnEventBus)
+	{
+		if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
+		{
+			Bus->PublishEventWithDetails(TAG_Event_Flashlight_Recharged, GetOwner(), FGameplayTagContainer(), GetBatteryPercentage(), NAME_None, GetOwner());
+		}
+	}
 }
 
 void UFlashlightEquipmentComponent::ToggleFlashlight()
@@ -331,7 +342,28 @@ float UFlashlightEquipmentComponent::GetBatteryPercentage() const
 
 void UFlashlightEquipmentComponent::BroadcastBattery()
 {
-	OnBatteryChanged.Broadcast(GetBatteryPercentage());
+	const float Percent = GetBatteryPercentage();
+	OnBatteryChanged.Broadcast(Percent);
+
+	// Once per crossing (tutorials, crew remarks, HUD): low under the flicker threshold, then empty.
+	const bool bLow = Percent <= LowBatteryFlickerThreshold;
+	const bool bEmpty = CurrentBatteryCharge <= 0.f;
+	if (bLow != bLowBatteryAnnounced || bEmpty != bEmptyBatteryAnnounced)
+	{
+		const bool bPublishLow = bLow && !bLowBatteryAnnounced;
+		const bool bPublishEmpty = bEmpty && !bEmptyBatteryAnnounced;
+		bLowBatteryAnnounced = bLow;
+		bEmptyBatteryAnnounced = bEmpty;
+		UGameplayEventBus* Bus = bPublishOnEventBus ? UGameplayEventBus::Get(this) : nullptr;
+		if (Bus && bPublishLow)
+		{
+			Bus->PublishEventWithDetails(TAG_Event_Flashlight_BatteryLow, GetOwner(), FGameplayTagContainer(), Percent, NAME_None, GetOwner());
+		}
+		if (Bus && bPublishEmpty)
+		{
+			Bus->PublishEvent(TAG_Event_Flashlight_BatteryEmpty, GetOwner(), GetOwner());
+		}
+	}
 }
 
 void UFlashlightEquipmentComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)

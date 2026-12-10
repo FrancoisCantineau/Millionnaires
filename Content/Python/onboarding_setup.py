@@ -350,6 +350,63 @@ LESSONS = [
         hints=[step(20, say="L'équipage n'a rien mangé de chaud depuis l'incident. Le moral, ça se soigne aussi.", anchors=(A + "Mess",)),
                step(60, screen="Partagez un repas à la table du mess")],
     )),
+    # --- Added at integration (2026-12-10): systems that had no lesson yet ---------------------
+    ("DA_Lesson_Battery", lambda: dict(
+        lesson_tag=make_tag(L + "Battery"), title="Les piles", priority=30,
+        summary="La lampe faiblit puis s'éteint. Une pile trouvée dans un casier la recharge.",
+        opportunities=[on_event("Event.Flashlight.BatteryLow")], ignore_quiet=True,
+        proofs=[on_event("Event.Flashlight.Recharged")], close_when=[on_event("Event.Flashlight.Recharged")],
+        hints=[step(2, say="Votre lampe faiblit, Officier. Les casiers de service gardent parfois des piles."),
+               step(25, screen="Utiliser une pile : inventaire ({Key})", action="IA_Inventory", screen_seconds=8.0)],
+        acknowledge=line("Lumière rétablie. Comptez vos piles comme vous comptez vos pas."),
+    )),
+    ("DA_Lesson_Ladder", lambda: dict(
+        lesson_tag=make_tag(L + "Ladder"), title="Les échelles", priority=15,
+        summary="Les échelles et les puits relient les ponts quand les ascenseurs sont morts.",
+        opportunities=[area("Onboarding.Area.Ladder")], close_when=[area("Onboarding.Area.Ladder", left=True)],
+        proofs=[on_event("Event.Traversal.Started", name="Ladder")],
+        hints=[step(5, say="L'ascenseur ne répondra pas. L'échelle de service, si."),
+               step(12, screen="Prendre l'échelle : {Key}", action="IA_Interact")],
+    )),
+    ("DA_Lesson_ZeroG", lambda: dict(
+        lesson_tag=make_tag(L + "ZeroG"), title="Sans gravité", priority=45,
+        summary="Quand la gravité lâche, on flotte : se pousser contre les parois, s'agripper, petits jets.",
+        opportunities=[on_event("Event.Gravity.Lost")], ignore_quiet=True,
+        close_when=[on_event("Event.Gravity.Restored")],
+        proofs=[on_input("Action.Jump")],
+        hints=[step(2, say="Générateur de gravité hors ligne dans votre section. Poussez-vous contre les parois. Doucement."),
+               step(10, screen="Se propulser : {Key} contre une paroi", action="IA_Jump", screen_seconds=8.0)],
+        acknowledge=line("Voilà. Et quand la gravité revient, elle revient d'un coup. Gardez une main sur quelque chose."),
+    )),
+    ("DA_Lesson_Bulkhead", lambda: dict(
+        lesson_tag=make_tag(L + "Bulkhead"), title="Les portes de cloison", priority=25,
+        summary="Une alerte scelle les cloisons. La manivelle les rouvre, mais elle fait du bruit.",
+        opportunities=[on_event("Event.Passage.Sealed")],
+        proofs=[on_event("Event.Passage.Cranking")],
+        hints=[step(4, say="Les cloisons se sont scellées. Il y a une manivelle de secours. Elle s'entend de loin.")],
+    )),
+    ("DA_Lesson_Workbench", lambda: dict(
+        lesson_tag=make_tag(L + "Workbench"), title="L'établi", priority=10,
+        summary="Les matériaux ramenés améliorent la lampe et les armes à l'établi.",
+        opportunities=[on_event("Event.Upgrade.WorkbenchOpened")],
+        proofs=[on_event("Event.Upgrade.Purchased"), on_event("Event.Upgrade.Crafted")],
+        close_when=[on_event("Event.Upgrade.WorkbenchClosed")],
+        hints=[step(8, say="Ce que vous ramenez ne sert à rien dans un sac. Ici, ça devient une lampe qui dure ou un chargeur plus gros.")],
+    )),
+    ("DA_Lesson_Survivors", lambda: dict(
+        lesson_tag=make_tag(L + "Survivors"), title="Les survivants", priority=35,
+        summary="Des passagers barricadés marchandent : argent, informations. Ils mentent parfois.",
+        opportunities=[on_event("Event.Survivor.Met")],
+        proofs=[on_event("Event.Survivor.DealDone")],
+        hints=[step(3, say="Quelqu'un derrière cette porte. Écoutez ce qu'il propose. Et ne le croyez pas sur parole.")],
+    )),
+    ("DA_Lesson_Sabotage", lambda: dict(
+        lesson_tag=make_tag(L + "Sabotage"), title="Ce n'est pas un accident", priority=35,
+        summary="Certaines pannes sont des sabotages. Les indices révèlent des traits du coupable, à reporter au tableau.",
+        opportunities=[on_event("Event.Sabotage.Revealed")],
+        proofs=[on_event("Event.Sabotage.Testimony"), on_event("Event.Sabotage.Solved")],
+        hints=[step(4, say="Cette panne n'a rien d'accidentel. Regardez ce qu'on a laissé derrière soi. Le tableau d'enquête est en salle de commandes.")],
+    )),
 ]
 
 
