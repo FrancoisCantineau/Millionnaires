@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineTypes.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "GameplayTagContainer.h"
 #include "CreatureDirectorSubsystem.generated.h"

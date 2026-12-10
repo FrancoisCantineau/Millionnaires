@@ -8,6 +8,8 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Abilities/GameplayAbilityTypes.h"
 #include "AIController.h"
+#include "Animation/AnimMontage.h"
+#include "Sound/SoundBase.h"
 #include "FunctionLibrary/HealthLibrary.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"

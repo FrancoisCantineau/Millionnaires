@@ -1,6 +1,7 @@
 #include "AI/CreatureAIController.h"
 #include "CreatureArchetype.h"
 #include "CreatureBrainComponent.h"
+#include "CreatureAISettings.h"
 #include "CreatureComponent.h"
 
 #include "GameFramework/Pawn.h"
@@ -65,6 +66,11 @@ void ACreatureAIController::OnPossess(APawn* InPawn)
 
 	if (Archetype)
 	{
+		const FName ThreatTag = UCreatureAISettings::Get()->ThreatActorTag;
+		if (InPawn && !ThreatTag.IsNone())
+		{
+			InPawn->Tags.AddUnique(ThreatTag);
+		}
 		Brain->StartBrain(Archetype);
 	}
 }

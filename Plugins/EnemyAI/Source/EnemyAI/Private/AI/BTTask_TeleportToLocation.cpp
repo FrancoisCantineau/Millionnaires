@@ -6,6 +6,7 @@
 #include "AIController.h"
 #include "AITypes.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "BehaviorTree/BlackboardData.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Object.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Vector.h"
 #include "Components/CapsuleComponent.h"
@@ -20,6 +21,16 @@ UBTTask_TeleportToLocation::UBTTask_TeleportToLocation()
 	LocationKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_TeleportToLocation, LocationKey), AActor::StaticClass());
 	WatcherKey.AddObjectFilter(this, GET_MEMBER_NAME_CHECKED(UBTTask_TeleportToLocation, WatcherKey), AActor::StaticClass());
 	WatcherKey.AllowNoneAsValue(true);
+}
+
+void UBTTask_TeleportToLocation::InitializeFromAsset(UBehaviorTree& Asset)
+{
+	Super::InitializeFromAsset(Asset);
+	if (const UBlackboardData* BBAsset = GetBlackboardAsset())
+	{
+		LocationKey.ResolveSelectedKey(*BBAsset);
+		WatcherKey.ResolveSelectedKey(*BBAsset);
+	}
 }
 
 EBTNodeResult::Type UBTTask_TeleportToLocation::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)

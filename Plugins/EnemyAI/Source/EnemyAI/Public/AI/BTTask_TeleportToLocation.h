@@ -41,6 +41,7 @@ public:
 	bool bFaceWatcher = true;
 
 	virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
+	virtual void InitializeFromAsset(UBehaviorTree& Asset) override;
 
 #if WITH_EDITOR
 	virtual FString GetStaticDescription() const override;

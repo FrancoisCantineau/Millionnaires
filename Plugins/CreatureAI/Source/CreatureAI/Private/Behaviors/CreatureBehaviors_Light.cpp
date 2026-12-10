@@ -4,6 +4,7 @@
 #include "CreatureBrainComponent.h"
 
 #include "GameFramework/Pawn.h"
+#include "Sound/SoundBase.h"
 
 // --- Freeze in light -------------------------------------------------------------------------
 
