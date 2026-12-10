@@ -17,6 +17,12 @@ when code is written without the editor (cloud sessions):
   Blueprint does not support, `BlueprintNativeEvent` without `_Implementation`.
 - `check_layers.py`: plugin layering: no cycle, bridges are leaves, reusable plugins never need a
   plugin specific to this game (`GAME_LAYER`) nor the game module, nor name the game in code.
+- `check_tags.py`: every gameplay tag named in C++ (`RequestGameplayTag`), config (`TagName=`) or
+  content scripts is registered somewhere (native, `Config/DefaultGameplayTags.ini`, `Config/Tags`,
+  a plugin's `Config/Tags`). Script hits are warnings (a string may be a suffix or a name).
+- `check_unity.py`: unity build clashes: the same file-scope name (anonymous or private namespace,
+  `static`, `UE_DEFINE_GAMEPLAY_TAG_STATIC`, `DEFINE_LOG_CATEGORY_STATIC`) in two `.cpp` of one module,
+  and `LOCTEXT_NAMESPACE` defined without `#undef`.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -27,6 +33,8 @@ python3 Tools/CodeChecks/check_exports.py
 python3 Tools/CodeChecks/check_engine_deps.py
 python3 Tools/CodeChecks/check_uht.py
 python3 Tools/CodeChecks/check_layers.py
+python3 Tools/CodeChecks/check_tags.py
+python3 Tools/CodeChecks/check_unity.py
 python3 Tools/CodeChecks/check_all.py
 ```
 
