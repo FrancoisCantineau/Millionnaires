@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player Recovery",
+	"Description": "Knocked out, then wake up somewhere safe (infirmary bed...): fade to black, the ship clock moves on, teleport to the best ARecoveryPoint, fade in. URecoveryComponent on the player, ARecoveryPoint in the level. What triggers it (death) is a bridge (RecoveryCombat).",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerRecovery",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
