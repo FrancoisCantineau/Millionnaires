@@ -19,6 +19,7 @@ Rules:
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
 | CharacterContracts | `ICharacterInterface`: state tags on characters. |
 | Consumables | Consumable effects (heal, feed, recharge) and their context. |
+| LightSense | How much light reaches a point (lux), measured from the level's light components, with occlusion traces. Component with lit/dark hysteresis. |
 
 ## Features (reusable in other games)
 
@@ -26,7 +27,8 @@ Rules:
 |---|---|---|
 | CombatCore | GAS health and damage, damage helpers, death handler, ability list, character GAS setup. | GameplayAbilities |
 | WeaponSystem | Data-driven weapons: attack modes, executors, ammo and heat, durability, buffs, projectiles, weapons manager. | CombatCore |
-| EnemyAI | One AI controller with sight and hearing, behavior tree nodes, look-at, disappear. | CombatCore |
+| EnemyAI | One AI controller with sight and hearing, behavior tree nodes, look-at, disappear, camera-frustum visibility, teleport task, player noise emitter. | CombatCore |
+| CreatureAI | Creatures driven by a brain of scored behaviours set in a data asset (archetype): frozen in light, hide when seen and reappear behind, flank, watch, lure, hunt, attack. Shadow spot finder, threat director (aggression, reveal and attack tokens, rare signature creature). | EnemyAI, LightSense, GameplayCore, CombatCore |
 | InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
@@ -68,6 +70,7 @@ Rules:
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
+| CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents (power cuts) in their zone. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |

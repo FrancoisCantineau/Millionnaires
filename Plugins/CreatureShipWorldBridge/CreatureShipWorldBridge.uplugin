@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature AI ↔ Ship World (bridge)",
+	"Description": "Power cuts that reach a creature territory's zone make the creatures bolder (director aggression boost) and wake the creatures living there. Lights going dark already free light-bound creatures by themselves (Light Sense reads the real lamps).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

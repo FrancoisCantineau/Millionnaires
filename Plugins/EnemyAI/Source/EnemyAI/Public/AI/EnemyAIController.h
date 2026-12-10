@@ -36,6 +36,10 @@ protected:
 	/** True if this actor is something the enemy should hunt. */
 	bool IsValidTarget(const AActor* Actor) const;
 
+	/** Behavior tree to run for InPawn (this controller's, else the pawn's). Subclasses driven by
+	 *  something else (e.g. a creature brain) return null to run none. */
+	virtual UBehaviorTree* ResolveBehaviorTree(APawn* InPawn) const;
+
 public:
 	/** Behavior tree to run. Leave empty to use the one provided by the pawn. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")
