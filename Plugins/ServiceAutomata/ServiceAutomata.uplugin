@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Service Automata",
+	"Description": "Service robots and dispensers the player can ask for things: a bartender pours a drink, a cleaning robot scrubs stains, a porter carries items to a locker, a guide leads the way, a dispenser serves coffee. Requests and idle routines are lists of instanced tasks set in a data asset (move, say, wait, give an item, apply a consumable, transfer items, clean a mess, make noise, publish a bus event); bridges add their own tasks. Physical request buttons and call panels, spots and messes, power with battery and reboot, malfunctions that make them stutter, refuse, do the wrong thing and make noise. Saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ServiceAutomata",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "Consumables", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

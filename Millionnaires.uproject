@@ -280,6 +280,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ServiceAutomata",
+			"Enabled": true
+		},
+		{
+			"Name": "ServiceShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ServiceZoneBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "DeckMap",
 			"Enabled": true
 		},
