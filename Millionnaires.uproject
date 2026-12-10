@@ -222,6 +222,10 @@
 		{
 			"Name": "MovementSpeedSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "LootSystem",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Loot System",
+	"Description": "Searchable containers (lockers, fridges, toolboxes, bodies...) filled on first opening from a loot table or from a zone provider (ILootZoneProvider: what can be found where). Weighted loot tables with sub-tables, container memory saved through SaveFramework, noise heard by the AI when searching, items injected into containers (keys, quest items).",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "LootSystem",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}
