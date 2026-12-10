@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Zero Gravity ↔ Ship World (bridge)",
+	"Description": "Ship incidents that reach the gravity system (Incident.AffectsSystem.Gravity) make the zero gravity volumes of their zone unstable (minor) or weightless (major and worse); resolving them brings gravity back. Gravity generator panel to repair it, console ship.gravityfail / ship.gravityrestore.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ZeroGravityShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ZeroGravity", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true }
+	]
+}

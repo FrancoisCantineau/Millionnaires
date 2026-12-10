@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Zero Gravity ↔ Combat (bridge)",
+	"Description": "Hard impacts in zero gravity hurt: slamming into a wall, or falling from the ceiling when gravity comes back (Event.Gravity.Impact turned into health loss).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ZeroGravityCombatBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ZeroGravity", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Zero Gravity ↔ Creature AI (bridge)",
+	"Description": "Creatures know when they are weightless: brain state tags Creature.State.Weightless (any creature in a weightless area) and Creature.State.Adrift (it floats instead of clinging), for archetype behaviours to require or avoid. Adds the Zero-G Lunge behaviour: a clinging creature leaps across the room at the player.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ZeroGravityCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ZeroGravity", "Enabled": true },
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
