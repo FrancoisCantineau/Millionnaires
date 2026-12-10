@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Survivors ↔ Sabotage (bridge)",
+	"Description": "A survivor whose SurvivorId is a sabotage suspect can be the culprit: it leaves its hideout while it prepares an act (nobody answers, noted on the board), a survivor answering during an act gets an alibi, meeting one puts it on the board, the culprit is detained when caught and a wrongly accused survivor turns hostile. Adds the deal reward 'Sabotage testimony' (true, or a lie that frames someone; the culprit always lies).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "SurvivorsSabotageBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Survivors", "Enabled": true },
+		{ "Name": "Sabotage", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

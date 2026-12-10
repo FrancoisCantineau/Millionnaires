@@ -79,6 +79,8 @@ Rules:
 | ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
 | ZeroGravity | Areas that lose their gravity (off, or unstable: cuts out and slams back): floating bodies that push off, grab and use small thrusters, drifting objects that fall when gravity returns, AI bodies that float or cling. Volumes, per-area states, event bus events. | GameplayCore, ContextFramework |
 | PlanetWeather | Weather of a planet seen from space: data-driven events forecast ahead and played on the game clock (ramp in, peak, ramp out), effect channels other systems read, lightning strikes and interference bursts, a rig that draws an animated shell over the planet (storms, lightning, aurorae, veil) and drives the sun and planet-shine lights, an interference component for screens and speakers, saved. | GameplayCore, SaveFramework |
+| Sabotage | A hidden culprit among suspects sabotages on the game clock: acts prepared then committed at placed sites, clues revealing the culprit's traits, alibis, testimonies that may be lies, catching it in the act, evidence board and suspect cards to accuse. | GameplayCore, InteractionContracts, SaveFramework |
+| Survivors | Barricaded survivors talked to through an intercom: deals (bring an item, wait for an event) against items, money, knowledge, an open door or any bus event; trust; dishonest ones break promises. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
 
 ## Features specific to this game
 
@@ -135,6 +137,9 @@ Rules:
 | ZeroGravityCreatureBridge | Zero gravity and creatures: Weightless / Adrift brain states, Zero-G Lunge behaviour. |
 | ZeroGravityWeaponsBridge | Zero gravity and weapons: firing while floating pushes you backwards. |
 | ZeroGravityCombatBridge | Zero gravity and health: hard impacts (walls, falls when gravity returns) hurt. |
+| SabotageShipWorldBridge | Sabotage and the ship: acts become incidents in their zone (power cut by default), an "unauthorized access" alert while one is prepared (never for the ship's AI), repaired sabotage noted on the board. |
+| SurvivorsSabotageBridge | Survivors and sabotage: a survivor can be the culprit (away while preparing, noted when it does not answer), answering gives an alibi, meeting puts it on the board, detained or hostile after an accusation, deal reward "Sabotage testimony". |
+| SurvivorsShipWorldBridge | Survivors and the ship: deal condition "Power on in a zone", intercoms dead during a power cut of their zone. |
 
 ## The game module
 
