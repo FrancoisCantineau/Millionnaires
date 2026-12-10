@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Planet Weather ↔ Flashlight (bridge)",
+	"Description": "Interference bursts make the player's flashlight flicker. Disable it and the flashlight ignores the sky.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlanetWeatherFlashlightBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "Flashlight",
+			"Enabled": true
+		}
+	]
+}

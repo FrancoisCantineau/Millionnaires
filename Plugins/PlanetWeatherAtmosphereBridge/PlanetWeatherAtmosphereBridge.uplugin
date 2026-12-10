@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Planet Weather ↔ Atmosphere (bridge)",
+	"Description": "The weather weighs on the player's nerves: the Dread and Darkness channels add lasting tension, an event starting and strong strikes add a jolt. Disable it and the sky never frightens.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlanetWeatherAtmosphereBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PlanetWeather",
+			"Enabled": true
+		},
+		{
+			"Name": "Atmosphere",
+			"Enabled": true
+		}
+	]
+}
