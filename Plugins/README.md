@@ -76,6 +76,8 @@ Rules:
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
 | ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
+| Intercom | Two-way intercom: boxes in the rooms, calls ringing at consoles, physical buttons (answer, questions, hang up), rings again then missed, caller profiles as data. Impostor calls (a stolen voice) can only replay heard lines and have no breath on the line; rationed. Heard voices saved. | GameplayCore, InteractionContracts, SaveFramework |
+| CrewMoments | Moments with the crew in a hub (shared meal, records, keepsakes given back, sleep): lower stress and play short scenes where the crew confides (codes, clues, knowledge). Crew comes from a provider interface. Saved. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
 
 ## Features specific to this game
 
@@ -118,6 +120,9 @@ Rules:
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
 | ServiceShipWorldBridge | Service automata and the ship: power cuts in their zone cut their mains (battery, freeze, reboot). |
 | ServiceZoneBridge | Service automata and zone resources: step Take Zone Resource (dispensers run dry with the zone), zone of a walking robot. |
+| CrewRescueIntercomBridge | Crew rescue and intercom: lost crewmates call the control room from the nearest box; missed calls count until the crewmate is taken; their voices feed what impostors can replay. |
+| CreatureIntercomBridge | Creatures and intercom: behaviour Fake Intercom Call (the Mimic calls with a stolen voice, then waits in ambush by the box). |
+| DispatchCrewMoments | Dispatch and crew moments: the Dispatch crew, its stress, the control room stores and sleep (RestAgent) are the moments' crew. |
 
 ## The game module
 

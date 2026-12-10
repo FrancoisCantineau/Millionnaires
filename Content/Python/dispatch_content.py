@@ -334,6 +334,9 @@ RADIO = {
     "GearBroken": ["{Agent} : Mon {Resource} vient de lâcher.", "{Agent} : {Resource}, hors service."],
     "SupplyOut": ["Plus de {Resource}. L'équipage a faim.", "Réserves de {Resource} vides."],
     "AgentFound": ["{Agent} est vivant ! On l'a ramené.", "On a retrouvé {Agent}."],
+    "Panic": ["{Agent} : Je peux pas... je peux plus respirer ici. Ça bouge, là-bas !", "{Agent} : On n'a rien à faire ici. On rentre. MAINTENANT."],
+    "Fled": ["{Agent} vient de partir en courant, droit dans le noir.", "{Agent} a lâché sa lampe et a filé. Quelque part par là, dans la zone."],
+    "Resting": ["{Agent} : Réveillez-moi s'il se passe quoi que ce soit. N'importe quoi.", "{Agent} : Juste deux heures. Juste deux."],
 }
 
 

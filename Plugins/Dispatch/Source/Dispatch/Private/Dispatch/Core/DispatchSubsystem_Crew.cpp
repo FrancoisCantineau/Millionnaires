@@ -132,6 +132,7 @@ bool UDispatchSubsystem::CanAgentGo(FName AgentId, FText& OutReason) const
 	case EDispatchAgentStatus::Missing: OutReason = LOCTEXT("Missing", "Missing."); return false;
 	case EDispatchAgentStatus::Dead: OutReason = LOCTEXT("Dead", "Dead."); return false;
 	case EDispatchAgentStatus::NotRecruited: OutReason = LOCTEXT("NotRecruited", "Not in the crew."); return false;
+	case EDispatchAgentStatus::Resting: OutReason = LOCTEXT("Resting", "Asleep."); return false;
 	default: break;
 	}
 	if (Agent->Health01 < Settings->MinHealthToGo01)
@@ -236,6 +237,8 @@ bool UDispatchSubsystem::ReturnMissingAgent(FName AgentId, float Health01)
 
 	FRandomStream Rng = MakeRng(GetTypeHash(AgentId));
 	SayLine(FGuid(), NAME_None, GetRadioLines()->AgentFound, Rng, DispatchTags::Log_System, 0.f, AgentId);
+	// Someone came back: everyone breathes a little.
+	AddCrewStress(-GetDefault<UDispatchSettings>()->StressReliefOnCrewFound01);
 	PublishGameplayEvent(DispatchTags::Event_Dispatch_Agent_Found, AgentId, Zone);
 	return true;
 }
@@ -360,8 +363,13 @@ void UDispatchSubsystem::TickCrew(float DeltaSeconds)
 			Agent.Health01 = FMath::Clamp(Agent.Health01 + Healed, 0.f, 1.f);
 		}
 
-		Agent.Stress01 = FMath::Max(0.f, Agent.Stress01 - Settings->StressDecayPerDay * Days);
-		Agent.Fatigue01 = FMath::Max(0.f, Agent.Fatigue01 - Settings->FatigueDecayPerDay * Days);
+		const bool bResting = Agent.Status == EDispatchAgentStatus::Resting;
+		Agent.Stress01 = FMath::Max(0.f, Agent.Stress01 - Settings->StressDecayPerDay * (bResting ? Settings->RestStressDecayMultiplier : 1.f) * Days);
+		Agent.Fatigue01 = FMath::Max(0.f, Agent.Fatigue01 - Settings->FatigueDecayPerDay * (bResting ? Settings->RestFatigueDecayMultiplier : 1.f) * Days);
+		if (bResting && ElapsedSeconds >= Agent.RestUntilSeconds)
+		{
+			Agent.Status = Agent.Health01 < Settings->RecoveryHealthThreshold01 ? EDispatchAgentStatus::Recovering : EDispatchAgentStatus::Available;
+		}
 
 		if (Agent.Status == EDispatchAgentStatus::Recovering && Agent.Health01 >= Settings->RecoveryHealthThreshold01)
 		{

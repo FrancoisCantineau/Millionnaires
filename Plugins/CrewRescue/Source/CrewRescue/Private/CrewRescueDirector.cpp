@@ -132,7 +132,7 @@ void ACrewRescueDirector::PlaceCrew()
 		}
 
 		AActor* Door = Site->RoomDoor.Get();
-		if (!Placed || Crew->IsRecruited(Placed->CrewId))
+		if (!Placed || Crew->IsRecruited(Placed->CrewId) || Crew->IsTaken(Placed->CrewId))
 		{
 			if (!Placed && Door && Site->bUnlockRoomWhenUnused)
 			{
@@ -161,7 +161,7 @@ void ACrewRescueDirector::ChooseAssignments(UCrewRescueSubsystem& Crew, const TA
 	for (const FCrewRosterEntry& Entry : Roster->Entries)
 	{
 		if (!Entry.CrewId.IsNone() && Entry.Weight > 0.f && !Entry.PawnClass.IsNull()
-			&& !Crew.IsRecruited(Entry.CrewId) && Crew.GetAssignedSite(Entry.CrewId).IsNone())
+			&& !Crew.IsRecruited(Entry.CrewId) && !Crew.IsTaken(Entry.CrewId) && Crew.GetAssignedSite(Entry.CrewId).IsNone())
 		{
 			Candidates.Add(&Entry);
 		}

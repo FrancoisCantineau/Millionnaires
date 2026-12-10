@@ -38,7 +38,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Event.Crew.Arrived`, `Event.Crew.Distress`, `Event.Crew.Found`, `Event.Crew.Recruited`, `Event.Intercom.Broadcast`
+`Event.Crew.Arrived`, `Event.Crew.Distress`, `Event.Crew.Found`, `Event.Crew.Recruited`, `Event.Crew.Taken`, `Event.Intercom.Broadcast`
 
 ### Event bus tags it reacts to or sends by name
 

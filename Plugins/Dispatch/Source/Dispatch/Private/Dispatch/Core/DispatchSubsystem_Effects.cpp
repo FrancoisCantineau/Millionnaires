@@ -132,7 +132,7 @@ void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool b
 	}
 
 	FRandomStream Rng = MakeRng(GetTypeHash(AgentId) * 3);
-	SayLine(MissionId, Others.Num() > 0 ? Others[0] : NAME_None, GetRadioLines()->AgentLost, Rng, DispatchTags::Log_Alert, 0.f, AgentId);
+	SayLine(MissionId, Others.Num() > 0 ? Others[0] : NAME_None, bLosingByFlight ? GetRadioLines()->Fled : GetRadioLines()->AgentLost, Rng, DispatchTags::Log_Alert, 0.f, AgentId);
 
 	if (ZoneService)
 	{

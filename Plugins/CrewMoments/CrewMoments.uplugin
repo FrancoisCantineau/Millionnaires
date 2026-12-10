@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Moments",
+	"Description": "Moments with your companions in a hub, to keep their spirits up: share a meal (costs supplies), put on a record found out there (each one has its fans), give back a keepsake to its owner, let someone sleep. Each moment lowers stress and plays a short scene where the crew talks: confidences, clues, codes (Event.Knowledge.Learned), unlocked by who is there and what is already known. Scenes, records and keepsakes are data. The crew itself (who is aboard, stress, stores, sleep) comes from a provider (a bridge to your crew system). Saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewMoments",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

@@ -74,6 +74,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Radio", meta = (TitleProperty = "Text"))
 	TArray<FDispatchRadioLine> SupplyOut;
 
+	/** An agent panics on the radio (high stress). {Agent}. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Radio", meta = (TitleProperty = "Text"))
+	TArray<FDispatchRadioLine> Panic;
+
+	/** Said by the others when an agent runs off in the zone. {Agent} = the one who ran. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Radio", meta = (TitleProperty = "Text"))
+	TArray<FDispatchRadioLine> Fled;
+
+	/** An agent goes to sleep. {Agent}. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Radio", meta = (TitleProperty = "Text"))
+	TArray<FDispatchRadioLine> Resting;
+
 	/** A missing agent is back. {Agent}. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Radio", meta = (TitleProperty = "Text"))
 	TArray<FDispatchRadioLine> AgentFound;

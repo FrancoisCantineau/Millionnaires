@@ -73,6 +73,16 @@ void UDispatchRadioLines::FillMissingWithDefaults()
 	FillIfEmpty(SupplyOut, {
 		LOCTEXT("Out1", "Stores: no {Resource} left. The crew is going without."),
 	});
+	FillIfEmpty(Panic, {
+		LOCTEXT("Panic1", "{Agent}: I can't... I can't breathe in here. Something's moving!"),
+		LOCTEXT("Panic2", "{Agent}: We shouldn't be here. We have to go back. NOW."),
+	});
+	FillIfEmpty(Fled, {
+		LOCTEXT("Fled1", "{Agent} just ran off. I'm not chasing them in the dark."),
+	});
+	FillIfEmpty(Resting, {
+		LOCTEXT("Resting1", "{Agent}: Wake me up if anything happens. Anything."),
+	});
 	FillIfEmpty(AgentFound, {
 		LOCTEXT("Found1", "{Agent} is back. Alive."),
 	});

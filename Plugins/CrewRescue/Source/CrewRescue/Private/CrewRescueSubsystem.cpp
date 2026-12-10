@@ -30,6 +30,7 @@ void UCrewRescueSubsystem::ResetRun(bool bAlsoRecruited)
 	Data.SiteAssignments.Reset();
 	Data.KeyPlacements.Reset();
 	Data.Found.Reset();
+	Data.Taken.Reset();
 	if (bAlsoRecruited)
 	{
 		Data.Recruited.Reset();
