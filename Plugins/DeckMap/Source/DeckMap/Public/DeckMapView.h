@@ -121,9 +121,12 @@ struct DECKMAP_API FDeckMapStyle
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text")
 	bool bShowLinksOfSelection = true;
 
-	/** Deck rail entry that shows every deck. */
+	/** Deck rail entry that shows every deck. Empty = game text DeckMap.AllDecks ("All decks"). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text")
-	FText AllDecksLabel = NSLOCTEXT("DeckMap", "AllDecks", "Tous les ponts");
+	FText AllDecksLabel;
+
+	/** AllDecksLabel, or the game's / default label when it is empty. */
+	FText GetAllDecksLabel() const;
 
 	/** Global scale of pins, lines and text (a world screen seen from afar wants bigger). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Text", meta = (ClampMin = "0.25"))

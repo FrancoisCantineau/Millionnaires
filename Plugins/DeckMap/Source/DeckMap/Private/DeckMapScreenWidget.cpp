@@ -1,4 +1,5 @@
 #include "DeckMapScreenWidget.h"
+#include "Text/GameTextSettings.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -17,6 +18,20 @@
 #include "DeckMapSettings.h"
 
 #define LOCTEXT_NAMESPACE "DeckMap"
+
+namespace DeckMapScreenTexts
+{
+	static FText Pick(const FText& Value, const TCHAR* Key, const FText& Default)
+	{
+		return Value.IsEmpty() ? GameText::Get(Key, Default) : Value;
+	}
+}
+
+FText UDeckMapScreenWidget::GetTitleText() const { return DeckMapScreenTexts::Pick(Title, TEXT("DeckMap.Title"), LOCTEXT("ScreenTitle", "MAP")); }
+FText UDeckMapScreenWidget::GetNoObjectiveText() const { return DeckMapScreenTexts::Pick(NoObjectiveText, TEXT("DeckMap.NoObjective"), LOCTEXT("NoObjective", "No current objective.")); }
+FText UDeckMapScreenWidget::GetNoRouteText() const { return DeckMapScreenTexts::Pick(NoRouteText, TEXT("DeckMap.NoRoute"), LOCTEXT("NoRoute", "No known route from here.")); }
+FText UDeckMapScreenWidget::GetOffMapText() const { return DeckMapScreenTexts::Pick(OffMapText, TEXT("DeckMap.OffMap"), LOCTEXT("OffMap", "Position unknown on this map.")); }
+FText UDeckMapScreenWidget::GetNoSelectionText() const { return DeckMapScreenTexts::Pick(NoSelectionText, TEXT("DeckMap.NoSelection"), LOCTEXT("NoSelection", "Select a room.")); }
 
 TSharedRef<SWidget> UDeckMapScreenWidget::RebuildWidget()
 {
@@ -82,17 +97,17 @@ void UDeckMapScreenWidget::BuildDefaultLayout()
 	const FLinearColor Text = Style.Text;
 	const int32 Base = Style.FontSize;
 
-	TitleText = MakeText(Column, Title, Base + 5, true, Accent);
+	TitleText = MakeText(Column, GetTitleText(), Base + 5, true, Accent);
 	DeckText = MakeText(Column, FText::GetEmpty(), Base + 1, false, Dim);
 	MakeText(Column, FText::GetEmpty(), 6, false, Dim);
-	MakeText(Column, LOCTEXT("ObjectiveHeader", "OBJECTIF"), Base - 1, true, Dim);
-	ObjectiveText = MakeText(Column, NoObjectiveText, Base + 2, true, Text);
+	MakeText(Column, GameText::Get(TEXT("DeckMap.ObjectiveHeader"), LOCTEXT("ObjectiveHeader", "OBJECTIVE")), Base - 1, true, Dim);
+	ObjectiveText = MakeText(Column, GetNoObjectiveText(), Base + 2, true, Text);
 	MakeText(Column, FText::GetEmpty(), 6, false, Dim);
-	MakeText(Column, LOCTEXT("RouteHeader", "CHEMIN"), Base - 1, true, Dim);
+	MakeText(Column, GameText::Get(TEXT("DeckMap.RouteHeader"), LOCTEXT("RouteHeader", "ROUTE")), Base - 1, true, Dim);
 	RouteText = MakeText(Column, FText::GetEmpty(), Base, false, Text);
 	MakeText(Column, FText::GetEmpty(), 6, false, Dim);
-	MakeText(Column, LOCTEXT("RoomHeader", "S\u00C9LECTION"), Base - 1, true, Dim);
-	RoomText = MakeText(Column, NoSelectionText, Base, false, Text);
+	MakeText(Column, GameText::Get(TEXT("DeckMap.SelectionHeader"), LOCTEXT("RoomHeader", "SELECTION")), Base - 1, true, Dim);
+	RoomText = MakeText(Column, GetNoSelectionText(), Base, false, Text);
 
 	UVerticalBox* Panel = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("SidePanel"));
 	if (UVerticalBoxSlot* PanelSlot = Column->AddChildToVerticalBox(Panel))
@@ -134,7 +149,7 @@ void UDeckMapScreenWidget::NativeConstruct()
 	}
 	if (TitleText)
 	{
-		TitleText->SetText(Title);
+		TitleText->SetText(GetTitleText());
 	}
 	if (SidePanel && SidePanelClass && !bSidePanelAdded)
 	{
@@ -180,7 +195,7 @@ void UDeckMapScreenWidget::RefreshTexts()
 	if (ObjectiveText)
 	{
 		FDeckMapRouteTarget Target;
-		ObjectiveText->SetText(Sub && Sub->GetRouteTarget(Target) && !Target.Label.IsEmpty() ? Target.Label : NoObjectiveText);
+		ObjectiveText->SetText(Sub && Sub->GetRouteTarget(Target) && !Target.Label.IsEmpty() ? Target.Label : GetNoObjectiveText());
 	}
 
 	if (RouteText)
@@ -189,7 +204,7 @@ void UDeckMapScreenWidget::RefreshTexts()
 		const FDeckMapRoomRef Here = MapView ? MapView->GetPlayerRoom() : FDeckMapRoomRef();
 		if (!Here.IsValid())
 		{
-			Text = OffMapText.ToString();
+			Text = GetOffMapText().ToString();
 		}
 		else
 		{
@@ -200,7 +215,7 @@ void UDeckMapScreenWidget::RefreshTexts()
 				const TArray<FDeckMapRoomRef> Route = MapView->GetRoute();
 				if (Route.Num() < 2)
 				{
-					Text += TEXT("\n") + (Route.Num() == 1 ? LOCTEXT("Arrived", "Vous y \u00EAtes.").ToString() : NoRouteText.ToString());
+					Text += TEXT("\n") + (Route.Num() == 1 ? GameText::Get(TEXT("DeckMap.Arrived"), LOCTEXT("Arrived", "You are here.")).ToString() : GetNoRouteText().ToString());
 				}
 				else
 				{
@@ -229,7 +244,7 @@ void UDeckMapScreenWidget::RefreshTexts()
 		const FDeckMapRoomRef Selected = MapView ? MapView->GetSelectedRoom() : FDeckMapRoomRef();
 		if (!Selected.IsValid())
 		{
-			RoomText->SetText(NoSelectionText);
+			RoomText->SetText(GetNoSelectionText());
 		}
 		else
 		{
@@ -254,7 +269,7 @@ void UDeckMapScreenWidget::RefreshTexts()
 			{
 				if (!Room->DetailMap.IsNull())
 				{
-					Text += TEXT("\n") + LOCTEXT("OpenDetail", "Encore un clic pour ouvrir le plan d\u00E9taill\u00E9.").ToString();
+					Text += TEXT("\n") + GameText::Get(TEXT("DeckMap.OpenDetail"), LOCTEXT("OpenDetail", "Click again to open the detailed map.")).ToString();
 				}
 			}
 			RoomText->SetText(FText::FromString(Text));

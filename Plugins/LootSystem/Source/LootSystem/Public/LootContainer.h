@@ -84,9 +84,13 @@ public:
 
 	// --- What it holds -----------------------------------------------------------------------
 
-	/** Name in prompts ("Casier", "Réfrigérateur", "Corps"). */
+	/** Name in prompts ("Locker", "Fridge"...). Empty = game text Loot.DefaultContainerName ("Locker"). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	FText ContainerName;
+
+	/** ContainerName, or the default name when it is empty. */
+	UFUNCTION(BlueprintPure, Category = "Loot")
+	FText GetContainerDisplayName() const;
 
 	/** Kind of container (Container.Locker...). Drives what the zone provider puts inside. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")

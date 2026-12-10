@@ -1,4 +1,5 @@
 #include "ShopKiosk.h"
+#include "Text/GameTextSettings.h"
 
 #include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -118,12 +119,6 @@ AShopKiosk::AShopKiosk()
 		Knuckle->SetRelativeScale3D(FVector(0.12f));
 	}
 
-	KioskName = LOCTEXT("DefaultName", "Distributeur");
-	IdleLines.Add(LOCTEXT("Idle1", "Bienvenue \u00E0 bord"));
-	IdleLines.Add(LOCTEXT("Idle2", "Votre satisfaction est notre priorit\u00E9"));
-	IdleLines.Add(LOCTEXT("Idle3", "Bonne soir\u00E9e, Mme Delacroix"));
-	IdleLines.Add(LOCTEXT("Idle4", "D\u00EEner de gala : pont 3, 20 h"));
-	IdleLines.Add(LOCTEXT("Idle5", "Merci de votre fid\u00E9lit\u00E9, M. Valmont"));
 }
 
 // --- Construction / layout --------------------------------------------------------------------
@@ -356,7 +351,7 @@ void AShopKiosk::HandleSlotUsed(int32 OfferIndex, AActor* Interactor)
 		PendingUntil = Now + ConfirmSeconds;
 		if (const FShopOffer* Offer = GetOffer(OfferIndex))
 		{
-			SetScreen(FText::Format(LOCTEXT("ScreenSelected", "{0} : {1} cr"), Offer->Item->DisplayName, FText::AsNumber(Offer->Price)), FColor(255, 220, 120));
+			SetScreen(FText::Format(GameText::Get(TEXT("Shop.ScreenSelected"), LOCTEXT("ScreenSelected", "{0}: {1} cr")), Offer->Item->DisplayName, FText::AsNumber(Offer->Price)), FColor(255, 220, 120));
 		}
 		return;
 	}
@@ -370,27 +365,27 @@ bool AShopKiosk::Purchase(int32 OfferIndex, AActor* Buyer)
 	FText Refusal;
 	if (!bPowered)
 	{
-		Refusal = LOCTEXT("RefuseNoPower", "HORS SERVICE");
+		Refusal = GameText::Get(TEXT("Shop.RefuseNoPower"), LOCTEXT("RefuseNoPower", "OUT OF ORDER"));
 	}
 	else if (!Offer || !Buyer)
 	{
-		Refusal = LOCTEXT("RefuseInvalid", "ERREUR");
+		Refusal = GameText::Get(TEXT("Shop.RefuseInvalid"), LOCTEXT("RefuseInvalid", "ERROR"));
 	}
 	else if (IsBusy())
 	{
-		Refusal = LOCTEXT("RefuseBusy", "Veuillez patienter");
+		Refusal = GameText::Get(TEXT("Shop.RefuseBusy"), LOCTEXT("RefuseBusy", "Please wait"));
 	}
 	else if (GetStockLeft(OfferIndex) == 0)
 	{
-		Refusal = LOCTEXT("RefuseStock", "\u00C9puis\u00E9");
+		Refusal = GameText::Get(TEXT("Shop.RefuseStock"), LOCTEXT("RefuseStock", "Sold out"));
 	}
 	else if (HasItemInHatch())
 	{
-		Refusal = LOCTEXT("RefuseHatch", "Retirez votre article");
+		Refusal = GameText::Get(TEXT("Shop.RefuseHatch"), LOCTEXT("RefuseHatch", "Please take your item"));
 	}
 	else if (!UWalletLibrary::Spend(Buyer, Offer->Price, Catalog->CurrencyTag, Catalog->CurrencyItem))
 	{
-		Refusal = LOCTEXT("RefuseMoney", "Cr\u00E9dits insuffisants");
+		Refusal = GameText::Get(TEXT("Shop.RefuseMoney"), LOCTEXT("RefuseMoney", "Insufficient credits"));
 	}
 
 	if (!Refusal.IsEmpty())
@@ -415,7 +410,7 @@ bool AShopKiosk::Purchase(int32 OfferIndex, AActor* Buyer)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, AcceptSound, GetActorLocation());
 	}
-	SetScreen(LOCTEXT("ScreenDelivering", "Distribution en cours..."), FColor(120, 220, 255));
+	SetScreen(GameText::Get(TEXT("Shop.ScreenDelivering"), LOCTEXT("ScreenDelivering", "Dispensing...")), FColor(120, 220, 255));
 
 	State = EShopKioskState::ToSlot;
 	StartLeg(ToArmSpace(SlotBoxes.IsValidIndex(OfferIndex) && SlotBoxes[OfferIndex]
@@ -503,7 +498,7 @@ int32 AShopKiosk::SellItems(AActor* Seller)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, AcceptSound, GetActorLocation());
 	}
-	SetScreen(FText::Format(LOCTEXT("ScreenSold", "+{0} cr. Merci."), FText::AsNumber(Paid)), FColor(120, 255, 150));
+	SetScreen(FText::Format(GameText::Get(TEXT("Shop.ScreenSold"), LOCTEXT("ScreenSold", "+{0} cr. Thank you.")), FText::AsNumber(Paid)), FColor(120, 255, 150));
 	Publish(ShopTags::Event_Shop_Sold, Seller, nullptr);
 	return Paid;
 }
@@ -635,7 +630,7 @@ void AShopKiosk::AdvanceState()
 		ActiveOffer = INDEX_NONE;
 		RefreshSlotVisuals();
 		SaveState();
-		SetScreen(LOCTEXT("ScreenReady", "Votre article est pr\u00EAt"), FColor(120, 255, 150));
+		SetScreen(GameText::Get(TEXT("Shop.ScreenReady"), LOCTEXT("ScreenReady", "Your item is ready")), FColor(120, 255, 150));
 		break;
 
 	case EShopKioskState::Releasing:
@@ -660,13 +655,37 @@ void AShopKiosk::SetScreen(const FText& Text, const FColor& Color)
 	ScreenText->SetTextRenderColor(Color);
 }
 
+TArray<FText> AShopKiosk::GetIdleLines() const
+{
+	if (IdleLines.Num() > 0)
+	{
+		return IdleLines;
+	}
+	TArray<FText> Lines = GameText::GetAll(TEXT("Shop.IdleLine."));
+	if (Lines.Num() == 0)
+	{
+		Lines.Add(LOCTEXT("Idle1", "Welcome"));
+		Lines.Add(LOCTEXT("Idle2", "Thank you for your visit"));
+	}
+	return Lines;
+}
+
+FText AShopKiosk::GetKioskDisplayName() const
+{
+	return KioskName.IsEmpty() ? GameText::Get(TEXT("Shop.DefaultKioskName"), LOCTEXT("DefaultName", "Vending machine")) : KioskName;
+}
+
 void AShopKiosk::ShowIdleLine()
 {
-	if (!bPowered || IsBusy() || IdleLines.Num() == 0)
+	if (!bPowered || IsBusy())
 	{
 		return;
 	}
-	SetScreen(IdleLines[FMath::RandRange(0, IdleLines.Num() - 1)], FColor(120, 220, 255));
+	const TArray<FText> Lines = GetIdleLines();
+	if (Lines.Num() > 0)
+	{
+		SetScreen(Lines[FMath::RandRange(0, Lines.Num() - 1)], FColor(120, 220, 255));
+	}
 }
 
 // --- Prompts ----------------------------------------------------------------------------------
@@ -682,28 +701,28 @@ FText AShopKiosk::GetSlotPrompt(int32 OfferIndex) const
 	const FText Price = FText::AsNumber(Offer->Price);
 	if (!bPowered)
 	{
-		return FText::Format(LOCTEXT("SlotNoPower", "{0} (hors service)"), Name);
+		return FText::Format(GameText::Get(TEXT("Shop.SlotNoPower"), LOCTEXT("SlotNoPower", "{0} (out of order)")), Name);
 	}
 	const int32 Stock = GetStockLeft(OfferIndex);
 	if (Stock == 0)
 	{
-		return FText::Format(LOCTEXT("SlotEmpty", "{0} : \u00E9puis\u00E9"), Name);
+		return FText::Format(GameText::Get(TEXT("Shop.SlotEmpty"), LOCTEXT("SlotEmpty", "{0}: sold out")), Name);
 	}
 	if (IsBusy())
 	{
-		return FText::Format(LOCTEXT("SlotBusy", "{0} : {1} cr (distributeur occup\u00E9)"), Name, Price);
+		return FText::Format(GameText::Get(TEXT("Shop.SlotBusy"), LOCTEXT("SlotBusy", "{0}: {1} cr (dispenser busy)")), Name, Price);
 	}
 	if (HasItemInHatch())
 	{
-		return LOCTEXT("SlotHatchFull", "Retirez d'abord votre article");
+		return GameText::Get(TEXT("Shop.SlotHatchFull"), LOCTEXT("SlotHatchFull", "Take your item first"));
 	}
 	if (PendingOffer == OfferIndex && GetWorld() && GetWorld()->GetTimeSeconds() <= PendingUntil)
 	{
-		return FText::Format(LOCTEXT("SlotConfirm", "Confirmer l'achat : {0} pour {1} cr"), Name, Price);
+		return FText::Format(GameText::Get(TEXT("Shop.SlotConfirm"), LOCTEXT("SlotConfirm", "Confirm purchase: {0} for {1} cr")), Name, Price);
 	}
 	const int32 Balance = UWalletLibrary::GetBalance(GetLocalViewer(), Catalog->CurrencyTag);
-	const FText StockText = Stock > 0 ? FText::Format(LOCTEXT("SlotStock", " [{0} en stock]"), FText::AsNumber(Stock)) : FText::GetEmpty();
-	return FText::Format(LOCTEXT("SlotBuy", "Acheter {0} : {1} cr{2} (solde {3} cr)"), Name, Price, StockText, FText::AsNumber(Balance));
+	const FText StockText = Stock > 0 ? FText::Format(GameText::Get(TEXT("Shop.SlotStock"), LOCTEXT("SlotStock", " [{0} in stock]")), FText::AsNumber(Stock)) : FText::GetEmpty();
+	return FText::Format(GameText::Get(TEXT("Shop.SlotBuy"), LOCTEXT("SlotBuy", "Buy {0}: {1} cr{2} (balance {3} cr)")), Name, Price, StockText, FText::AsNumber(Balance));
 }
 
 FText AShopKiosk::GetHatchPrompt() const
@@ -713,8 +732,8 @@ FText AShopKiosk::GetHatchPrompt() const
 		return FText::GetEmpty();
 	}
 	return HatchQuantity > 1
-		? FText::Format(LOCTEXT("HatchTakeMany", "Prendre {0} x{1}"), HatchItem->DisplayName, FText::AsNumber(HatchQuantity))
-		: FText::Format(LOCTEXT("HatchTake", "Prendre {0}"), HatchItem->DisplayName);
+		? FText::Format(GameText::Get(TEXT("Shop.HatchTakeMany"), LOCTEXT("HatchTakeMany", "Take {0} x{1}")), HatchItem->DisplayName, FText::AsNumber(HatchQuantity))
+		: FText::Format(GameText::Get(TEXT("Shop.HatchTake"), LOCTEXT("HatchTake", "Take {0}")), HatchItem->DisplayName);
 }
 
 void AShopKiosk::Interact_Implementation(AActor* Interactor)
@@ -729,15 +748,15 @@ FText AShopKiosk::GetInteractionDisplayName_Implementation() const
 {
 	if (!bPowered)
 	{
-		return FText::Format(LOCTEXT("BodyNoPower", "{0} (hors service)"), KioskName);
+		return FText::Format(GameText::Get(TEXT("Shop.BodyNoPower"), LOCTEXT("BodyNoPower", "{0} (out of order)")), GetKioskDisplayName());
 	}
 	const int32 SellValue = GetSellValue(GetLocalViewer());
 	if (SellValue > 0)
 	{
-		return FText::Format(LOCTEXT("BodySell", "Vendre vos objets de valeur (+{0} cr)"), FText::AsNumber(SellValue));
+		return FText::Format(GameText::Get(TEXT("Shop.BodySell"), LOCTEXT("BodySell", "Sell your valuables (+{0} cr)")), FText::AsNumber(SellValue));
 	}
 	const int32 Balance = UWalletLibrary::GetBalance(GetLocalViewer(), Catalog ? Catalog->CurrencyTag : FGameplayTag());
-	return FText::Format(LOCTEXT("BodyBalance", "{0} : solde {1} cr"), KioskName, FText::AsNumber(Balance));
+	return FText::Format(GameText::Get(TEXT("Shop.BodyBalance"), LOCTEXT("BodyBalance", "{0}: balance {1} cr")), GetKioskDisplayName(), FText::AsNumber(Balance));
 }
 
 // --- Power ------------------------------------------------------------------------------------

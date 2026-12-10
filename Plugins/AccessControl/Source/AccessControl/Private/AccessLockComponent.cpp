@@ -1,4 +1,5 @@
 #include "AccessLockComponent.h"
+#include "Text/GameTextSettings.h"
 
 #include "AccessControlTags.h"
 #include "AccessSubsystem.h"
@@ -261,32 +262,32 @@ FText UAccessLockComponent::GetInteractionDisplayName_Implementation() const
 	const FText Name = GetDisplayLockName();
 	if (bForcing)
 	{
-		return FText::Format(LOCTEXT("Forcing", "Forcer {0}..."), Name);
+		return FText::Format(GameText::Get(TEXT("Access.Prompt.Forcing"), LOCTEXT("Forcing", "Forcing {0}...")), Name);
 	}
 
 	const AActor* Viewer = GetLocalViewer();
 	if (const UItemDefinition* Key = FindKeyFor(Viewer))
 	{
-		return FText::Format(LOCTEXT("UseKey", "D\u00E9verrouiller {0} ({1})"), Name, Key->DisplayName);
+		return FText::Format(GameText::Get(TEXT("Access.Prompt.UseKey"), LOCTEXT("UseKey", "Unlock {0} ({1})")), Name, Key->DisplayName);
 	}
 	if (KnowsCode())
 	{
 		return CodeDisplay.IsEmpty()
-			? FText::Format(LOCTEXT("TypeCode", "Taper le code de {0}"), Name)
-			: FText::Format(LOCTEXT("TypeCodeValue", "Taper le code {1} ({0})"), Name, CodeDisplay);
+			? FText::Format(GameText::Get(TEXT("Access.Prompt.TypeCode"), LOCTEXT("TypeCode", "Enter the code of {0}")), Name)
+			: FText::Format(GameText::Get(TEXT("Access.Prompt.TypeKnownCode"), LOCTEXT("TypeCodeValue", "Enter code {1} ({0})")), Name, CodeDisplay);
 	}
 	if (const UItemDefinition* Tool = FindForceToolFor(Viewer))
 	{
-		return FText::Format(LOCTEXT("Force", "Forcer {0} avec {1} (bruyant)"), Name, Tool->DisplayName);
+		return FText::Format(GameText::Get(TEXT("Access.Prompt.Force"), LOCTEXT("Force", "Force {0} with {1} (noisy)")), Name, Tool->DisplayName);
 	}
 	return LockedHint.IsEmpty()
-		? FText::Format(LOCTEXT("Locked", "{0} : verrouill\u00E9"), Name)
-		: FText::Format(LOCTEXT("LockedHint", "{0} : {1}"), Name, LockedHint);
+		? FText::Format(GameText::Get(TEXT("Access.Prompt.Locked"), LOCTEXT("Locked", "{0}: locked")), Name)
+		: FText::Format(GameText::Get(TEXT("Access.Prompt.LockedHint"), LOCTEXT("LockedHint", "{0}: {1}")), Name, LockedHint);
 }
 
 FText UAccessLockComponent::GetDisplayLockName() const
 {
-	return LockName.IsEmpty() ? LOCTEXT("DefaultLockName", "Verrou") : LockName;
+	return LockName.IsEmpty() ? GameText::Get(TEXT("Access.DefaultLockName"), LOCTEXT("DefaultLockName", "Lock")) : LockName;
 }
 
 const AActor* UAccessLockComponent::GetLocalViewer() const

@@ -82,7 +82,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Access|Text")
 	FText LockName;
 
-	/** What the player is told when nothing works ("Badge de sécurité requis"). */
+	/** What the player is told when nothing works ("Security badge required"). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Access|Text")
 	FText LockedHint;
 

@@ -43,20 +43,34 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map")
 	TSubclassOf<UUserWidget> SidePanelClass;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Texts")
-	FText Title = NSLOCTEXT("DeckMap", "ScreenTitle", "PLAN DU VAISSEAU");
+	// Texts: empty = the game text DeckMap.<Name> (Project Settings > Game Texts), else English.
 
+	/** Empty = DeckMap.Title ("MAP"). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Texts")
-	FText NoObjectiveText = NSLOCTEXT("DeckMap", "NoObjective", "Aucun objectif en cours.");
+	FText Title;
 
+	/** Empty = DeckMap.NoObjective ("No current objective."). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Texts")
-	FText NoRouteText = NSLOCTEXT("DeckMap", "NoRoute", "Pas de chemin connu d'ici.");
+	FText NoObjectiveText;
 
+	/** Empty = DeckMap.NoRoute ("No known route from here."). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Texts")
-	FText OffMapText = NSLOCTEXT("DeckMap", "OffMap", "Position inconnue sur ce plan.");
+	FText NoRouteText;
 
+	/** Empty = DeckMap.OffMap ("Position unknown on this map."). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Texts")
-	FText NoSelectionText = NSLOCTEXT("DeckMap", "NoSelection", "Choisissez une salle.");
+	FText OffMapText;
+
+	/** Empty = DeckMap.NoSelection ("Select a room."). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Texts")
+	FText NoSelectionText;
+
+	/** The texts above, resolved (own value, else game text, else English). */
+	FText GetTitleText() const;
+	FText GetNoObjectiveText() const;
+	FText GetNoRouteText() const;
+	FText GetOffMapText() const;
+	FText GetNoSelectionText() const;
 
 	/** Degrees per unit of the Action.Map.Orbit axis. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deck Map|Input")

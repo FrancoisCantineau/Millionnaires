@@ -1458,7 +1458,7 @@ int32 SDeckMapView::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 			Y += RowH;
 		};
 
-		Row(INDEX_NONE, Style.AllDecksLabel.ToString());
+		Row(INDEX_NONE, Style.GetAllDecksLabel().ToString());
 		Y += 6.0 * Ui;
 		for (int32 d = M->Decks.Num() - 1; d >= 0; --d)
 		{
