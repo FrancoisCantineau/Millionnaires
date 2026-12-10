@@ -242,6 +242,10 @@
 		{
 			"Name": "ShopSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "CrewRescue",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

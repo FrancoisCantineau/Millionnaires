@@ -3,9 +3,11 @@
 #include "AtmosphereTags.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/Actor.h"
 #include "EngineUtils.h"
 #include "Event/GameplayEventBus.h"
 #include "Map/Light/LightBase.h"
+#include "Map/Music/MusicBroadcastSubsystem.h"
 #include "Map/Music/MusicSpeaker.h"
 #include "Sound/SoundBase.h"
 #include "TensionSubsystem.h"
@@ -55,6 +57,44 @@ void UAtmosphereLightBridgeSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			}
 		});
 		BusHandles.Emplace(Command, Handle);
+	}
+
+	// A creature disturbing the lights (CreatureAI): a sputter around the player it targets.
+	const FGameplayTag Disturb = FGameplayTag::RequestGameplayTag(TEXT("Event.Threat.Disturb"), /*ErrorIfNotFound*/ false);
+	if (Disturb.IsValid())
+	{
+		const FDelegateHandle Handle = Bus->SubscribeNative(Disturb, this, [WeakThis](const FEventContext& Context)
+		{
+			if (UAtmosphereLightBridgeSubsystem* Self = WeakThis.Get())
+			{
+				FEventContext Centered = Context;
+				if (const AActor* Target = Context.Instigator.Get())
+				{
+					Centered.Location = Target->GetActorLocation();
+				}
+				Self->HandleScare(Centered, AtmosphereTags::Atmosphere_Scare_LightSputter);
+			}
+		});
+		BusHandles.Emplace(Disturb, Handle);
+	}
+
+	// A voice for the ship's intercom (e.g. a lost crewmate calling for help, CrewRescue):
+	// every powered speaker plays it once (Payload = sound).
+	const FGameplayTag Intercom = FGameplayTag::RequestGameplayTag(TEXT("Event.Intercom.Broadcast"), /*ErrorIfNotFound*/ false);
+	if (Intercom.IsValid())
+	{
+		const FDelegateHandle Handle = Bus->SubscribeNative(Intercom, this, [WeakThis](const FEventContext& Context)
+		{
+			UAtmosphereLightBridgeSubsystem* Self = WeakThis.Get();
+			USoundBase* Voice = Cast<USoundBase>(Context.Payload.Get());
+			UWorld* World = Self ? Self->GetWorld() : nullptr;
+			UGameInstance* Instance = World ? World->GetGameInstance() : nullptr;
+			if (UMusicBroadcastSubsystem* Broadcast = (Voice && Instance) ? Instance->GetSubsystem<UMusicBroadcastSubsystem>() : nullptr)
+			{
+				Broadcast->PlayOneShot(Voice, FGameplayTag());
+			}
+		});
+		BusHandles.Emplace(Intercom, Handle);
 	}
 }
 

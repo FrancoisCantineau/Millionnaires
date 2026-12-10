@@ -14,7 +14,9 @@ struct FEventContext;
  *  - Atmosphere.Scare.LightBlackout  lit lamps near the scare die for a few seconds;
  *  - Atmosphere.Scare.LightCascade   lamps die one after the other, from the scare outwards
  *                                    (a corridor going dark towards you);
- *  - Atmosphere.Scare.SpeakerGlitch  the closest speaker plays the scare payload (a sound).
+ *  - Atmosphere.Scare.SpeakerGlitch  the closest speaker plays the scare payload (a sound);
+ *  - Event.Threat.Disturb            (CreatureAI) lamps around the targeted player sputter;
+ *  - Event.Intercom.Broadcast        (CrewRescue...) every powered speaker plays the payload voice.
  * And it feeds the tension: when no lit lamp is near the listener, "Darkness" is added
  * (UTensionProfile::DarknessTension). Lamps with bAllowAmbientEffects off are left alone.
  */
