@@ -55,6 +55,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Quest")
 	bool StartQuest(UQuestDefinition* Definition);
 
+	/** True if the quest is registered, not started yet and its required quests are completed. */
+	UFUNCTION(BlueprintPure, Category = "Quest")
+	bool CanStartQuest(FName QuestId) const;
+
+	UFUNCTION(BlueprintPure, Category = "Quest")
+	bool IsQuestCompleted(FName QuestId) const;
+
 	/** Server-only. Force-fails an active quest directly - for scripted causes (a story beat, an
 	 *  Orchestrator sequence) rather than an objective failing on its own via
 	 *  IQuestObjectiveOwnerInterface::OnObjectiveFailed. No-op if the quest isn't Active. */
@@ -92,9 +99,7 @@ public:
 	/** Restores from a previously captured FQuestSaveData. Server-only. Recreates live
 	 *  UQuestObjective instances for any quest/objective that was Active when saved (definitions
 	 *  must already be registered via RegisterQuestDefinition before calling this - same
-	 *  requirement as StartQuest). KNOWN LIMITATION: a timed objective's countdown restarts from
-	 *  its full TimeLimitSeconds rather than resuming from where it was - the elapsed time isn't
-	 *  currently part of the saved payload. Fine for now, flagged rather than silently wrong. */
+	 *  requirement as StartQuest). Time limits resume with the time they had left. */
 	UFUNCTION(BlueprintCallable, Category = "Quest")
 	void RestoreSaveData(const FQuestSaveData& SaveData);
 

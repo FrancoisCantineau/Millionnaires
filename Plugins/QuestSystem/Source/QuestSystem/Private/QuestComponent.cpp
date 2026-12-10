@@ -1,6 +1,8 @@
 #include "QuestComponent.h"
 #include "QuestSystemLog.h"
 #include "QuestDefinition.h"
+#include "QuestSystemTags.h"
+#include "GameFramework/Pawn.h"
 #include "Event/GameplayEventBus.h"
 #include "Core/GameplayEventContext.h"
 #include "Net/UnrealNetwork.h"
@@ -111,6 +113,15 @@ bool UQuestComponent::StartQuest(UQuestDefinition* Definition)
 		}
 	}
 
+	for (const FName& Required : Definition->RequiredCompletedQuests)
+	{
+		if (!IsQuestCompleted(Required))
+		{
+			UE_LOG(LogQuest, Log, TEXT("UQuestComponent::StartQuest - '%s' waits for '%s' to be completed"), *Definition->QuestId.ToString(), *Required.ToString());
+			return false;
+		}
+	}
+
 	FQuestRuntimeState NewState;
 	NewState.QuestId = Definition->QuestId;
 	NewState.State = EQuestState::Active;
@@ -126,8 +137,115 @@ bool UQuestComponent::StartQuest(UQuestDefinition* Definition)
 	int32 Index = ActiveQuestStates.Add(NewState);
 	ActivateEligibleObjectives(ActiveQuestStates[Index]);
 
-	OnQuestStateChanged.Broadcast(Definition->QuestId);
+	const FName QuestId = Definition->QuestId;
+	OnQuestStateChanged.Broadcast(QuestId);
+	PublishQuestEvent(TAG_Event_Quest_Started, QuestId);
 	return true;
+}
+
+bool UQuestComponent::CanStartQuest(FName QuestId) const
+{
+	const UQuestDefinition* Definition = GetQuestDefinition(QuestId);
+	if (!Definition)
+	{
+		return false;
+	}
+	if (ActiveQuestStates.ContainsByPredicate([&QuestId](const FQuestRuntimeState& Q) { return Q.QuestId == QuestId; }))
+	{
+		return false;
+	}
+	for (const FName& Required : Definition->RequiredCompletedQuests)
+	{
+		if (!IsQuestCompleted(Required))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool UQuestComponent::IsQuestCompleted(FName QuestId) const
+{
+	const FQuestRuntimeState* Found = ActiveQuestStates.FindByPredicate([&QuestId](const FQuestRuntimeState& Q) { return Q.QuestId == QuestId; });
+	return Found && Found->State == EQuestState::Completed;
+}
+
+void UQuestComponent::FinishQuest(FQuestRuntimeState& QuestState, bool bSuccess)
+{
+	const FName QuestId = QuestState.QuestId;
+
+	// Live objectives of this quest stop listening (forced end, or another objective failed).
+	TArray<UQuestObjective*> ToAbort;
+	for (const TPair<TObjectPtr<UQuestObjective>, TPair<FName, FName>>& Pair : ServerOnlyLiveInstances)
+	{
+		if (Pair.Value.Key == QuestId && Pair.Key)
+		{
+			ToAbort.Add(Pair.Key);
+		}
+	}
+	for (UQuestObjective* Objective : ToAbort)
+	{
+		ServerOnlyLiveInstances.Remove(Objective);
+		Objective->ObjectiveAbort();
+	}
+
+	// Every still-open objective follows the quest, so a UI never shows stale "in progress" entries.
+	for (FQuestObjectiveRuntimeState& ObjState : QuestState.Objectives)
+	{
+		if (ObjState.State == EQuestObjectiveState::Active || ObjState.State == EQuestObjectiveState::Inactive)
+		{
+			ObjState.State = bSuccess ? EQuestObjectiveState::Completed : EQuestObjectiveState::Failed;
+		}
+	}
+	QuestState.State = bSuccess ? EQuestState::Completed : EQuestState::Failed;
+	UE_LOG(LogQuest, Log, TEXT("Quest '%s' %s"), *QuestId.ToString(), bSuccess ? TEXT("completed") : TEXT("failed"));
+}
+
+void UQuestComponent::PublishQuestEvent(const FGameplayTag& EventTag, FName QuestId, FName ObjectiveId) const
+{
+	UGameplayEventBus* Bus = UGameplayEventBus::Get(this);
+	if (!Bus || !EventTag.IsValid())
+	{
+		return;
+	}
+	const UQuestDefinition* Definition = GetQuestDefinition(QuestId);
+
+	// The component usually sits on the PlayerState: send the pawn when there is one.
+	AActor* Sender = GetOwner();
+	if (const APlayerState* PlayerState = Cast<APlayerState>(GetOwner()))
+	{
+		if (APawn* Pawn = PlayerState->GetPawn())
+		{
+			Sender = Pawn;
+		}
+	}
+	FEventContext Context = FEventContext::Make(EventTag, Sender, Sender);
+	if (Definition)
+	{
+		Context.AdditionalTags = Definition->QuestTags;
+		Context.Payload = const_cast<UQuestDefinition*>(Definition);
+	}
+	Context.Name = ObjectiveId.IsNone() ? QuestId : ObjectiveId;
+	Bus->Broadcast(EventTag, Context);
+}
+
+void UQuestComponent::PublishQuestEnd(FName QuestId, bool bSuccess) const
+{
+	PublishQuestEvent(bSuccess ? FGameplayTag(TAG_Event_Quest_Completed) : FGameplayTag(TAG_Event_Quest_Failed), QuestId);
+
+	const UQuestDefinition* Definition = GetQuestDefinition(QuestId);
+	UGameplayEventBus* Bus = UGameplayEventBus::Get(this);
+	if (!Definition || !Bus)
+	{
+		return;
+	}
+	for (const FQuestEventToPublish& Event : bSuccess ? Definition->OnCompletedEvents : Definition->OnFailedEvents)
+	{
+		if (Event.EventTag.IsValid())
+		{
+			Bus->PublishEventWithDetails(Event.EventTag, GetOwner(), Event.AdditionalTags, Event.Magnitude, QuestId);
+		}
+	}
 }
 
 bool UQuestComponent::FailQuestById(FName QuestId)
@@ -146,20 +264,10 @@ bool UQuestComponent::FailQuestById(FName QuestId)
 		return false;
 	}
 
-	// Same simplification as OnObjectiveFailed: mark every still-open objective Failed too,
-	// so a UI reading per-objective state doesn't show stale "InProgress" entries on a quest
-	// that's actually done.
-	for (FQuestObjectiveRuntimeState& ObjState : QuestState->Objectives)
-	{
-		if (ObjState.State == EQuestObjectiveState::Active || ObjState.State == EQuestObjectiveState::Inactive)
-		{
-			ObjState.State = EQuestObjectiveState::Failed;
-		}
-	}
-
-	QuestState->State = EQuestState::Failed;
+	FinishQuest(*QuestState, false);
 
 	OnQuestStateChanged.Broadcast(QuestId);
+	PublishQuestEnd(QuestId, false);
 	return true;
 }
 
@@ -179,21 +287,11 @@ bool UQuestComponent::CompleteQuestById(FName QuestId)
 		return false;
 	}
 
-	// Same reasoning as FailQuestById: force every still-open objective Completed too, so a UI
-	// reading per-objective state doesn't show stale "InProgress" entries on a quest that's
-	// actually done. This intentionally bypasses each objective's own completion condition -
-	// that's the whole point of a forced/scripted resolution.
-	for (FQuestObjectiveRuntimeState& ObjState : QuestState->Objectives)
-	{
-		if (ObjState.State == EQuestObjectiveState::Active || ObjState.State == EQuestObjectiveState::Inactive)
-		{
-			ObjState.State = EQuestObjectiveState::Completed;
-		}
-	}
-
-	QuestState->State = EQuestState::Completed;
+	// Bypasses each objective's own condition on purpose: a scripted resolution.
+	FinishQuest(*QuestState, true);
 
 	OnQuestStateChanged.Broadcast(QuestId);
+	PublishQuestEnd(QuestId, true);
 	return true;
 }
 
@@ -289,9 +387,15 @@ void UQuestComponent::OnObjectiveCompleted(UQuestObjective* Objective)
 	}
 
 	ActivateEligibleObjectives(*QuestState);
-	CheckQuestCompletion(*QuestState);
+	const bool bQuestDone = CheckQuestCompletion(*QuestState);
 
+	// Publish last: a listener may start another quest (and reallocate ActiveQuestStates).
 	OnQuestStateChanged.Broadcast(QuestId);
+	PublishQuestEvent(TAG_Event_Quest_ObjectiveCompleted, QuestId, ObjectiveId);
+	if (bQuestDone)
+	{
+		PublishQuestEnd(QuestId, true);
+	}
 }
 
 void UQuestComponent::OnObjectiveProgressChanged(UQuestObjective* Objective)
@@ -346,22 +450,28 @@ void UQuestComponent::OnObjectiveFailed(UQuestObjective* Objective)
 		ObjState->State = EQuestObjectiveState::Failed;
 	}
 
-	// Same simplification as before, carried over: any failed objective fails the whole quest.
-	QuestState->State = EQuestState::Failed;
+	// Any failed objective fails the whole quest (the others stop listening).
+	FinishQuest(*QuestState, false);
 
 	OnQuestStateChanged.Broadcast(QuestId);
+	PublishQuestEnd(QuestId, false);
 }
 
-void UQuestComponent::CheckQuestCompletion(FQuestRuntimeState& QuestState)
+bool UQuestComponent::CheckQuestCompletion(FQuestRuntimeState& QuestState)
 {
+	if (QuestState.State != EQuestState::Active)
+	{
+		return false;
+	}
 	for (const FQuestObjectiveRuntimeState& ObjState : QuestState.Objectives)
 	{
 		if (ObjState.State != EQuestObjectiveState::Completed)
 		{
-			return;
+			return false;
 		}
 	}
-	QuestState.State = EQuestState::Completed;
+	FinishQuest(QuestState, true);
+	return true;
 }
 
 bool UQuestComponent::GetQuestState(FName QuestId, FQuestRuntimeState& OutState) const
@@ -388,6 +498,23 @@ FQuestSaveData UQuestComponent::CaptureSaveData() const
 {
 	FQuestSaveData SaveData;
 	SaveData.Quests = ActiveQuestStates;
+
+	// Time limits resume where they were.
+	for (const TPair<TObjectPtr<UQuestObjective>, TPair<FName, FName>>& Pair : ServerOnlyLiveInstances)
+	{
+		const UQuestObjective* Objective = Pair.Key;
+		if (!Objective || !Objective->HasTimeLimit())
+		{
+			continue;
+		}
+		FQuestRuntimeState* QuestState = SaveData.Quests.FindByPredicate([&Pair](const FQuestRuntimeState& Q) { return Q.QuestId == Pair.Value.Key; });
+		FQuestObjectiveRuntimeState* ObjState = QuestState ? QuestState->Objectives.FindByPredicate(
+			[&Pair](const FQuestObjectiveRuntimeState& O) { return O.ObjectiveId == Pair.Value.Value; }) : nullptr;
+		if (ObjState)
+		{
+			ObjState->SavedRemainingTime = Objective->GetRemainingTime();
+		}
+	}
 	return SaveData;
 }
 
@@ -433,14 +560,25 @@ void UQuestComponent::RestoreSaveData(const FQuestSaveData& SaveData)
 				continue;
 			}
 
-			// Recreate the live instance and fast-forward its progress to the saved value.
-			// KNOWN LIMITATION: this calls ObjectiveActivate(), which (re)starts any time limit
-			// from full TimeLimitSeconds - a timed objective effectively gets its countdown reset
-			// on load rather than resuming from where it was. Not solved here, see header comment.
+			// Recreate the live instance, fast-forward its progress and resume its time limit.
 			UQuestObjective* Instance = DuplicateObject<UQuestObjective>(Entry->ObjectiveTemplate, this);
 			Instance->Initialize(this);
 			Instance->ObjectiveActivate();
 			Instance->SetProgressCurrent(ObjState.ProgressCurrent);
+			if (Instance->HasTimeLimit() && ObjState.SavedRemainingTime > 0.f)
+			{
+				Instance->SetRemainingTime(ObjState.SavedRemainingTime);
+				if (const UWorld* World = GetWorld())
+				{
+					// Clients compute the countdown from ActivationServerTime + TimeLimitSeconds.
+					ObjState.ActivationServerTime = World->GetTimeSeconds() - (Instance->GetTimeLimitSeconds() - ObjState.SavedRemainingTime);
+				}
+			}
+			else if (Instance->HasTimeLimit() && GetWorld())
+			{
+				ObjState.ActivationServerTime = GetWorld()->GetTimeSeconds();
+			}
+			ObjState.SavedRemainingTime = -1.f;
 
 			ServerOnlyLiveInstances.Add(Instance, TPair<FName, FName>(QuestState.QuestId, ObjState.ObjectiveId));
 		}

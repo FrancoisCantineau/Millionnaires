@@ -26,6 +26,7 @@ public:
 	virtual void ObjectiveActivate() override;
 	virtual void ObjectiveComplete() override;
 	virtual void ObjectiveFail() override;
+	virtual void ObjectiveAbort() override;
 
 	UFUNCTION(BlueprintPure, Category = "Quest")
 	int32 GetCurrentCount() const { return CurrentCount; }
@@ -45,6 +46,18 @@ protected:
 	/** Tag this objective listens for on the GameplayEventBus. Each occurrence = +1. */
 	UPROPERTY(EditDefaultsOnly, Category = "Quest")
 	FGameplayTag ListenEventTag;
+
+	/** Also count child tags of ListenEventTag (Event.Creature.Killed counts Event.Creature.Killed.Stalker). */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest")
+	bool bIncludeChildTags = false;
+
+	/** Only count events whose AdditionalTags contain all of these (a zone, a creature type...). */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest")
+	FGameplayTagContainer RequiredEventTags;
+
+	/** Only count events with this Name (an item id, an NPC name...). None = any. */
+	UPROPERTY(EditDefaultsOnly, Category = "Quest")
+	FName RequiredEventName;
 
 	/** How many occurrences are needed to complete the objective. */
 	UPROPERTY(EditDefaultsOnly, Category = "Quest")

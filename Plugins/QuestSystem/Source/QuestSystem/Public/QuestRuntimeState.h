@@ -46,6 +46,10 @@ struct FQuestObjectiveRuntimeState
 	 *  client compute a live, accurate countdown every frame - no repeated replication needed. */
 	UPROPERTY(BlueprintReadOnly, Category = "Quest")
 	float ActivationServerTime = -1.0f;
+
+	/** Only filled in a save: seconds left on the time limit, so the countdown resumes on load. -1 = none. */
+	UPROPERTY()
+	float SavedRemainingTime = -1.0f;
 };
 
 USTRUCT(BlueprintType)
