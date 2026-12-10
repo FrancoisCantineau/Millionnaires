@@ -230,6 +230,14 @@
 		{
 			"Name": "InventoryWeapons",
 			"Enabled": true
+		},
+		{
+			"Name": "NeedsCombat",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsMovement",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
