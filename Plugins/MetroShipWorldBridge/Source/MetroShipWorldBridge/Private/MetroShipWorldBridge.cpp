@@ -65,7 +65,16 @@ void UMetroShipWorldBridge::RefreshLine(UMetroLineComponent* Line) const
 		return;
 	}
 
-	Line->SetLineHeld(IM->IsSystemAffected(ShipWorldTags::Incident_AffectsSystem_Transit, Line->ZoneType));
+	// Own hold reason: a quest or a Blueprint holding the line is not released by an incident ending.
+	static const FName Reason(TEXT("ShipIncidents"));
+	if (IM->IsSystemAffected(ShipWorldTags::Incident_AffectsSystem_Transit, Line->ZoneType))
+	{
+		Line->HoldLine(Reason);
+	}
+	else
+	{
+		Line->ReleaseLine(Reason);
+	}
 }
 
 void UMetroShipWorldBridge::RefreshAllLines() const

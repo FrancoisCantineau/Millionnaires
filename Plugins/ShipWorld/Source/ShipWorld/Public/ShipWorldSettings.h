@@ -27,6 +27,28 @@ struct SHIPWORLD_API FShipZoneInfo
 	FGameplayTagContainer Neighbours;
 };
 
+/** A problem that can appear on its own while the ship clock runs. */
+USTRUCT(BlueprintType)
+struct SHIPWORLD_API FRandomIncidentEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Incident")
+	TSoftObjectPtr<UIncidentDefinition> Definition;
+
+	/** One of these zones is picked at random. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Incident", meta = (Categories = "Zone"))
+	FGameplayTagContainer Zones;
+
+	/** Relative chance against the other entries. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Incident", meta = (ClampMin = "0.0"))
+	float Weight = 1.f;
+
+	/** Not before this ship day (1 = from the start): problems get worse as days pass. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Incident", meta = (ClampMin = "1"))
+	int32 FromDay = 1;
+};
+
 /** Project Settings > Game > Ship World. */
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Ship World"))
 class SHIPWORLD_API UShipWorldSettings : public UDeveloperSettings
@@ -48,6 +70,22 @@ public:
 	/** Publish every incident change on the gameplay event bus (Event.Incident.*). */
 	UPROPERTY(Config, EditAnywhere, Category = "Incidents")
 	bool bPublishIncidentsOnEventBus = true;
+
+	/** Problems that appear on their own over ship time (UIncidentDirector). Empty = none. */
+	UPROPERTY(Config, EditAnywhere, Category = "Incidents|Random", meta = (TitleProperty = "Definition"))
+	TArray<FRandomIncidentEntry> RandomIncidents;
+
+	/** Average ship hours between two random problems. */
+	UPROPERTY(Config, EditAnywhere, Category = "Incidents|Random", meta = (ClampMin = "0.1"))
+	float MeanGameHoursBetweenRandomIncidents = 4.f;
+
+	/** Never two random problems closer than this. */
+	UPROPERTY(Config, EditAnywhere, Category = "Incidents|Random", meta = (ClampMin = "0.0"))
+	float MinGameHoursBetweenRandomIncidents = 1.f;
+
+	/** No new random problem while this many incidents are active (all kinds). */
+	UPROPERTY(Config, EditAnywhere, Category = "Incidents|Random", meta = (ClampMin = "1"))
+	int32 MaxActiveIncidentsForRandom = 3;
 
 	/** Save the game (slot ShipSave_0) automatically when one of AutosaveOnEvents is published. */
 	UPROPERTY(Config, EditAnywhere, Category = "Save")

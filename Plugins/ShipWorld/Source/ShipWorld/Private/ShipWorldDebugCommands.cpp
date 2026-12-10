@@ -6,11 +6,13 @@
 //   ship.incidents                        lists active incidents
 //   ship.incident <DefinitionPath> <Zone> [floor]   starts an incident from data
 //   ship.escalate                         applies the next escalation step of every incident
+//   ship.randomincident                   the incident director starts a random problem now
 
 #include "ShipWorldModule.h"
 #include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Map/Events/IncidentDefinition.h"
+#include "Map/Events/IncidentDirector.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -144,6 +146,15 @@ static FAutoConsoleCommandWithWorldAndArgs GShipEscalateCmd(
 			Count += IM->EscalateIncident(Incident.IncidentID) ? 1 : 0;
 		}
 		ShipWorldDebug::Print(FString::Printf(TEXT("%d incident(s) escalated."), Count));
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipRandomIncidentCmd(
+	TEXT("ship.randomincident"),
+	TEXT("The incident director starts a random problem now (Project Settings > Ship World > Incidents|Random)."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
+	{
+		UIncidentDirector* Director = World ? World->GetSubsystem<UIncidentDirector>() : nullptr;
+		ShipWorldDebug::Print(Director && Director->TriggerRandomIncident() ? TEXT("Random incident started.") : TEXT("No random incident (list empty, limits or no zone)."));
 	}));
 
 #endif
