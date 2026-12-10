@@ -40,16 +40,20 @@ void AEnemyAIController::OnPossess(APawn* InPawn)
 
 	AIPerceptionComp->OnTargetPerceptionUpdated.AddUniqueDynamic(this, &AEnemyAIController::OnTargetPerceptionUpdated);
 
+	if (UBehaviorTree* Tree = ResolveBehaviorTree(InPawn))
+	{
+		RunBehaviorTree(Tree);
+	}
+}
+
+UBehaviorTree* AEnemyAIController::ResolveBehaviorTree(APawn* InPawn) const
+{
 	UBehaviorTree* Tree = BehaviorTreeAsset;
 	if (!Tree && InPawn && InPawn->Implements<UAIBehaviorTreeSource>())
 	{
 		Tree = IAIBehaviorTreeSource::Execute_GetBehaviorTree(InPawn);
 	}
-
-	if (Tree)
-	{
-		RunBehaviorTree(Tree);
-	}
+	return Tree;
 }
 
 void AEnemyAIController::OnUnPossess()

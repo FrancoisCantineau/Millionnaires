@@ -53,7 +53,7 @@ EBTNodeResult::Type UBTTask_TeleportToLocation::ExecuteTask(UBehaviorTreeCompone
 
 	if (bProjectToNavMesh)
 	{
-		const UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(Pawn->GetWorld());
+		UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(Pawn->GetWorld());
 		FNavLocation NavLocation;
 		if (!NavSys || !NavSys->ProjectPointToNavigation(Destination, NavLocation, FVector(100.0f, 100.0f, 250.0f)))
 		{
