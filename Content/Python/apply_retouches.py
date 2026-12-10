@@ -120,6 +120,7 @@ def retouch_player(speed_config):
         (getattr(unreal, "HungerComponent", None), "Hunger"),
         (getattr(unreal, "CameraFeelComponent", None), "CameraFeel"),
         (getattr(unreal, "UpgradeReceiverComponent", None), "UpgradeReceiver"),
+        (getattr(unreal, "OnboardingPlayerComponent", None), "Onboarding"),
     ]
     for cls, name in wanted:
         if cls is None:

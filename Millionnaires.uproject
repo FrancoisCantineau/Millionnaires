@@ -466,6 +466,26 @@
 		{
 			"Name": "DispatchCrewMoments",
 			"Enabled": true
+		},
+		{
+			"Name": "Onboarding",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingLightSenseBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
