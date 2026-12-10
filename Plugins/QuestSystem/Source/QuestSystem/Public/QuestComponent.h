@@ -135,5 +135,10 @@ protected:
 	/** Server-only. The actual running UQuestObjective instances - never replicated, never touched on a client. */
 	TMap<TObjectPtr<UQuestObjective>, TPair<FName, FName>> ServerOnlyLiveInstances;
 
+	/** Same objects as ServerOnlyLiveInstances' keys, as a UPROPERTY so the garbage collector keeps
+	 *  them alive (a TMap with a TPair value cannot be a UPROPERTY). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UQuestObjective>> LiveObjectiveRefs;
+
 	TMap<FGameplayTag, FDelegateHandle> BusSubscriptions;
 };

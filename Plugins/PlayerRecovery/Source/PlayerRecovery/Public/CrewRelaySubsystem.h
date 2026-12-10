@@ -91,6 +91,8 @@ private:
 	FName RelayCrewId;
 	FName RelayDownCrewId;
 	FText RelayDisplayName;
+
+	UPROPERTY(Transient)
 	TSubclassOf<APawn> RelayPawnClass;
 	FTimerHandle RelayTimer;
 };

@@ -58,13 +58,13 @@ bool UCommsSubsystem::QueueMessage(const FCommsMessage& Message)
 	if (!Message.MessageId.IsNone())
 	{
 		if ((bPlaying && Current.MessageId == Message.MessageId)
-			|| Queue.ContainsByPredicate([&Message](const FQueued& Q) { return Q.Message.MessageId == Message.MessageId; }))
+			|| Queue.ContainsByPredicate([&Message](const FCommsQueuedMessage& Q) { return Q.Message.MessageId == Message.MessageId; }))
 		{
 			return false;
 		}
 	}
 
-	FQueued Entry;
+	FCommsQueuedMessage Entry;
 	Entry.Message = Message;
 	Entry.QueuedAt = Now();
 	Entry.Order = NextOrder++;
@@ -133,7 +133,7 @@ void UCommsSubsystem::PlayNext()
 
 	// Forget stale messages, then take the highest priority (oldest first on ties).
 	const double Time = Now();
-	Queue.RemoveAll([Time](const FQueued& Q) { return Q.Message.MaxWaitSeconds > 0.f && Time - Q.QueuedAt > Q.Message.MaxWaitSeconds; });
+	Queue.RemoveAll([Time](const FCommsQueuedMessage& Q) { return Q.Message.MaxWaitSeconds > 0.f && Time - Q.QueuedAt > Q.Message.MaxWaitSeconds; });
 	if (Queue.IsEmpty())
 	{
 		return;
@@ -141,8 +141,8 @@ void UCommsSubsystem::PlayNext()
 	int32 BestIndex = 0;
 	for (int32 Index = 1; Index < Queue.Num(); ++Index)
 	{
-		const FQueued& A = Queue[Index];
-		const FQueued& B = Queue[BestIndex];
+		const FCommsQueuedMessage& A = Queue[Index];
+		const FCommsQueuedMessage& B = Queue[BestIndex];
 		if (A.Message.Priority > B.Message.Priority || (A.Message.Priority == B.Message.Priority && A.Order < B.Order))
 		{
 			BestIndex = Index;

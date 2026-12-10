@@ -52,6 +52,19 @@ struct DIALOGUESYSTEM_API FCommsMessage
 	FName MessageId;
 };
 
+/** A waiting message (kept as a UPROPERTY so its speaker and voice stay loaded). */
+USTRUCT()
+struct FCommsQueuedMessage
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FCommsMessage Message;
+
+	double QueuedAt = 0.0;
+	int64 Order = 0;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCommsMessage, const FCommsMessage&, Message, float, Duration);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCommsMessageEnded, const FCommsMessage&, Message, bool, bInterrupted);
 
@@ -112,20 +125,16 @@ protected:
 	virtual void Deinitialize() override;
 
 private:
-	struct FQueued
-	{
-		FCommsMessage Message;
-		double QueuedAt = 0.0;
-		int64 Order = 0;
-	};
-
 	void PlayNext();
 	void EndCurrent(bool bInterrupted);
 	float ComputeDuration(const FCommsMessage& Message) const;
 	void Publish(bool bStarted, const FCommsMessage& Message) const;
 	double Now() const;
 
-	TArray<FQueued> Queue;
+	UPROPERTY()
+	TArray<FCommsQueuedMessage> Queue;
+
+	UPROPERTY()
 	FCommsMessage Current;
 	bool bPlaying = false;
 	int64 NextOrder = 0;

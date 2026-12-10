@@ -186,6 +186,7 @@ void UQuestComponent::FinishQuest(FQuestRuntimeState& QuestState, bool bSuccess)
 	for (UQuestObjective* Objective : ToAbort)
 	{
 		ServerOnlyLiveInstances.Remove(Objective);
+		LiveObjectiveRefs.Remove(Objective);
 		Objective->ObjectiveAbort();
 	}
 
@@ -340,6 +341,7 @@ void UQuestComponent::ActivateEligibleObjectives(FQuestRuntimeState& QuestState)
 		Instance->ObjectiveActivate();
 
 		ServerOnlyLiveInstances.Add(Instance, TPair<FName, FName>(QuestState.QuestId, ObjState.ObjectiveId));
+		LiveObjectiveRefs.Add(Instance);
 
 		ObjState.State = EQuestObjectiveState::Active;
 		ObjState.ProgressCurrent = Instance->GetProgressCurrent();
@@ -368,6 +370,7 @@ void UQuestComponent::OnObjectiveCompleted(UQuestObjective* Objective)
 		return;
 	}
 	ServerOnlyLiveInstances.Remove(Objective);
+	LiveObjectiveRefs.Remove(Objective);
 
 	FQuestRuntimeState* QuestState = ActiveQuestStates.FindByPredicate(
 		[&QuestId](const FQuestRuntimeState& Q) { return Q.QuestId == QuestId; });
@@ -435,6 +438,7 @@ void UQuestComponent::OnObjectiveFailed(UQuestObjective* Objective)
 		return;
 	}
 	ServerOnlyLiveInstances.Remove(Objective);
+	LiveObjectiveRefs.Remove(Objective);
 
 	FQuestRuntimeState* QuestState = ActiveQuestStates.FindByPredicate(
 		[&QuestId](const FQuestRuntimeState& Q) { return Q.QuestId == QuestId; });
@@ -529,6 +533,7 @@ void UQuestComponent::RestoreSaveData(const FQuestSaveData& SaveData)
 	// Discard any live instances from before the load (there shouldn't normally be any at this
 	// point, e.g. right after level load, but this keeps restore safe to call more than once).
 	ServerOnlyLiveInstances.Empty();
+	LiveObjectiveRefs.Empty();
 
 	ActiveQuestStates = SaveData.Quests;
 
@@ -581,6 +586,7 @@ void UQuestComponent::RestoreSaveData(const FQuestSaveData& SaveData)
 			ObjState.SavedRemainingTime = -1.f;
 
 			ServerOnlyLiveInstances.Add(Instance, TPair<FName, FName>(QuestState.QuestId, ObjState.ObjectiveId));
+			LiveObjectiveRefs.Add(Instance);
 		}
 	}
 
