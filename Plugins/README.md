@@ -42,6 +42,10 @@ Rules:
 | DayNightCycleSystem | Day/night widget on DaySequence. | DaySequence |
 | Metro | Spline metro lines: stations, head train (accel, brake, dwell), chained wagons, arrival ETAs, hold/release. | none |
 | LightAwareness | Third-party (MIT) light detection. | none |
+| Atmosphere | Fear: tension with build-up / peak / relax pacing fed by bus events, threats and darkness; ambience zones with tension-driven layers; scares placed around the listener; screen feedback. | GameplayCore |
+| LootSystem | Loot tables, searchable containers (noise, lock, saved contents), zone provider contract, searchable bodies. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
+| AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
+| ShopSystem | Currency as items (wallet), catalogs, glass display kiosk with a robotic arm and a hatch, selling valuables. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -50,6 +54,8 @@ Rules:
 | ShipWorld | The ship: rooms, lights, broadcast, incidents, world state save. | SaveFramework |
 | ShipMission | A mission run with the ship clock and escalation cues. | GameplayCore |
 | ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
+| CrewRescue | Lost crewmates to hire: rescue sites in locked rooms, hidden keys, distress calls, requirements, return to the control room. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
+| ShipLife | Living ship: data-driven small events at hand-placed markers filtered by ship state; readable documents and audio logs. | GameplayCore, InteractionContracts, SaveFramework |
 | Dispatch | Top-down dispatch mode: missions offered on a map, agents sent with success chances. | none |
 
 ## Bridges
@@ -61,6 +67,7 @@ Rules:
 | FlashlightConsumables | Flashlight and consumables: a battery recharges the flashlight. |
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
+| AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents (power cuts) in their zone. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |

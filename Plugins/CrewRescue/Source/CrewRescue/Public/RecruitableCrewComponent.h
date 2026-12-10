@@ -38,8 +38,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCrewStateChanged, ECrewRescueStat
 /**
  * Makes any pawn a lost crewmate the player can hire. Add it to the NPC Blueprint.
  *
- * - Lost: calls for help every DistressInterval (voice played at the crewmate, muffled behind
- *   its door, and relayed by the ship's speakers through Event.Intercom.Broadcast).
+ * - Lost: calls for help every DistressInterval (voice played at the crewmate: enable occlusion
+ *   in its attenuation so the door muffles it; relayed by the ship's speakers through
+ *   Event.Intercom.Broadcast).
  * - Found once the player comes within ContactRadius with a line of sight (or talks to it):
  *   greets. While a requirement is unmet (room still locked, needs a medkit...), talking makes it
  *   say what it needs and the prompt shows it.
