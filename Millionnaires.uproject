@@ -538,6 +538,10 @@
 		{
 			"Name": "RemoteOperationCreatureBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationShipWorldBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

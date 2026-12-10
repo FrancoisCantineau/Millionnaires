@@ -168,6 +168,7 @@ Rules:
 | RemoteDrones | Remote operation and surface crawler: ready-made spider drone (walls, ceilings, ducts) and remote cart (driven by sight). |
 | RemoteOperationCombatBridge | Remote operation and health: health lost by the operator's body yanks the controller cable. |
 | RemoteOperationCreatureBridge | Remote operation and creatures: creatures touching a driven machine damage it. |
+| RemoteOperationShipWorldBridge | Remote operation and the ship: control stations, ports and radio relays tagged with a zone lose power during its power cuts (links through them drop). |
 
 ## The game module
 
