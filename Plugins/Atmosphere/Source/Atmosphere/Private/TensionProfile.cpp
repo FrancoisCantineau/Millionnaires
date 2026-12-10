@@ -27,6 +27,8 @@ TArray<FTensionEventRule> UTensionProfile::MakeDefaultEventRules()
 	Rules.Add(MakeRule(TEXT("Event.Threat.Reappeared"), 0.55f, 3000.f));
 	Rules.Add(MakeRule(TEXT("Event.Threat.Moved"), 0.12f, 2000.f));
 	Rules.Add(MakeRule(TEXT("Event.Threat.Frozen"), 0.1f, 2000.f));
+	Rules.Add(MakeRule(TEXT("Event.Threat.Seen"), 0.35f, 4000.f));
+	Rules.Add(MakeRule(TEXT("Event.Threat.Disturb"), 0.08f, 2000.f));
 	Rules.Add(MakeRule(TEXT("Event.Threat.Lost"), -0.1f, 4000.f));
 	// The ship (ShipWorld incidents, ShipMission escalation).
 	Rules.Add(MakeRule(TEXT("Event.Incident.Triggered"), 0.2f));
