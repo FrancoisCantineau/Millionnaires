@@ -61,6 +61,15 @@ void URecruitableCrewComponent::StartRescue()
 		}
 		return;
 	}
+	if (Crew && Crew->IsTaken(CrewId))
+	{
+		RescueState = ECrewRescueState::Taken;
+		if (AActor* Owner = GetOwner())
+		{
+			Owner->SetLifeSpan(0.1f);
+		}
+		return;
+	}
 	if (Crew && Crew->IsFound(CrewId))
 	{
 		RescueState = ECrewRescueState::Found;
@@ -179,6 +188,38 @@ void URecruitableCrewComponent::MarkFound(AActor* ByWho)
 	Publish(CrewRescueTags::Event_Crew_Found, ByWho, Profile);
 }
 
+void URecruitableCrewComponent::RegisterUnansweredCall()
+{
+	if (RescueState != ECrewRescueState::Lost || MaxUnansweredCalls <= 0)
+	{
+		return;
+	}
+	if (++UnansweredCalls >= MaxUnansweredCalls)
+	{
+		BeTaken();
+	}
+}
+
+void URecruitableCrewComponent::BeTaken()
+{
+	if (RescueState != ECrewRescueState::Lost)
+	{
+		return;
+	}
+	GetWorld()->GetTimerManager().ClearTimer(DistressTimer);
+	GetWorld()->GetTimerManager().ClearTimer(ContactTimer);
+	SetRescueState(ECrewRescueState::Taken);
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		Crew->MarkTaken(CrewId);
+	}
+	Publish(CrewRescueTags::Event_Crew_Taken, nullptr, Profile, CrewTag);
+	if (AActor* Owner = GetOwner())
+	{
+		Owner->Destroy();
+	}
+}
+
 // --- Talking / hiring -------------------------------------------------------------------------
 
 void URecruitableCrewComponent::Speak(const FCrewLine& Line)
@@ -197,6 +238,7 @@ void URecruitableCrewComponent::Speak(const FCrewLine& Line)
 		VoiceAudio = UGameplayStatics::SpawnSoundAttached(Line.Voice, Owner->GetRootComponent());
 	}
 	LastSpokeTime = GetWorld()->GetTimeSeconds();
+	LastLine = Line;
 	OnLineSpoken.Broadcast(Line.Subtitle, Line.Voice);
 	if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
 	{

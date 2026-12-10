@@ -16,6 +16,10 @@ struct CREWRESCUE_API FCrewRescueSaveData
 	UPROPERTY()
 	TArray<FName> Found;
 
+	/** Gone for this run (calls left unanswered). */
+	UPROPERTY()
+	TArray<FName> Taken;
+
 	/** CrewId -> rescue site id, so a run keeps its layout across reloads. */
 	UPROPERTY()
 	TMap<FName, FName> SiteAssignments;
@@ -46,13 +50,18 @@ public:
 	void MarkRecruited(FName CrewId) { if (!CrewId.IsNone()) { Data.Recruited.AddUnique(CrewId); } }
 	void MarkFound(FName CrewId) { if (!CrewId.IsNone()) { Data.Found.AddUnique(CrewId); } }
 
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	bool IsTaken(FName CrewId) const { return Data.Taken.Contains(CrewId); }
+
+	void MarkTaken(FName CrewId) { if (!CrewId.IsNone()) { Data.Taken.AddUnique(CrewId); } }
+
 	FName GetAssignedSite(FName CrewId) const;
 	void AssignSite(FName CrewId, FName SiteId) { Data.SiteAssignments.Add(CrewId, SiteId); }
 
 	FName GetKeyContainer(FName SiteId) const;
 	void SetKeyContainer(FName SiteId, FName ContainerId) { Data.KeyPlacements.Add(SiteId, ContainerId); }
 
-	/** New run: forgets placements (recruited crew stay recruited unless bAlsoRecruited). */
+	/** New run: forgets placements and who was taken (recruited crew stay recruited unless bAlsoRecruited). */
 	UFUNCTION(BlueprintCallable, Category = "Crew")
 	void ResetRun(bool bAlsoRecruited = false);
 

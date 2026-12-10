@@ -44,6 +44,7 @@ void UDispatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		Registry->RegisterGlobalSaveable(TEXT("Dispatch"), this);
 	}
 	ListenToRecruitEvents();
+	ListenToMoraleEvents();
 	bInitialized = true;
 }
 

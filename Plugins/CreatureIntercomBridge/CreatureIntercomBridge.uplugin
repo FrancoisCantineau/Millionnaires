@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature AI ↔ Intercom (bridge)",
+	"Description": "Creature behaviour Fake Intercom Call: a creature near an intercom box calls the control room with a voice the player heard before (rationed by the intercom settings), then waits in ambush near that box while the call lasts and for a while after it was answered.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureIntercomBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "Intercom", "Enabled": true }
+	]
+}

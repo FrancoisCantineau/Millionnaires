@@ -20,7 +20,9 @@ enum class ECrewRescueState : uint8
 	/** Hired, walking back alone or following the player. */
 	Recruited,
 	/** Arrived in the control room (the actor is removed). */
-	Arrived
+	Arrived,
+	/** Gone for this run: nobody answered its calls in time (the actor is removed). */
+	Taken
 };
 
 UENUM(BlueprintType)
@@ -107,6 +109,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crew|Voice")
 	bool bDebugSubtitles = true;
 
+	/**
+	 * Calls for help nobody answers before the crewmate is gone for this run (Taken). Counted by
+	 * whoever relays its calls (the intercom bridge: one per missed call). 0 = never taken.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crew|Voice", meta = (ClampMin = "0"))
+	int32 MaxUnansweredCalls = 0;
+
 	/** First contact distance (with line of sight). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crew", meta = (ClampMin = "0.0"))
 	float ContactRadius = 500.f;
@@ -126,6 +135,22 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Crew")
 	ECrewRescueState GetRescueState() const { return RescueState; }
+
+	/** The last line it said (a relay copies it: intercom call, radio). */
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	FCrewLine GetLastSpokenLine() const { return LastLine; }
+
+	/** One more call for help went unanswered: past MaxUnansweredCalls the crewmate is Taken. */
+	UFUNCTION(BlueprintCallable, Category = "Crew")
+	void RegisterUnansweredCall();
+
+	/** Someone answered: the count starts over. */
+	UFUNCTION(BlueprintCallable, Category = "Crew")
+	void ResetUnansweredCalls() { UnansweredCalls = 0; }
+
+	/** Gone for this run (saved): Event.Crew.Taken, the actor is removed. Only while Lost. */
+	UFUNCTION(BlueprintCallable, Category = "Crew")
+	void BeTaken();
 
 	/** First unmet requirement for Recruiter, or null. */
 	UFUNCTION(BlueprintPure, Category = "Crew")
@@ -151,6 +176,8 @@ private:
 	FTimerHandle ContactTimer;
 	FTimerHandle ReturnTimer;
 	double LastSpokeTime = -100.0;
+	FCrewLine LastLine;
+	int32 UnansweredCalls = 0;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> VoiceAudio;

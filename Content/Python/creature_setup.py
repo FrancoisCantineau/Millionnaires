@@ -157,6 +157,8 @@ def build_mimic(a):
         behavior(a, "CreatureBehavior_RetreatWhenSeen", {"stare_time_range": unreal.Vector2D(0.0, 0.3), "speed": unreal.CreatureSpeed.RUN, "back_away": False}, blocked=(EMBOLDENED,)),
         attack,
         behavior(a, "CreatureBehavior_Lure"),
+        # CreatureIntercomBridge: calls the control room with a stolen voice (missing = plugin off).
+        behavior(a, "CreatureBehavior_FakeCall"),
         behavior(a, "CreatureBehavior_Flank", {"sightings_before_emboldened": 2, "reveal_distance": 700.0}, blocked=(EMBOLDENED,)),
         behavior(a, "CreatureBehavior_Wander", {"speed": unreal.CreatureSpeed.SNEAK}),
     ]

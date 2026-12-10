@@ -21,7 +21,9 @@ enum class EDispatchAgentStatus : uint8
 	Missing,
 	Dead,
 	/** Known but not in the crew yet (locked in a room, to be hired). */
-	NotRecruited
+	NotRecruited,
+	/** In the ship, asleep (sent to rest): cannot be sent; stress and fatigue drop faster. */
+	Resting
 };
 
 /** How a mission ended. */

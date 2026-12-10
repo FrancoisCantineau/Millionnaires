@@ -338,6 +338,26 @@
 		{
 			"Name": "DispatchPlayerRecovery",
 			"Enabled": true
+		},
+		{
+			"Name": "Intercom",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRescueIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewMoments",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchCrewMoments",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
