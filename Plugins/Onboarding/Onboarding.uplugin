@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Onboarding",
+	"Description": "Teach the game without help screens. Lessons are data: when it is the right moment (an event, an input, a condition), what proves the player understood, and a ladder of hints that only climbs if the player does not get it (a voice line, a lamp blinking on the right console, then a discreet line on screen). A player who does it on their own never hears the lesson. A scenario chains beats for the opening hour. Hint level setting (full, diegetic only, off). Saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Onboarding",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

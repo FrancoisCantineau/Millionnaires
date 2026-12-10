@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Onboarding ↔ Dialogue (bridge)",
+	"Description": "Onboarding lines are said on the radio (DialogueSystem's Comms): one speaker at a time, by priority, with the radio's subtitles. Speakers (the ship AI, a crewmate) are mapped by id in Project Settings > Game > Onboarding Voices.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OnboardingDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Onboarding",
+			"Enabled": true
+		},
+		{
+			"Name": "DialogueSystem",
+			"Enabled": true
+		}
+	]
+}
