@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Terminals ↔ Access Control (bridge)",
+	"Description": "Badges: an account logs in by itself when the user carries a key item opening its badge id (the badge of a dead officer opens his account). Terminal commands to unlock or lock an Access Lock remotely. Codes learned by the locks are known by the terminals too.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TerminalsAccessBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Terminals", "Enabled": true },
+		{ "Name": "AccessControl", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
