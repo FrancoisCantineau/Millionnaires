@@ -486,6 +486,10 @@
 		{
 			"Name": "OnboardingLightSenseBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "DispatchShipWorldBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

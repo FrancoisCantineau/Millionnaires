@@ -51,7 +51,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Incident.Escalated`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Event.Loot.Opened`, `Event.Mission.PressureRaised`, `Event.Threat.Attack`, `Event.Threat.Disturb`, `Event.Threat.Frozen`, `Event.Threat.Hunting`, `Event.Threat.Lost`, `Event.Threat.Moved`, `Event.Threat.Noticed`, `Event.Threat.Reappeared`, `Event.Threat.Seen`
+`Event.Crew.Taken`, `Event.Gravity.Lost`, `Event.Gravity.Warning`, `Event.Incident.Escalated`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Event.Loot.Opened`, `Event.Mission.PressureRaised`, `Event.Passage.Sealed`, `Event.Passage.Stuck`, `Event.Sabotage.Committed`, `Event.Service.Malfunction`, `Event.Threat.Attack`, `Event.Threat.Disturb`, `Event.Threat.Frozen`, `Event.Threat.Hunting`, `Event.Threat.Lost`, `Event.Threat.Moved`, `Event.Threat.Noticed`, `Event.Threat.Reappeared`, `Event.Threat.Seen`, `Event.Weather.Glitch`, `Event.Weather.Strike`
 
 ### Console commands
 

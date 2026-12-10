@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Ship World (bridge)",
+	"Description": "The Dispatch reads the ship's incidents: incidents are written on the dispatch log, teams out in a zone hit by an incident lose some success chance and gain stress, chosen incidents (power, fire, hull breach, gravity...) turn into repair offers aimed at their zone, and a successful repair resolves them. Disable it and the Dispatch ignores the dashboard.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Dispatch",
+			"Enabled": true
+		},
+		{
+			"Name": "ShipWorld",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		}
+	]
+}

@@ -454,6 +454,19 @@ EXPLORATIONS = [
     ("DA_DM_Explo_Suites", "Reconnaissance : suites", "Zone.Passenger.Suites", "Des passagers s'y sont peut-être enfermés."),
 ]
 
+# Repairs (DispatchShipWorldBridge): never offered at random, the bridge offers them in the zone of a
+# matching incident and a success resolves it. asset, title, description, skills, agents, base chance
+REPAIRS = [
+    ("DA_DM_Repair_Power", "Réparation : courant", "Une sous-station a lâché. Quelqu'un doit aller réarmer les disjoncteurs.",
+     {"Engineering": 0.8, "Security": 0.2}, (1, 2), 0.6),
+    ("DA_DM_Repair_Fire", "Intervention : incendie", "Un feu gagne une zone. Extincteurs, portes coupe-feu, et vite.",
+     {"Engineering": 0.5, "Medical": 0.2, "Combat": 0.3}, (2, 3), 0.5),
+    ("DA_DM_Repair_Hull", "Colmater une brèche", "La coque fuit. Il faut sceller la section avant qu'elle se vide.",
+     {"Engineering": 0.9, "Science": 0.1}, (2, 3), 0.45),
+    ("DA_DM_Repair_Gravity", "Relancer la gravité", "Le générateur de gravité de la zone a décroché.",
+     {"Engineering": 0.6, "Science": 0.4}, (1, 2), 0.55),
+]
+
 
 def setup_mission_common(asset, title, desc, mtype, skills, agents, base):
     setp(asset, "missionId", unreal.Name(asset.get_name()))
@@ -504,6 +517,19 @@ def build_missions():
                          bScalesWithDifficulty=False, ChancePerZoneDanger=0.0, Target=unreal.DispatchEventTarget.MOST_SKILLED_AGENT,
                          MitigatingSkill=skill("Science")))
         setp(asset, "events", evs)
+        save(asset)
+        log("  + %s" % name)
+
+    for (name, title, desc, skills, agents, base) in REPAIRS:
+        asset = make_asset(MISSION_DIR, name, unreal.DispatchMissionDefinition)
+        if not asset:
+            continue
+        setup_mission_common(asset, title, desc, "Dispatch.Mission.Repair", skills, agents, base)
+        setp(asset, "bScriptOnly", True)
+        setp(asset, "bRequestable", False)
+        setp(asset, "maxConcurrent", 4)
+        setp(asset, "workDurationRangeSec", v2(25.0, 50.0))
+        setp(asset, "events", common_events(asset))
         save(asset)
         log("  + %s" % name)
 
