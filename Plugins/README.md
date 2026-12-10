@@ -76,6 +76,7 @@ Rules:
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
 | ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
+| PlanetWeather | Weather of a planet seen from space: data-driven events forecast ahead and played on the game clock (ramp in, peak, ramp out), effect channels other systems read, lightning strikes and interference bursts, a rig that draws an animated shell over the planet (storms, lightning, aurorae, veil) and drives the sun and planet-shine lights, an interference component for screens and speakers, saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -117,6 +118,12 @@ Rules:
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
 | ServiceShipWorldBridge | Service automata and the ship: power cuts in their zone cut their mains (battery, freeze, reboot). |
+| PlanetWeatherShipWorldBridge | Weather and the ship: interference bursts sputter the lamps near the player, weather events start incidents (rules in settings). |
+| PlanetWeatherCreatureBridge | Weather and creatures: Agitation and Darkness raise the threat director's aggression. |
+| PlanetWeatherDispatchBridge | Weather and the Dispatch: forecasts on the log, static on the radio, lower success and more stress for teams out in a storm. |
+| PlanetWeatherAtmosphereBridge | Weather and fear: Dread and Darkness add lasting tension, starts and strong strikes a jolt. |
+| PlanetWeatherDeckMapBridge | Weather on the ship map: a pin with the forecast, notes and danger on zones exposed to the sky. |
+| PlanetWeatherFlashlightBridge | Interference bursts make the player's flashlight flicker. |
 | ServiceZoneBridge | Service automata and zone resources: step Take Zone Resource (dispensers run dry with the zone), zone of a walking robot. |
 
 ## The game module
