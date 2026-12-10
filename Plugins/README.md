@@ -78,6 +78,7 @@ Rules:
 | ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
 | Intercom | Two-way intercom: boxes in the rooms, calls ringing at consoles, physical buttons (answer, questions, hang up), rings again then missed, caller profiles as data. Impostor calls (a stolen voice) can only replay heard lines and have no breath on the line; rationed. Heard voices saved. | GameplayCore, InteractionContracts, SaveFramework |
 | CrewMoments | Moments with the crew in a hub (shared meal, records, keepsakes given back, sleep): lower stress and play short scenes where the crew confides (codes, clues, knowledge). Crew comes from a provider interface. Saved. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
+| Onboarding | Teach the game without help screens: lessons as data (right moment, proof, hint ladder from a voice line to a blinking console to a discreet text), learned alone = never taught, scenario of the opening hour, hint mode setting (full, diegetic, off). Saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -123,6 +124,10 @@ Rules:
 | CrewRescueIntercomBridge | Crew rescue and intercom: lost crewmates call the control room from the nearest box; missed calls count until the crewmate is taken; their voices feed what impostors can replay. |
 | CreatureIntercomBridge | Creatures and intercom: behaviour Fake Intercom Call (the Mimic calls with a stolen voice, then waits in ambush by the box). |
 | DispatchCrewMoments | Dispatch and crew moments: the Dispatch crew, its stress, the control room stores and sleep (RestAgent) are the moments' crew. |
+| OnboardingDialogueBridge | Onboarding and dialogue: onboarding lines on the radio (Comms), speakers mapped by id (MERIDIAN the ship AI, Mara). |
+| OnboardingIntercomBridge | Onboarding and intercom: action Intercom Call (a crewmate calls the control room, answering it is the lesson). |
+| OnboardingDeckMapBridge | Onboarding and deck maps: actions Map Route / Map Marker; map clicks published on the bus (Event.DeckMap.*). |
+| OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |
 
 ## The game module
 

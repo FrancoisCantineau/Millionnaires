@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Onboarding ↔ Intercom (bridge)",
+	"Description": "Onboarding action Intercom Call: a crewmate calls the control room from a given box (by station name or near an anchor), so answering the intercom is learned by answering a real call.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OnboardingIntercomBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Onboarding",
+			"Enabled": true
+		},
+		{
+			"Name": "Intercom",
+			"Enabled": true
+		}
+	]
+}
