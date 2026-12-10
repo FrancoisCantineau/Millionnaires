@@ -31,7 +31,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rescue")
 	int32 Seed = 0;
 
-	/** Re-run the placement (debug: after crew.reset). */
+	/** Re-run the placement (debug: after rescue.reset). */
 	UFUNCTION(BlueprintCallable, Category = "Rescue")
 	void PlaceCrew();
 

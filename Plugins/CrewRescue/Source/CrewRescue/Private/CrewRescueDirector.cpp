@@ -274,7 +274,7 @@ void ACrewRescueDirector::PlaceKey(UCrewRescueSubsystem& Crew, ACrewRescueSite& 
 // --- Console ----------------------------------------------------------------------------------
 
 static FAutoConsoleCommandWithWorldAndArgs GCrewListCommand(
-	TEXT("crew.list"),
+	TEXT("rescue.list"),
 	TEXT("Lists the lost crewmates of this run: site, found, recruited, key container."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
@@ -301,8 +301,8 @@ static FAutoConsoleCommandWithWorldAndArgs GCrewListCommand(
 	}));
 
 static FAutoConsoleCommandWithWorldAndArgs GCrewResetCommand(
-	TEXT("crew.reset"),
-	TEXT("crew.reset [all]: forgets this run's placements (and the hired crew with 'all'), then places again."),
+	TEXT("rescue.reset"),
+	TEXT("rescue.reset [all]: forgets this run's placements (and the hired crew with 'all'), then places again."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		const UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
