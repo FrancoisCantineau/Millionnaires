@@ -12,7 +12,8 @@ public class ShipShortcuts : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
-			"SaveFramework"
+			"SaveFramework",
+			"GameplayCore"   // Event.Shortcut.* on the event bus
 		});
 	}
 }

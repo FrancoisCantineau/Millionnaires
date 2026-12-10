@@ -10,3 +10,5 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Mission_Failed, "Event.Mission.Failed",
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Mission_Aborted, "Event.Mission.Aborted", "The mission was cancelled.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Mission_Cue, "Event.Mission.Cue", "A mission cue fired (voice line, power cut...).");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Area_ControlRoom, "Area.ControlRoom", "The control room: start and return point of missions.");
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Mission_Offered, "Event.Mission.Offered", "A mission was put on the dashboard (definition in Payload).");
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Mission_Reward, "Event.Mission.Reward", "Mission success reward: money in Magnitude, reward tags in AdditionalTags.");
