@@ -516,7 +516,7 @@ void UShipLifeDirectorSubsystem::Play(const UShipLifeEventDefinition& Event, ASh
 		Context.Payload = const_cast<UShipLifeEventDefinition*>(&Event);
 		Bus->Broadcast(ShipLifeTags::Event_ShipLife_Triggered, Context);
 	}
-	OnEventPlayed.Broadcast(&Event, Marker);
+	OnEventPlayed.Broadcast(const_cast<UShipLifeEventDefinition*>(&Event), Marker);
 }
 
 // --- Console ----------------------------------------------------------------------------------

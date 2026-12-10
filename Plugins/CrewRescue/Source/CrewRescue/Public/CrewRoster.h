@@ -5,6 +5,8 @@
 #include "GameplayTagContainer.h"
 #include "CrewRoster.generated.h"
 
+class APawn;
+
 /** One crewmate who may be lost somewhere this run. */
 USTRUCT(BlueprintType)
 struct CREWRESCUE_API FCrewRosterEntry

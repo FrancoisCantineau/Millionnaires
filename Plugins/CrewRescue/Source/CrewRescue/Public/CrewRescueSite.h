@@ -5,6 +5,7 @@
 #include "GameplayTagContainer.h"
 #include "CrewRescueSite.generated.h"
 
+class APawn;
 class UArrowComponent;
 class UBillboardComponent;
 class UItemDefinition;

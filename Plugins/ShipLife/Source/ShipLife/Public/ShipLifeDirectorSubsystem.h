@@ -11,7 +11,7 @@ class UShipLifeEventDefinition;
 class UShipLifeSubsystem;
 struct FEventContext;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnShipLifeEventPlayed, const UShipLifeEventDefinition*, Event, AShipLifeMarker*, Marker);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnShipLifeEventPlayed, UShipLifeEventDefinition*, Event, AShipLifeMarker*, Marker);
 
 /**
  * Plays the living ship's small events. Every Interval seconds it picks, by weight, an event
