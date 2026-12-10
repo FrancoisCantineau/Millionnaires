@@ -52,3 +52,28 @@ ARecoveryPoint* ARecoveryPoint::FindBest(const UObject* WorldContext, const FVec
 	}
 	return Best;
 }
+
+ARecoveryPoint* ARecoveryPoint::FindBodyDropPoint(const UObject* WorldContext, const FVector& Location, float Radius)
+{
+	UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	if (!World)
+	{
+		return nullptr;
+	}
+	ARecoveryPoint* Best = nullptr;
+	double BestDistance = FMath::Square(static_cast<double>(Radius));
+	for (TActorIterator<ARecoveryPoint> It(World); It; ++It)
+	{
+		if (!It->bEnabled || !It->bAcceptsBodies)
+		{
+			continue;
+		}
+		const double Distance = FVector::DistSquared(Location, It->GetActorLocation());
+		if (Distance <= BestDistance)
+		{
+			Best = *It;
+			BestDistance = Distance;
+		}
+	}
+	return Best;
+}

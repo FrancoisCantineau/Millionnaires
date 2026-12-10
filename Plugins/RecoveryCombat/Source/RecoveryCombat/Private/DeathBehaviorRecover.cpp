@@ -8,10 +8,21 @@
 #include "FunctionLibrary/HealthLibrary.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "CrewRelaySubsystem.h"
+#include "GameFramework/Pawn.h"
 #include "RecoveryComponent.h"
 
 void UDeathBehaviorRecover::Execute()
 {
+	if (bTryCrewRelay)
+	{
+		UCrewRelaySubsystem* Relay = UCrewRelaySubsystem::Get(Owner);
+		if (Relay && Relay->HandlePlayerDown(Cast<APawn>(Owner)))
+		{
+			return; // this body stays down; the player continues with another crew member
+		}
+	}
+
 	URecoveryComponent* Recovery = Owner ? Owner->FindComponentByClass<URecoveryComponent>() : nullptr;
 	if (!Recovery)
 	{

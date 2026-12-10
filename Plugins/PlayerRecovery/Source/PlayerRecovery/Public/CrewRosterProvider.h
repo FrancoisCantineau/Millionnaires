@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
+#include "Templates/SubclassOf.h"
 #include "CrewRosterProvider.generated.h"
 
 class APawn;

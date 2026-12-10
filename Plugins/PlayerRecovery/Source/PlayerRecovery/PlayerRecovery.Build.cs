@@ -13,7 +13,8 @@ public class PlayerRecovery : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
-			"GameplayCore"
+			"GameplayCore",
+			"DeveloperSettings"
 		});
 	}
 }

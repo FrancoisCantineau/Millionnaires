@@ -7,18 +7,25 @@
 class ARecoveryPoint;
 
 /**
- * Death behaviour for the player: instead of game over, black out and wake up at a recovery point
- * (URecoveryComponent on the owner, from the PlayerRecovery plugin). On waking up the character is
- * revived: death ability cancelled, State.Dead cleared, ragdoll undone, health set to
- * RecoveredHealthPercent. Add it to the player's DeathHandlerComponent behaviours, after DeathRagdoll.
+ * Death behaviour for the player, no game over:
+ * 1) during an important mission, the player takes over the next crew member (UCrewRelaySubsystem);
+ *    this body stays dead in the level, to be looted and carried back to the infirmary;
+ * 2) otherwise (or nobody left) black out and wake up at a recovery point (URecoveryComponent on the
+ *    owner): the character is revived, death ability cancelled, State.Dead cleared, ragdoll undone,
+ *    health set to RecoveredHealthPercent.
+ * Add it to the player's DeathHandlerComponent behaviours, after DeathRagdoll.
  */
-UCLASS(Blueprintable, meta = (DisplayName = "Wake Up (recovery)"))
+UCLASS(Blueprintable, meta = (DisplayName = "Crew Relay or Wake Up"))
 class RECOVERYCOMBAT_API UDeathBehaviorRecover : public UDeathBehaviorObjectBase
 {
 	GENERATED_BODY()
 
 public:
 	virtual void Execute() override;
+
+	/** Try the crew relay before the wake-up. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Recovery")
+	bool bTryCrewRelay = true;
 
 	/** Health after waking up, in percent of max health. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Recovery", meta = (ClampMin = "1.0", ClampMax = "100.0"))

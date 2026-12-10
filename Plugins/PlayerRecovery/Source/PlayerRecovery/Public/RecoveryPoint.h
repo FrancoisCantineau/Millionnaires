@@ -33,6 +33,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Recovery", meta = (Categories = "Zone"))
 	FGameplayTag Zone;
 
+	/** A carried crew body dropped here is saved (infirmary bed). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Recovery")
+	bool bAcceptsBodies = true;
+
 	/** Shown when waking up ("Infirmerie, pont 2"). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Recovery")
 	FText DisplayName;
@@ -43,6 +47,9 @@ public:
 
 	/** Best enabled point for Actor, or null. */
 	static ARecoveryPoint* FindBest(const UObject* WorldContext, const FVector& From);
+
+	/** Closest enabled point accepting bodies within Radius of Location, or null. */
+	static ARecoveryPoint* FindBodyDropPoint(const UObject* WorldContext, const FVector& Location, float Radius);
 
 protected:
 #if WITH_EDITORONLY_DATA

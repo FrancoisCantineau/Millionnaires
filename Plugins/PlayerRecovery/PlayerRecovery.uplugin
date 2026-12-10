@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Player Recovery",
-	"Description": "Knocked out, then wake up somewhere safe (infirmary bed...): fade to black, the ship clock moves on, teleport to the best ARecoveryPoint, fade in. URecoveryComponent on the player, ARecoveryPoint in the level. What triggers it (death) is a bridge (RecoveryCombat).",
+	"Description": "What happens when the player goes down, without game over. Crew relay (UCrewRelaySubsystem): during a mission, take over the next crew member (roster from ICrewRosterProvider or the settings), the body stays to be looted and carried (UBodyCarrierComponent) to an infirmary ARecoveryPoint. Otherwise wake up at the best ARecoveryPoint (URecoveryComponent), the ship clock moves on. Death triggers it through the RecoveryCombat bridge.",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
