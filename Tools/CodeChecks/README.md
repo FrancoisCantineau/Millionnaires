@@ -15,6 +15,8 @@ when code is written without the editor (cloud sessions):
   `.generated.h`, missing `GENERATED_BODY`, another module's `_API` macro, two reflected types with
   the same name, non-`uint8` Blueprint enums, nested containers in `UPROPERTY`, integer types
   Blueprint does not support, `BlueprintNativeEvent` without `_Implementation`.
+- `check_layers.py`: plugin layering: no cycle, bridges are leaves, reusable plugins never need a
+  plugin specific to this game (`GAME_LAYER`) nor the game module, nor name the game in code.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -24,6 +26,7 @@ python3 Tools/CodeChecks/check_includes.py
 python3 Tools/CodeChecks/check_exports.py
 python3 Tools/CodeChecks/check_engine_deps.py
 python3 Tools/CodeChecks/check_uht.py
+python3 Tools/CodeChecks/check_layers.py
 python3 Tools/CodeChecks/check_all.py
 ```
 

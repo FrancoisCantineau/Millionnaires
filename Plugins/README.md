@@ -1,10 +1,33 @@
 # Plugins
 
 Every gameplay feature of Millionnaires lives in a plugin and can be removed by disabling that plugin.
+Every plugin outside the "specific to this game" table is meant to be dropped into another Unreal
+project (another genre too: roguelike, survival, shooter) as is.
+
+## Reusing a plugin in another project
+
+1. Open the plugin's own `README.md`: its **Copy into another project** line lists the plugin folders
+   to copy (the plugin and the base plugins it needs), and the engine plugins to enable.
+2. Copy those folders into the other project's `Plugins/`, enable them (`.uproject` or Edit > Plugins),
+   regenerate the project files and build.
+3. Gameplay tags are native (`UE_DEFINE_GAMEPLAY_TAG`): nothing to import. Optional tags a plugin
+   reads from config are listed in its README.
+4. Settings are in Project Settings (pages listed in each README). Nothing points to `/Game/...`
+   in C++: assets are chosen in settings or on the components.
+5. Player-facing texts are English by default. Change the wording or write them in your language,
+   without a localization pass, in **Project Settings > Game > Game Texts** (keys in each README).
+   Millionnaires' French wording is in `Config/DefaultGame.ini`, section `GameTextSettings`.
+6. Two plugins talk only through a **bridge** plugin or through **event bus tags by name** (soft links:
+   harmless when the other plugin is absent). Copy a bridge only if you copy both sides.
+
+Keeping it that way (run before a PR, no Unreal needed):
+- `python3 Tools/CodeChecks/check_all.py`: includes vs Build.cs, engine modules, exports, reflection.
+- `python3 Tools/PluginDocs/generate_plugin_readmes.py`: rewrites the generated part of every plugin
+  README from the code (`--check` only reports stale ones).
 
 Rules:
 - **Base plugins** (GameplayCore, ContextFramework, SaveFramework, the *Contracts* plugins, Consumables) depend on nothing of the game. Every other plugin may depend on them.
-- **Feature plugins** depend only on base plugins. They never know each other.
+- **Feature plugins** depend on base plugins and, when one is built on another, on that lower feature (WeaponSystem on CombatCore, CreatureAI on EnemyAI, LootSystem on InventorySystem). Never on a plugin specific to this game, never on a bridge, never on the game module (`Tools/CodeChecks/check_layers.py` checks it).
 - **Bridge plugins** (category `Gameplay|Bridges`) are the small glue between two feature plugins. Disable a bridge and the two features simply stop talking.
 - Feature components are added to characters **in Blueprint**. The player pawn forwards its input to every component implementing `IInputReceiverInterface`, so a feature reacts to its own input tag without the player knowing it.
 - Each plugin logs in its own category (`LogQuest`, `LogWeaponSystem`...).
@@ -13,7 +36,7 @@ Rules:
 
 | Plugin | Role |
 |---|---|
-| GameplayCore | Event bus, input receiver and action gate contracts, weighted random. |
+| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random. |
 | ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
 | SaveFramework | Game-agnostic save and persistence. |
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
@@ -35,7 +58,8 @@ Rules:
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
 | Flashlight | Battery flashlight with toggle input. | GameplayCore |
 | CameraFeel | Head bob, breathing, sprint FOV. | none |
-| NeedsSystem | Hunger. | none |
+| NeedsSystem | Needs on the game clock (stages, decay, modifiers, saved); hunger preset. | GameplayCore, SaveFramework |
+| PlayerRecovery | No game over: during a mission take over the next crew member (body stays, can be carried to an infirmary), otherwise wake up at a recovery point. | GameplayCore |
 | InputChallenge | Quick-time challenges (spam, hold, sequence). | GameplayCore, InputGlyphCore |
 | InputGlyphCore | Key and action icons. | none |
 | QuestSystem | Quests and objectives, driven by the event bus. | GameplayCore |
@@ -81,6 +105,13 @@ Rules:
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
 | OrchestratorSaveBridge | Saves the orchestrator world state. |
 | QuestSaveBridge | Saves the quests. |
+| GameClockSaveBridge | Saves the game clock. |
+| InventoryWeapons | Inventory and weapons: ammo items, weapons reload from the owner's inventories. |
+| NeedsCombat | Needs and health: a need stage drains or restores health. |
+| NeedsMovement | Needs and movement: a need stage slows down, sprinting drains needs faster. |
+| RecoveryCombat | Player recovery and combat: death starts the black-out and revives at the recovery point. |
+| OrchestratorShipBridge | Orchestrator actions for the ship: incidents, power, missions. |
+| DispatchPlayerRecovery | Dispatch and player recovery: the next crew member taken over comes from the Dispatch crew. |
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
