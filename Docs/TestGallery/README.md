@@ -37,7 +37,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Métro (renvoie vers L_TestProcedural1) | Moments d'équipage |
 | Mission et retour | Créatures (4 enclos) |
 | Infirmerie et relais d'équipage | Dispatch et carte du vaisseau |
-| Terminaux rétro (à venir) | Drone télépiloté (à venir) |
+| Terminaux rétro | Drone télépiloté (à venir) |
 
 ## Quoi vérifier, baie par baie
 
@@ -97,4 +97,4 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 
 Une fonction `def ma_baie(bay)` dans `bays_world.py` ou `bays_systems.py` (repère local `bay.L(dx, dy, z)`,
 `dy` = profondeur), une ligne dans `NORTH` ou `SOUTH` de `build.py`, un tag `Zone.Test.<Nom>` dans
-`Config/Tags/TestGallery.ini`. Les baies Terminaux et Drone attendent leurs PR.
+`Config/Tags/TestGallery.ini`. La baie Drone attend sa PR. Baie Terminaux : lancer `py terminals_content.py` avant `py tg_build.py`, puis ajouter à la main un composant Access Lock sur la porte « Armory » (aucun acteur natif n'en porte) et vérifier les Linked Actors du terminal (Door, Armory, Cam1, Cam2).

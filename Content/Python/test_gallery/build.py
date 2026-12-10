@@ -91,7 +91,7 @@ NORTH = [
     ("Metro", "METRO", bays_world.metro),
     ("Mission", "MISSION ET RETOUR", bays_world.mission),
     ("Infirmary", "INFIRMERIE ET RELAIS D'EQUIPAGE", bays_world.infirmary),
-    ("Terminals", "TERMINAUX RETRO (a venir)", bays_world.placeholder),
+    ("Terminals", "TERMINAUX RETRO", bays_world.terminals),
 ]
 SOUTH = [
     ("Loot", "CASIERS ET LOOT", bays_systems.loot),

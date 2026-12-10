@@ -221,6 +221,52 @@ def infirmary(bay):
     ])
 
 
+def terminals(bay):
+    """Retro terminal (PR 87) linked to a door, a locked armory and two cameras of the bay."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    P.box(bay.L(0, 800, 300), (1400, 30, 600), "TerminalWall")
+    door = P.native("ShipWorld", "ShipDoor", bay.L(-350, 800, 0), 0.0, "Door", props={"ZoneType": zone})
+    armory = P.native("ShipWorld", "ShipDoor", bay.L(350, 800, 0), 0.0, "Armory",
+                      props={"ZoneType": zone, "bStartLocked": True})
+    util.note(bay.name, "todo", "Armory door: add an Access Lock component by hand (no native actor carries one)")
+    cams = []
+    for i, (dx, dy) in enumerate(((-500, 300), (500, 1100))):
+        cam = P.spawn(unreal.SceneCapture2D, bay.L(dx, dy, 400), bay.yaw_to_hub + 180.0 * i, "Cam%d" % (i + 1))
+        if cam:
+            cc = cam.get_component_by_class(unreal.SceneCaptureComponent2D)
+            if cc:
+                util.setp(cc, "bCaptureEveryFrame", False)
+                util.setp(cc, "bCaptureOnMovement", False)
+            cams.append(cam)
+    definition = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_Engineering")
+    cls = util.bp_class("/Game/20-Blueprints/Terminals/BP_Terminal") or util.native_class("Terminals", "TerminalActor")
+    term = P.spawn(cls, bay.L(0, 400, 0), bay.yaw_to_hub, "Terminal",
+                   props={"Zone": zone, "TerminalId": unreal.Name("TG_Terminal")})
+    if term:
+        if definition:
+            util.setp(term, "Definition", definition)
+        else:
+            util.note(bay.name, "warn", "DA_Terminal_Engineering missing: run py terminals_content.py first")
+        links = {"Door": door, "Armory": armory}
+        for i, cam in enumerate(cams):
+            links["Cam%d" % (i + 1)] = cam
+        try:
+            util.setp(term, "LinkedActors", {unreal.Name(k): v for k, v in links.items() if v})
+        except Exception as exc:  # soft pointers in maps are not always settable from Python
+            util.note(bay.name, "warn", "LinkedActors not set (%s): fill Door/Armory/Cam1/Cam2 by hand" % exc)
+    P.native("ShipLife", "ReadableDocument", bay.L(-200, 300, 100), bay.yaw_to_hub, "BrandtPhoto",
+             props={"DocumentId": unreal.Name("TG_BrandtPhoto"), "Title": unreal.Text("Photo : le Calypso, 2187"),
+                    "Body": unreal.Text("Brandt sur le pont du Calypso. Au dos : CALYPSO2187."),
+                    "KnowledgeTags": util.tags("Knowledge.Code.BrandtFiles")})
+    bay.sign([
+        "Terminal TG_Terminal : messagerie, dossier Brandt (code sur la photo), compte brandt, cameras, portes.",
+        "terminal.list | terminal.power TG_Terminal off | terminal.signal TG_Terminal 0.2 | terminal.unlock <id>",
+        "ship.powercut Zone.Test.Terminals : ecran eteint | weather.glitch 1 5 : parasites | Retour arriere = quitter",
+    ])
+
+
 def placeholder(bay):
     bay.shell()
     bay.sign(["Baie reservee : sera remplie quand la PR correspondante sera integree."])
