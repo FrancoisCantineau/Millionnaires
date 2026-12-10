@@ -75,6 +75,7 @@ Rules:
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
+| Passages | Elevators (glass ones too, stuck between floors on a power loss), bulkheads sealing on alerts with a loud manual crank, one-way chutes, crawl spaces and vent grilles (unscrewed from outside, kicked out from inside, open for good). Driven by bridges: power, seal orders, shortcuts, maps, creatures. | GameplayCore, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -115,6 +116,10 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
+| PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. |
+| DeckMapPassagesBridge | Deck maps and passages: opened grilles and chutes reveal their link, sealed bulkheads and stuck elevators block theirs. |
+| PassagesCreatureBridge | Creatures and passages: behaviour Travel Through Vents (in at one vent, knocking through the ducts, out near the player). |
 
 ## The game module
 

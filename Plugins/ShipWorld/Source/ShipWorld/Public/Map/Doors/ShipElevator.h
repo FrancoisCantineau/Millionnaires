@@ -36,6 +36,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnElevatorStop, AShipElevator*, El
 
 /**
  * Elevator: a cabin moving between stops in a shaft, with landing doors.
+ * For new elevators prefer APassageElevator (Passages plugin): buttons, glass cabins, stuck between
+ * floors on a power loss, emergency hatch. This one is kept for the levels that already use it.
  * - A pawn approaching a landing door calls the cabin there.
  * - GoToStop (Blueprint, panels) sends it anywhere.
  * - Optional shuttle mode: a pawn standing in the cabin is taken to the next stop after RideDelay.

@@ -326,6 +326,26 @@
 		{
 			"Name": "DispatchPlayerRecovery",
 			"Enabled": true
+		},
+		{
+			"Name": "Passages",
+			"Enabled": true
+		},
+		{
+			"Name": "PassagesShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PassagesShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PassagesCreatureBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

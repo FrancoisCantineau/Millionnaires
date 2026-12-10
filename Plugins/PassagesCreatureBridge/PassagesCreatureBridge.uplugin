@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Passages ↔ Creature AI (bridge)",
+	"Description": "Creatures use the ducts: the Travel Through Vents behaviour sends a creature into a vent near it and out of a vent near the player, knocking along the way, ripping closed grilles out.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PassagesCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Passages", "Enabled": true },
+		{ "Name": "CreatureAI", "Enabled": true }
+	]
+}
