@@ -30,6 +30,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Flee", meta = (ClampMin = "0.05"))
 	float VisibilityCheckInterval = 0.2f;
 
+	/** Hidden = out of the target's view (camera frustum) or behind a wall. False = only walls count. */
+	UPROPERTY(EditAnywhere, Category = "Flee")
+	bool bRequireInView = true;
+
 	/** If the target still hasn't lost sight of the enemy after this long, give up and fail
 	 *  rather than fleeing forever — lets the rest of the tree fall back to something else. */
 	UPROPERTY(EditAnywhere, Category = "Flee", meta = (ClampMin = "1.0"))
