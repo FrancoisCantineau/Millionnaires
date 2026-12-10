@@ -14,9 +14,7 @@
 #include "Weapons/Components/Attack/AttackModeComponentBase.h"
 #include "BurstAttackModeComponent.generated.h"
 
-/**
- * 
- */
+/** Attack mode that fires a burst of shots per trigger press. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UBurstAttackModeComponent : public UAttackModeComponentBase
 {

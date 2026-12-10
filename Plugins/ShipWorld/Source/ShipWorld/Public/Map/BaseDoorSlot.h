@@ -10,6 +10,7 @@
 
 class ABaseRoomData;
 
+/** A door position on a room of the map generator: where two rooms connect, with its door and zone types. */
 UCLASS()
 class SHIPWORLD_API ABaseDoorSlot : public AActor
 {

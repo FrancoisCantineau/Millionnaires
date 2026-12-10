@@ -7,9 +7,7 @@
 #include "BaseActors/ClassicTraversalActor.h"
 #include "HugeGapTraversalActor.generated.h"
 
-/**
- * 
- */
+/** A wide gap crossed step by step (planks, beams). */
 UCLASS()
 class TRAVERSALSYSTEM_API AHugeGapTraversalActor : public AClassicTraversalActor
 {

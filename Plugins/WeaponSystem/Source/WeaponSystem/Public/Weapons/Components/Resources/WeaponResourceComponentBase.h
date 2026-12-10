@@ -10,6 +10,7 @@ class AWeaponBase;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnAmmoChanged, int, CurrentResourceAmount, int, MaxResourceAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponReloadEvent);
 
+/** Base of what a weapon consumes to fire (ammo, heat): can it fire, consume, reload, and the text shown on the HUD. */
 UCLASS(Abstract, Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WEAPONSYSTEM_API UWeaponResourceComponentBase : public UActorComponent
 {

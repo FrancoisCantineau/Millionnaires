@@ -5,6 +5,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "WeightedRandomLibrary.generated.h"
 
+/** Weighted random picks (by index or tag), from C++ and Blueprint. */
 UCLASS()
 class GAMEPLAYCORE_API UWeightedRandomLibrary : public UBlueprintFunctionLibrary
 {

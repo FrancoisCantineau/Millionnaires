@@ -19,6 +19,7 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnProjectileHit, const FHitResult&, Hit);
 
 
+/** Base projectile: movement, hit detection and damage from its UProjectileData. */
 UCLASS(Blueprintable)
 class WEAPONSYSTEM_API AProjectileBase : public AActor
 {

@@ -6,9 +6,7 @@
 #include "TraversalActor.h"
 #include "ClassicTraversalActor.generated.h"
 
-/**
- * 
- */
+/** Traversal actor moved along step by step with forward and backward input (ladders, long gaps). */
 UCLASS()
 class TRAVERSALSYSTEM_API AClassicTraversalActor : public ATraversalActor
 {

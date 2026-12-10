@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "InteractionWidget.generated.h"
 
+/** Base widget of the interaction prompt: receives the focused target's display name and the interact key. */
 UCLASS()
 class INTERACTIONSYSTEM_API UInteractionWidget : public UUserWidget
 {

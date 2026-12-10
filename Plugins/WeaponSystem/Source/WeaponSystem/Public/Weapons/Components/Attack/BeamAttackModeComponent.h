@@ -14,9 +14,7 @@
 #include "Weapons/Components/Attack/AttackModeComponentBase.h"
 #include "BeamAttackModeComponent.generated.h"
 
-/**
- * 
- */
+/** Attack mode that fires a continuous beam while the trigger is held. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UBeamAttackModeComponent : public UAttackModeComponentBase
 {

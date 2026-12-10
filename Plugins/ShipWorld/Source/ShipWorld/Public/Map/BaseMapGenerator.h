@@ -21,6 +21,7 @@ struct FRoomCacheEntry
 	float Weight = 1.0f;
 };
 
+/** Builds a map from room data assets by connecting their door slots (procedural layout, kept as an example). */
 UCLASS()
 class SHIPWORLD_API ABaseMapGenerator : public AActor
 {

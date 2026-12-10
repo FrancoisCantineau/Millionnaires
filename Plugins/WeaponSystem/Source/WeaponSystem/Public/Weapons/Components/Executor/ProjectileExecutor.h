@@ -18,9 +18,7 @@
 
 
 
-/**
- * 
- */
+/** Attack executor that spawns projectiles (UProjectileData). */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UProjectileExecutor : public UAttackExecutorBase
 {

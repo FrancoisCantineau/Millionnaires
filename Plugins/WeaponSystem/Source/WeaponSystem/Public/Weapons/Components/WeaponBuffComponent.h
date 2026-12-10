@@ -18,6 +18,7 @@
 #include "WeaponBuffComponent.generated.h"
 
 
+/** Temporary buffs and debuffs on a weapon's stats (damage, rate, range), additive or multiplicative. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WEAPONSYSTEM_API UWeaponBuffComponent : public UActorComponent
 {

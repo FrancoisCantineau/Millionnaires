@@ -8,6 +8,7 @@ class AActor;
 class UInventoryComponent;
 class UItemDefinition;
 
+/** Blueprint helpers around inventories: find the inventory of an actor, count, add, remove and move items. */
 UCLASS()
 class INVENTORYSYSTEM_API UInventoryFunctionLibrary : public UBlueprintFunctionLibrary
 {

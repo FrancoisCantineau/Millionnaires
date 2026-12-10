@@ -6,9 +6,7 @@
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 #include "HeatWeaponComponent.generated.h"
 
-/**
- * 
- */
+/** Weapon resource based on heat instead of ammo: firing heats the weapon, it cools down over time and overheats at the limit. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UHeatWeaponComponent : public UWeaponResourceComponentBase
 {

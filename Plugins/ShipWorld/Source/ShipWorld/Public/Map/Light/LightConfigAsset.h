@@ -7,9 +7,7 @@
 #include "Engine/DataAsset.h"
 #include "LightConfigAsset.generated.h"
 
-/**
- * 
- */
+/** Look and behaviour of a lamp: intensity, colour, attenuation, flicker and emissive settings. */
 UCLASS()
 class SHIPWORLD_API ULightConfigAsset : public UPrimaryDataAsset
 {

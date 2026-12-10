@@ -7,9 +7,7 @@
 #include "BaseActors/ShortTraversalActor.h"
 #include "SmallGapTraversalActor.generated.h"
 
-/**
- * 
- */
+/** A small gap jumped over in one montage. */
 UCLASS()
 class TRAVERSALSYSTEM_API ASmallGapTraversalActor : public AShortTraversalActor
 {

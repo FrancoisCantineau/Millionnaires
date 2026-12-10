@@ -6,9 +6,7 @@
 #include "TraversalActor.h"
 #include "ShortTraversalActor.generated.h"
 
-/**
- * 
- */
+/** Traversal actor crossed in one montage (vault, small step). */
 UCLASS()
 class TRAVERSALSYSTEM_API AShortTraversalActor : public ATraversalActor
 {

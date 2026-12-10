@@ -33,6 +33,7 @@ class USaveable : public UInterface
 	GENERATED_BODY()
 };
 
+/** Something that writes its state into a save record and reads it back (actors, components, subsystems). */
 class SAVEFRAMEWORK_API ISaveable
 {
 	GENERATED_BODY()

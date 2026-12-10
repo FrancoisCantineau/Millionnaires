@@ -15,9 +15,7 @@
 #include "Weapons/Projectiles/Enum/ProjectileEnum.h"
 #include "ProjectileData.generated.h"
 
-/**
- * 
- */
+/** Data of a projectile: mesh, speed, gravity, lifetime, damage and effects. */
 UCLASS()
 class WEAPONSYSTEM_API UProjectileData : public UDataAsset
 {

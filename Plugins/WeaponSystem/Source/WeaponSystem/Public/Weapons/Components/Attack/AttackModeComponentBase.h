@@ -21,6 +21,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAttackExecuted, float, DamageMultiplier);
 
+/** Base of a weapon's attack modes: when and how often the weapon fires, delegating the hit to an executor. */
 UCLASS(Abstract, Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WEAPONSYSTEM_API UAttackModeComponentBase : public UActorComponent
 {

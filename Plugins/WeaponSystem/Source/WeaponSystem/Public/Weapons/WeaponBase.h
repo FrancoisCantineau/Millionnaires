@@ -31,6 +31,7 @@ class UWeaponResourceComponentBase;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponAttackPerformed);
 struct FGameplayEffectSpecHandle;
 
+/** A weapon actor with its own ability system: attack modes, executor, resource (ammo or heat), durability and buffs as components. */
 UCLASS(Blueprintable, Abstract)
 class WEAPONSYSTEM_API AWeaponBase : public AActor, public IAbilitySystemInterface
 {

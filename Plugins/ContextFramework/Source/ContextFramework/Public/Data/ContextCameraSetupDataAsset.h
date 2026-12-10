@@ -6,9 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "ContextCameraSetupDataAsset.generated.h"
 
-/**
- * 
- */
+/** Camera setup of a context: offset, field of view, lag and blend time. */
 UCLASS()
 class CONTEXTFRAMEWORK_API UContextCameraSetupDataAsset : public UPrimaryDataAsset
 {

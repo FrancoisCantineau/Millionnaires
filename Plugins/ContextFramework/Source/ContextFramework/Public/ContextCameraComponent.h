@@ -9,6 +9,7 @@ class UContextCameraSetupDataAsset;
 struct FActiveContext;
 class APlayerController;
 
+/** Moves the camera to the setup of the active context (offset, FOV, lag) and blends between contexts. */
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class CONTEXTFRAMEWORK_API UContextCameraComponent : public UActorComponent
 {

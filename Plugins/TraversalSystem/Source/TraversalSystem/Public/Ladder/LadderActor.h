@@ -7,6 +7,7 @@
 class UInstancedStaticMeshComponent;
 class UBoxComponent;
 
+/** A ladder: climb up and down step by step, with hand-aware montages and top and bottom exits. */
 UCLASS()
 class TRAVERSALSYSTEM_API ALadderActor : public ATraversalActor
 {

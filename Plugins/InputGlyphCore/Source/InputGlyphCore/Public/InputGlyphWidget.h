@@ -10,9 +10,7 @@
 
 class UImage;
 class UTexture2D;
-/**
- * 
- */
+/** Shows the icon of the key bound to an input action, updated when the input device changes. */
 UCLASS()
 class INPUTGLYPHCORE_API UInputGlyphWidget : public UUserWidget
 {

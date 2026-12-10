@@ -14,9 +14,7 @@
 #include "Weapons/Components/Attack/AttackModeComponentBase.h"
 #include "ChargingAttackModeComponent.generated.h"
 
-/**
- * 
- */
+/** Attack mode that charges while held and fires on release, stronger the longer it was charged. */
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UChargingAttackModeComponent : public UAttackModeComponentBase
 {

@@ -35,6 +35,7 @@ struct FExpectedInputEntry
 	FGameplayTag Tag;
 };
 
+/** One quick-time challenge: type (spam, hold, sequence), inputs, target count or duration, time limit. */
 UCLASS(BlueprintType)
 class INPUTCHALLENGE_API UInputChallengeDefinition : public UDataAsset
 {

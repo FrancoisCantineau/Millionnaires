@@ -10,6 +10,7 @@ class AActor;
 class UInventoryComponent;
 class UItemDefinition;
 
+/** Uses a consumable item from an inventory slot: runs its consumable effects, then removes one from the stack. */
 UCLASS()
 class INVENTORYCONSUMABLES_API UConsumableItemLibrary : public UBlueprintFunctionLibrary
 {
