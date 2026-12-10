@@ -75,6 +75,7 @@ Rules:
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
+| ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
 
 ## Features specific to this game
 
@@ -115,6 +116,8 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| ServiceShipWorldBridge | Service automata and the ship: power cuts in their zone cut their mains (battery, freeze, reboot). |
+| ServiceZoneBridge | Service automata and zone resources: step Take Zone Resource (dispensers run dry with the zone), zone of a walking robot. |
 
 ## The game module
 
