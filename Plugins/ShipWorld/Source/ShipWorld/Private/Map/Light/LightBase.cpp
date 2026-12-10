@@ -334,6 +334,44 @@ void ALightBase::EndSputter()
 	}
 }
 
+// --- Ambience -------------------------------------------------------------------------------
+
+bool ALightBase::Sputter(float Duration)
+{
+	if (!bAllowAmbientEffects || !IsLit() || Duration <= 0.f)
+	{
+		return false;
+	}
+	// EndSputter restores the normal state (or emergency if an incident arrived meanwhile).
+	StartSputter(Duration);
+	return true;
+}
+
+bool ALightBase::BlinkOut(float OffDuration)
+{
+	if (!bAllowAmbientEffects || !IsLit() || OffDuration <= 0.f)
+	{
+		return false;
+	}
+	StopFlicker();
+	bSputtering = true; // owns the visuals until EndBlinkOut
+	ApplyVisualState(false);
+	GetWorldTimerManager().SetTimer(SputterEndHandle, this, &ALightBase::EndBlinkOut, OffDuration, false);
+	return true;
+}
+
+void ALightBase::EndBlinkOut()
+{
+	// Comes back with a short sputter, like a tired ballast.
+	bSputtering = false;
+	if (IsAffectedByActiveIncident())
+	{
+		SetEmergencyMode();
+		return;
+	}
+	StartSputter(FMath::FRandRange(0.25f, 0.6f));
+}
+
 // --- Incidents ------------------------------------------------------------------------------
 
 bool ALightBase::IsAffectedByActiveIncident() const

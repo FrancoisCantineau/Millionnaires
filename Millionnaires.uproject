@@ -246,6 +246,34 @@
 		{
 			"Name": "MovementSpeedSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "LootSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "Atmosphere",
+			"Enabled": true
+		},
+		{
+			"Name": "AtmosphereShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "AccessControl",
+			"Enabled": true
+		},
+		{
+			"Name": "ShopSystem",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRescue",
+			"Enabled": true
+		},
+		{
+			"Name": "ShipLife",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

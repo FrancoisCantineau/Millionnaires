@@ -7,6 +7,8 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InteractionInterface.h"
+#include "LockableInterface.h"
+#include "Components/PrimitiveComponent.h"
 #include "InputTriggers.h"
 #include "Interfaces/ActionGateInterface.h"
 #include "UI/InteractionWidget.h"
@@ -62,7 +64,7 @@ void UInteractionComponent::CheckForInteractables()
 	FVector CameraDirection;
 	if (!CanInteractNow() || !GetCameraViewPoint(CameraLocation, CameraDirection))
 	{
-		SetFocusedActor(nullptr);
+		SetFocus(nullptr, nullptr);
 		return;
 	}
 
@@ -90,14 +92,66 @@ void UInteractionComponent::CheckForInteractables()
 	}
 
 	AActor* HitActor = bHit ? HitResult.GetActor() : nullptr;
-	SetFocusedActor(HitActor && HitActor->Implements<UInteractionInterface>() ? HitActor : nullptr);
+	UObject* Interactable = HitActor ? ResolveInteractable(HitActor, HitResult.GetComponent()) : nullptr;
+	SetFocus(Interactable ? HitActor : nullptr, Interactable);
 
 	// The focused actor's text can change while we look at it (door open / closed...).
 	RefreshPrompt();
 }
 
-void UInteractionComponent::SetFocusedActor(AActor* NewFocus)
+UObject* UInteractionComponent::ResolveInteractable(AActor* Actor, UPrimitiveComponent* HitComponent)
 {
+	if (!Actor)
+	{
+		return nullptr;
+	}
+
+	auto HasPrompt = [](UObject* Object)
+	{
+		return !IInteractionInterface::Execute_GetInteractionDisplayName(Object).IsEmpty();
+	};
+
+	// 1. The exact component looked at (a slot of a shop window, a button of a panel...).
+	if (HitComponent && HitComponent->GetOwner() == Actor && HitComponent->Implements<UInteractionInterface>() && HasPrompt(HitComponent))
+	{
+		return HitComponent;
+	}
+
+	// 2. A locked actor is used through its lock (key reader, keypad component...).
+	const bool bLocked = ILockableInterface::IsObjectLocked(Actor);
+	TArray<UActorComponent*> InteractableComponents = Actor->GetComponentsByInterface(UInteractionInterface::StaticClass());
+	if (bLocked)
+	{
+		for (UActorComponent* Component : InteractableComponents)
+		{
+			if (Component && HasPrompt(Component))
+			{
+				return Component;
+			}
+		}
+	}
+
+	// 3. The actor itself.
+	if (Actor->Implements<UInteractionInterface>())
+	{
+		return Actor;
+	}
+
+	// 4. Any component with something to say (an NPC made interactable by a component).
+	for (UActorComponent* Component : InteractableComponents)
+	{
+		if (Component && HasPrompt(Component))
+		{
+			return Component;
+		}
+	}
+	return nullptr;
+}
+
+void UInteractionComponent::SetFocus(AActor* NewFocus, UObject* NewInteractable)
+{
+	FocusedInteractable = NewInteractable;
+
 	if (FocusedActor == NewFocus)
 	{
 		return;
@@ -179,20 +233,20 @@ void UInteractionComponent::Interact()
 		return;
 	}
 
-	if (FocusedActor->Implements<UInteractionInterface>())
+	if (FocusedInteractable && FocusedInteractable->Implements<UInteractionInterface>())
 	{
-		IInteractionInterface::Execute_Interact(FocusedActor, GetOwner());
+		IInteractionInterface::Execute_Interact(FocusedInteractable, GetOwner());
 	}
 }
 
 FText UInteractionComponent::GetFocusedInteractionText() const
 {
-	if (!FocusedActor || !FocusedActor->Implements<UInteractionInterface>())
+	if (!FocusedActor || !FocusedInteractable || !FocusedInteractable->Implements<UInteractionInterface>())
 	{
 		return FText::GetEmpty();
 	}
 
-	return IInteractionInterface::Execute_GetInteractionDisplayName(FocusedActor);
+	return IInteractionInterface::Execute_GetInteractionDisplayName(FocusedInteractable);
 }
 
 void UInteractionComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)

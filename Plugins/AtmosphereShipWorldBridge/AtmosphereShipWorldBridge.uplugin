@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Atmosphere / Ship World Bridge",
+	"Description": "Connects the Atmosphere to the ship: scare commands make lamps sputter, black out or die in cascade and speakers glitch; standing far from any lit lamp feeds the tension (darkness).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AtmosphereShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Atmosphere", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -7,6 +7,7 @@
 #include "InteractionComponent.generated.h"
 
 class UInteractionWidget;
+class UPrimitiveComponent;
 
 DECLARE_DELEGATE_RetVal(bool, FCanInteractDelegate);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInteractionFocusChanged, AActor*, NewFocusedActor, AActor*, PreviousFocusedActor);
@@ -14,8 +15,12 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInteractionFocusChanged, AActor*
 /**
  * Lets its owner (usually the player pawn) interact with what it looks at.
  *
- * - Sphere-traces from the owner's camera every CheckInterval and keeps the closest actor that
- *   implements IInteractionInterface "in focus".
+ * - Sphere-traces from the owner's camera every CheckInterval and keeps what it hits "in focus".
+ *   The interactable can be the actor or one of its components (see ResolveInteractable):
+ *     1. the hit component, if it implements IInteractionInterface (a shelf slot, a button...);
+ *     2. while the actor is locked (ILockableInterface), its first interactable component (its lock);
+ *     3. the actor, if it implements IInteractionInterface;
+ *     4. the first component implementing IInteractionInterface with a non-empty prompt.
  * - Reacts to the InteractInputTag input on its own (IInputReceiverInterface): the pawn only has
  *   to forward its input to its components, it does not need to know this component exists.
  * - Shows / hides / updates its own prompt widget (PromptWidgetClass) for the local player.
@@ -73,6 +78,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Interaction")
 	AActor* GetFocusedActor() const { return FocusedActor; }
 
+	/** What Interact() will talk to: the focused actor or one of its components. */
+	UFUNCTION(BlueprintPure, Category = "Interaction")
+	UObject* GetFocusedInteractable() const { return FocusedInteractable; }
+
+	/** Which object of Actor receives the interaction (see the class comment), or null. */
+	UFUNCTION(BlueprintPure, Category = "Interaction")
+	static UObject* ResolveInteractable(AActor* Actor, UPrimitiveComponent* HitComponent = nullptr);
+
 	/** Get interaction text from focused actor */
 	UFUNCTION(BlueprintPure, Category = "Interaction")
 	FText GetFocusedInteractionText() const;
@@ -93,6 +106,9 @@ private:
 	TObjectPtr<AActor> FocusedActor;
 
 	UPROPERTY(Transient)
+	TObjectPtr<UObject> FocusedInteractable;
+
+	UPROPERTY(Transient)
 	TObjectPtr<UInteractionWidget> PromptWidget;
 
 	float CheckTimer = 0.0f;
@@ -100,7 +116,7 @@ private:
 
 	bool CanInteractNow() const;
 	void CheckForInteractables();
-	void SetFocusedActor(AActor* NewFocus);
+	void SetFocus(AActor* NewFocus, UObject* NewInteractable);
 	void RefreshPrompt();
 	bool GetCameraViewPoint(FVector& OutLocation, FVector& OutDirection) const;
 };

@@ -89,6 +89,26 @@ public:
  
 	UFUNCTION(BlueprintCallable, Category = "Light")
 	void SetColor(FLinearColor NewColor);
+
+	/** Ambience: the lamp sputters for Duration seconds, then goes back to what it was.
+	 *  Ignored (returns false) if the lamp is dark, in emergency, already sputtering or has
+	 *  bAllowAmbientEffects off. */
+	UFUNCTION(BlueprintCallable, Category = "Light|Ambience")
+	bool Sputter(float Duration = 0.6f);
+
+	/** Ambience: the lamp dies for OffDuration seconds (after a short sputter), then comes back.
+	 *  Same rules as Sputter. */
+	UFUNCTION(BlueprintCallable, Category = "Light|Ambience")
+	bool BlinkOut(float OffDuration = 2.f);
+
+	/** True while the lamp gives its normal light (on, powered, not in emergency, not sputtering). */
+	UFUNCTION(BlueprintPure, Category = "Light")
+	bool IsLit() const { return bIsOn && !bIsInEmergency && !bSputtering; }
+
+	/** Lets the ambience (sputters, blackouts near the player) use this lamp. Off for lamps that
+	 *  must stay steady (control room, story beats). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Ambience")
+	bool bAllowAmbientEffects = true;
  
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light|Emissive")
@@ -133,6 +153,7 @@ private:
 	void RefreshLightState();
 	void ApplyVisualState(bool bVisible);
 	void StartSputter(float Duration);
+	void EndBlinkOut();
 	void SputterTick();
 	void EndSputter();
 	bool IsAffectedByActiveIncident() const;

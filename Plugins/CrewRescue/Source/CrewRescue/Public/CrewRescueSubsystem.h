@@ -1,0 +1,65 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "Core/ISaveable.h"
+#include "CrewRescueSubsystem.generated.h"
+
+USTRUCT()
+struct CREWRESCUE_API FCrewRescueSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FName> Recruited;
+
+	UPROPERTY()
+	TArray<FName> Found;
+
+	/** CrewId -> rescue site id, so a run keeps its layout across reloads. */
+	UPROPERTY()
+	TMap<FName, FName> SiteAssignments;
+
+	/** Rescue site id -> container id holding its key. */
+	UPROPERTY()
+	TMap<FName, FName> KeyPlacements;
+};
+
+/** Who was found and hired, and where this run placed them. Saved (global record "CrewRescue"). */
+UCLASS()
+class CREWRESCUE_API UCrewRescueSubsystem : public UGameInstanceSubsystem, public ISaveable
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	bool IsRecruited(FName CrewId) const { return Data.Recruited.Contains(CrewId); }
+
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	bool IsFound(FName CrewId) const { return Data.Found.Contains(CrewId); }
+
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	TArray<FName> GetRecruitedCrew() const { return Data.Recruited; }
+
+	void MarkRecruited(FName CrewId) { if (!CrewId.IsNone()) { Data.Recruited.AddUnique(CrewId); } }
+	void MarkFound(FName CrewId) { if (!CrewId.IsNone()) { Data.Found.AddUnique(CrewId); } }
+
+	FName GetAssignedSite(FName CrewId) const;
+	void AssignSite(FName CrewId, FName SiteId) { Data.SiteAssignments.Add(CrewId, SiteId); }
+
+	FName GetKeyContainer(FName SiteId) const;
+	void SetKeyContainer(FName SiteId, FName ContainerId) { Data.KeyPlacements.Add(SiteId, ContainerId); }
+
+	/** New run: forgets placements (recruited crew stay recruited unless bAlsoRecruited). */
+	UFUNCTION(BlueprintCallable, Category = "Crew")
+	void ResetRun(bool bAlsoRecruited = false);
+
+	//~ ISaveable
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
+
+private:
+	FCrewRescueSaveData Data;
+};

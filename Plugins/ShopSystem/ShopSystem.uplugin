@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Shop System",
+	"Description": "Money and automated shops. Currency is an item (Currency fragment: value per unit), so it is looted, stored and saved like any item. AShopKiosk is a glass display case: look at an item behind the glass to buy it, a jointed robotic arm (procedural two-bone IK) takes it and drops it in the delivery hatch. Stock is saved; kiosks can buy valuables back and go dark when their zone loses power.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ShopSystem",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

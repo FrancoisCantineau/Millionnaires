@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Ship Life",
+	"Description": "A living ship: a director plays small data-driven events (an announcement for a gala nobody attends, a phone ringing in an empty cabin, an elevator arriving empty, a hull impact, a steam leak) at hand-placed markers chosen by distance and visibility, filtered by the ship's state (tension, incidents, any tag) with weights, cooldowns and limits per run. Events are lists of instanced actions (sound, bus event, marker cue, spawn, state tag). Also readable documents and audio logs that can teach codes. Talks to the rest of the game through the event bus only.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ShipLife",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "GameplayTagContainer.h"
 #include "Map/Events/IncidentManager.h"
+#include "LockableInterface.h"
 #include "ShipDoor.generated.h"
 
 class AShipDoor;
@@ -34,9 +35,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnShipDoorEvent, AShipDoor*, Door);
  * A power cut (Incident.AffectsSystem.Door on its Zone / Floor) locks it (see PowerCutBehavior).
  * An elevator drives its landing doors with Open / Close and bAutoOpen = false.
  * Ticks only while a static leaf slides; otherwise overlaps and timers.
+ * Lockable (ILockableInterface): a key reader / keypad component on the door (AccessControl)
+ * locks and unlocks it; while locked, the player interacts with that component.
  */
 UCLASS(Blueprintable)
-class SHIPWORLD_API AShipDoor : public AActor
+class SHIPWORLD_API AShipDoor : public AActor, public ILockableInterface
 {
 	GENERATED_BODY()
 
@@ -54,7 +57,14 @@ public:
 	void SetLocked(bool bNewLocked);
 
 	UFUNCTION(BlueprintPure, Category = "Door")
+	bool IsLocked() const { return bLocked; }
+
+	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsOpen() const { return bWantsOpen; }
+
+	//~ ILockableInterface
+	virtual void ApplyLockState_Implementation(bool bNewLocked, AActor* LockInstigator) override { SetLocked(bNewLocked); }
+	virtual bool IsLockEngaged_Implementation() const override { return bLocked; }
 
 	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsPowered() const { return !bPowerCut; }
