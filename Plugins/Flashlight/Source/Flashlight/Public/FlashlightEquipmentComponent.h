@@ -197,6 +197,10 @@ private:
 	UPROPERTY(Transient)
 	bool bIsEquipped = false;
 
+	/** Event.Flashlight.BatteryLow / BatteryEmpty already published for the current crossing. */
+	bool bLowBatteryAnnounced = false;
+	bool bEmptyBatteryAnnounced = false;
+
 	FInputPressFilter TogglePress;
 
 	void CreateLightComponent();

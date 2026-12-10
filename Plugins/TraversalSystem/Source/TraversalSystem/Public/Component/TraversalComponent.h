@@ -104,6 +104,10 @@ private:
 
     /** Character settings changed by StartTraversal, put back when the traversal ends. */
     void RestoreCharacterAfterTraversal();
+
+    /** Event.Traversal.Started / Finished on the event bus (Name = Ladder, Duct, Ledge, NarrowPassage). */
+    void PublishTraversalEvent(bool bStarted) const;
+    ETraversalType ActiveTraversalType = ETraversalType::None;
     bool bSavedUseControllerRotationYaw = true;
     bool bSavedOrientRotationToMovement = false;
     bool bHasSavedCharacterSettings = false;
