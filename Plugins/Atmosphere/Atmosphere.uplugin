@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Atmosphere",
+	"Description": "Fear and ambience: a tension level fed by threats, events and darkness, with a build-up / peak / relax pacing; ambience zones with layered beds that react to tension, scares placed around the listener (behind, above, far away) with cooldowns; tension feedback on screen (vignette, grain, fringe, desaturation). Listens to the event bus only: works with any AI, any world.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Atmosphere",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

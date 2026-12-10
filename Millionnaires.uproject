@@ -226,6 +226,14 @@
 		{
 			"Name": "LootSystem",
 			"Enabled": true
+		},
+		{
+			"Name": "Atmosphere",
+			"Enabled": true
+		},
+		{
+			"Name": "AtmosphereShipWorldBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
