@@ -148,6 +148,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Flashlight|Flicker")
 	bool IsDisturbed() const;
 
+	/** 0..1: how much of a disturbance the light shrugs off (a shielded lamp). 0.5 = disturbances half as strong
+	 *  and a quarter shorter; 1 = never disturbed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float InterferenceResistance = 0.f;
+
+	/** Pushes the light settings (cone angles, attenuation radius, intensity) to the spot light after changing
+	 *  them at runtime (upgrades, a lens found...). Keeps the charge, clamped to MaxBatteryCharge. */
+	UFUNCTION(BlueprintCallable, Category = "Flashlight|Light")
+	void ApplyLightSettings();
+
 	/** Under this battery percentage the light starts to stutter, more and more often. 0 = never. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Flicker", meta = (ClampMin = "0.0", ClampMax = "100.0"))
 	float LowBatteryFlickerThreshold = 15.f;

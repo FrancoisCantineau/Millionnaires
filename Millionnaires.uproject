@@ -292,6 +292,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Upgrades",
+			"Enabled": true
+		},
+		{
+			"Name": "FlashlightUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "WeaponUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ShopUpgradesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchUpgradesBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CrewRescue",
 			"Enabled": true
 		},

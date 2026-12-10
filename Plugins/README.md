@@ -83,6 +83,7 @@ Rules:
 | Survivors | Barricaded survivors talked to through an intercom: deals (bring an item, wait for an event) against items, money, knowledge, an open door or any bus event; trust; dishonest ones break promises. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
 | Intercom | Two-way intercom: boxes in the rooms, calls ringing at consoles, physical buttons (answer, questions, hang up), rings again then missed, caller profiles as data. Impostor calls (a stolen voice) can only replay heard lines and have no breath on the line; rationed. Heard voices saved. | GameplayCore, InteractionContracts, SaveFramework |
 | CrewMoments | Moments with the crew in a hub (shared meal, records, keepsakes given back, sleep): lower stress and play short scenes where the crew confides (codes, clues, knowledge). Crew comes from a provider interface. Saved. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
+| Upgrades | Progression with scavenged materials: data-driven upgrade trees (material costs, stat modifiers, work hours on the game clock, prerequisites, schematics to find), crafting recipes, salvage, workbench with a built-in screen, saved. Applied to gear by extensions that bridges provide. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -145,6 +146,10 @@ Rules:
 | CrewRescueIntercomBridge | Crew rescue and intercom: lost crewmates call the control room from the nearest box; missed calls count until the crewmate is taken; their voices feed what impostors can replay. |
 | CreatureIntercomBridge | Creatures and intercom: behaviour Fake Intercom Call (the Mimic calls with a stolen voice, then waits in ambush by the box). |
 | DispatchCrewMoments | Dispatch and crew moments: the Dispatch crew, its stress, the control room stores and sleep (RestAgent) are the moments' crew. |
+| FlashlightUpgradesBridge | Upgrades and flashlight: battery, drain, brightness, range, beam, shielding against interference. |
+| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); repair recipes. |
+| ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
+| DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |
 
 ## The game module
 

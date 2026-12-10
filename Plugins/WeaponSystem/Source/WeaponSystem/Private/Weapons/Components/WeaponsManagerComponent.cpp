@@ -226,6 +226,7 @@ void UWeaponsManagerComponent::EquipWeapon(TSubclassOf<AWeaponBase> WeaponClass)
 
 	EquippedWeapon = NewWeapon;
 	ApplyWeapon(EquippedWeapon);
+	OnWeaponEquipped.Broadcast(EquippedWeapon);
 }
 
 void UWeaponsManagerComponent::UnequipWeapon()
@@ -278,6 +279,7 @@ void UWeaponsManagerComponent::EquipWeaponAlive(TSubclassOf<AWeaponBase> WeaponC
 	EquippedWeapon->SetActorHiddenInGame(false);
 	EquippedWeapon->SetActorEnableCollision(true);
 	ApplyWeapon(EquippedWeapon);
+	OnWeaponEquipped.Broadcast(EquippedWeapon);
 }
 
 void UWeaponsManagerComponent::UnequipWeaponAlive()
