@@ -4,12 +4,29 @@
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
 #include "Interfaces/InputReceiverInterface.h"
+#include "Core/ISaveable.h"
 #include "FlashlightEquipmentComponent.generated.h"
 
 class USpotLightComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBatteryChanged, float, NewPercentage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bLightOn);
+
+/** Saved flashlight state. */
+USTRUCT()
+struct FLASHLIGHT_API FFlashlightSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	float BatteryCharge = 0.f;
+
+	UPROPERTY()
+	bool bEquipped = false;
+
+	UPROPERTY()
+	bool bOn = false;
+};
 
 /**
  * A battery-powered flashlight carried by its owner. Creates a spot light attached to the owner's
@@ -19,7 +36,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bLightOn
  * Add it to the character in Blueprint; remove it and there is simply no flashlight.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class FLASHLIGHT_API UFlashlightEquipmentComponent : public UActorComponent, public IInputReceiverInterface
+class FLASHLIGHT_API UFlashlightEquipmentComponent : public UActorComponent, public IInputReceiverInterface, public ISaveable
 {
 	GENERATED_BODY()
 
@@ -143,6 +160,10 @@ public:
 	 *  ambience can react without knowing this plugin. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight")
 	bool bPublishOnEventBus = true;
+
+	//~ ISaveable (battery, equipped, on) - saved with the player by the Persistent Actor component
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
 
 	//~ IInputReceiverInterface
 	virtual void HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent) override;

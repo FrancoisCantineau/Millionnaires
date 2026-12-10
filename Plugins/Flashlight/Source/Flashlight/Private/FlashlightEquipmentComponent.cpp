@@ -321,3 +321,39 @@ void UFlashlightEquipmentComponent::HandleInput_Implementation(FGameplayTag Tag,
 		ToggleFlashlight();
 	}
 }
+
+FInstancedStruct UFlashlightEquipmentComponent::CaptureState_Implementation() const
+{
+	FFlashlightSaveData Data;
+	Data.BatteryCharge = CurrentBatteryCharge;
+	Data.bEquipped = bIsEquipped;
+	Data.bOn = bIsOn;
+	return FInstancedStruct::Make(Data);
+}
+
+void UFlashlightEquipmentComponent::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	const FFlashlightSaveData* Data = InState.GetPtr<FFlashlightSaveData>();
+	if (!Data)
+	{
+		return;
+	}
+	if (Data->bEquipped)
+	{
+		EquipFlashlight(Data->BatteryCharge);
+	}
+	else
+	{
+		UnequipFlashlight();
+		CurrentBatteryCharge = FMath::Clamp(Data->BatteryCharge, 0.f, MaxBatteryCharge);
+		BroadcastBattery();
+	}
+	if (Data->bOn && Data->bEquipped)
+	{
+		TurnOn();
+	}
+	else
+	{
+		TurnOff();
+	}
+}

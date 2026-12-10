@@ -49,6 +49,18 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Incidents")
 	bool bPublishIncidentsOnEventBus = true;
 
+	/** Save the game (slot ShipSave_0) automatically when one of AutosaveOnEvents is published. */
+	UPROPERTY(Config, EditAnywhere, Category = "Save")
+	bool bAutosave = true;
+
+	/** Event bus tags that trigger an autosave (mission succeeded, shortcut unlocked...). */
+	UPROPERTY(Config, EditAnywhere, Category = "Save", meta = (EditCondition = "bAutosave"))
+	FGameplayTagContainer AutosaveOnEvents;
+
+	/** Real seconds between two autosaves at least. */
+	UPROPERTY(Config, EditAnywhere, Category = "Save", meta = (EditCondition = "bAutosave", ClampMin = "0.0"))
+	float AutosaveMinIntervalSeconds = 60.f;
+
 	/** The zone entry of Zone, or of its closest listed parent. Null if none. */
 	const FShipZoneInfo* FindZone(const FGameplayTag& Zone) const;
 };

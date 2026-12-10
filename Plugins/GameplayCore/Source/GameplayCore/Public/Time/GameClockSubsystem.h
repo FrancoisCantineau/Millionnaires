@@ -40,7 +40,7 @@ struct GAMEPLAYCORE_API FGameClockSaveData
  *   Scheduled calls are not saved: whoever scheduled them schedules them again after a load.
  * - PauseClock(Reason) / ResumeClock(Reason): several systems can hold the clock at once
  *   (a cutscene and a menu): it runs again when every reason is released.
- * - Saved through GetSaveData / RestoreSaveData (the CoreSaveBridge plugin does it with SaveFramework).
+ * - Saved through GetSaveData / RestoreSaveData (the GameClockSaveBridge plugin does it with SaveFramework).
  *
  * Lives on the game instance, so the time survives level changes.
  */
