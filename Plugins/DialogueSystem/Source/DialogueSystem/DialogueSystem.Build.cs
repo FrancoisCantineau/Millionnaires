@@ -12,7 +12,8 @@ public class DialogueSystem : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
-			"UMG"
+			"UMG",
+			"GameplayCore" // event bus (comms events)
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[]
