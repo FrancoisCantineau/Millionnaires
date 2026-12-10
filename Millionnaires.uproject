@@ -220,6 +220,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "LightSense",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureAI",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureShipWorldBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "Flashlight",
 			"Enabled": true
 		},

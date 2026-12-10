@@ -6,6 +6,14 @@
 #include "FunctionLibrary/VisibilityLibrary.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "BehaviorTree/BehaviorTreeComponent.h"
+#include "DrawDebugHelpers.h"
+#include "HAL/IConsoleManager.h"
+
+static TAutoConsoleVariable<int32> CVarEnemyAIDebugVisibility(
+	TEXT("enemyai.DebugVisibility"),
+	0,
+	TEXT("1: draws the target -> enemy visibility checks (red = seen, green = hidden)."),
+	ECVF_Cheat);
 
 UBTService_CheckHiddenFromTarget::UBTService_CheckHiddenFromTarget()
 {
@@ -19,7 +27,6 @@ UBTService_CheckHiddenFromTarget::UBTService_CheckHiddenFromTarget()
  
 void UBTService_CheckHiddenFromTarget::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
 {
-	GEngine->AddOnScreenDebugMessage(1, 4, FColor::Red, "Check Hidden From Target");
 	Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
  
 	AAIController* AIController = OwnerComp.GetAIOwner();
@@ -40,15 +47,14 @@ void UBTService_CheckHiddenFromTarget::TickNode(UBehaviorTreeComponent& OwnerCom
 	// V0: single watcher (TargetActor) wrapped in a 1-element array. If multiplayer needs
 	// "hidden from ALL players" later, build the array from every player's Pawn instead — the
 	// function call below never needs to change.
-	const bool bCanSee = UVisibilityLibrary::CanAnyWatcherSeeActor({ TargetActor }, ControlledPawn);
+	const bool bCanSee = UVisibilityLibrary::CanAnyWatcherSeeActor({ TargetActor }, ControlledPawn, bRequireInView);
 	BB->SetValueAsBool(TargetCanSeeEnemyKey.SelectedKeyName, bCanSee);
  
-	// TEMP DEBUG — remove once the visibility check is confirmed working correctly.
-	DrawDebugLine(
-		AIController->GetWorld(),
-		TargetActor->GetActorLocation(),
-		ControlledPawn->GetActorLocation(),
-		bCanSee ? FColor::Red : FColor::Green,
-		false, 0.25f, 0, 2.f
-	);
+#if ENABLE_DRAW_DEBUG
+	if (CVarEnemyAIDebugVisibility.GetValueOnGameThread() > 0)
+	{
+		DrawDebugLine(AIController->GetWorld(), TargetActor->GetActorLocation(), ControlledPawn->GetActorLocation(),
+			bCanSee ? FColor::Red : FColor::Green, false, 0.25f, 0, 2.f);
+	}
+#endif
 }

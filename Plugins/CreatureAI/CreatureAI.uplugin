@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature AI",
+	"Description": "Horror creatures on top of Enemy AI: a brain of modular behaviours picked by score, archetypes as data assets (frozen by light, shadow stalker, blind listener, lure...), player-view and light perception, shadow spot finder, threat director (pacing tokens, aggression, territories, rare signature creature). Publishes Event.Threat.* on the event bus.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureAI",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "EnemyAI", "Enabled": true },
+		{ "Name": "LightSense", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "GameplayAbilities", "Enabled": true }
+	]
+}

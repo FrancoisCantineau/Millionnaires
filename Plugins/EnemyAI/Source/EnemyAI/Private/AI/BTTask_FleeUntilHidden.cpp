@@ -89,7 +89,7 @@ void UBTTask_FleeUntilHidden::TickTask(UBehaviorTreeComponent& OwnerComp, uint8*
 
 	// V0: single watcher. See VisibilityLibrary — extending to "hidden from ALL players" later
 	// only means building a bigger array here, this call itself never changes.
-	const bool bCanSee = UVisibilityLibrary::CanAnyWatcherSeeActor({ TargetActor }, ControlledPawn);
+	const bool bCanSee = UVisibilityLibrary::CanAnyWatcherSeeActor({ TargetActor }, ControlledPawn, bRequireInView);
 	if (bCanSee)
 	{
 		return; // still visible — keep fleeing
