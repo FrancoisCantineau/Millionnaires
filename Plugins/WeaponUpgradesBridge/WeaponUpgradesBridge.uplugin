@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Weapon Upgrades Bridge",
+	"Description": "Bridge: workbench upgrades change weapons (magazine, reload time, spare ammo, durability, wear, jams, spread), per weapon or for all of them, and the Repair Weapon recipe action repairs the most worn weapon you carry. Upgrades + WeaponSystem.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "WeaponUpgradesBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Upgrades", "Enabled": true },
+		{ "Name": "WeaponSystem", "Enabled": true }
+	]
+}

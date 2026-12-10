@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Flashlight Upgrades Bridge",
+	"Description": "Bridge: workbench upgrades change the flashlight (battery capacity, drain, brightness, range, beam width, resistance to interference, low-battery flicker). Upgrades + Flashlight.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "FlashlightUpgradesBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Upgrades", "Enabled": true },
+		{ "Name": "Flashlight", "Enabled": true }
+	]
+}
