@@ -280,6 +280,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Sabotage",
+			"Enabled": true
+		},
+		{
+			"Name": "Survivors",
+			"Enabled": true
+		},
+		{
+			"Name": "SabotageShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurvivorsSabotageBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurvivorsShipWorldBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "DeckMap",
 			"Enabled": true
 		},
