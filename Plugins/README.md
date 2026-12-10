@@ -42,6 +42,7 @@ Rules:
 | DayNightCycleSystem | Day/night widget on DaySequence. | DaySequence |
 | Metro | Spline metro lines: stations, head train (accel, brake, dwell), chained wagons, arrival ETAs, hold/release. | none |
 | LightAwareness | Third-party (MIT) light detection. | none |
+| ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
 
 ## Features specific to this game
 

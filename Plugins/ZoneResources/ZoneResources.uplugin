@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Zone Resources",
+	"Description": "What can be found where: zones (hierarchical Zone.* tags) with finite resource stocks that deplete and regenerate, zone volumes placed in levels, and queries such as 'nearest zone that still has food'. Shared by the Dispatch and the FPS loot. Game-agnostic (works for a ship, a dungeon floor, a city district).",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ZoneResources",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}
