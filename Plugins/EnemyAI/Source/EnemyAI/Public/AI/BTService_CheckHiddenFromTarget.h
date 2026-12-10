@@ -27,6 +27,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Blackboard")
 	FBlackboardKeySelector TargetCanSeeEnemyKey;
 
+	/** The enemy only counts as seen when it is inside the target's view (camera frustum), not
+	 *  merely in line of sight: turning your back on it lets it move. */
+	UPROPERTY(EditAnywhere, Category = "Visibility")
+	bool bRequireInView = true;
+
 protected:
 	virtual void TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
 };
