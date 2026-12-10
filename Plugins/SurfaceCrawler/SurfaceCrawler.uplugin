@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Surface Crawler",
+	"Description": "Movement for small pawns that crawl on any surface: floors, walls and ceilings (spider drone, wall-crawling creature), or ground only with slopes (remote cart). Concave and convex corners are taken smoothly, gravity applies when they let go. Also procedural spider legs made of simple meshes, with feet planted on the surface and an alternating gait.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "SurfaceCrawler",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

@@ -73,6 +73,8 @@ Rules:
 | AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShopSystem | Currency as items (wallet), catalogs, glass display kiosk with a robotic arm and a hatch, selling valuables. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
+| SurfaceCrawler | Movement for small pawns that crawl on floors, walls and ceilings (or ground only, with slopes), smooth corners, falls when it lets go; procedural spider legs from simple meshes. | none |
+| RemoteOperation | Remote-controlled machines driven from a held controller plugged into a port: screen view (camera feed drawn like a CRT with battery, signal, static, marks) or direct view (look at the machine for real while steering it). Battery, radio range through walls and relays, integrity, data-driven abilities (use, grab, lamp, scan and mark, lure, hop), the exposed body yanks the cable when hit. Any pawn can be a machine. | GameplayCore, InteractionContracts, InventorySystem |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
 
@@ -115,6 +117,9 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| RemoteDrones | Remote operation and surface crawler: ready-made spider drone (walls, ceilings, ducts) and remote cart (driven by sight). |
+| RemoteOperationCombatBridge | Remote operation and health: health lost by the operator's body yanks the controller cable. |
+| RemoteOperationCreatureBridge | Remote operation and creatures: creatures touching a driven machine damage it. |
 
 ## The game module
 
