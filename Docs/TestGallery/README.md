@@ -1,0 +1,100 @@
+# Galerie de test (L_TestGallery)
+
+Une map moche mais complète pour tout tester, système par système. Ce n'est pas du level design :
+des cubes du moteur, une lampe par baie, des panneaux qui disent quoi vérifier et quelles commandes
+console taper. Elle est construite par script et se reconstruit à volonté.
+
+## Construire
+
+1. Lancer d'abord les scripts de contenu (dans l'éditeur, console `py <script>`), dans cet ordre :
+   `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
+   `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
+   `zero_gravity_setup.py`, `deckmap_setup.py`.
+2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
+   (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
+   et est supprimé au passage suivant : ne rien construire à la main dans la map, ou sans ce tag.
+3. Lire `Saved/TestGallery/report.txt` : une ligne `[todo]` = une retouche à faire à la main
+   (listées aussi plus bas), `[warn]` = une classe ou un asset absent (plugin désactivé, script de
+   contenu pas lancé).
+4. Play depuis la baie d'accueil. Ouvrir la console (`²` ou `~`).
+
+## Plan
+
+Un couloir central (10 m de large) avec 12 baies au nord (le vaisseau) et 12 au sud (les systèmes).
+Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<Baie>` : n'importe quel
+`ship.powercut Zone.Test.<Baie>` ou incident peut la viser sans toucher au reste.
+
+| Nord (le vaisseau) | Sud (les systèmes) |
+|---|---|
+| Accueil (départ, commandes générales) | Casiers et loot |
+| Lumière et lampe (baie noire, piles) | Magasin (vitrine à bras) |
+| Courant, alarmes, incidents | Automates et distributeurs |
+| Portes et accès (code 1907) | Interphone et Mimique |
+| Ascenseur, cloison, grille, vide-ordures | Survivants barricadés |
+| Échelle, passage bas, sauts | Sabotage et enquête |
+| Gravité instable | Équipier perdu (salle à clé) |
+| Météo de Saturne | Établi et améliorations |
+| Métro (renvoie vers L_TestProcedural1) | Moments d'équipage |
+| Mission et retour | Créatures (4 enclos) |
+| Infirmerie et relais d'équipage | Dispatch et carte du vaisseau |
+| Terminaux rétro (à venir) | Drone télépiloté (à venir) |
+
+## Quoi vérifier, baie par baie
+
+- **Accueil** : `clock.status`, `clock.scale 20`, `atmo.tension.debug 1`, `onboarding.list`.
+- **Lumière** : la leçon « La lampe » s'ouvre dans le noir ; laisser la batterie descendre sous 15 %
+  ouvre « Les piles » ; ramasser et utiliser une pile la ferme (`Event.Flashlight.Recharged`).
+  `weather.glitch 1 5` fait grésiller la lampe.
+- **Courant** : `ship.powercut Zone.Test.Power` éteint lampes et haut-parleur, l'alarme passe sur
+  batterie ; le panneau rallume. `ship.incidents`, `ship.escalate`, `ship.randomincident`.
+- **Portes** : porte gauche automatique, figée pendant une coupure ; porte droite verrouillée, la note
+  apprend `Knowledge.Code.Armory`.
+- **Passages** : ascenseur à deux arrêts (coupure pendant le trajet = bloqué, trappe de secours) ;
+  `passage.seal Zone.Test.Passages`, manivelle bruyante, `passage.unseal` ; grille vissée côté
+  couloir, défonçable de l'intérieur ; vide-ordures depuis la mezzanine, sans retour.
+- **Traversal** : l'échelle ouvre la leçon « Les échelles » (`Event.Traversal.Started`, `Ladder`) ;
+  passage bas = « Passer en dessous » ; blocs pour sauter.
+- **Gravité** : `gravity.set Zone.Test.Gravity off|unstable|normal`, `ship.gravityfail Zone.Test.Gravity major`
+  puis réparer au générateur ; caisses qui flottent puis retombent ; recul des armes ; chocs.
+  Leçon « Sans gravité ». Combinaison : `upgrade.give Upgrade.Suit.Thrusters`.
+- **Météo** : `weather.force DA_Weather_LightningStorm 0`, `weather.strike 1`, `weather.list`.
+- **Mission** : `mission.start <DA_Mission_Test>`, `mission.advance 600`, `mission.complete`, retour.
+- **Infirmerie** : `crew.allow 1`, `crew.down` (un autre équipier reprend), `crew.carry`, `crew.drop`
+  près du lit (l'équipier est sauvé), `crew.wakeup`.
+- **Loot** : casier fixe, casier tiré des stocks de zone, casier verrouillé ; leçon « Fouiller ».
+- **Magasin** : achat, le bras va chercher l'objet ; coupure = vitrine arrêtée.
+- **Automates** : `service.list`, `service.request all <Id>`, `service.malfunction all 20`,
+  coupure de zone (batterie, gel, redémarrage).
+- **Interphone** : `intercom.call Nadia`, puis `intercom.call Nadia fake` (Mimique), `intercom.answer Where`.
+- **Survivants** : frapper à la porte, marchander (`survivors.list`, `survivors.trust Lenoir 0.5`).
+- **Sabotage** : `sabotage.start`, `sabotage.act`, courir au site pendant la préparation, tableau,
+  cartes des suspects (appuyer deux fois = accuser), `sabotage.status`.
+- **Équipier perdu** : salle verrouillée, clé dans le casier `Crew.KeyHolder`, `rescue.list`.
+- **Établi** : matériaux au sol, améliorations lampe / armes / combinaison, `upgrade.list`.
+- **Moments** : repas, musique, souvenir, repos ; `moments.list`.
+- **Créatures** : enclos fermés ; lampe sur le Lightbound ; `creature.Aggression 1`, `creature.Signature`.
+- **Dispatch** : écran de la carte ; `dispatch.status`, `dispatch.offer Resource.Food`, `dispatch.send`,
+  `dispatch.skip 120`. Pont incidents : `ship.gravityfail Zone.Test.Gravity major` crée l'offre
+  « Relancer la gravité » ; une réussite résout l'incident.
+
+## Retouches à la main après construction (aussi dans le rapport)
+
+- GameMode de la map : vérifier qu'il fait apparaître `BP_MillionnairePlayerBase`.
+- Volumes à pinceau (gravité, territoire des créatures) : si le rapport le demande, régler leur taille
+  dans *Brush Settings*.
+- Porte verrouillée de la baie Portes : ajouter un composant *Access Lock* (code `Knowledge.Code.Armory`).
+- Vide-ordures : tirer la fin de sa spline jusqu'au sol de la baie.
+- Conduit et rebord (traversal) : poser les versions Blueprint (il leur faut leur Context Data).
+- Météo : ouvrir une fenêtre dans le mur du fond pour voir Saturne, matériau de coque du rig.
+- Mission : créer `DA_Mission_Test` (zones `Area.Test.Start` / `Area.Test.Return`, un objectif).
+- Survivants : un PNJ avec un composant *Survivor* (`DA_Survivor_Lenoir`) dans la planque.
+- Équipier perdu : *Roster* du directeur, *Key Item* du site.
+- Magasin : un *Catalog* sur la vitrine, des crédits au joueur.
+- Casiers : un mesh si le C++ n'en donne pas ; stocks de `Zone.Test.Loot` pour le casier de zone.
+- Métro : à tester dans `L_TestProcedural1` tant qu'il n'existe pas de Blueprint de ligne réutilisable.
+
+## Ajouter une baie
+
+Une fonction `def ma_baie(bay)` dans `bays_world.py` ou `bays_systems.py` (repère local `bay.L(dx, dy, z)`,
+`dy` = profondeur), une ligne dans `NORTH` ou `SOUTH` de `build.py`, un tag `Zone.Test.<Nom>` dans
+`Config/Tags/TestGallery.ini`. Les baies Terminaux et Drone attendent leurs PR.

@@ -1,0 +1,226 @@
+"""Bays of the north side: the ship itself (light, power, doors, passages, traversal, gravity,
+weather, metro, missions, infirmary). Each builder gets a build.Bay and uses its local frame:
+bay.L(dx, dy, z) with dx along the hub and dy into the bay (0 = open front, 1200 = back wall)."""
+import unreal
+
+from . import util
+
+ITEM_DIR = "/Game/30-Game_Settings/Data/Item"
+INCIDENT_DIR = "/Game/30-Game_Settings/Data/Incidents"
+MEZZANINE_Z = 400.0
+
+
+def mezzanine(bay, dx0, dx1, dy0, dy1):
+    """An upper floor (for ladders, elevators, chutes) between dx0..dx1, dy0..dy1."""
+    cx, cy = (dx0 + dx1) * 0.5, (dy0 + dy1) * 0.5
+    bay.P.box(bay.L(cx, cy, MEZZANINE_Z - 10), (dx1 - dx0, dy1 - dy0, 20), "Mezzanine")
+    bay.P.box(bay.L(cx, dy0 + 5, MEZZANINE_Z + 50), (dx1 - dx0, 10, 100), "Railing")
+
+
+def hub(bay):
+    P = bay.P
+    bay.shell()
+    P.spawn(unreal.PlayerStart, bay.L(0, 400, 100), bay.yaw_to_hub, "PlayerStart")
+    bay.sign([
+        "GALERIE DE TEST - une baie par systeme (nord: le vaisseau, sud: les systemes)",
+        "Chaque baie a sa zone Zone.Test.<Baie> : ship.powercut Zone.Test.<Baie> la teste",
+        "Horloge : clock.status | clock.scale 20 | clock.advancehours 2",
+        "Tension : atmo.tension.debug 1 | atmo.scare | atmo.tension.add 0.5",
+        "Tutoriel : onboarding.list | onboarding.reset | onboarding.mode full",
+        "Sante : test.damage 30 | test.heal 30 | Textes : text.list",
+    ], dy=80.0, z=300.0)
+
+
+def light(bay):
+    P = bay.P
+    bay.shell(dark=True)
+    battery = util.asset(ITEM_DIR + "/DA_Item_Battery")
+    item_cls = util.native_class("ItemSystem", "ItemActor")
+    for i in range(3):
+        a = P.spawn(item_cls, bay.L(-300 + i * 120, 500, 60), label="Battery")
+        if a and battery:
+            util.setp(a, "Item", battery)
+    if not battery:
+        util.note(bay.name, "warn", "DA_Item_Battery missing: no battery on the floor")
+    bay.sign([
+        "Baie sans lumiere. Lampe : touche lampe. Lecon 'La lampe' puis 'Les piles' quand elle faiblit.",
+        "Ramasser une pile, l'utiliser depuis l'inventaire -> Event.Flashlight.Recharged.",
+        "weather.glitch 1 5 : la lampe gresille | atmo.tension.debug 1 : le noir fait monter la tension",
+    ], z=200.0)
+
+
+def power(bay):
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    P.native("ShipWorld", "ShipPowerPanel", bay.L(-450, 1150, 120), bay.yaw_to_hub, "PowerPanel",
+             props={"Zones": util.tags(bay.zone)})
+    P.native("ShipWorld", "ShipAlarm", bay.L(0, 1100, 500), label="Alarm", props={"Zone": zone})
+    P.native("ShipWorld", "MusicSpeaker", bay.L(450, 1100, 400), label="Speaker", props={"ZoneType": zone})
+    for dx in (-400, 0, 400):
+        P.native("ShipWorld", "ShipSpotLamp", bay.L(dx, 600, 560), label="SpotLamp", props={"ZoneType": zone})
+    bay.sign([
+        "ship.powercut Zone.Test.Power : lumieres, haut-parleur, alarme sur batterie. Panneau = rallumer.",
+        "ship.incident %s/DA_Incident_UnauthorizedAccess Zone.Test.Power | ship.escalate | ship.incidents" % INCIDENT_DIR,
+        "ship.randomincident | dispatch.status : incident courant/feu/breche/gravite assez grave = offre de reparation",
+    ])
+
+
+def doors(bay):
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    P.box(bay.L(0, 700, 300), (1400, 30, 600), "DoorWall")
+    P.native("ShipWorld", "ShipDoor", bay.L(-350, 700, 0), 0.0, "PoweredDoor", props={"ZoneType": zone})
+    P.native("ShipWorld", "ShipDoor", bay.L(350, 700, 0), 0.0, "LockedDoor",
+             props={"ZoneType": zone, "bStartLocked": True})
+    doc = P.native("ShipLife", "ReadableDocument", bay.L(0, 400, 100), bay.yaw_to_hub, "CodeNote",
+                   props={"DocumentId": unreal.Name("TG_ArmoryCode"), "Title": unreal.Text("Note de service"),
+                          "Body": unreal.Text("Code de l'armurerie : 1907. A detruire apres lecture."),
+                          "KnowledgeTags": util.tags("Knowledge.Code.Armory")})
+    util.note(bay.name, "todo", "LockedDoor: add an Access Lock component (Knowledge.Code.Armory) in its Blueprint "
+                                "or swap it for the game's keypad door")
+    bay.sign([
+        "Porte de gauche : s'ouvre seule, se fige pendant ship.powercut Zone.Test.Doors.",
+        "Porte de droite : verrouillee. Lire la note (code 1907, Knowledge.Code.Armory).",
+    ], dy=520.0)
+
+
+def passages(bay):
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    mezzanine(bay, -700, 0, 600, 1200)
+    stops = []
+    for h, name in ((0.0, "Bas"), (MEZZANINE_Z, "Haut")):
+        s = unreal.PassageElevatorStop() if hasattr(unreal, "PassageElevatorStop") else None
+        if s:
+            util.setp(s, "Height", h)
+            util.setp(s, "DisplayName", unreal.Text(name))
+            stops.append(s)
+    P.native("Passages", "PassageElevator", bay.L(-550, 450, 0), bay.yaw_to_hub, "Elevator",
+             props={"Stops": stops, "Zone": zone, "bNeedsPower": True, "PassageId": unreal.Name("TG_Elevator"),
+                    "bShuttleMode": True})
+    P.native("Passages", "PassageBulkhead", bay.L(250, 350, 0), 0.0, "Bulkhead",
+             props={"Zone": zone, "PassageId": unreal.Name("TG_Bulkhead")})
+    # A low duct behind a grille: hatch, then a crawl volume.
+    P.box(bay.L(450, 900, 130), (500, 30, 260), "DuctWallA")
+    P.box(bay.L(450, 1100, 130), (500, 30, 260), "DuctWallB")
+    P.box(bay.L(450, 1000, 125), (500, 230, 20), "DuctCeiling")
+    P.native("Passages", "PassageHatch", bay.L(200, 1000, 50), 90.0, "Grille",
+             props={"Zone": zone, "PassageId": unreal.Name("TG_Grille"), "LinkTag": util.tag("")})
+    P.native("Passages", "PassageCrawlVolume", bay.L(450, 1000, 60), label="Crawl", scale=(2.5, 1.0, 0.6),
+             props={"Zone": zone})
+    P.native("Passages", "PassageChute", bay.L(-200, 900, MEZZANINE_Z), bay.yaw_to_hub, "Chute",
+             props={"Zone": zone, "PassageId": unreal.Name("TG_Chute")})
+    util.note(bay.name, "todo", "Chute: drag its Path spline end down to the floor of the bay")
+    bay.sign([
+        "Ascenseur : appeler, monter. ship.powercut Zone.Test.Passages pendant le trajet = bloque, trappe.",
+        "Cloison : passage.seal Zone.Test.Passages | passage.unseal | manivelle (bruit) | passage.list",
+        "Grille : vissee cote couloir, defoncer de l'interieur. Vide-ordures depuis la mezzanine (sans retour).",
+    ], dy=40.0, z=520.0)
+
+
+def traversal(bay):
+    P = bay.P
+    bay.shell()
+    mezzanine(bay, 0, 700, 600, 1200)
+    P.native("TraversalSystem", "LadderActor", bay.L(100, 620, 0), bay.yaw_to_back, "Ladder",
+             props={"StepsCount": 14, "StepSpacing": 30.0})
+    P.native("Onboarding", "OnboardingVolume", bay.L(100, 450, 120), label="LadderArea", scale=(3, 3, 2),
+             props={"AreaTag": util.tag("Onboarding.Area.Ladder")})
+    # Low passage: 110 cm under a slab.
+    P.box(bay.L(-400, 600, 160), (400, 500, 100), "LowSlab")
+    P.native("Onboarding", "OnboardingVolume", bay.L(-400, 250, 120), label="LowArea", scale=(3, 2, 2),
+             props={"AreaTag": util.tag("Onboarding.Area.LowPassage")})
+    # A gap to jump.
+    P.box(bay.L(-500, 1000, 100), (300, 300, 200), "JumpA")
+    P.box(bay.L(-150, 1000, 100), (200, 300, 200), "JumpB")
+    util.note(bay.name, "todo", "Duct / ledge traversal actors need their Context Data asset: place BP versions by hand")
+    bay.sign([
+        "Echelle vers la mezzanine : lecon 'Les echelles' (Event.Traversal.Started, Name=Ladder).",
+        "Passage bas : s'accroupir (lecon 'Passer en dessous'). Blocs : saut.",
+    ], dy=30.0, z=520.0)
+
+
+def gravity(bay):
+    P = bay.P
+    bay.shell()
+    cls = util.native_class("ZeroGravity", "ZeroGravityVolume")
+    P.brush_volume(cls, bay.L(0, 600, 300), (1400, 1200, 600), "ZeroG",
+                   props={"AreaTag": util.tag(bay.zone)})
+    P.native("ZeroGravityShipWorldBridge", "GravityGeneratorPanel", bay.L(-600, 1150, 120), bay.yaw_to_hub,
+             "Generator", props={"Zones": util.tags(bay.zone)})
+    for i in range(8):
+        P.physics_box(bay.L(-300 + (i % 4) * 200, 500 + (i // 4) * 250, 60), (40, 40, 40), "Crate")
+    mezzanine(bay, 200, 700, 800, 1200)
+    bay.sign([
+        "gravity.set Zone.Test.Gravity off | unstable | normal | gravity.list | gravity.clear all",
+        "ship.gravityfail Zone.Test.Gravity major (panneau a reparer) | ship.gravityrestore",
+        "Se pousser (saut) contre un mur, s'agripper, propulseurs. Tirer = recul. Chocs = degats.",
+        "upgrade.give Upgrade.Suit.Thrusters | upgrade.give Upgrade.Suit.Grip (combinaison)",
+    ], dy=40.0, z=520.0)
+
+
+def weather(bay):
+    P = bay.P
+    bay.shell()
+    # A window: the back wall is replaced by a frame, Saturn far behind it.
+    planet = P.spawn(unreal.StaticMeshActor, bay.L(0, 400000, -50000), label="Saturn",
+                     extra_tags=("PlanetWeather.Planet",))
+    if planet:
+        planet.static_mesh_component.set_static_mesh(unreal.load_asset(util.SPHERE))
+        planet.set_actor_scale3d(unreal.Vector(2000, 2000, 2000))
+        planet.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    sun = P.spawn(unreal.DirectionalLight, bay.L(0, 0, 2000), label="Sun")
+    P.native("PlanetWeather", "PlanetWeatherRig", bay.L(0, 2000, 0), label="WeatherRig",
+             props={"Planet": planet, "Sun": sun})
+    util.note(bay.name, "todo", "Weather: cut a window in the back wall (delete BackWall, or swap for glass) to see Saturn; "
+                                "set the rig's shell material (planet_weather_setup.py)")
+    bay.sign([
+        "weather.force DA_Weather_LightningStorm 0 | weather.strike 1 | weather.glitch 1 4",
+        "weather.list | weather.debug 1 | weather.stop now | clock.scale 60 pour les eclipses",
+    ])
+
+
+def metro(bay):
+    bay.shell()
+    util.note(bay.name, "todo", "Metro: a line needs a spline actor with Metro Line + stations: test it in "
+                                "L_TestProcedural1 (line already built) until BP_MetroLine exists")
+    bay.sign([
+        "Le metro se teste dans L_TestProcedural1 (ligne montee).",
+        "ship.powercut Zone.Metro : lignes retenues (MetroShipWorldBridge). ship.powerrestore.",
+    ])
+
+
+def mission(bay):
+    P = bay.P
+    bay.shell()
+    P.native("ShipMission", "MissionAreaVolume", bay.L(-350, 400, 150), label="StartArea", scale=(4, 4, 3),
+             props={"AreaTag": util.tag("Area.Test.Start")})
+    P.native("ShipMission", "MissionAreaVolume", bay.L(350, 900, 150), label="ReturnArea", scale=(4, 4, 3),
+             props={"AreaTag": util.tag("Area.Test.Return")})
+    util.note(bay.name, "todo", "Mission: create DA_Mission_Test (start Area.Test.Start, return Area.Test.Return, "
+                                "one objective tag) and an actor with a Mission Objective component")
+    bay.sign([
+        "mission.start /Game/30-Game_Settings/Data/Missions/DA_Mission_Test | mission.status",
+        "mission.complete <Objectif> | mission.advance 600 (escalade) | mission.fail | mission.abort",
+    ])
+
+
+def infirmary(bay):
+    P = bay.P
+    bay.shell()
+    P.native("PlayerRecovery", "RecoveryPoint", bay.L(-300, 900, 50), bay.yaw_to_hub, "Infirmary",
+             props={"Zone": util.tag(bay.zone), "bAcceptsBodies": True, "DisplayName": unreal.Text("Infirmerie de test")})
+    P.native("PlayerRecovery", "CrewRelayStart", bay.L(400, 300, 50), bay.yaw_to_hub, "RelayStart")
+    P.box(bay.L(-300, 1000, 40), (200, 90, 80), "Bed")
+    bay.sign([
+        "crew.allow 1 puis crew.down : un autre equipier reprend (lecon 'Prendre le relais').",
+        "crew.carry / crew.drop pres de l'infirmerie : l'equipier est sauve | crew.wakeup | test.damage 200",
+    ])
+
+
+def placeholder(bay):
+    bay.shell()
+    bay.sign(["Baie reservee : sera remplie quand la PR correspondante sera integree."])

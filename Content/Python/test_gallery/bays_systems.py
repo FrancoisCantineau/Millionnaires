@@ -1,0 +1,232 @@
+"""Bays of the south side: the systems around the player (loot, shop, service automata, intercom,
+survivors, sabotage, lost crew, workbench, crew moments, creatures, Dispatch). Same local frame as
+bays_world: bay.L(dx, dy, z), dy = depth into the bay."""
+import unreal
+
+from . import util
+
+DATA = "/Game/30-Game_Settings/Data"
+CREATURES = "/Game/20-Blueprints/Ennemy/Creatures"
+
+
+def room(bay, dx, dy, w, d, label="Room"):
+    """Three walls of a small closed room opening toward the hub (door gap of 200 cm in the front)."""
+    P = bay.P
+    P.box(bay.L(dx, dy + d, 150), (w, 20, 300), label + "Back")
+    for s in (-1, 1):
+        P.box(bay.L(dx + s * w * 0.5, dy + d * 0.5, 150), (20, d, 300), label + "Side")
+    side = (w - 200.0) * 0.5
+    for s in (-1, 1):
+        P.box(bay.L(dx + s * (100 + side * 0.5), dy, 150), (side, 20, 300), label + "Front")
+    return bay.L(dx, dy, 0)
+
+
+def loot_drop(item, quantity=1):
+    d = unreal.LootDrop() if hasattr(unreal, "LootDrop") else None
+    if d and item:
+        util.setp(d, "Item", item)
+        util.setp(d, "Quantity", quantity)
+    return d
+
+
+def loot(bay):
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    battery = util.asset(DATA + "/Item/DA_Item_Battery")
+    food = util.asset(DATA + "/Item/DA_Food")
+    scrap = util.asset(DATA + "/Materials/DA_Mat_Scrap")
+    fixed = [d for d in (loot_drop(battery), loot_drop(food, 2), loot_drop(scrap, 3)) if d]
+    P.native("LootSystem", "LootContainer", bay.L(-450, 1100, 0), bay.yaw_to_hub, "Locker",
+             props={"FixedItems": fixed, "bUseZoneDistribution": False, "EmptyChance": 0.0,
+                    "PersistentId": unreal.Name("TG_Locker"), "Zone": zone})
+    P.native("LootSystem", "LootContainer", bay.L(0, 1100, 0), bay.yaw_to_hub, "ZoneLocker",
+             props={"Zone": zone, "bUseZoneDistribution": True, "PersistentId": unreal.Name("TG_ZoneLocker"),
+                    "ContainerTags": util.tags("Container.Locker")})
+    P.native("LootSystem", "LootContainer", bay.L(450, 1100, 0), bay.yaw_to_hub, "LockedLocker",
+             props={"FixedItems": fixed, "bStartLocked": True, "EmptyChance": 0.0,
+                    "PersistentId": unreal.Name("TG_LockedLocker"), "Zone": zone})
+    P.native("Onboarding", "OnboardingVolume", bay.L(-450, 800, 120), label="LockerArea", scale=(3, 3, 2),
+             props={"AreaTag": util.tag("Onboarding.Area.Locker.First")})
+    util.note(bay.name, "todo", "Loot containers: give them a mesh in a Blueprint child if the C++ default is empty; "
+                                "ZoneLocker needs stocks for Zone.Test.Loot (Project Settings > Zone Resources)")
+    bay.sign([
+        "Casier gauche : contenu fixe (pile, rations, ferraille). Lecon 'Fouiller un casier'.",
+        "Casier du milieu : tire dans les stocks de la zone. Droite : verrouille.",
+    ], dy=300.0)
+
+
+def shop(bay):
+    P = bay.P
+    bay.shell()
+    P.native("ShopSystem", "ShopKiosk", bay.L(0, 1000, 0), bay.yaw_to_hub, "Kiosk",
+             props={"KioskName": unreal.Text("Boutique de test"), "PowerZone": util.tag(bay.zone),
+                    "PersistentId": unreal.Name("TG_Kiosk")})
+    util.note(bay.name, "todo", "Shop: set the kiosk's Catalog (a UShopCatalog asset) and give the player credits "
+                                "(DA_Item_Credits)")
+    bay.sign([
+        "Vitrine a bras articule : choisir, payer, le bras va chercher l'objet.",
+        "ship.powercut Zone.Test.Shop : la vitrine s'arrete. Credits : DA_Item_Credits.",
+    ], dy=400.0)
+
+
+def service(bay):
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    robots = (("DA_Service_Bartender", -450, 700), ("DA_Service_Cleaner", 0, 500), ("DA_Service_Porter", 450, 700))
+    for name, dx, dy in robots:
+        a = P.native("ServiceAutomata", "ServiceAutomaton", bay.L(dx, dy, 100), bay.yaw_to_hub, name.split("_")[-1])
+        comp = util.component(a, "ServiceAutomatonComponent")
+        profile = util.asset(DATA + "/Service/" + name)
+        if comp and profile:
+            util.setp(comp, "Profile", profile)
+            util.setp(comp, "PowerZone", zone)
+            util.setp(comp, "PersistentId", unreal.Name("TG_" + name))
+        elif a:
+            util.note(bay.name, "warn", "%s: profile or component missing (run service_setup.py)" % name)
+    for name, dx in (("DA_Service_CoffeeMachine", -300), ("DA_Service_Snacks", 300)):
+        a = P.native("ServiceAutomata", "ServiceDispenser", bay.L(dx, 1150, 0), bay.yaw_to_hub, name.split("_")[-1])
+        comp = util.component(a, "ServiceAutomatonComponent")
+        profile = util.asset(DATA + "/Service/" + name)
+        if comp and profile:
+            util.setp(comp, "Profile", profile)
+            util.setp(comp, "PowerZone", zone)
+    P.native("ServiceAutomata", "ServiceCallPanel", bay.L(-650, 300, 120), 0.0, "CallPanel")
+    P.native("ServiceAutomata", "ServiceMess", bay.L(200, 300, 0), label="Mess")
+    bay.sign([
+        "service.list | service.request all <RequestId> | service.malfunction all 20 | service.power all mainsoff",
+        "ship.powercut Zone.Test.Service : batterie, gel, redemarrage. Distributeurs : cafe, en-cas.",
+    ], dy=30.0, z=420.0)
+
+
+def intercom(bay):
+    P = bay.P
+    bay.shell()
+    P.native("Intercom", "IntercomStation", bay.L(0, 1150, 120), bay.yaw_to_hub, "Console",
+             props={"bIsConsole": True, "StationName": unreal.Text("Salle de commandes (test)")})
+    for dx, name in ((-500, "Cuisine"), (500, "Infirmerie")):
+        P.native("Intercom", "IntercomStation", bay.L(dx, 600, 120), bay.yaw_to_hub, "Station",
+                 props={"StationName": unreal.Text(name), "LocationTag": util.tag(bay.zone)})
+    bay.sign([
+        "intercom.call Nadia : un appel (l'origine s'affiche, pas l'appelant). intercom.answer Where|Who|Personal",
+        "intercom.call Nadia fake : la Mimique (rejoue des phrases deja entendues). intercom.list",
+        "Preuves contre la Mimique : la navette 'la Petrel', la chanson 'Les Marees de Titan'.",
+    ], dy=300.0)
+
+
+def survivors(bay):
+    P = bay.P
+    bay.shell()
+    room(bay, 0, 600, 800, 500, "Hideout")
+    P.native("Survivors", "SurvivorIntercom", bay.L(-150, 590, 120), bay.yaw_to_hub, "DoorIntercom",
+             props={"SurvivorId": unreal.Name("Lenoir"), "bIsDoor": True, "Zone": util.tag(bay.zone)})
+    util.note(bay.name, "todo", "Survivors: put an NPC with a Survivor component (Definition DA_Survivor_Lenoir) inside "
+                                "the hideout and link it to the DoorIntercom (Survivor)")
+    bay.sign([
+        "Frapper a la porte : Isadora Lenoir marchande (argent, informations). Elle peut mentir.",
+        "survivors.list | survivors.trust Lenoir 0.5 | survivors.reset",
+    ], dy=40.0, z=420.0)
+
+
+def sabotage(bay):
+    P = bay.P
+    bay.shell()
+    P.native("Sabotage", "SabotageSite", bay.L(450, 900, 0), bay.yaw_to_hub, "Site",
+             props={"SiteId": unreal.Name("TG_Substation"), "Zone": util.tag(bay.zone),
+                    "AcceptedActs": util.tags("Sabotage.Act.Power")})
+    P.native("Sabotage", "SabotageBoard", bay.L(-300, 1150, 150), bay.yaw_to_hub, "Board")
+    for i, sid in enumerate(("Vandermeer", "Lenoir", "Massa", "Roux", "Brandt", "Meridian")):
+        P.native("Sabotage", "SabotageSuspectCard", bay.L(-650 + i * 140, 1100, 60), bay.yaw_to_hub, "Card_" + sid,
+                 props={"SuspectId": unreal.Name(sid)})
+    bay.sign([
+        "sabotage.start | sabotage.act (preparation au site : y courir = pris sur le fait)",
+        "sabotage.status | sabotage.hint | sabotage.accuse <Id> (carte : appuyer deux fois)",
+    ], dy=300.0, z=420.0)
+
+
+def rescue(bay):
+    P = bay.P
+    bay.shell()
+    room(bay, -300, 500, 600, 500, "CrewRoom")
+    door = P.native("ShipWorld", "ShipDoor", bay.L(-300, 500, 0), 0.0, "RoomDoor", props={"bStartLocked": True})
+    P.native("CrewRescue", "CrewRescueSite", bay.L(-300, 800, 50), bay.yaw_to_hub, "Site",
+             props={"SiteId": unreal.Name("TG_RescueSite"), "RoomDoor": door})
+    P.native("LootSystem", "LootContainer", bay.L(450, 1100, 0), bay.yaw_to_hub, "KeyLocker",
+             props={"PersistentId": unreal.Name("TG_KeyLocker"), "EmptyChance": 0.0}, extra_tags=("Crew.KeyHolder",))
+    P.native("CrewRescue", "CrewRescueDirector", bay.L(0, 200, 300), label="Director")
+    util.note(bay.name, "todo", "Rescue: set the Director's Roster and the Site's KeyItem (see Docs/Equipage)")
+    bay.sign([
+        "Un equipier perdu attend derriere la porte verrouillee, la cle est dans le casier tague Crew.KeyHolder.",
+        "rescue.list | rescue.reset all",
+    ], dy=40.0, z=420.0)
+
+
+def workbench(bay):
+    P = bay.P
+    bay.shell()
+    P.native("Upgrades", "UpgradeWorkbench", bay.L(0, 1100, 0), bay.yaw_to_hub, "Workbench",
+             props={"StationName": unreal.Text("Etabli de test")})
+    item_cls = util.native_class("ItemSystem", "ItemActor")
+    for i, key in enumerate(("PowerCell", "Wire", "Electronics", "Scrap", "Springs", "Tape", "Lens")):
+        mat = util.asset(DATA + "/Materials/DA_Mat_" + key)
+        a = P.spawn(item_cls, bay.L(-450 + i * 150, 700, 60), label="Mat_" + key)
+        if a and mat:
+            util.setp(a, "Item", mat)
+            util.setp(a, "StackAmount", 5)
+    bay.sign([
+        "Ramasser les materiaux, ouvrir l'etabli (Tab ferme). upgrade.list | upgrade.finish",
+        "upgrade.give Upgrade.Flashlight.Battery | upgrade.learn Schematic.Flashlight.Shielding | upgrade.reset",
+    ], dy=300.0)
+
+
+def moments(bay):
+    P = bay.P
+    bay.shell()
+    kinds = (("Meal", -450, "CrewMomentActivity_Meal"), ("Music", -150, "CrewMomentActivity_Music"),
+             ("Keepsake", 150, "CrewMomentActivity_Keepsake"), ("Rest", 450, "CrewMomentActivity_Rest"))
+    for name, dx, cls_name in kinds:
+        a = P.native("CrewMoments", "CrewMomentSpot", bay.L(dx, 900, 0), bay.yaw_to_hub, "Spot_" + name)
+        cls = getattr(unreal, cls_name, None)
+        if a and cls:
+            try:
+                util.setp(a, "Activity", unreal.new_object(cls, outer=a))
+            except Exception as exc:
+                util.note(bay.name, "todo", "Spot_%s: set its Activity by hand (%s)" % (name, exc))
+    bay.sign([
+        "Repas (table), musique (disque), souvenir (objet perso), repos (couchette).",
+        "moments.list | moments.reset all | dispatch.status (stress de l'equipage)",
+    ], dy=300.0)
+
+
+def creatures(bay):
+    P = bay.P
+    bay.shell()
+    cls = util.native_class("CreatureAI", "CreatureTerritoryVolume")
+    P.brush_volume(cls, bay.L(0, 750, 300), (1400, 900, 600), "Territory", props={"ZoneTag": util.tag(bay.zone)})
+    # Four pens with a door each: one creature type per pen.
+    for i, kind in enumerate(("Stalker", "Lightbound", "Listener", "Mimic")):
+        dx = -525 + i * 350
+        room(bay, dx, 650, 330, 500, "Pen" + kind)
+        P.native("ShipWorld", "ShipDoor", bay.L(dx, 650, 0), 0.0, "PenDoor", props={"bAutoOpen": False, "bStartLocked": True})
+        P.bp(CREATURES + "/BP_Creature_" + kind, bay.L(dx, 950, 100), bay.yaw_to_hub, kind)
+    bay.sign([
+        "Enclos verrouilles. Lampe sur le Lightbound : il se fige. Stalker : se cache, revient dans l'ombre.",
+        "creature.Aggression 1 | creature.Signature (derriere vous, dans le noir) | creature.Pressure",
+    ], dy=40.0, z=420.0)
+
+
+def dispatch(bay):
+    P = bay.P
+    bay.shell()
+    P.bp("/Game/20-Blueprints/BP_ShipScreen", bay.L(0, 1180, 200), bay.yaw_to_hub, "ShipScreen")
+    bay.sign([
+        "dispatch.status | dispatch.offer Resource.Food | dispatch.send | dispatch.skip 120 | dispatch.recall",
+        "dispatch.stock Resource.Food 10 | dispatch.day | dispatch.heal | dispatch.newrun",
+        "ship.gravityfail Zone.Test.Gravity major : offre 'Relancer la gravite' ; mission reussie = incident resolu",
+    ], dy=400.0, z=420.0)
+
+
+def placeholder(bay):
+    bay.shell()
+    bay.sign(["Baie reservee : sera remplie quand la PR correspondante sera integree."])
