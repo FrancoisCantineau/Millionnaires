@@ -18,7 +18,6 @@ AZoneVolume::AZoneVolume()
 	RootComponent = Box;
 
 	SetCanBeDamaged(false);
-	SetHidden(true);
 }
 
 bool AZoneVolume::ContainsLocation(const FVector& WorldLocation) const
