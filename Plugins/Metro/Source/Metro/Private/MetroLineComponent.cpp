@@ -121,3 +121,16 @@ void UMetroLineComponent::UpdateHeld()
 	}
 	OnLineHeldChanged.Broadcast(this, bHeld);
 }
+
+TArray<USplineFollowerComponent*> UMetroLineComponent::GetTrains() const
+{
+	TArray<USplineFollowerComponent*> Result;
+	for (USplineFollowerComponent* Train : RegisteredTrains)
+	{
+		if (Train)
+		{
+			Result.Add(Train);
+		}
+	}
+	return Result;
+}

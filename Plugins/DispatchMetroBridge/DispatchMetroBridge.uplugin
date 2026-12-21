@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Metro (bridge)",
+	"Description": "Dispatch teams ride the metro: missions to a zone served from the home station travel faster while the route is open, and the dispatch log reports stations restarted, lines cut and trains broken down.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchMetroBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "Metro", "Enabled": true }
+	]
+}

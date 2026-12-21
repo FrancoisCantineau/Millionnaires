@@ -146,6 +146,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DeckMapMetroBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchMetroBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MetroCreatureBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "InteractionContracts",
 			"Enabled": true
 		},

@@ -6,13 +6,22 @@ public class Metro : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		// Standalone: no project plugin. Reusable in any game.
+		// Reusable: only the project's base plugins (event bus, saves, interaction contract).
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core",
 			"CoreUObject",
 			"Engine",
-			"GameplayTags"
+			"DeveloperSettings",
+			"GameplayTags",
+			"GameplayCore",          // event bus, game texts, game clock (breakdowns per game hour)
+			"InteractionContracts",  // station consoles and repair hatches are interactable (public header)
+			"SaveFramework"          // ISaveable in a public header
+		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"AIModule"               // emergency braking and repairs are heard by the AI (AISense_Hearing)
 		});
 	}
 }

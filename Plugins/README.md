@@ -66,7 +66,7 @@ Rules:
 | DialogueSystem | Linear and branching dialogues, subtitles, voice lines. | none |
 | GameplayOrchestrator | Data-driven scripting on the event bus. | GameplayCore |
 | DayNightCycleSystem | Day/night widget on DaySequence. | DaySequence |
-| Metro | Spline metro lines: stations, head train (accel, brake, dwell), chained wagons, arrival ETAs, hold/release. | none |
+| Metro | Spline metro lines (stations, head train with accel/brake/dwell, chained wagons, ETAs, hold/release) and a saved metro network above them: stations to restart, tracks cut / damaged / locked behind a branch, trains that break down and are repaired on site, routes, platform announcements. | GameplayCore, InteractionContracts, SaveFramework |
 | LightAwareness | Third-party (MIT) light detection. | none |
 | Atmosphere | Fear: tension with build-up / peak / relax pacing fed by bus events, threats and darkness; ambience zones with tension-driven layers; scares placed around the listener; screen feedback. | GameplayCore |
 | LootSystem | Loot tables, searchable containers (noise, lock, saved contents), zone provider contract, searchable bodies. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
@@ -110,7 +110,10 @@ Rules:
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
-| MetroShipWorldBridge | Metro and the ship: lines held during transit incidents (power cuts) in their zone. |
+| MetroShipWorldBridge | Metro and the ship: lines held during transit incidents; stations dark in power cuts; tracks cut by transit incidents, damaged by hull breaches and fires; broken trains and damaged tracks become dashboard incidents (Dispatch repair offers) and resolving them repairs the metro. |
+| DeckMapMetroBridge | Deck maps and the metro: a pin per station (in service, dark, to restart), broken trains, metro links blocked while their track is closed. |
+| DispatchMetroBridge | Dispatch and the metro: zones served from the home station are reached faster, teams say they ride the metro, network announcements on the dispatch log. |
+| MetroCreatureBridge | Creatures and the metro: a train stopped dead in a creature territory wakes its creatures, makes lights sputter and raises aggression. |
 | DeckMapShipWorldBridge | Deck maps and the ship: power cuts darken their zone, other incidents pulse red. |
 | DeckMapShipMissionBridge | Deck maps and missions: pending objectives as markers, route to the nearest one, then to the return area. |
 | DispatchDeckMapBridge | Dispatch and deck maps: offers, teams out and missing crew on their zone; clicking one opens its Dispatch details. |

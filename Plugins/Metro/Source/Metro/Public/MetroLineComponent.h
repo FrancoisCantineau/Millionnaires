@@ -1,4 +1,4 @@
-﻿// MetroLineComponent.h
+// MetroLineComponent.h
 #pragma once
 
 #include "CoreMinimal.h"
@@ -84,6 +84,15 @@ public:
 	/** Free tag identifying this line for other systems (e.g. the zone a power-cut bridge matches). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MetroLine")
 	FGameplayTag ZoneType;
+
+	/** Id of this line in the metro network (Project Settings > Game > Metro). None = the line
+	 *  ignores the network (closed stations, cut tracks, breakdowns), as before. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "MetroLine|Network")
+	FName LineId;
+
+	/** Every train currently running this line. */
+	UFUNCTION(BlueprintPure, Category = "MetroLine")
+	TArray<USplineFollowerComponent*> GetTrains() const;
 
 	/** Native hooks for bridge plugins: fired when any line begins / ends play. */
 	static FOnMetroLineLifecycle OnLineBeginPlay;

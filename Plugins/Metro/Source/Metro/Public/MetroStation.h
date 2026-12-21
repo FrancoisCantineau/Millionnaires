@@ -1,8 +1,9 @@
-﻿// MetroStation.h
+// MetroStation.h
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "MetroTypes.h"
 #include "MetroStation.generated.h"
 
 class UMetroLineComponent;
@@ -34,7 +35,38 @@ public:
 	UFUNCTION(BlueprintPure, Category = "MetroStation")
 	UMetroLineComponent* GetLineComponent() const;
 
+	// --- Network (optional) -----------------------------------------------------------------
+
+	/** Id of this station in the metro network (Project Settings > Game > Metro). None = not part
+	 *  of the network: trains always stop here, as before. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "MetroStation|Network")
+	FName StationId;
+
+	/** Trains stop here (network open state; always true outside the network). */
+	UFUNCTION(BlueprintPure, Category = "MetroStation|Network")
+	bool IsOpenForTrains() const;
+
+	/** The network state of this station (false if not part of the network). */
+	UFUNCTION(BlueprintPure, Category = "MetroStation|Network")
+	bool GetNetworkStatus(FMetroStationStatus& OutStatus) const;
+
+	/** The station opened, closed, lost or got power back, was restarted: lights, boards, gates. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "MetroStation|Network")
+	void OnNetworkStateChanged(const FMetroStationStatus& Status);
+
+	/** Something was said on this station's speakers (boards, subtitles). The announcer
+	 *  components of this station already play the sound. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "MetroStation|Network")
+	void OnAnnouncementHeard(const FMetroAnnouncement& Announcement);
+
+	/** Called by the network. */
+	void HandleNetworkStateChanged(const FMetroStationStatus& Status);
+	void HandleAnnouncement(const FMetroAnnouncement& Announcement, bool bPowered);
+
 protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 	UPROPERTY(VisibleAnywhere, Category = "MetroStation")
 	TObjectPtr<USceneComponent> Root;
 };

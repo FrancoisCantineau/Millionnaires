@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Metro",
-	"Description": "Spline-based metro / train lines: line component (train registry, arrival ETAs, hold/release), stations that snap to the spline, head train with accel/brake/dwell state machine, chained wagons with door events. No game dependency.",
+	"Description": "Metro lines and a whole metro NETWORK: spline trains (accel/brake/dwell, chained wagons), stations, and above them a saved network of stations to restart, tracks cut or damaged, branches to unlock, trains that break down and are repaired on site, routes, and platform announcements. Power, incidents, maps and crews plug in through bridges.",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
@@ -13,6 +13,20 @@
 			"Name": "Metro",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
+			"Name": "InteractionContracts",
+			"Enabled": true
+		},
+		{
+			"Name": "SaveFramework",
+			"Enabled": true
 		}
 	]
 }
