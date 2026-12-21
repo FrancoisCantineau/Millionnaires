@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Metro ↔ Ship World (bridge)",
-	"Description": "Holds metro lines during ShipWorld incidents that affect transit (power cuts) in the line's zone, and releases them when the last one resolves.",
+	"Description": "Metro and ship incidents: lines hold during transit incidents; stations go dark in power cuts; tracks are cut by transit incidents and damaged by hull breaches or fires; broken trains and damaged tracks become dashboard incidents (Dispatch repair offers), and resolving them repairs the metro.",
 	"Category": "Gameplay|Bridges",
 	"CreatedBy": "François",
 	"CanContainContent": false,
@@ -16,7 +16,13 @@
 		}
 	],
 	"Plugins": [
-		{ "Name": "Metro", "Enabled": true },
-		{ "Name": "ShipWorld", "Enabled": true }
+		{
+			"Name": "Metro",
+			"Enabled": true
+		},
+		{
+			"Name": "ShipWorld",
+			"Enabled": true
+		}
 	]
 }

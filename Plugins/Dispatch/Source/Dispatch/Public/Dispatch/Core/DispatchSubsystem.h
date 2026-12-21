@@ -309,6 +309,22 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
 	TArray<FDispatchLogEntry> GetLog() const { return RadioLog; }
 
+	/**
+	 * Travel time to Zone (and its sub-zones) and back is multiplied by Multiplier, for Source (a
+	 * bridge: "Metro", a shortcut system...). The same Source and Zone replace the old value;
+	 * 1 removes it. Several sources multiply together. Read when a team sets off or turns home.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
+	void SetTravelTimeMultiplier(FName Source, FGameplayTag Zone, float Multiplier);
+
+	/** Removes every multiplier given by Source. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
+	void ClearTravelTimeMultipliers(FName Source);
+
+	/** Product, over sources, of the most specific multiplier reaching Zone (1 = none). */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
+	float GetTravelTimeMultiplier(FGameplayTag Zone) const;
+
 	// ---------- For mission effects (C++) ----------
 
 	FDispatchActiveMission* FindMissionMutable(const FGuid& MissionId);
@@ -498,6 +514,8 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UDispatchRadioLines> RadioLines;
 
+	/** Source -> zone -> travel time multiplier (not saved: sources give them again). */
+	TMap<FName, TMap<FGameplayTag, float>> TravelMultipliers;
 	TMap<FName, TWeakObjectPtr<APawn>> AgentPawns;
 	TSet<FName> PauseReasons;
 	TSet<FGameplayTag> LowSupplyAlerted;

@@ -1,4 +1,4 @@
-﻿// SplineFollowerComponent.cpp
+// SplineFollowerComponent.cpp
 #include "SplineFollowerComponent.h"
 #include "MetroModule.h"
 #include "Components/SplineComponent.h"
@@ -6,6 +6,12 @@
 #include "MetroStation.h"
 #include "MetroWagon.h"
 #include "MetroLineComponent.h"
+#include "MetroNetworkSubsystem.h"
+#include "MetroSettings.h"
+#include "MetroTags.h"
+#include "Core/GameplayEventContext.h"
+#include "Event/GameplayEventBus.h"
+#include "Perception/AISense_Hearing.h"
 
 USplineFollowerComponent::USplineFollowerComponent()
 {
@@ -66,6 +72,15 @@ void USplineFollowerComponent::BeginPlay()
 	}
 
 	StartMoving();
+
+	// After StartMoving: a train saved as broken down stops right where it starts.
+	if (!TrainId.IsNone())
+	{
+		if (UMetroNetworkSubsystem* Metro = UMetroNetworkSubsystem::Get(this))
+		{
+			Metro->RegisterTrain(this);
+		}
+	}
 }
 
 void USplineFollowerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -73,6 +88,13 @@ void USplineFollowerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (CachedLineComponent)
 	{
 		CachedLineComponent->UnregisterTrain(this);
+	}
+	if (!TrainId.IsNone())
+	{
+		if (UMetroNetworkSubsystem* Metro = UMetroNetworkSubsystem::Get(this))
+		{
+			Metro->UnregisterTrain(this);
+		}
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -103,22 +125,150 @@ void USplineFollowerComponent::SetHeldByIncident(bool bHeld)
 			|| State == ESplineFollowerState::Braking)
 		{
 			State = ESplineFollowerState::EmergencyBraking;
+			ReportNoise(GetDefault<UMetroSettings>()->EmergencyBrakeNoiseLoudness);
 		}
 	}
-	else if (State == ESplineFollowerState::EmergencyStopped)
+	else if (State == ESplineFollowerState::EmergencyStopped && !bBrokenDown)
 	{
-		OnEmergencyResume();
-		for (AMetroWagon* Wagon : Wagons)
-		{
-			if (Wagon)
-			{
-				Wagon->OnDoorsShouldClose();
-			}
-		}
-		State = ESplineFollowerState::Accelerating;
+		LeaveEmergencyStop();
 	}
 	// If currently held in Dwelling at a station, UpdateStateMachine's Dwelling case will
 	// naturally proceed to DoorsClosing on its own next Tick now that bHeldByIncident is false.
+}
+
+void USplineFollowerComponent::SetBrokenDown(bool bBroken)
+{
+	if (bBrokenDown == bBroken)
+	{
+		return;
+	}
+	bBrokenDown = bBroken;
+	OnBrokenDownChanged(bBroken);
+
+	if (bBroken)
+	{
+		// Wherever it is: a dead stop in the tunnel, or it stays at its platform.
+		if (State == ESplineFollowerState::Accelerating
+			|| State == ESplineFollowerState::Cruising
+			|| State == ESplineFollowerState::Braking)
+		{
+			State = ESplineFollowerState::EmergencyBraking;
+			ReportNoise(GetDefault<UMetroSettings>()->EmergencyBrakeNoiseLoudness);
+		}
+	}
+	else if (State == ESplineFollowerState::EmergencyStopped && !bHeldByIncident)
+	{
+		LeaveEmergencyStop();
+	}
+}
+
+void USplineFollowerComponent::EnterEmergencyStop()
+{
+	State = ESplineFollowerState::EmergencyStopped;
+	OnEmergencyStop();
+	for (AMetroWagon* Wagon : Wagons)
+	{
+		if (Wagon)
+		{
+			Wagon->OnDoorsShouldOpen();
+		}
+	}
+	PublishTrainEvent(MetroTags::Event_Metro_Train_EmergencyStop, TrainId);
+}
+
+void USplineFollowerComponent::LeaveEmergencyStop()
+{
+	OnEmergencyResume();
+	for (AMetroWagon* Wagon : Wagons)
+	{
+		if (Wagon)
+		{
+			Wagon->OnDoorsShouldClose();
+		}
+	}
+	const ESplineFollowerState Previous = State;
+	State = ESplineFollowerState::Accelerating;
+	OnStateChanged(Previous, State);
+	PublishTrainEvent(MetroTags::Event_Metro_Train_Resumed, TrainId);
+}
+
+FName USplineFollowerComponent::GetLineId() const
+{
+	return CachedLineComponent ? CachedLineComponent->LineId : NAME_None;
+}
+
+FName USplineFollowerComponent::GetStationIdAt(int32 StationIndex) const
+{
+	return Stations.IsValidIndex(StationIndex) && Stations[StationIndex] ? Stations[StationIndex]->StationId : NAME_None;
+}
+
+void USplineFollowerComponent::GetCurrentLeg(FName& OutFromStation, FName& OutToStation) const
+{
+	OutFromStation = NAME_None;
+	OutToStation = NAME_None;
+	if (Stations.Num() == 0)
+	{
+		return;
+	}
+	const bool bAtStation = State == ESplineFollowerState::DoorsOpening
+		|| State == ESplineFollowerState::Dwelling
+		|| State == ESplineFollowerState::DoorsClosing;
+	if (bAtStation)
+	{
+		OutFromStation = GetStationIdAt(NextStationIndex);
+		OutToStation = GetStationIdAt((NextStationIndex + 1) % Stations.Num());
+	}
+	else
+	{
+		OutFromStation = GetStationIdAt((NextStationIndex - 1 + Stations.Num()) % Stations.Num());
+		OutToStation = GetStationIdAt(NextStationIndex);
+	}
+}
+
+bool USplineFollowerComponent::CanLeave(int32 StationIndex) const
+{
+	const FName LineId = GetLineId();
+	if (LineId.IsNone() || Stations.Num() < 2)
+	{
+		return true;
+	}
+	const UMetroNetworkSubsystem* Metro = UMetroNetworkSubsystem::Get(this);
+	return !Metro || Metro->IsTrackOpen(LineId, GetStationIdAt(StationIndex), GetStationIdAt((StationIndex + 1) % Stations.Num()));
+}
+
+bool USplineFollowerComponent::ShouldStopAt(int32 StationIndex) const
+{
+	const AMetroStation* Station = Stations.IsValidIndex(StationIndex) ? Stations[StationIndex].Get() : nullptr;
+	if (!Station || GetLineId().IsNone())
+	{
+		return true;
+	}
+	// A closed station is run through, unless the track after it is closed: the train cannot go
+	// further, so it stops there anyway (forced terminus, in the dark).
+	return Station->IsOpenForTrains() || !CanLeave(StationIndex);
+}
+
+void USplineFollowerComponent::AdvanceToNextStation()
+{
+	NextStationIndex = Stations.Num() > 0 ? (NextStationIndex + 1) % Stations.Num() : 0;
+}
+
+void USplineFollowerComponent::ReportNoise(float Loudness) const
+{
+	if (Loudness > 0.f && GetOwner())
+	{
+		UAISense_Hearing::ReportNoiseEvent(GetOwner(), GetOwner()->GetActorLocation(), Loudness, GetOwner(), 0.f, TEXT("Metro"));
+	}
+}
+
+void USplineFollowerComponent::PublishTrainEvent(const FGameplayTag& EventTag, FName Name) const
+{
+	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
+	{
+		FEventContext Context = FEventContext::Make(EventTag, GetOwner());
+		Context.Name = Name;
+		Bus->Broadcast(EventTag, Context);
+	}
 }
 
 void USplineFollowerComponent::StartMoving()
@@ -207,6 +357,16 @@ void USplineFollowerComponent::UpdateStateMachine(float DeltaTime, float SplineL
 		case ESplineFollowerState::Cruising:
 		{
 			const float DistanceToStation = GetDistanceToNextStation(SplineLength);
+			if (!ShouldStopAt(NextStationIndex))
+			{
+				// Runs through: once this frame's movement reaches the platform, aim at the next stop.
+				if (DistanceToStation <= FMath::Max(CurrentSpeed * DeltaTime, 1.f))
+				{
+					OnPassedStation(Stations.IsValidIndex(NextStationIndex) ? Stations[NextStationIndex].Get() : nullptr);
+					AdvanceToNextStation();
+				}
+				break;
+			}
 			if (DistanceToStation <= BrakeDistance)
 			{
 				State = ESplineFollowerState::Braking;
@@ -216,6 +376,12 @@ void USplineFollowerComponent::UpdateStateMachine(float DeltaTime, float SplineL
 		case ESplineFollowerState::Braking:
 		{
 			const float DistanceToStation = GetDistanceToNextStation(SplineLength);
+			if (!ShouldStopAt(NextStationIndex))
+			{
+				// The station closed while braking into it: carry on through.
+				State = ESplineFollowerState::Accelerating;
+				break;
+			}
 
 			if (SpeedCurve)
 			{
@@ -241,6 +407,14 @@ void USplineFollowerComponent::UpdateStateMachine(float DeltaTime, float SplineL
 				PhaseTimeRemaining = DoorOpenDuration;
 				AMetroStation* ArrivedStation = Stations.IsValidIndex(NextStationIndex) ? Stations[NextStationIndex].Get() : nullptr;
 				OnArrivedAtStation(ArrivedStation);
+				if (ArrivedStation && !ArrivedStation->StationId.IsNone())
+				{
+					PublishTrainEvent(MetroTags::Event_Metro_Train_Arrived, ArrivedStation->StationId);
+					if (UMetroNetworkSubsystem* Metro = UMetroNetworkSubsystem::Get(this))
+					{
+						Metro->AnnounceArrival(GetLineId(), ArrivedStation->StationId);
+					}
+				}
 				for (AMetroWagon* Wagon : Wagons)
 				{
 					if (Wagon)
@@ -263,7 +437,7 @@ void USplineFollowerComponent::UpdateStateMachine(float DeltaTime, float SplineL
 		}
 		case ESplineFollowerState::Dwelling:
 		{
-			if (bHeldByIncident)
+			if (bHeldByIncident || bBrokenDown || !CanLeave(NextStationIndex))
 			{
 				// Doors stay open, dwell timer does not progress, until the incident resolves.
 				// (If an incident triggers exactly during DoorsClosing instead, that specific
@@ -292,7 +466,7 @@ void USplineFollowerComponent::UpdateStateMachine(float DeltaTime, float SplineL
 			PhaseTimeRemaining -= DeltaTime;
 			if (PhaseTimeRemaining <= 0.f)
 			{
-				NextStationIndex = Stations.Num() > 0 ? (NextStationIndex + 1) % Stations.Num() : 0;
+				AdvanceToNextStation();
 				State = ESplineFollowerState::Accelerating;
 			}
 			break;
@@ -305,21 +479,13 @@ void USplineFollowerComponent::UpdateStateMachine(float DeltaTime, float SplineL
 			if (CurrentSpeed <= KINDA_SMALL_NUMBER)
 			{
 				CurrentSpeed = 0.f;
-				State = ESplineFollowerState::EmergencyStopped;
-				OnEmergencyStop();
-				for (AMetroWagon* Wagon : Wagons)
-				{
-					if (Wagon)
-					{
-						Wagon->OnDoorsShouldOpen();
-					}
-				}
+				EnterEmergencyStop();
 			}
 			break;
 		}
 		case ESplineFollowerState::EmergencyStopped:
 		{
-			// Nothing to do here — SetHeldByIncident(false) handles resuming from this state.
+			// Nothing to do here: SetHeldByIncident(false) / SetBrokenDown(false) resume from this state.
 			break;
 		}
 	}

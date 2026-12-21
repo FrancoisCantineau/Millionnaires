@@ -1,8 +1,9 @@
-﻿// SplineFollowerComponent.h
+// SplineFollowerComponent.h
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "GameplayTagContainer.h"
 #include "SplineFollowerComponent.generated.h"
 
 class USplineComponent;
@@ -113,6 +114,40 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "SplineFollower")
 	void OnDepartingStation(AMetroStation* Station);
 
+	// --- Network (optional) -----------------------------------------------------------------
+
+	/** Id of this train in the metro network. None = it never breaks down by itself. Station and
+	 *  track rules apply as soon as its line has a LineId. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "SplineFollower|Network")
+	FName TrainId;
+
+	/** Broken down: stops dead where it is (doors open) until repaired. Called by the network. */
+	UFUNCTION(BlueprintCallable, Category = "SplineFollower|Network")
+	void SetBrokenDown(bool bBroken);
+
+	UFUNCTION(BlueprintPure, Category = "SplineFollower|Network")
+	bool IsBrokenDown() const { return bBrokenDown; }
+
+	/** Held by the line, broken down, or waiting for a closed track. */
+	UFUNCTION(BlueprintPure, Category = "SplineFollower|Network")
+	bool IsHeld() const { return bHeldByIncident || bBrokenDown; }
+
+	/** Network ids of the station behind and the station ahead (None when unknown). */
+	UFUNCTION(BlueprintPure, Category = "SplineFollower|Network")
+	void GetCurrentLeg(FName& OutFromStation, FName& OutToStation) const;
+
+	/** Network id of the line this train runs (None if none). */
+	UFUNCTION(BlueprintPure, Category = "SplineFollower|Network")
+	FName GetLineId() const;
+
+	/** Fired when the train broke down (true) or was repaired (false): sparks, smoke, lights. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "SplineFollower|Network")
+	void OnBrokenDownChanged(bool bBroken);
+
+	/** Fired when the train runs through a station without stopping (closed, dark, dormant). */
+	UFUNCTION(BlueprintImplementableEvent, Category = "SplineFollower|Network")
+	void OnPassedStation(AMetroStation* Station);
+
 protected:
 	/** The Actor that owns the spline this component follows (e.g. a level Actor representing a metro line).
 	 *  Multiple SplineFollowerComponents (multiple trains) can point at the same SplineOwner. */
@@ -189,6 +224,27 @@ private:
 
 	/** Set by UMetroLineComponent during an active incident. Pauses progression out of Dwelling. */
 	bool bHeldByIncident = false;
+
+	/** Set by the network: the train stays where it is until repaired. */
+	bool bBrokenDown = false;
+
+	/** Network checks (station open, track open): true when the network or ids are missing. */
+	bool ShouldStopAt(int32 StationIndex) const;
+	bool CanLeave(int32 StationIndex) const;
+
+	/** Station ids of the stop StationIndex and the next one along the spline. */
+	FName GetStationIdAt(int32 StationIndex) const;
+
+	/** Moves on to the next stop (wraps). */
+	void AdvanceToNextStation();
+
+	/** AI noise + event bus helpers. */
+	void ReportNoise(float Loudness) const;
+	void PublishTrainEvent(const FGameplayTag& EventTag, FName Name) const;
+
+	/** Fires the emergency-stop / resume side effects (doors, Blueprint, bus). */
+	void EnterEmergencyStop();
+	void LeaveEmergencyStop();
 
 	/** The line's UMetroLineComponent (if any), found on SplineOwner at BeginPlay — cached for unregistering at EndPlay. */
 	UPROPERTY(Transient)

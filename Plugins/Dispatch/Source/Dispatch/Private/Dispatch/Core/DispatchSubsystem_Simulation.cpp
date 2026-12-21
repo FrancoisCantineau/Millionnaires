@@ -83,7 +83,67 @@ float UDispatchSubsystem::RollStageDuration(const FDispatchActiveMission& Missio
 		}
 		Duration *= 1.f + Settings->WoundedReturnSlowdown01 * (1.f - WorstHealth);
 	}
+	if (bTravel)
+	{
+		// A faster way there (the metro, a shortcut), given by a bridge.
+		Duration *= GetTravelTimeMultiplier(Mission.target.Zone);
+	}
 	return FMath::Max(0.1f, Duration);
+}
+
+void UDispatchSubsystem::SetTravelTimeMultiplier(FName Source, FGameplayTag Zone, float Multiplier)
+{
+	if (Source.IsNone() || !Zone.IsValid())
+	{
+		return;
+	}
+	if (FMath::IsNearlyEqual(Multiplier, 1.f) || Multiplier <= 0.f)
+	{
+		if (TMap<FGameplayTag, float>* Zones = TravelMultipliers.Find(Source))
+		{
+			Zones->Remove(Zone);
+			if (Zones->Num() == 0)
+			{
+				TravelMultipliers.Remove(Source);
+			}
+		}
+		return;
+	}
+	TravelMultipliers.FindOrAdd(Source).Add(Zone, Multiplier);
+}
+
+void UDispatchSubsystem::ClearTravelTimeMultipliers(FName Source)
+{
+	TravelMultipliers.Remove(Source);
+}
+
+float UDispatchSubsystem::GetTravelTimeMultiplier(FGameplayTag Zone) const
+{
+	if (!Zone.IsValid())
+	{
+		return 1.f;
+	}
+	float Result = 1.f;
+	for (const TPair<FName, TMap<FGameplayTag, float>>& Source : TravelMultipliers)
+	{
+		// Most specific zone of this source that reaches Zone (Zone.Food reaches Zone.Food.Kitchen).
+		int32 BestDepth = -1;
+		float Best = 1.f;
+		for (const TPair<FGameplayTag, float>& Entry : Source.Value)
+		{
+			if (Zone.MatchesTag(Entry.Key))
+			{
+				const int32 Depth = Entry.Key.GetGameplayTagParents().Num();
+				if (Depth > BestDepth)
+				{
+					BestDepth = Depth;
+					Best = Entry.Value;
+				}
+			}
+		}
+		Result *= Best;
+	}
+	return FMath::Max(0.05f, Result);
 }
 
 FName UDispatchSubsystem::EventIdOf(const UDispatchMissionEvent* Event, int32 Index) const

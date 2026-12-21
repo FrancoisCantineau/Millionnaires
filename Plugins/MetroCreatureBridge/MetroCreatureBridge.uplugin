@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Metro ↔ Creature AI (bridge)",
+	"Description": "Creatures live in the tunnels: a train stopped dead in a creature territory (breakdown, power cut) wakes its creatures, makes nearby lights sputter and raises the director's aggression until it leaves.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MetroCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "Metro", "Enabled": true }
+	]
+}
