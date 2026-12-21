@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Traversal Moves ↔ Combat (bridge)",
+	"Description": "Falls hurt: every Event.Traversal.HardLanding (a fall faster than the component's HardLandingSpeed, softened by a roll) costs health.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TraversalMovesCombatBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "TraversalMoves", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

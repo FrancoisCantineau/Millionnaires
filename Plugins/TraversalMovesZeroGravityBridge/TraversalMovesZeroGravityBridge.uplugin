@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Traversal Moves ↔ Zero Gravity (bridge)",
+	"Description": "Without gravity, the floating controls win: no mantle, vault, ledge hang, ladder, slide, prone or jump assist for a body that floats. Losing gravity while on a ladder or hanging from a ledge lets go, and the body floats away.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TraversalMovesZeroGravityBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "TraversalMoves", "Enabled": true },
+		{ "Name": "ZeroGravity", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

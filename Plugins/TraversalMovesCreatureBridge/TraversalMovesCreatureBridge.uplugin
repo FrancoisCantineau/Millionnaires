@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Traversal Moves ↔ Creature AI (bridge)",
+	"Description": "Creatures know when their prey's hands are busy: brain state tag Creature.State.PreyClimbing while the target climbs, hangs from a ledge or is on a ladder, and Creature.State.PreyProne while it lies down. Adds the Ambush Climber behaviour: the creature goes and waits where the climb ends (top of the ladder, edge of the ledge).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TraversalMovesCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "TraversalMoves", "Enabled": true },
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
