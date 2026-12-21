@@ -2,6 +2,9 @@
 
 Reusable GAS combat foundation: health/damage attribute set, damage execution, damage helpers (impact + radial), health library, death handler with death behaviours, ability list struct and character GAS setup.
 
+`UDamageStatic::OnDamageApplied` (native, static) is broadcast by both damage helpers, so things that
+are not GAS actors (nests, destructible props) can react through a bridge.
+
 <!-- BEGIN GENERATED -->
 
 ## Reference (generated from the code)

@@ -7,6 +7,8 @@
 #include "GameplayEffect.h"
 #include "AbilitySystemBlueprintLibrary.h"
 
+FOnCombatDamageApplied UDamageStatic::OnDamageApplied;
+
 void UDamageStatic::ApplyImpactDamageToActor(const FDamageData& DamageData, AActor* TargetActor, FVector ImpactPoint)
 {
 
@@ -26,6 +28,8 @@ void UDamageStatic::ApplyImpactDamageToActor(const FDamageData& DamageData, AAct
 	
 	if (!DamageData.SourceActor || !TargetActor)
 		return;
+
+	OnDamageApplied.Broadcast(DamageData, TargetActor, ImpactPoint, false);
 
 	UAbilitySystemComponent* TargetASC =
 		UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(TargetActor);
@@ -94,6 +98,8 @@ void UDamageStatic::ApplyRadialDamage(const FDamageData& DamageData, FVector Ori
 		);
 	}
 	
+	OnDamageApplied.Broadcast(DamageData, nullptr, OriginPoint, true);
+
 	// One overlap per component: an actor with several colliding components must be damaged once.
 	TSet<AActor*> DamagedActors;
 	for (const FOverlapResult& Result : Overlaps)
