@@ -15,6 +15,8 @@
 #include "Engine/OverlapResult.h"
 #include "AbilitySystemComponent.h"
 #include "Combat/Damages/DamageStatic.h"
+#include "Weapons/WeaponBase.h"
+#include "Weapons/WeaponHitEvents.h"
 
 // Sets default values
 AProjectileBase::AProjectileBase()
@@ -93,6 +95,8 @@ void AProjectileBase::ProcessHit()
 	OnProjectileHit.Broadcast(StoredHit);
 
 	UDamageStatic::ApplyImpactDamageToActor(CurrentDamageData,StoredHit.GetActor(), StoredHit.ImpactPoint);
+	// The weapon that fired it is the projectile's owner (ProjectileExecutor).
+	WeaponHitEvents::PublishHit(Cast<AWeaponBase>(GetOwner()), StoredHit.GetActor(), StoredHit.ImpactPoint);
 	
 	if (CurrentDamageData.Radius > 0.f)
 	{
