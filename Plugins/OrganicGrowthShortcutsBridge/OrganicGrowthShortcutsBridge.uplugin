@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Organic Growth ↔ Ship Shortcuts (bridge)",
+	"Description": "A breach the growth eats open unlocks the shortcuts listed in its link tags (saved like any shortcut, shown on the map and used by quests).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrganicGrowthShortcutsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "OrganicGrowth", "Enabled": true },
+		{ "Name": "ShipShortcuts", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

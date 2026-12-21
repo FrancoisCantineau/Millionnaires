@@ -88,6 +88,7 @@ Rules:
 | Upgrades | Progression with scavenged materials: data-driven upgrade trees (material costs, stat modifiers, work hours on the game clock, prerequisites, schematics to find), crafting recipes, salvage, workbench with a built-in screen, saved. Applied to gear by extensions that bridges provide. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | Onboarding | Teach the game without help screens: lessons as data (right moment, proof, hint ladder from a voice line to a blinking console to a discreet text), learned alone = never taught, scenario of the opening hour, hint mode setting (full, diegetic, off). Saved. | GameplayCore, SaveFramework |
 | Terminals | Retro CRT control terminals, keyboard only: pages, mails and files, folders and files locked by passwords the player finds in the world (Tab types a learned code), accounts and badges with rights, lockout and alarm, live camera feeds, commands sent to handlers (lock, function, bus event, learn), signal loss and power, saved. Extension slot for future in-terminal steps. | GameplayCore, ContextFramework, InteractionContracts, SaveFramework |
+| OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -169,6 +170,12 @@ Rules:
 | RemoteOperationCombatBridge | Remote operation and health: health lost by the operator's body yanks the controller cable. |
 | RemoteOperationCreatureBridge | Remote operation and creatures: creatures touching a driven machine damage it. |
 | RemoteOperationShipWorldBridge | Remote operation and the ship: control stations, ports and radio relays tagged with a zone lose power during its power cuts (links through them drop). |
+| OrganicGrowthShipWorldBridge | Organic growth and the ship: power cuts speed it up, fires burn it back, hull breaches chill it; an overgrown zone gets an Incident.Growth (lights, then doors and power) that a repair holds off for a few hours; zone neighbours become growth links. |
+| OrganicGrowthPassagesBridge | Organic growth and passages: bulkheads of consumed zones are sealed by it; a breach it eats open opens the passages with the same link tags. |
+| OrganicGrowthWeaponsBridge | Organic growth and weapons: blades cut it, fire burns it, clubs and bullets barely hurt it; cutting it wears blades. |
+| OrganicGrowthDeckMapBridge | Organic growth and the deck map: infested rooms tinted by level, stage and living hearts in their info. |
+| OrganicGrowthZoneBridge | Organic growth and zone resources: food, medicine and parts spoil where it grows; its zones get more dangerous. |
+| OrganicGrowthShortcutsBridge | Organic growth and shortcuts: a breach it eats open unlocks the shortcuts named in its link tags. |
 
 ## The game module
 
