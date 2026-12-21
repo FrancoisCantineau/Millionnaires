@@ -542,6 +542,26 @@
 		{
 			"Name": "RemoteOperationShipWorldBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "TraversalMoves",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalMovesPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalMovesZeroGravityBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalMovesCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalMovesCombatBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

@@ -137,10 +137,41 @@ def traversal(bay):
     P.box(bay.L(-500, 1000, 100), (300, 300, 200), "JumpA")
     P.box(bay.L(-150, 1000, 100), (200, 300, 200), "JumpB")
     util.note(bay.name, "todo", "Duct / ledge traversal actors need their Context Data asset: place BP versions by hand")
+    traversal_moves(bay)
     bay.sign([
         "Echelle vers la mezzanine : lecon 'Les echelles' (Event.Traversal.Started, Name=Ladder).",
         "Passage bas : s'accroupir (lecon 'Passer en dessous'). Blocs : saut.",
+        "Traversal Moves : Saut face aux blocs 60/100/150/190 = se hisser | en courant sur la barriere = enjamber",
+        "Mur 2,4 m : sauter vers le haut = s'agripper, gauche/droite, avancer = monter, Saut dos au mur = bond",
+        "Echelle libre (x450) : avancer face aux barreaux, accroupi = glisser | sprint + accroupi = glissade | X = ramper",
+        "Bloc rouge = NoMantle (refuse). Niche basse = arrivee accroupie. traversal.Debug 1 pour voir les traces.",
     ], dy=30.0, z=520.0)
+
+
+def traversal_moves(bay):
+    """Geometry for the TraversalMoves plugin (mantle, vault, hang, free ladder, crouched mantle).
+    Test props only: real levels are dressed by hand."""
+    P = bay.P
+    if util.native_class("TraversalMoves", "TraversalLadderVolume") is None:
+        util.note(bay.name, "warn", "TraversalMoves not compiled: its test props are skipped")
+        return
+    # Mantle steps: 60, 100, 150, 190 cm (knee to head), 120 cm deep.
+    for i, h in enumerate((60.0, 100.0, 150.0, 190.0)):
+        P.box(bay.L(80 + i * 140, 160, h * 0.5), (120, 120, h), "Mantle%d" % int(h))
+    # Thin barrier (vault while running), 95 cm high, 10 cm thick, floor on both sides.
+    P.box(bay.L(400, 380, 47.5), (240, 10, 95), "VaultBarrier")
+    # Refused block: same as Mantle100 but tagged NoMantle.
+    refused = P.box(bay.L(650, 160, 50), (100, 120, 100), "NoMantleBlock")
+    if refused is not None:
+        refused.tags = list(refused.tags) + [unreal.Name("NoMantle")]
+    # Wall with a ledge at 2.4 m to catch in mid-jump and shimmy along (2 m wide).
+    P.box(bay.L(-500, 100, 120), (200, 60, 240), "HangWall")
+    # Low niche on a 90 cm step: 120 cm of headroom, arrive crouched.
+    P.box(bay.L(-650, 470, 45), (90, 200, 90), "NicheStep")
+    P.box(bay.L(-650, 470, 230), (90, 200, 40), "NicheCeiling")
+    # Free ladder against the mezzanine edge (no mesh: the volume is enough to test).
+    P.native("TraversalMoves", "TraversalLadderVolume", bay.L(450, 570, 250), bay.yaw_to_hub, "FreeLadder",
+             scale=(1.0, 1.0, 1.25))
 
 
 def gravity(bay):

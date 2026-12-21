@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Traversal Moves",
+	"Description": "First-person traversal read from the level geometry, no animation needed: climb onto ledges (mantle, crouched if headroom is low), vault over low obstacles, catch a ledge in mid-air and hang, shimmy, climb or leap from it, free ladders (a volume put on any ladder mesh), sprint slide, prone crawl, coyote time and jump buffer, rolls and hard landings. Rule volumes forbid moves in an area. Event bus events and AI noises; filters let other plugins veto a move.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TraversalMoves",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

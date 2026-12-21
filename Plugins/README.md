@@ -55,6 +55,7 @@ Rules:
 | InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
+| TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
 | Flashlight | Battery flashlight with toggle input. | GameplayCore |
 | CameraFeel | Head bob, breathing, sprint FOV. | none |
@@ -169,6 +170,10 @@ Rules:
 | RemoteOperationCombatBridge | Remote operation and health: health lost by the operator's body yanks the controller cable. |
 | RemoteOperationCreatureBridge | Remote operation and creatures: creatures touching a driven machine damage it. |
 | RemoteOperationShipWorldBridge | Remote operation and the ship: control stations, ports and radio relays tagged with a zone lose power during its power cuts (links through them drop). |
+| TraversalMovesPassagesBridge | Traversal moves and passages: no mantle, ledge hang, ladder or slide while crawling in a duct; prone can be neither started nor left inside. |
+| TraversalMovesZeroGravityBridge | Traversal moves and zero gravity: a floating body does no traversal move; losing gravity on a ladder or a ledge lets go. |
+| TraversalMovesCreatureBridge | Traversal moves and creatures: PreyClimbing / PreyProne brain states, Ambush Climber behaviour (waits where the climb ends). |
+| TraversalMovesCombatBridge | Traversal moves and health: hard landings hurt (softened by a roll). |
 
 ## The game module
 
