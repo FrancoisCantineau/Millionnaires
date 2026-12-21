@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature Nests ↔ Dispatch (bridge)",
+	"Description": "Nests and the crew: teams out where a nest grows lose odds and gain stress, teams back from a zone report its nests, known infestations become purge offers aimed at their zone, and a successful purge burns nests there. Lines on the dispatch log. Disable it and the Dispatch ignores nests.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureNestsDispatchBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "Dispatch",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		}
+	]
+}

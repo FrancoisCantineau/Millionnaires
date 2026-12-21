@@ -542,6 +542,34 @@
 		{
 			"Name": "RemoteOperationShipWorldBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsLightSenseBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsShipWorldBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
