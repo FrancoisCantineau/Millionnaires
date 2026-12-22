@@ -18,7 +18,9 @@ AGrowthHeart::AGrowthHeart()
 	HeartMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeartMesh"));
 	HeartMesh->SetupAttachment(Root);
 	HeartMesh->ComponentTags.Add(TEXT("Growth"));
-	HeartMesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+	// WorldStatic so weapon traces find it, overlap events for melee hit boxes (see AGrowthObstruction).
+	HeartMesh->SetCollisionProfileName(TEXT("BlockAll"));
+	HeartMesh->SetGenerateOverlapEvents(true);
 
 	Growth = CreateDefaultSubobject<UGrowthStageComponent>(TEXT("Growth"));
 	Growth->AppearStage = EGrowthStage::None;

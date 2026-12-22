@@ -7,7 +7,10 @@
 
 #include "Event/GameplayEventBus.h"
 
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Components/PrimitiveComponent.h"
+#include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -201,7 +204,7 @@ void UGrowthStageComponent::Refresh(bool bSnap)
 	{
 		DisplayedGrowth = TargetGrowth;
 		ApplyVisuals(DisplayedGrowth);
-		SetComponentTickEnabled(false);
+		SetComponentTickEnabled(bCollisionWaiting);
 		OnGrowthAmountChanged.Broadcast(DisplayedGrowth);
 		const bool bFull = DisplayedGrowth >= 1.f - KINDA_SMALL_NUMBER;
 		if (bFull && !bWasFull)
@@ -211,7 +214,7 @@ void UGrowthStageComponent::Refresh(bool bSnap)
 		bWasFull = bFull;
 		return;
 	}
-	SetComponentTickEnabled(!FMath::IsNearlyEqual(DisplayedGrowth, TargetGrowth));
+	SetComponentTickEnabled(bCollisionWaiting || !FMath::IsNearlyEqual(DisplayedGrowth, TargetGrowth));
 }
 
 void UGrowthStageComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -221,6 +224,13 @@ void UGrowthStageComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	if (bCleared)
 	{
 		SetComponentTickEnabled(false);
+		return;
+	}
+	if (bCollisionWaiting && FMath::IsNearlyEqual(DisplayedGrowth, TargetGrowth))
+	{
+		// Fully in place, only waiting for someone to step out of it.
+		ApplyVisuals(DisplayedGrowth);
+		SetComponentTickEnabled(bCollisionWaiting);
 		return;
 	}
 	// Growth01 units per real second: the whole way from seedling to full takes GrowSeconds.
@@ -239,8 +249,21 @@ void UGrowthStageComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	if (FMath::IsNearlyEqual(DisplayedGrowth, TargetGrowth))
 	{
 		DisplayedGrowth = TargetGrowth;
-		SetComponentTickEnabled(false);
+		SetComponentTickEnabled(bCollisionWaiting);
 	}
+}
+
+bool UGrowthStageComponent::IsPawnInside(const UPrimitiveComponent& Primitive) const
+{
+	const UWorld* World = GetWorld();
+	if (!World || Primitive.GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block)
+	{
+		return false;
+	}
+	const FBoxSphereBounds& Box = Primitive.Bounds;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(GrowthPawnInside), false, GetOwner());
+	return World->OverlapAnyTestByObjectType(Box.Origin, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+		FCollisionShape::MakeBox(Box.BoxExtent), Params);
 }
 
 void UGrowthStageComponent::ApplyVisuals(float Growth01)
@@ -249,6 +272,7 @@ void UGrowthStageComponent::ApplyVisuals(float Growth01)
 	const bool bCollides = bVisible && Growth01 >= CollisionFrom;
 	const float ScaleFactor = bScaleGrowth ? FMath::Lerp(SeedlingScale, 1.f, Growth01) : 1.f;
 
+	bCollisionWaiting = false;
 	for (FTrackedPrimitive& Entry : Tracked)
 	{
 		UPrimitiveComponent* Primitive = Entry.Primitive.Get();
@@ -261,7 +285,16 @@ void UGrowthStageComponent::ApplyVisuals(float Growth01)
 		{
 			Primitive->SetRelativeScale3D(Entry.PlacedScale * ScaleFactor);
 		}
-		Primitive->SetCollisionEnabled(bCollides ? Entry.PlacedCollision.GetValue() : ECollisionEnabled::NoCollision);
+		if (bCollides && Primitive->GetCollisionEnabled() == ECollisionEnabled::NoCollision
+			&& Entry.PlacedCollision != ECollisionEnabled::NoCollision && IsPawnInside(*Primitive))
+		{
+			// Never close on somebody (they would be stuck in it): it hardens once they step out.
+			bCollisionWaiting = true;
+		}
+		else
+		{
+			Primitive->SetCollisionEnabled(bCollides ? Entry.PlacedCollision.GetValue() : ECollisionEnabled::NoCollision);
+		}
 		for (const TWeakObjectPtr<UMaterialInstanceDynamic>& Material : Entry.Materials)
 		{
 			if (UMaterialInstanceDynamic* Dynamic = Material.Get())

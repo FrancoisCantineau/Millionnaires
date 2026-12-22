@@ -23,7 +23,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGrowthObjectRegrown);
  * - Every primitive component of the owner with the component tag GrowthComponentTag ("Growth")
  *   follows it: hidden at 0, scaled from a seedling to its placed size (bScaleGrowth; primitives
  *   hidden in game as placed, such as blocker boxes, keep their size and stay hidden), material
- *   scalar parameter MaterialParameter ("Growth") set on it, collision on from CollisionFrom.
+ *   scalar parameter MaterialParameter ("Growth") set on it, collision on from CollisionFrom
+ *   (once nobody stands in it).
  *   Build the look in Blueprint: veins, a membrane across a door, roots over a console.
  * - Damageable (bDamageable): cut, burnt, hit (ApplyGrowthDamage, multipliers per kind). At 0 health
  *   it is cleared: hidden, no collision, gone for a while (cut: CutRegrowHours, burnt:
@@ -171,6 +172,8 @@ private:
 	float ComputeTargetGrowth() const;
 	void ApplyVisuals(float Growth01);
 	void CollectGrowthPrimitives();
+	/** A pawn stands where Primitive is about to become solid. */
+	bool IsPawnInside(const UPrimitiveComponent& Primitive) const;
 	void PublishObjectEvent(const FGameplayTag& EventTag, const FGameplayTag& Kind, AActor* EventInstigator) const;
 
 	struct FTrackedPrimitive
@@ -189,5 +192,7 @@ private:
 	float Health = 0.f;
 	bool bCleared = false;
 	bool bWasFull = false;
+	/** Some primitive should collide but somebody stands in it: tried again every frame. */
+	bool bCollisionWaiting = false;
 	mutable FGameplayTag CachedArea;
 };

@@ -54,6 +54,14 @@ void UOrganicGrowthZoneBridge::Deinitialize()
 		GrowthSubsystem->OnStepped.RemoveDynamic(this, &UOrganicGrowthZoneBridge::HandleGrowthStepped);
 		GrowthSubsystem->OnGrowthChanged.RemoveDynamic(this, &UOrganicGrowthZoneBridge::HandleGrowthChanged);
 	}
+	if (UZoneResourceSubsystem* Zones = GetGameInstance() ? GetGameInstance()->GetSubsystem<UZoneResourceSubsystem>() : nullptr)
+	{
+		for (const FGameplayTag& Area : ShownAreas)
+		{
+			Zones->SetDangerModifier(Area, DangerSource, 0.f);
+		}
+	}
+	ShownAreas.Reset();
 	Growth.Reset();
 	Super::Deinitialize();
 }
@@ -98,9 +106,18 @@ void UOrganicGrowthZoneBridge::RefreshDanger()
 		return;
 	}
 	const float DangerAtFull = GetDefault<UOrganicGrowthZoneSettings>()->DangerAtFull;
+	TSet<FGameplayTag> Gone = MoveTemp(ShownAreas);
+	ShownAreas.Reset();
 	for (const FGrowthAreaState& State : GrowthSubsystem->GetAreaStates())
 	{
 		// Value 0 removes the modifier.
 		Zones->SetDangerModifier(State.Area, DangerSource, DangerAtFull * State.Level);
+		ShownAreas.Add(State.Area);
+		Gone.Remove(State.Area);
+	}
+	// Areas that no longer exist (new game, loaded save).
+	for (const FGameplayTag& Area : Gone)
+	{
+		Zones->SetDangerModifier(Area, DangerSource, 0.f);
 	}
 }

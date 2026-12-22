@@ -33,6 +33,7 @@ ACreatureNestActor::ACreatureNestActor()
 	// Blocks shots and traces. Object type WorldStatic (profile BlockAll): weapon traces of
 	// WeaponSystem query Pawn and WorldStatic objects only.
 	Body->SetCollisionProfileName(TEXT("BlockAll"));
+	Body->SetGenerateOverlapEvents(true); // melee hit boxes find it by overlap
 	Body->SetCanEverAffectNavigation(false);
 }
 

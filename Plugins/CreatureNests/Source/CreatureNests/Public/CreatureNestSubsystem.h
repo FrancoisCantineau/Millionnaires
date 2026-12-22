@@ -308,7 +308,7 @@ public:
 	FOnCreatureNestChangedNative OnNestChangedNative;
 	FOnCreatureNestHurtNative OnNestHurtNative;
 	FOnCreatureNestSpawning OnCreatureSpawning;
-	/** After a save was loaded (nests replaced without an event each): listeners rebuild. */
+	/** Nests changed without an event each (save loaded, reset, late zones): listeners rebuild. */
 	FSimpleMulticastDelegate OnNestsRestoredNative;
 
 	//~ ISaveable
@@ -329,6 +329,8 @@ private:
 	int32 CountNestsInZone(const FGameplayTag& Zone) const;
 	void ScheduleSpread(FCreatureNestState& Nest, double Time);
 	FCreatureNestState* FindNestMutable(const FGuid& NestId);
+	/** Damage after resistances. True if the nest died. */
+	bool ApplyFinalDamage(const FGuid& NestId, float Damage, const FGameplayTag& Kind, AActor* Instigator, const FVector& Location);
 	void AssignSites();
 	void SyncSite(ACreatureNestSite* Site);
 	void SyncNestVisual(const FCreatureNestState& Nest);
@@ -353,6 +355,7 @@ private:
 	TFunction<FText(const FGameplayTag&)> ZoneNameResolver;
 	double LastSimTime = -1.0;
 	bool bStartingNestsPlaced = false;
+	bool bSitesDirty = false;
 	bool bClockBound = false;
 	FRandomStream Rng;
 };

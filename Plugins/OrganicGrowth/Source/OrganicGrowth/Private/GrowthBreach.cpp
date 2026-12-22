@@ -29,7 +29,12 @@ AGrowthBreach::AGrowthBreach()
 	GrowthRim = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GrowthRim"));
 	GrowthRim->SetupAttachment(Root);
 	GrowthRim->ComponentTags.Add(TEXT("Growth"));
+	// Shots and flames touch the rim, bodies go through it: the way through must stay open.
+	GrowthRim->SetCollisionProfileName(TEXT("BlockAll"));
 	GrowthRim->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	GrowthRim->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	GrowthRim->SetCanEverAffectNavigation(false);
+	GrowthRim->SetGenerateOverlapEvents(true);
 
 	Growth = CreateDefaultSubobject<UGrowthStageComponent>(TEXT("Growth"));
 	Growth->AppearStage = EGrowthStage::Creeping;

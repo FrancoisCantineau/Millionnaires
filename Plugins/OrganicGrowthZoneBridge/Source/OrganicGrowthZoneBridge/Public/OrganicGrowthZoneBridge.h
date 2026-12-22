@@ -74,4 +74,6 @@ private:
 	void RefreshDanger();
 
 	TWeakObjectPtr<UOrganicGrowthSubsystem> Growth;
+	/** Areas given a danger modifier. */
+	TSet<FGameplayTag> ShownAreas;
 };

@@ -149,6 +149,12 @@ void UCreatureNestSubsystem::Tick(float DeltaTime)
 	{
 		PlaceStartingNests();
 	}
+	if (bSitesDirty)
+	{
+		// Sites that began play before the zones around them (any order in a level): their zone is known now.
+		bSitesDirty = false;
+		AssignSites();
+	}
 
 	const double Time = Now();
 	if (LastSimTime < 0.0 || Time < LastSimTime)
@@ -567,7 +573,13 @@ bool UCreatureNestSubsystem::DamageNest(FGuid NestId, float Amount, FGameplayTag
 	}
 	const FGameplayTag Kind = DamageKind.IsValid() ? DamageKind : CreatureNestsTags::Damage_Impact;
 	const float Damage = Amount * Nest->Definition->GetDamageMultiplier(Kind);
-	if (Damage <= 0.f)
+	return Damage > 0.f && ApplyFinalDamage(NestId, Damage, Kind, Instigator, Location);
+}
+
+bool UCreatureNestSubsystem::ApplyFinalDamage(const FGuid& NestId, float Damage, const FGameplayTag& Kind, AActor* Instigator, const FVector& Location)
+{
+	FCreatureNestState* Nest = FindNestMutable(NestId);
+	if (!Nest || !Nest->IsAlive() || !Nest->Definition)
 	{
 		return false;
 	}
@@ -651,11 +663,9 @@ void UCreatureNestSubsystem::DestroyNest(FGuid NestId, FGameplayTag DamageKind)
 {
 	if (FCreatureNestState* Nest = FindNestMutable(NestId); Nest && Nest->IsAlive())
 	{
-		// Through DamageNest so listeners see a normal death; immune kinds still kill.
-		Nest->Health01 = 0.0001f;
+		// Resistances skipped: listeners see a normal death, even by a kind the nest is immune to.
 		const FGameplayTag Kind = DamageKind.IsValid() ? DamageKind : CreatureNestsTags::Damage_Purge;
-		const float Multiplier = Nest->Definition ? Nest->Definition->GetDamageMultiplier(Kind) : 1.f;
-		DamageNest(NestId, (GetMaxHealth(*Nest) + 1.f) / FMath::Max(Multiplier, 0.0001f), Kind, nullptr, FVector::ZeroVector);
+		ApplyFinalDamage(NestId, FMath::Max(GetMaxHealth(*Nest), 1.f) + 1.f, Kind, nullptr, FVector::ZeroVector);
 	}
 }
 
@@ -760,7 +770,9 @@ void UCreatureNestSubsystem::ResetNests()
 	NestModifiers.Reset();
 	SeededSites.Reset();
 	bStartingNestsPlaced = false;
+	bSitesDirty = true;
 	LastSimTime = -1.0;
+	OnNestsRestoredNative.Broadcast();
 }
 
 void UCreatureNestSubsystem::RemoveDestroyed()
@@ -789,6 +801,7 @@ void UCreatureNestSubsystem::RegisterSite(ACreatureNestSite* Site)
 	}
 	const FName Id = Site->GetSiteId();
 	Sites.Add(Id, Site);
+	bSitesDirty = true;
 
 	// Its own starting nest, once per game.
 	if (!SeededSites.Contains(Id) && !Site->StartingNest.IsNull())
@@ -846,8 +859,16 @@ void UCreatureNestSubsystem::AssignSites()
 	Sites.GetKeys(SiteIds);
 	SiteIds.Sort(FNameLexicalLess());
 
+	bool bZonesCompleted = false;
 	for (FCreatureNestState& Nest : Nests)
 	{
+		if (Nest.IsAlive() && !Nest.SiteId.IsNone() && !Nest.Zone.IsValid())
+		{
+			// Laid by its site before the site knew its zone.
+			const ACreatureNestSite* Site = FindSite(Nest.SiteId);
+			Nest.Zone = Site ? Site->GetZone() : FGameplayTag();
+			bZonesCompleted |= Nest.Zone.IsValid();
+		}
 		if (!Nest.IsAlive() || !Nest.SiteId.IsNone() || !Nest.Zone.IsValid())
 		{
 			continue;
@@ -872,6 +893,10 @@ void UCreatureNestSubsystem::AssignSites()
 	for (const FName& SiteId : SiteIds)
 	{
 		SyncSite(FindSite(SiteId));
+	}
+	if (bZonesCompleted)
+	{
+		OnNestsRestoredNative.Broadcast();
 	}
 }
 
