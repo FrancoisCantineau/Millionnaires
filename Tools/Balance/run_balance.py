@@ -1,0 +1,204 @@
+"""Plays many whole games and says where the balance breaks.
+
+    python3 Tools/Balance/run_balance.py                     # every profile, 40 games of 5 hours
+    python3 Tools/Balance/run_balance.py --hours 8 --seeds 100 --profile equilibre
+    python3 Tools/Balance/run_balance.py --ini old.ini       # another DefaultGame.ini, to compare
+    python3 Tools/Balance/run_balance.py --trace 3 --profile equilibre   # what happens in game n°3
+    python3 Tools/Balance/run_balance.py --without meteo     # what a system really changes
+    python3 Tools/Balance/run_balance.py --check             # exit code 1 when a target is missed
+
+These are simulated games, not the game: how a person plays is an assumption (profiles.py).
+"""
+import argparse
+import json
+import statistics
+import sys
+from multiprocessing import Pool
+
+from game_data import GameData
+from profiles import PROFILES
+from ship_sim import STEP, Ship
+
+# What the player notices. A stretch without any of them, longer than QUIET, is "empty".
+QUIET = 300.0
+NOTICED = {"incident", "escalated", "resolved", "agent_missing", "agent_dead", "agent_found", "zone_found", "nest_found",
+           "nest_destroyed", "heart_killed", "weather", "hunger", "fight", "player_down", "growth_stage",
+           "mission_success", "mission_partial", "mission_failure", "mission_wipeout"}
+# Problems of the ship itself, whatever the player does.
+PROBLEMS = {"incident", "escalated", "weather", "agent_missing", "agent_dead", "nest_found", "hunger", "growth_stage"}
+
+_data = None
+
+
+def _init(ini, without=None):
+    global _data
+    _data = GameData(ini)
+    if without:
+        SYSTEMS[without](_data)
+
+
+def _no_nests(data):
+    data.starting_nests, data.nests.MaxNests = [], 0
+
+
+def _no_growth(data):
+    data.hearts = []
+    for area in data.areas.values():
+        area["start"] = 0.0
+
+
+# Systems that --without can switch off, as if their plugin was disabled.
+SYSTEMS = {
+    "meteo": lambda data: data.weather_events.clear(),
+    "nids": _no_nests,
+    "vegetation": _no_growth,
+    "hasard": lambda data: data.random_incidents.clear(),
+}
+
+
+def longest_gap(times, end):
+    points = [0.0] + times + [end]
+    return max(b - a for a, b in zip(points, points[1:]))
+
+
+def quiet_share(times, end):
+    points = [0.0] + times + [end]
+    return sum(b - a for a, b in zip(points, points[1:]) if b - a > QUIET) / end
+
+
+def play(job):
+    profile, seed, hours = job
+    ship = Ship(_data, PROFILES[profile], seed)
+    end = hours * 3600.0
+    samples = []
+    while ship.elapsed < end:
+        ship.step()
+        if int(ship.elapsed / STEP) % 12 == 0:
+            samples.append(sample(ship))
+    end = ship.elapsed
+    noticed = [t for t, k, _x in ship.log if k in NOTICED]
+    problems = [t for t, k, _x in ship.log if k in PROBLEMS]
+    last_hour = samples[-60:]
+    result = {
+        "calme_pct": 100 * quiet_share(noticed, end),
+        "calme_max_min": longest_gap(noticed, end) / 60,
+        "problemes_max_min": longest_gap(problems, end) / 60,
+        "bloque_pct": 100 * statistics.mean(s["free"] == 0 for s in samples),
+        "sans_equipage_fin_pct": 100 * statistics.mean(s["free"] == 0 for s in last_hour),
+        "equipage_fin": samples[-1]["crew"], "perdus": ship.stats["agent_missing"] + ship.stats["agent_dead"],
+        "retrouves": ship.stats["agent_found"], "morts": ship.stats["agent_dead"],
+        "jours_vivres_fin": samples[-1]["days"], "faim_jours": ship.stats["hunger"],
+        "vivres_zones_fin": ship.zone_food(), "vivres_rapportes": ship.stats["food_brought"],
+        "vivres_vegetation": ship.food_lost["growth"], "vivres_nids": ship.food_lost["nests"],
+        "stress_moy": statistics.mean(s["stress"] for s in samples), "danger_fin": samples[-1]["danger"],
+        "danger_moy": statistics.mean(s["danger"] for s in samples),
+        "incidents": ship.stats["incident"], "incidents_hasard": ship.stats["random_incidents"],
+        "incidents_actifs_moy": statistics.mean(s["incidents"] for s in samples), "incidents_actifs_fin": samples[-1]["incidents"],
+        "incidents_max": max(s["incidents"] for s in samples),
+        "hasard_bloque": ship.stats["random_blocked"], "offres_bloquees": ship.stats["offers_blocked_full"],
+        "repares_dispatch": ship.stats["resolved_by_dispatch"], "repares_joueur": ship.stats["resolved_by_player"],
+        "missions": ship.stats["missions"], "reussite_pct": 100 * ship.stats["mission_success"] / max(1, ship.stats["missions"]),
+        "sorties": ship.stats["outings"], "joueur_a_terre": ship.stats["player_down"],
+        "rations_mangees": ship.stats["player_rations"], "affame_min": ship.stats["player_starving_s"] / 60,
+        "combats": ship.stats["fight"], "combats_sans_balles": ship.stats["fights_unarmed"], "balles": ship.stats["rounds_fired"],
+        "nids_fin": len(ship.nests), "engloutis_fin": sum(v >= 0.8 for v in ship.level.values()),
+        "envahis_fin": sum(v >= 0.5 for v in ship.level.values()), "meteo": ship.stats["weather"],
+        "medicaments": ship.stats["medical_used"], "paniques": ship.stats["panics"], "fuites": ship.stats["fled"],
+        "materiel_casse": ship.stats["gear_broken"], "repos": ship.stats["rests"], "repas": ship.stats["meals"],
+    }
+    # Dead end: nobody can go out for most of the last hour, or no food left anywhere for a starving crew.
+    result["impasse_pct"] = 100.0 * (result["sans_equipage_fin_pct"] > 60 or (samples[-1]["days"] <= 0 and ship.zone_food() < 4)
+                                     or samples[-1]["crew"] < 2)
+    return profile, result, {k: v for k, v in ship.stats.items() if ":" in k or k.startswith("event_")}
+
+
+def sample(ship):
+    crew = [a for a in ship.agents.values() if a.in_crew]
+    return {"free": sum(a.status == "Mission" or ship.can_go(a) for a in crew), "crew": len(crew),
+            "days": ship.food() / max(1, len(crew)), "stress": statistics.mean(a.stress for a in crew) if crew else 1.0,
+            "danger": statistics.mean(ship.danger(z) for z in ship.d.zones), "incidents": len(ship.incidents)}
+
+
+# What a healthy game looks like. (metric, profiles, lowest, highest)
+PLAYING = ("gestionnaire", "equilibre", "explorateur", "prudent")
+EVERYBODY_ACTIVE = PLAYING + ("temeraire", "debutant")
+TARGETS = [
+    ("impasse_pct", PLAYING, 0, 5), ("impasse_pct", ("temeraire", "debutant"), 0, 35),
+    ("calme_pct", EVERYBODY_ACTIVE, 0, 15), ("incidents_hasard", EVERYBODY_ACTIVE, 10, 50),
+    ("incidents_actifs_moy", PLAYING, 1, 6), ("hasard_bloque", PLAYING, 0, 20),
+    ("jours_vivres_fin", PLAYING, 1, 12), ("faim_jours", PLAYING, 0, 2),
+    ("equipage_fin", PLAYING, 3, 6), ("perdus", PLAYING, 0.3, 4), ("reussite_pct", ("gestionnaire", "equilibre", "prudent"), 45, 80), ("reussite_pct", ("explorateur",), 33, 80),
+    ("engloutis_fin", PLAYING, 0, 4), ("nids_fin", PLAYING, 1, 12),
+    ("joueur_a_terre", ("equilibre", "explorateur"), 0.3, 5), ("affame_min", PLAYING, 0, 15),
+]
+
+
+def run(ini=None, hours=5.0, seeds=40, profiles=None, without=None):
+    names = [p.name for p in PROFILES]
+    chosen = [names.index(p) for p in profiles] if profiles else range(len(names))
+    jobs = [(p, s, hours) for p in chosen for s in range(seeds)]
+    table, details = {}, {}
+    with Pool(initializer=_init, initargs=(ini, without)) as pool:
+        for profile, result, detail in pool.imap_unordered(play, jobs, chunksize=4):
+            for key, value in result.items():
+                table.setdefault(names[profile], {}).setdefault(key, []).append(value)
+            for key, value in detail.items():
+                bucket = details.setdefault(names[profile], {})
+                bucket[key] = bucket.get(key, 0) + value / seeds
+    means = {p: {k: statistics.mean(v) for k, v in rows.items()} for p, rows in table.items()}
+    return {p: means[p] for p in names if p in means}, details
+
+
+def missed_targets(means):
+    missed = []
+    for metric, profiles, low, high in TARGETS:
+        for p in profiles:
+            if p in means and not low <= means[p][metric] <= high:
+                missed.append("%s / %s = %.1f (attendu %g à %g)" % (p, metric, means[p][metric], low, high))
+    return missed
+
+
+def trace(ini, profile, seed, hours):
+    _init(ini)
+    ship = Ship(_data, next(p for p in PROFILES if p.name == profile), seed)
+    while ship.elapsed < hours * 3600:
+        ship.step()
+    for when, kind, text in ship.log:
+        print("%5.1f min  %-16s %s" % (when / 60, kind, text))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--ini")
+    parser.add_argument("--hours", type=float, default=5.0)
+    parser.add_argument("--seeds", type=int, default=40)
+    parser.add_argument("--profile", action="append")
+    parser.add_argument("--details", action="store_true", help="incidents and mission events by kind")
+    parser.add_argument("--json", help="write the averages here")
+    parser.add_argument("--trace", type=int, metavar="SEED")
+    parser.add_argument("--without", choices=sorted(SYSTEMS))
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if args.trace is not None:
+        trace(args.ini, (args.profile or ["equilibre"])[0], args.trace, args.hours)
+        return 0
+    means, details = run(args.ini, args.hours, args.seeds, args.profile, args.without)
+    width = max(len(k) for k in next(iter(means.values())))
+    print("%-*s" % (width, "moyenne par partie") + "".join("%14s" % p for p in means))
+    for key in next(iter(means.values())):
+        print("%-*s" % (width, key) + "".join("%14.1f" % m[key] for m in means.values()))
+    if args.details:
+        for p, rows in details.items():
+            print("\n%s : %s" % (p, ", ".join("%s %.1f" % kv for kv in sorted(rows.items(), key=lambda kv: -kv[1]))))
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as out:
+            json.dump(means, out, indent=1, ensure_ascii=False)
+    missed = missed_targets(means)
+    print("\nObjectifs manqués : %d" % len(missed))
+    for line in missed:
+        print("  - " + line)
+    return 1 if args.check and missed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

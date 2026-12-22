@@ -32,7 +32,7 @@ Le comportement **Fake Intercom Call** est ajouté à l'archétype Mimique par `
 Je n'ai pas créé de deuxième jauge : le **stress du Dispatch** est le moral.
 - **Panique** : à partir de 0,7 de stress, un équipier peut paniquer à la radio en arrivant sur zone ou en repartant. La réussite de la mission baisse et le reste de l'équipe stresse.
 - **Fuite** : à partir de 0,92, en arrivant, il peut s'enfuir et se cacher dans la zone. Il passe alors « disparu » et on peut le retrouver.
-- **Refus** : il existait déjà, au-dessus de 0,85.
+- **Refus** : il existait déjà, au-dessus de 0,65 (0,85 avant l'équilibrage, voir Docs/Equilibrage).
 - **Repos** : « laisser dormir » quelqu'un. Il est indisponible quelques heures, et son stress et sa fatigue baissent trois fois plus vite.
 - **Sauvetages et pertes** : un équipier retrouvé fait baisser le stress de tous (−0,15), un équipier secouru qui arrive aussi (−0,1). Un équipier emporté le fait monter (+0,12). Ces valeurs se règlent dans *Project Settings > Dispatch > Morale*.
 
