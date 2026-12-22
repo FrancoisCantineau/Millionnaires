@@ -69,6 +69,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Offers")
 	FVector2D OfferIntervalRangeSec = FVector2D(30.f, 60.f);
 
+	/** No new automatic offer while this many are open. Script-only missions (repairs, purges) don't count. */
 	UPROPERTY(Config, EditAnywhere, Category = "Offers", meta = (ClampMin = "1", ClampMax = "16"))
 	int32 MaxOpenOffers = 4;
 

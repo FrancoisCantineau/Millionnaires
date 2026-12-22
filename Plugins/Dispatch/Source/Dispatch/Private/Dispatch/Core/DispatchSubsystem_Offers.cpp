@@ -379,7 +379,14 @@ void UDispatchSubsystem::TickOffers(float DeltaSeconds)
 	TimeUntilNextOffer -= DeltaSeconds;
 	if (TimeUntilNextOffer <= 0.f)
 	{
-		if (Offers.Num() < GetDefault<UDispatchSettings>()->MaxOpenOffers)
+		// Script-only offers (repairs, purges) don't take the place of the regular missions: during a
+		// crisis they would fill the board and the ship would never be offered food again.
+		int32 RegularOffers = 0;
+		for (const FDispatchMissionOffer& Offer : Offers)
+		{
+			RegularOffers += (Offer.definition && Offer.definition->bScriptOnly) ? 0 : 1;
+		}
+		if (RegularOffers < GetDefault<UDispatchSettings>()->MaxOpenOffers)
 		{
 			GenerateOffer();
 		}
