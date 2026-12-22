@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Apex Creature ↔ Ship World (bridge)",
+	"Description": "The apex creature lives on the ship's current: a zone without light is closed to it (cutting the power starves it), lamps surge when it is near and die when it drinks them, and it may leave a zone without power.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ApexCreatureShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ApexCreature", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

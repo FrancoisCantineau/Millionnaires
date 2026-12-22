@@ -212,7 +212,7 @@ def creatures(bay):
         P.bp(CREATURES + "/BP_Creature_" + kind, bay.L(dx, 950, 100), bay.yaw_to_hub, kind)
     bay.sign([
         "Enclos verrouilles. Lampe sur le Lightbound : il se fige. Stalker : se cache, revient dans l'ombre.",
-        "creature.Aggression 1 | creature.Signature (derriere vous, dans le noir) | creature.Pressure",
+        "creature.Aggression 1 | creature.Pressure | creature.Signature : La Chose (ne vient plus seule)",
     ], dy=40.0, z=420.0)
 
 
@@ -322,6 +322,25 @@ def growth(bay):
         "Rester dans la porte pendant qu'elle pousse : elle ne durcit qu'une fois la place libre.",
         "Chalumeau (T) : brule. Couteau : coupe. Balles : presque rien. growth.advance 13 : ca repousse.",
         "0.55 et plus : incident + offre Dispatch 'Bruler la vegetation'. growth.list | growth.scorch Zone.Test.Growth 0.5",
+    ], dy=30.0, z=420.0)
+
+
+def apex(bay):
+    """La Veilleuse, the signature creature: a decoy lamp, a dark room to hide in, lamps for her to drink."""
+    P = bay.P
+    bay.shell()
+    if util.asset("/Game/30-Game_Settings/Data/ApexCreature/DA_Apex_Veilleuse") is None:
+        util.note(bay.name, "warn", "DA_Apex_Veilleuse missing: run py apex_creature_setup.py first (she cannot appear)")
+    for dx in (-450, 450):
+        P.native("ShipWorld", "ShipPointLamp", bay.L(dx, 350, 360), label="DrinkLamp", props={"ZoneType": util.tag(bay.zone)})
+    P.native("ApexCreature", "ApexLureLamp", bay.L(-500, 850, 60), bay.yaw_to_hub, "WorkLamp")
+    room(bay, 350, 650, 450, 500, "DarkRoom")
+    P.box(bay.L(350, 900, 310), (450, 500, 20), "DarkRoomRoof")
+    bay.sign([
+        "apex.near : les lampes montent (30 s), puis elle arrive par le couloir. apex.show : tout de suite. apex.debug 1",
+        "Lampe allumee : elle vient. Eteinte, dans la piece noire : elle tatonne puis s'en va. Baladeuse : leurre (interagir).",
+        "ship.powercut Zone.Test.Apex : affamee, elle part en 30 s | ship.powerrestore Zone.Test.Apex",
+        "apex.leave | apex.wake (visite normale) | apex.status | lightsense.Debug 1",
     ], dy=30.0, z=420.0)
 
 

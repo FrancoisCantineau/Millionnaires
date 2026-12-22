@@ -108,6 +108,7 @@ SOUTH = [
     ("Dispatch", "DISPATCH ET CARTE DU VAISSEAU", bays_systems.dispatch),
     ("Drone", "DRONE TELEPILOTE", bays_systems.drone),
     ("Growth", "VAISSEAU ORGANIQUE", bays_systems.growth),
+    ("Apex", "LA VEILLEUSE (CREATURE SIGNATURE)", bays_systems.apex),
 ]
 
 

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Apex Creature ↔ Flashlight (bridge)",
+	"Description": "Near the apex creature the player's flashlight shines brighter and drains faster; being caught empties it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ApexCreatureFlashlightBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ApexCreature", "Enabled": true },
+		{ "Name": "Flashlight", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

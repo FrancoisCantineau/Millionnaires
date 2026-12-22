@@ -91,6 +91,7 @@ Rules:
 | Terminals | Retro CRT control terminals, keyboard only: pages, mails and files, folders and files locked by passwords the player finds in the world (Tab types a learned code), accounts and badges with rights, lockout and alarm, live camera feeds, commands sent to handlers (lock, function, bus event, learn), signal loss and power, saved. Extension slot for future in-terminal steps. | GameplayCore, ContextFramework, InteractionContracts, SaveFramework |
 | CreatureNests | Nests that grow and spread through zones on the game clock (seed, growing, mature) and weigh on their zone (pressure). Abstract in zones, shown on sites placed by hand when the level is loaded; let creatures out; destroyed by fire, explosives, light or bullets with resistances per kind; hazard component; abstract purge; saved. | GameplayCore, SaveFramework |
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
+| ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
 
 ## Features specific to this game
 
@@ -192,6 +193,15 @@ Rules:
 | OrganicGrowthDeckMapBridge | Organic growth and the deck map: infested rooms tinted by level, stage and living hearts in their info. |
 | OrganicGrowthZoneBridge | Organic growth and zone resources: food, medicine and parts spoil where it grows; its zones get more dangerous. |
 | OrganicGrowthShortcutsBridge | Organic growth and shortcuts: a breach it eats open unlocks the shortcuts named in its link tags. |
+| ApexCreatureAIBridge | Apex creature and creature AI: a brain that only perceives light (seek and drink lamps, lures, lit players), its appearance spot, other creatures lying low around it, weapons driving it off. |
+| ApexCreatureShipWorldBridge | Apex creature and the ship: a zone without current is closed to it and starves it, lamps surge near it and die when drunk, it may leave a power cut behind; the nearest lamp names the player's zone in levels without zone volumes. |
+| ApexCreatureFlashlightBridge | Apex creature and the flashlight: brighter and thirstier near it, battery drained when caught. |
+| ApexCreatureZoneBridge | Apex creature and zones: volumes locate the player, definitions name the zones, its zone gets more dangerous. |
+| ApexCreatureDispatchBridge | Apex creature and the Dispatch: unexplained surges on the log, teams out in its zone hit, scared and talking on the radio. |
+| ApexCreatureNestsBridge | Apex creature and nests: its light burns the nests of the zones it enters and stops their growth. |
+| ApexCreatureGrowthBridge | Apex creature and organic growth: the growth dries up a little where it fed. |
+| ApexCreatureMetroBridge | Apex creature and the metro: it travels along open tracks, and the stations announce an abnormal voltage. |
+| ApexCreatureDeckMapBridge | Apex creature and the deck map: the zone it is in shows an unexplained power surge. |
 
 ## The game module
 
