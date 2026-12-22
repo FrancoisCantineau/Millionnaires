@@ -69,6 +69,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Offers")
 	FVector2D OfferIntervalRangeSec = FVector2D(30.f, 60.f);
 
+	/** No new automatic offer while this many are open. Script-only missions (repairs, purges) don't count. */
 	UPROPERTY(Config, EditAnywhere, Category = "Offers", meta = (ClampMin = "1", ClampMax = "16"))
 	int32 MaxOpenOffers = 4;
 
@@ -202,6 +203,13 @@ public:
 	TArray<FDispatchUpkeepRule> UpkeepRules;
 
 	// ---------- Misc ----------
+
+	/**
+	 * When the game clock jumps forward (hours lost waking up in the infirmary, a crew member lost in
+	 * FPS), the Dispatch lives the same time: teams walk on, wounds heal, food is eaten.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Misc")
+	bool bFollowGameClockJumps = true;
 
 	/** Also publish Event.Dispatch.* on the gameplay event bus (quests, orchestrator, ambiance). */
 	UPROPERTY(Config, EditAnywhere, Category = "Misc")

@@ -1,0 +1,215 @@
+//@file Styling/SlateColor.h
+#pragma once
+#include "CoreMinimal.h"
+struct FSlateColor { FSlateColor(); FSlateColor(const FLinearColor&); static FSlateColor UseForeground(); FLinearColor GetSpecifiedColor() const; };
+//@file Styling/SlateBrush.h
+#pragma once
+#include "Styling/SlateColor.h"
+#include "Layout/Geometry.h"
+namespace ESlateBrushDrawType { enum Type : int { NoDrawType, Box, Border, Image, RoundedBox }; } namespace ESlateBrushTileType { enum Type : int { NoTile, Horizontal, Vertical, Both }; }
+struct FSlateBrush { FSlateBrush(); FVector2f ImageSizeFake; void SetImageSize(UE::Slate::FDeprecateVector2DParameter); UE::Slate::FDeprecateVector2DResult GetImageSize() const; FSlateColor TintColor; FMargin Margin; TEnumAsByte<ESlateBrushDrawType::Type> DrawAs; TEnumAsByte<ESlateBrushTileType::Type> Tiling; void SetResourceObject(UObject*); UObject* GetResourceObject() const; UE::Slate::FDeprecateVector2DResult ImageSize; bool HasUObject() const; };
+struct FSlateNoResource : FSlateBrush{};
+//@file Brushes/SlateColorBrush.h
+#pragma once
+#include "Styling/SlateBrush.h"
+struct FSlateColorBrush : FSlateBrush { FSlateColorBrush(const FLinearColor&); FSlateColorBrush(const FColor&); };
+//@file Layout/Geometry.h
+#pragma once
+#include "CoreMinimal.h"
+namespace UE::Slate { struct FDeprecateVector2DParameter : FVector2f { FDeprecateVector2DParameter(); FDeprecateVector2DParameter(const FVector2f&); FDeprecateVector2DParameter(const FVector2D&); FDeprecateVector2DParameter(float,float); }; struct FDeprecateVector2DResult : FVector2f { FDeprecateVector2DResult(); FDeprecateVector2DResult(const FVector2f&); FDeprecateVector2DResult(const FVector2D&); FDeprecateVector2DResult(float,float); operator FVector2D() const; }; }
+enum class ESlateVisibilityFake_{}; struct FSlateLayoutTransform { FSlateLayoutTransform(float=1,UE::Slate::FDeprecateVector2DParameter=UE::Slate::FDeprecateVector2DParameter()); FSlateLayoutTransform(UE::Slate::FDeprecateVector2DParameter); }; struct FSlateRenderTransform { FSlateRenderTransform(float=1,const FVector2f& =FVector2f::ZeroVector); }; struct FPaintGeometry { FPaintGeometry(); }; struct FSlateRect { float Left,Top,Right,Bottom; FSlateRect(); FSlateRect(float,float,float,float); FVector2f GetSize2f_() const; FVector2D GetSize() const; FVector2D GetTopLeft() const; FVector2D GetBottomRight() const; FVector2f GetTopLeft2f() const; FVector2f GetBottomRight2f() const; FSlateRect IntersectionWith(const FSlateRect&) const; bool ContainsPoint(UE::Slate::FDeprecateVector2DParameter) const; };
+struct FGeometry { UE::Slate::FDeprecateVector2DResult GetLocalSize() const; UE::Slate::FDeprecateVector2DResult GetAbsoluteSize() const; UE::Slate::FDeprecateVector2DResult GetAbsolutePosition() const; UE::Slate::FDeprecateVector2DResult AbsoluteToLocal(UE::Slate::FDeprecateVector2DParameter) const; UE::Slate::FDeprecateVector2DResult LocalToAbsolute(UE::Slate::FDeprecateVector2DParameter) const; FPaintGeometry ToPaintGeometry() const; FPaintGeometry ToPaintGeometry(const UE::Slate::FDeprecateVector2DParameter&,const FSlateLayoutTransform&) const; FPaintGeometry ToPaintGeometry(const FSlateLayoutTransform&) const; const FSlateRenderTransform& GetAccumulatedRenderTransform() const; const FSlateLayoutTransform GetAccumulatedLayoutTransform() const; FSlateRect GetLayoutBoundingRect() const; float Scale; bool IsUnderLocation(const FVector2D&) const; };
+FVector2f TransformPoint(const FSlateRenderTransform&,const FVector2f&); FVector2D TransformPoint(const FSlateRenderTransform&,const FVector2D&);
+//@file Input/Events.h
+#pragma once
+#include "InputCoreTypes.h"
+#include "Layout/Geometry.h"
+struct FInputEvent { bool IsRepeat() const; bool IsShiftDown() const; bool IsControlDown() const; bool IsAltDown() const; }; struct FKeyEvent : FInputEvent { FKeyEvent(const FKey,const struct FModifierKeysState&,const uint32,const bool,const uint32,const uint32); FKey GetKey() const; uint32 GetCharacter() const; }; struct FCharacterEvent : FInputEvent { TCHAR GetCharacter() const; }; struct FPointerEvent : FInputEvent { FVector2D GetScreenSpacePosition() const; FVector2D GetLastScreenSpacePosition() const; FVector2D GetCursorDelta() const; FKey GetEffectingButton() const; float GetWheelDelta() const; bool IsMouseButtonDown(FKey) const; uint32 GetPointerIndex() const; uint32 GetUserIndex() const; }; struct FFocusEvent : FInputEvent{ };
+//@file Input/Reply.h
+#pragma once
+#include "Input/Events.h"
+class SWidget; enum class EFocusCause : uint8 { Mouse, Navigation, SetDirectly, Cleared, OtherWidgetLostFocus, WindowActivate }; class FReply { public: static FReply Handled(); static FReply Unhandled(); FReply& CaptureMouse(TSharedRef<SWidget>); FReply& ReleaseMouseCapture(); FReply& SetUserFocus(TSharedRef<SWidget>,EFocusCause=EFocusCause::SetDirectly,bool=false); FReply& ClearUserFocus(bool=false); FReply& UseHighPrecisionMouseMovement(TSharedRef<SWidget>); FReply& PreventThrottling(); bool IsEventHandled() const; };
+//@file Fonts/SlateFontInfo.h
+#pragma once
+#include "CoreMinimal.h"
+struct FFontOutlineSettings { int32 OutlineSize; FLinearColor OutlineColor; FFontOutlineSettings(); FFontOutlineSettings(int32,FLinearColor=FLinearColor::Black); }; struct FSlateFontInfo { TObjectPtr<const UObject> FontObject; float Size; int32 LetterSpacing; FName TypefaceFontName; FFontOutlineSettings OutlineSettings; FSlateFontInfo(); FSlateFontInfo(const UObject*,const float,const FName=FName(),const FFontOutlineSettings& =FFontOutlineSettings()); FSlateFontInfo(const FString&,float,int=0,const FFontOutlineSettings& =FFontOutlineSettings()); bool HasValidFont() const; };
+//@file Styling/CoreStyle.h
+#pragma once
+#include "Fonts/SlateFontInfo.h"
+#include "Styling/SlateBrush.h"
+class ISlateStyle { public: const FSlateBrush* GetBrush(const FName,const char* =nullptr) const; FSlateFontInfo GetFontStyle(const FName,const char* =nullptr) const; }; class FCoreStyle { public: static const ISlateStyle& Get(); static FSlateFontInfo GetDefaultFontStyle(const FName,const float,const FFontOutlineSettings& =FFontOutlineSettings()); };
+//@file Fonts/FontMeasure.h
+#pragma once
+#include "Fonts/SlateFontInfo.h"
+#include "Layout/Geometry.h"
+class FSlateFontMeasure { public: UE::Slate::FDeprecateVector2DResult Measure(const FString&,const FSlateFontInfo&,float=1) const; UE::Slate::FDeprecateVector2DResult Measure(FStringView,const FSlateFontInfo&,float=1) const; UE::Slate::FDeprecateVector2DResult Measure(const FText&,const FSlateFontInfo&,float=1) const; UE::Slate::FDeprecateVector2DResult Measure(const TCHAR*,const FSlateFontInfo&,float=1) const; uint16 GetMaxCharacterHeight(const FSlateFontInfo&,float=1) const; };
+//@file Rendering/SlateRenderer.h
+#pragma once
+#include "CoreMinimal.h"
+class FSlateFontMeasure; class FSlateRenderer { public: const TSharedRef<FSlateFontMeasure> GetFontMeasureService() const; struct FSlateResourceHandle GetResourceHandle(const struct FSlateBrush&) const; };
+//@file Rendering/RenderingCommon.h
+#pragma once
+#include "Layout/Geometry.h"
+typedef uint32 SlateIndex; enum class ESlateVertexRounding : uint8 { Disabled, Enabled }; struct FSlateVertex { FVector2f Position; FColor Color; float TexCoords[4]; template<ESlateVertexRounding R> static FSlateVertex Make(const FSlateRenderTransform&,const FVector2f,const FVector2f,const FVector2f,const FColor,const FColor=FColor()); template<ESlateVertexRounding R> static FSlateVertex Make(const FSlateRenderTransform&,const FVector2f,const FVector2f,const FColor); }; struct FSlateResourceHandle { bool IsValid() const; }; enum class ESlateDrawEffect : uint8 { None=0, NoBlending=1, PreMultipliedAlpha=2, NoGamma=4, InvertAlpha=8, NoPixelSnapping=16, DisabledEffect=32 }; ENUM_CLASS_FLAGS(ESlateDrawEffect)
+//@file Rendering/DrawElements.h
+#pragma once
+#include "Rendering/RenderingCommon.h"
+#include "Fonts/SlateFontInfo.h"
+#include "Styling/SlateBrush.h"
+class FSlateWindowElementList{}; class ISlateCustomDrawer;
+class FSlateDrawElement { public: static FSlateDrawElement& MakeBox(FSlateWindowElementList&,uint32,const FPaintGeometry&,const FSlateBrush*,ESlateDrawEffect=ESlateDrawEffect::None,const FLinearColor& =FLinearColor::White); static FSlateDrawElement& MakeText(FSlateWindowElementList&,uint32,const FPaintGeometry&,const FString&,const FSlateFontInfo&,ESlateDrawEffect=ESlateDrawEffect::None,const FLinearColor& =FLinearColor::White); static FSlateDrawElement& MakeText(FSlateWindowElementList&,uint32,const FPaintGeometry&,const FText&,const FSlateFontInfo&,ESlateDrawEffect=ESlateDrawEffect::None,const FLinearColor& =FLinearColor::White); static FSlateDrawElement& MakeText(FSlateWindowElementList&,uint32,const FPaintGeometry&,const FString&,const int32,const int32,const FSlateFontInfo&,ESlateDrawEffect=ESlateDrawEffect::None,const FLinearColor& =FLinearColor::White); static FSlateDrawElement& MakeLines(FSlateWindowElementList&,uint32,const FPaintGeometry&,TArray<FVector2f>,ESlateDrawEffect=ESlateDrawEffect::None,const FLinearColor& =FLinearColor::White,bool=true,float=1); static FSlateDrawElement& MakeLines(FSlateWindowElementList&,uint32,const FPaintGeometry&,const TArray<FVector2D>&,ESlateDrawEffect=ESlateDrawEffect::None,const FLinearColor& =FLinearColor::White,bool=true,float=1); static FSlateDrawElement& MakeCustomVerts(FSlateWindowElementList&,uint32,const FSlateResourceHandle&,const TArray<FSlateVertex>&,const TArray<SlateIndex>&,void*,uint32,uint32,ESlateDrawEffect=ESlateDrawEffect::None); };
+//@file Widgets/SWidget.h
+#pragma once
+#include "Input/Reply.h"
+#include "Styling/SlateColor.h"
+#include "Styling/WidgetStyleFake.h"
+#include "Rendering/RenderingCommon.h"
+struct EVisibility { static const EVisibility Visible,Collapsed,Hidden,HitTestInvisible,SelfHitTestInvisible; }; enum class EWidgetClipping : uint8 { Inherit, ClipToBounds, ClipToBoundsWithoutIntersecting, ClipToBoundsAlways, OnDemand }; enum class EInvalidateWidgetReason : uint8 { None=0, Layout=1, Paint=2, Volatility=4 }; ENUM_CLASS_FLAGS(EInvalidateWidgetReason) class FPaintArgs{}; class FSlateWindowElementList; struct FCursorReply { static FCursorReply Unhandled(); static FCursorReply Cursor(int); }; class FArrangedChildren; class FChildren;
+template<class T> class TAttribute { public: TAttribute(); template<class U> requires std::is_constructible_v<T,U> TAttribute(U&&); const T& Get() const; const T& Get(const T&) const; bool IsSet() const; void Set(const T&); };
+class SWidget : public TSharedFromThis<SWidget> { public: virtual ~SWidget(); virtual int32 OnPaint(const FPaintArgs&,const FGeometry&,const FSlateRect&,FSlateWindowElementList&,int32,const FWidgetStyle&,bool) const=0; virtual FVector2D ComputeDesiredSize(float) const=0; virtual void Tick(const FGeometry&,const double,const float); virtual FReply OnMouseButtonDown(const FGeometry&,const FPointerEvent&); virtual FReply OnMouseButtonUp(const FGeometry&,const FPointerEvent&); virtual FReply OnMouseMove(const FGeometry&,const FPointerEvent&); virtual FReply OnMouseWheel(const FGeometry&,const FPointerEvent&); virtual FReply OnMouseButtonDoubleClick(const FGeometry&,const FPointerEvent&); virtual void OnMouseEnter(const FGeometry&,const FPointerEvent&); virtual void OnMouseLeave(const FPointerEvent&); virtual FReply OnKeyDown(const FGeometry&,const FKeyEvent&); virtual FReply OnKeyUp(const FGeometry&,const FKeyEvent&); virtual FReply OnKeyChar(const FGeometry&,const FCharacterEvent&); virtual FReply OnFocusReceived(const FGeometry&,const FFocusEvent&); virtual void OnFocusLost(const FFocusEvent&); virtual FCursorReply OnCursorQuery(const FGeometry&,const FPointerEvent&) const; virtual bool SupportsKeyboardFocus() const; bool HasMouseCapture() const; bool HasKeyboardFocus() const; bool IsHovered() const; void Invalidate(EInvalidateWidgetReason); void SetCanTick(bool); void ForceVolatile(bool); void SetClipping(EWidgetClipping); void SetVisibility(TAttribute<EVisibility>); void SetToolTipText(const TAttribute<FText>&); const FGeometry& GetCachedGeometry() const; const FGeometry& GetTickSpaceGeometry() const; const FGeometry& GetPaintSpaceGeometry() const; bool IsEnabled() const; bool ShouldBeEnabled(bool) const; UE::Slate::FDeprecateVector2DResult GetDesiredSize() const; };
+template<class W> struct FakeSArgs;
+
+#define SNew(W,...) FakeSNew<W>()<<=typename W::FArguments()
+#define SAssignNew(P,W,...) FakeSAssign<W>(P)<<=typename W::FArguments()
+#define SLATE_BEGIN_ARGS(W) public: struct FArguments { typedef FArguments WidgetArgsType; FArguments()
+#define SLATE_END_ARGS() };
+#define SLATE_ARGUMENT(T,N) T _##N; WidgetArgsType& N(T);
+#define SLATE_ATTRIBUTE(T,N) TAttribute<T> _##N; WidgetArgsType& N(TAttribute<T>);
+#define SLATE_EVENT(D,N) D _##N; WidgetArgsType& N(const D&); template<class F,class... V> WidgetArgsType& N##_Lambda(F,V...); template<class U,class F,class... V> WidgetArgsType& N##_UObject(U*,F,V...); template<class U,class F,class... V> WidgetArgsType& N##_Raw(U*,F,V...); template<class F,class... V> WidgetArgsType& N##_Static(F,V...); template<class U> WidgetArgsType& N(U*,typename D::template FakeMF<U>::T);
+template<class W> struct FakeDecl{ TSharedRef<W> operator<<=(const typename W::FArguments& A){ W* P=nullptr; P->Construct(A); return TSharedRef<W>(P); } }; template<class W> FakeDecl<W> FakeSNew(){ new W(); return {}; } template<class W,class P> struct FakeDeclA{ TSharedRef<W> operator<<=(const typename W::FArguments&); }; template<class W,class P> FakeDeclA<W,P> FakeSAssign(TSharedPtr<P>&);
+//@file Styling/WidgetStyleFake.h
+#pragma once
+class FWidgetStyle { public: FLinearColor GetColorAndOpacityTint() const; FLinearColor GetForegroundColor() const; FWidgetStyle& BlendOpacity(float); FWidgetStyle& BlendColorAndOpacityTint(const FLinearColor&); };
+//@file Widgets/SLeafWidget.h
+#pragma once
+#include "Widgets/SWidget.h"
+class SLeafWidget : public SWidget { };
+//@file Widgets/SCompoundWidget.h
+#pragma once
+#include "Widgets/SWidget.h"
+class SCompoundWidget : public SWidget { public: virtual int32 OnPaint(const FPaintArgs&,const FGeometry&,const FSlateRect&,FSlateWindowElementList&,int32,const FWidgetStyle&,bool) const override; virtual FVector2D ComputeDesiredSize(float) const override; struct FSlotFake { TSharedRef<SWidget> operator[](TSharedRef<SWidget>); }; FSlotFake ChildSlot; };
+//@file Widgets/DeclarativeSyntaxSupport.h
+#pragma once
+#include "Widgets/SWidget.h"
+//@file Framework/Application/SlateApplication.h
+#pragma once
+#include "Widgets/SWidget.h"
+#include "Rendering/SlateRenderer.h"
+struct FModifierKeysState { bool IsShiftDown() const; }; class SWindow; class FSlateUser { public: TSharedPtr<SWidget> GetFocusedWidget() const; }; class IInputProcessor; class FSlateApplication { public: static FSlateApplication& Get(); static bool IsInitialized(); FSlateRenderer* GetRenderer() const; TSharedPtr<SWidget> GetKeyboardFocusedWidget() const; bool SetKeyboardFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void ClearKeyboardFocus(const EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocusToGameViewport(EFocusCause=EFocusCause::SetDirectly); void SetUserFocus(uint32,const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); TSharedPtr<class SViewport> GetGameViewport() const; double GetCurrentTime() const; float GetDeltaTime() const; FVector2D GetCursorPos() const; FModifierKeysState GetModifierKeys() const; bool RegisterInputPreProcessor(TSharedPtr<IInputProcessor>,const int32=-1); void UnregisterInputPreProcessor(TSharedPtr<IInputProcessor>); };
+#include "Widgets/SViewportFake.h"
+//@file Widgets/SViewportFake.h
+#pragma once
+class SViewport : public SWidget { public: };
+//@file Components/SlateWrapperTypes.h
+#pragma once
+#include "CoreMinimal.h"
+enum class ESlateVisibility : uint8 { Visible, Collapsed, Hidden, HitTestInvisible, SelfHitTestInvisible }; namespace ESlateSizeRule { enum Type : int { Automatic, Fill }; } struct FSlateChildSize { FSlateChildSize(); FSlateChildSize(ESlateSizeRule::Type); float Value; TEnumAsByte<ESlateSizeRule::Type> SizeRule; };
+//@file Types/SlateEnums.h
+#pragma once
+enum EHorizontalAlignment : int { HAlign_Fill, HAlign_Left, HAlign_Center, HAlign_Right }; enum EVerticalAlignment : int { VAlign_Fill, VAlign_Top, VAlign_Center, VAlign_Bottom }; enum EOrientation : int { Orient_Horizontal, Orient_Vertical }; namespace ETextJustify { enum Type : int { Left, Center, Right }; } enum class ETextCommit_ {};
+//@file Components/Visual.h
+#pragma once
+#include "CoreMinimal.h"
+class UVisual : public UObject { public: static UClass* StaticClass(); virtual void ReleaseSlateResources(bool); };
+//@file Components/Widget.h
+#pragma once
+#include "Components/Visual.h"
+#include "Components/SlateWrapperTypes.h"
+#include "Widgets/SWidget.h"
+#include "Types/SlateEnums.h"
+class UPanelSlot; class APlayerController; class ULocalPlayer; class UWidget : public UVisual { public: static UClass* StaticClass(); UWidget(const FObjectInitializer& =FObjectInitializer::Get()); TObjectPtr<UPanelSlot> Slot; uint8 bIsVariable:1; ESlateVisibility GetVisibility() const; virtual void SetVisibility(ESlateVisibility); bool IsVisible() const; bool IsRendered() const; void SetIsEnabled(bool); bool GetIsEnabled() const; void SetToolTipText(const FText&); float GetRenderOpacity() const; void SetRenderOpacity(float); void SetRenderScale(FVector2D); void SetRenderTranslation(FVector2D); void SetRenderTransformAngle(float); void SetFocus(); void SetKeyboardFocus(); void SetUserFocus(APlayerController*); bool HasKeyboardFocus() const; bool HasUserFocus(APlayerController*) const; bool HasAnyUserFocus() const; bool IsHovered() const; virtual void RemoveFromParent(); TSharedRef<SWidget> TakeWidget(); TSharedPtr<SWidget> GetCachedWidget() const; void InvalidateLayoutAndVolatility(); void ForceLayoutPrepass(); FVector2D GetDesiredSize() const; const FGeometry& GetCachedGeometry() const; const FGeometry& GetTickSpaceGeometry() const; virtual UWorld* GetWorld() const override; class UPanelWidget* GetParent() const; APlayerController* GetOwningPlayer_() const; void SetClipping(EWidgetClipping); bool IsDesignTime() const; protected: virtual TSharedRef<SWidget> RebuildWidget(); virtual void SynchronizeProperties(); virtual void OnWidgetRebuilt(); public: virtual const FText GetPaletteCategory(); };
+//@file Components/PanelWidget.h
+#pragma once
+#include "Components/Widget.h"
+class UPanelSlot : public UVisual { public: static UClass* StaticClass(); TObjectPtr<class UPanelWidget> Parent; TObjectPtr<UWidget> Content; }; class UPanelWidget : public UWidget { public: static UClass* StaticClass(); int32 GetChildrenCount() const; UWidget* GetChildAt(int32) const; TArray<UWidget*> GetAllChildren() const; UPanelSlot* AddChild(UWidget*); bool RemoveChild(UWidget*); bool RemoveChildAt(int32); void ClearChildren(); bool HasAnyChildren() const; bool HasChild(UWidget*) const; int32 GetChildIndex(const UWidget*) const; };
+//@file Components/ContentWidget.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UContentWidget : public UPanelWidget { public: static UClass* StaticClass(); UPanelSlot* SetContent(UWidget*); UWidget* GetContent() const; };
+//@file Components/Border.h
+#pragma once
+#include "Components/ContentWidget.h"
+#include "Styling/SlateBrush.h"
+class UBorder : public UContentWidget { public: static UClass* StaticClass(); void SetBrushColor(FLinearColor); void SetBrush(const FSlateBrush&); void SetPadding(FMargin); void SetContentColorAndOpacity(FLinearColor); void SetHorizontalAlignment(EHorizontalAlignment); void SetVerticalAlignment(EVerticalAlignment); };
+//@file Components/BorderSlot.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UBorderSlot : public UPanelSlot { public: static UClass* StaticClass(); void SetPadding(FMargin); void SetHorizontalAlignment(EHorizontalAlignment); void SetVerticalAlignment(EVerticalAlignment); };
+//@file Components/Button.h
+#pragma once
+#include "Components/ContentWidget.h"
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnButtonClickedEvent); DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnButtonHoverEvent); class UButton : public UContentWidget { public: static UClass* StaticClass(); FOnButtonClickedEvent OnClicked,OnPressed,OnReleased; FOnButtonHoverEvent OnHovered,OnUnhovered; void SetBackgroundColor(FLinearColor); void SetColorAndOpacity(FLinearColor); bool IsPressed() const; };
+//@file Components/HorizontalBoxSlot.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UHorizontalBoxSlot : public UPanelSlot { public: static UClass* StaticClass(); void SetPadding(FMargin); void SetSize(FSlateChildSize); void SetHorizontalAlignment(EHorizontalAlignment); void SetVerticalAlignment(EVerticalAlignment); };
+//@file Components/HorizontalBox.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UHorizontalBoxSlot; class UHorizontalBox : public UPanelWidget { public: static UClass* StaticClass(); UHorizontalBoxSlot* AddChildToHorizontalBox(UWidget*); };
+//@file Components/VerticalBoxSlot.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UVerticalBoxSlot : public UPanelSlot { public: static UClass* StaticClass(); void SetPadding(FMargin); void SetSize(FSlateChildSize); void SetHorizontalAlignment(EHorizontalAlignment); void SetVerticalAlignment(EVerticalAlignment); };
+//@file Components/VerticalBox.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UVerticalBoxSlot; class UVerticalBox : public UPanelWidget { public: static UClass* StaticClass(); UVerticalBoxSlot* AddChildToVerticalBox(UWidget*); };
+//@file Components/ScrollBoxSlot.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UScrollBoxSlot : public UPanelSlot { public: static UClass* StaticClass(); void SetPadding(FMargin); void SetHorizontalAlignment(EHorizontalAlignment); };
+//@file Components/ScrollBox.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UScrollBox : public UPanelWidget { public: static UClass* StaticClass(); void SetScrollOffset(float); float GetScrollOffset() const; void ScrollToEnd(); void ScrollToStart(); void ScrollWidgetIntoView(UWidget*,bool=true,int=0,float=0); void SetAlwaysShowScrollbar(bool); void SetOrientation(EOrientation); };
+//@file Components/Spacer.h
+#pragma once
+#include "Components/Widget.h"
+class USpacer : public UWidget { public: static UClass* StaticClass(); void SetSize(FVector2D); };
+//@file Components/Image.h
+#pragma once
+#include "Components/Widget.h"
+#include "Styling/SlateBrush.h"
+class UTexture2D; class UMaterialInterface; class UMaterialInstanceDynamic; class UImage : public UWidget { public: static UClass* StaticClass(); void SetBrush(const FSlateBrush&); void SetBrushFromTexture(UTexture2D*,bool=false); void SetBrushFromMaterial(UMaterialInterface*); void SetBrushTintColor(FSlateColor); void SetColorAndOpacity(FLinearColor); void SetOpacity(float); void SetDesiredSizeOverride(FVector2D); const FSlateBrush& GetBrush() const; UMaterialInstanceDynamic* GetDynamicMaterial(); };
+//@file Components/ProgressBar.h
+#pragma once
+#include "Components/Widget.h"
+class UProgressBar : public UWidget { public: static UClass* StaticClass(); void SetPercent(float); float GetPercent() const; void SetFillColorAndOpacity(FLinearColor); };
+//@file Components/TextWidgetTypes.h
+#pragma once
+#include "Components/Widget.h"
+#include "Fonts/SlateFontInfo.h"
+enum class ETextWrappingPolicy : uint8 { DefaultWrapping, AllowPerCharacterWrapping }; class UTextLayoutWidget : public UWidget { public: static UClass* StaticClass(); void SetAutoWrapText(bool); void SetJustification(ETextJustify::Type); void SetWrapTextAt_(float); };
+//@file Components/TextBlock.h
+#pragma once
+#include "Components/TextWidgetTypes.h"
+#include "Styling/SlateColor.h"
+class UTextBlock : public UTextLayoutWidget { public: static UClass* StaticClass(); FText GetText() const; void SetText(FText); void SetColorAndOpacity(FSlateColor); FSlateColor GetColorAndOpacity() const; void SetOpacity(float); void SetFont(FSlateFontInfo); const FSlateFontInfo& GetFont() const; void SetShadowOffset(FVector2D); void SetShadowColorAndOpacity(FLinearColor); void SetMinDesiredWidth(float); void SetTextTransformPolicy(int); };
+//@file Blueprint/WidgetTree.h
+#pragma once
+#include "Components/Widget.h"
+class UWidgetTree : public UObject { public: static UClass* StaticClass(); TObjectPtr<UWidget> RootWidget; template<class T> T* ConstructWidget(TSubclassOf<UWidget> =T::StaticClass(),FName=FName()); UWidget* FindWidget(const FName&) const; template<class T> T* FindWidget(const FName&) const; void ForEachWidget(TFunctionRef<void(UWidget*)>) const; void GetAllWidgets(TArray<UWidget*>&) const; };
+//@file Blueprint/UserWidget.h
+#pragma once
+#include "Components/Widget.h"
+#include "Fonts/SlateFontInfo.h"
+#include "Components/NamedSlotInterfaceFake.h"
+#include "GameFramework/PlayerController.h"
+class UWidgetTree; class UWidgetAnimation; class UGameInstance; class APawn; class UUserWidget; class UUMGSequencePlayer; enum class EUMGSequencePlayMode_ {}; class UUserWidget : public UWidget { public: static UClass* StaticClass(); UUserWidget(const FObjectInitializer&); TObjectPtr<UWidgetTree> WidgetTree; FLinearColor ColorAndOpacity_; bool Initialize(); void AddToViewport(int32=0); bool AddToPlayerScreen(int32=0); bool IsInViewport() const; void SetPositionInViewport(FVector2D,bool=true); void SetAlignmentInViewport(FVector2D); void SetDesiredSizeInViewport(FVector2D); APlayerController* GetOwningPlayer() const; template<class T> T* GetOwningPlayer() const; APawn* GetOwningPlayerPawn() const; template<class T> T* GetOwningPlayerPawn() const; ULocalPlayer* GetOwningLocalPlayer() const; void SetOwningPlayer(APlayerController*); UGameInstance* GetGameInstance() const; UUMGSequencePlayer* PlayAnimation(UWidgetAnimation*,float=0,int32=1,int=0,float=1,bool=false); void StopAnimation(const UWidgetAnimation*); void StopAllAnimations(); bool IsAnimationPlaying(const UWidgetAnimation*) const; void SetColorAndOpacity(FLinearColor); void SetPadding(FMargin); void SetIsFocusable(bool); bool IsFocusable() const; virtual void NativePreConstruct(); virtual void NativeConstruct(); virtual void NativeDestruct(); virtual void NativeOnInitialized(); virtual void NativeTick(const FGeometry&,float); virtual int32 NativePaint(const FPaintArgs&,const FGeometry&,const FSlateRect&,FSlateWindowElementList&,int32,const FWidgetStyle&,bool) const; virtual FReply NativeOnKeyDown(const FGeometry&,const FKeyEvent&); virtual FReply NativeOnKeyUp(const FGeometry&,const FKeyEvent&); virtual FReply NativeOnPreviewKeyDown(const FGeometry&,const FKeyEvent&); virtual FReply NativeOnMouseButtonDown(const FGeometry&,const FPointerEvent&); virtual FReply NativeOnMouseMove(const FGeometry&,const FPointerEvent&); virtual FReply NativeOnMouseWheel(const FGeometry&,const FPointerEvent&); virtual FReply NativeOnMouseButtonUp(const FGeometry&,const FPointerEvent&); virtual FReply NativeOnFocusReceived(const FGeometry&,const FFocusEvent&); virtual bool NativeSupportsKeyboardFocus() const; UWidget* GetWidgetFromName(const FName&) const; protected: virtual TSharedRef<SWidget> RebuildWidget() override; };
+template<class W=UUserWidget,class O=UObject> W* CreateWidget(O* Owner,TSubclassOf<UUserWidget> =W::StaticClass(),FName=FName()){ static_assert(sizeof(O)>0,"CreateWidget owner incomplete"); static_assert(std::is_base_of_v<UWorld,O>||std::is_base_of_v<UWidget,O>||std::is_base_of_v<UWidgetTree,O>||std::is_base_of_v<APlayerController,O>||std::is_base_of_v<UGameInstance,O>); return nullptr; }
+//@file Components/NamedSlotInterfaceFake.h
+#pragma once
+//@file Animation/WidgetAnimation.h
+#pragma once
+#include "CoreMinimal.h"
+class UWidgetAnimation : public UObject { public: static UClass* StaticClass(); float GetEndTime() const; };
+//@file Components/WidgetComponent.h
+#pragma once
+#include "Components/MeshComponent.h"
+#include "Blueprint/UserWidget.h"
+class UTextureRenderTarget2D; enum class EWidgetSpace : uint8 { World, Screen }; enum class EWidgetBlendMode : uint8 { Opaque, Masked, Transparent }; enum class ETickMode : uint8 { Disabled, Enabled, Automatic }; class UWidgetComponent : public UMeshComponent { public: static UClass* StaticClass(); UUserWidget* GetWidget() const; UUserWidget* GetUserWidgetObject() const; virtual void SetWidget(UUserWidget*); void SetWidgetClass(TSubclassOf<UUserWidget>); TSubclassOf<UUserWidget> GetWidgetClass() const; void SetSlateWidget(const TSharedPtr<SWidget>&); void InitWidget(); void SetDrawSize(FVector2D); FVector2D GetDrawSize() const; FVector2D GetCurrentDrawSize() const; void SetDrawAtDesiredSize(bool); void SetWidgetSpace(EWidgetSpace); EWidgetSpace GetWidgetSpace() const; void SetBlendMode(EWidgetBlendMode); void SetTwoSided(bool); void SetPivot(const FVector2D&); void SetBackgroundColor(const FLinearColor); void SetTintColorAndOpacity(const FLinearColor); void SetOpacityFromTexture(const float); void SetManuallyRedraw(bool); void RequestRedraw(); void RequestRenderUpdate(); void SetRedrawTime(float); void SetWindowFocusable(bool); void SetTickMode(ETickMode); void SetTickWhenOffscreen(bool); UTextureRenderTarget2D* GetRenderTarget() const; void SetGeometryMode(int); };
+//@file Widgets/Input/SVirtualJoystick.h
+#pragma once
+#include "Widgets/SLeafWidget.h"
+class SVirtualJoystick : public SLeafWidget { public: static bool ShouldDisplayTouchInterface(); };

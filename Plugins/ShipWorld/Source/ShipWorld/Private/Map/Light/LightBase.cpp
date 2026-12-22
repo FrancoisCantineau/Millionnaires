@@ -8,6 +8,8 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Components/StaticMeshComponent.h"
+#include "Sound/SoundBase.h"
 
 ALightBase::ALightBase()
 {

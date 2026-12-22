@@ -3,6 +3,7 @@
 
 #include "Map/BaseDoorSlot.h"
 #include "Map/BaseRoomData.h"
+#include "Engine/Level.h"
 
 // Sets default values
 ABaseDoorSlot::ABaseDoorSlot()

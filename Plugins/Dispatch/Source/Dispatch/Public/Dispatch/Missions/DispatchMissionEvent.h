@@ -336,6 +336,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Effect")
 	TArray<TSoftObjectPtr<UDispatchAgentProfile>> Candidates;
 
+	/** The survivor may be a missing crew member: first one lost around here, else, with nobody new left to recruit, any. */
+	UPROPERTY(EditAnywhere, Category = "Effect")
+	bool bFindsMissingAgents = true;
+
+	/** Health of a missing crew member when found. */
+	UPROPERTY(EditAnywhere, Category = "Effect", meta = (ClampMin = "0.05", ClampMax = "1", EditCondition = "bFindsMissingAgents"))
+	float FoundHealth01 = 0.3f;
+
 	virtual void Apply(FDispatchEffectContext& Context) const override;
 };
 

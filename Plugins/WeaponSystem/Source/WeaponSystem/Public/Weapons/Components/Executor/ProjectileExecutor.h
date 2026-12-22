@@ -16,6 +16,9 @@
 #include "Weapons/Projectiles/ProjectileBase.h"
 #include "ProjectileExecutor.generated.h"
 
+class UParticleSystem;
+class USoundBase;
+
 
 
 /** Attack executor that spawns projectiles (UProjectileData). */

@@ -1,6 +1,7 @@
 // BTTask_ChooseNeutralAction.cpp
 #include "AI/BTTask_ChooseNeutralAction.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "BehaviorTree/BehaviorTreeComponent.h"
 
 UBTTask_ChooseNeutralAction::UBTTask_ChooseNeutralAction()
 {

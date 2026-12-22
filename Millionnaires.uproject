@@ -574,6 +574,66 @@
 		{
 			"Name": "TraversalMovesCombatBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsLightSenseBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsGrowthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowth",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthShortcutsBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

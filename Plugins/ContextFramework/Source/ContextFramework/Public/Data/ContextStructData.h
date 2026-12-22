@@ -4,6 +4,8 @@
 #include "GameplayTagContainer.h"
 #include "ContextStructData.generated.h"
 
+class UAnimMontage;
+
 USTRUCT(BlueprintType)
 struct CONTEXTFRAMEWORK_API FContextHandle
 {

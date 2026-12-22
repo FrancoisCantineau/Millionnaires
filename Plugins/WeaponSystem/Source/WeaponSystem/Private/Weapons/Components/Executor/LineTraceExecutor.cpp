@@ -12,6 +12,8 @@
 #include "Weapons/Components/Executor/LineTraceExecutor.h"
 #include "Weapons/WeaponBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Weapons/Components/Executor/AttackExecutorBase.h"
 
 
 void ULineTraceExecutor::Initialize(AWeaponBase* Weapon)

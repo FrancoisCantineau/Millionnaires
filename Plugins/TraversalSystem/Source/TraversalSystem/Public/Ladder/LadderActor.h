@@ -4,6 +4,8 @@
 #include "TraversalActor.h"
 #include "LadderActor.generated.h"
 
+class UStaticMesh;
+
 class UInstancedStaticMeshComponent;
 class UBoxComponent;
 

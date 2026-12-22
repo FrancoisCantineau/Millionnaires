@@ -21,4 +21,21 @@ namespace WeaponSystemTags
 	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon_Fire);
 	/** Gameplay event sent to the weapon owner when a held attack ends. */
 	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Attack_End);
+
+	/**
+	 * Event bus: a weapon hit something (any actor, with or without health). Sender = the weapon,
+	 * Instigator = its owner, Payload = the actor hit, Location = the impact, Magnitude = the
+	 * weapon's base damage, Name = the weapon data's name, AdditionalTags = the weapon's DamageKinds
+	 * + Weapon.Type.Melee or Weapon.Type.Ranged.
+	 */
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Hit);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon_Type_Melee);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon_Type_Ranged);
+
+	/** Damage kinds a weapon can list in its data (DamageKinds). */
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Blade);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Blunt);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Fire);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Pierce);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Explosive);
 }

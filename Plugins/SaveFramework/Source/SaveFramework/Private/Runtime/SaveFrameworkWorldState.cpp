@@ -4,6 +4,7 @@
 #include "Core/SaveableRegistrySubsystem.h"
 #include "Core/ISaveable.h"
 #include "GameFramework/Actor.h"
+#include "Engine/GameInstance.h"
 
 USaveGuidComponent* USaveFrameworkWorldState::FindLoadedComponent(const FGuid& TargetId) const
 {

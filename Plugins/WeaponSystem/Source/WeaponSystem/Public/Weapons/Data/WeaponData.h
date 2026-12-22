@@ -12,11 +12,19 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
 
 #include "Weapons/Enum/WeaponsEnum.h"
 #include "Weapons/Struct/WeaponMovementProperties.h"
 
 #include "WeaponData.generated.h"
+
+class UAnimInstance;
+class UAnimMontage;
+class UParticleSystem;
+class USkeletalMesh;
+class USoundBase;
+class UTexture2D;
 
 class UGameplayEffect;
 class UAttackExecutorBase;
@@ -39,6 +47,11 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon Info")
 	bool bFullAuto;
+
+	/** What this weapon does to what it hits (Damage.Kind.Blade, .Blunt, .Fire, .Pierce, .Explosive).
+	 *  Sent with Event.Weapon.Hit so other systems (breakable props, growth...) react to the kind. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon Info", meta = (Categories = "Damage.Kind"))
+	FGameplayTagContainer DamageKinds;
 	
 	/** GAS */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GAS")

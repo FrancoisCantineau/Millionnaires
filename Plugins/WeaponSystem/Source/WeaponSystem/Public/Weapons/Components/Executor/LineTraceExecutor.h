@@ -19,6 +19,8 @@
 #include "Weapons/Components/Executor/AttackExecutorBase.h"
 #include "LineTraceExecutor.generated.h"
 
+class USoundBase;
+
 
 
 /** Attack executor for hitscan weapons: line traces from the muzzle, with spread. */

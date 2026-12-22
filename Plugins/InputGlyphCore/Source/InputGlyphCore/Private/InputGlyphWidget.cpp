@@ -8,6 +8,9 @@
 
 #include "IconProvider.h"
 #include "IconProviderRegistry.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Engine/Texture2D.h"
 
 void UInputGlyphWidget::NativeConstruct()
 {

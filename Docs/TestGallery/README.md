@@ -9,7 +9,8 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 1. Lancer d'abord les scripts de contenu (dans l'éditeur, console `py <script>`), dans cet ordre :
    `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
    `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
-   `zero_gravity_setup.py`, `deckmap_setup.py`.
+   `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
+   `organic_growth_setup.py`, `traversal_moves_setup.py`.
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
    et est supprimé au passage suivant : ne rien construire à la main dans la map, ou sans ce tag.
@@ -20,7 +21,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 
 ## Plan
 
-Un couloir central (10 m de large) avec 12 baies au nord (le vaisseau) et 12 au sud (les systèmes).
+Un couloir central (10 m de large) avec 13 baies au nord (le vaisseau) et 13 au sud (les systèmes).
 Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<Baie>` : n'importe quel
 `ship.powercut Zone.Test.<Baie>` ou incident peut la viser sans toucher au reste.
 
@@ -34,10 +35,11 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Échelle, passage bas, sauts | Sabotage et enquête |
 | Gravité instable | Équipier perdu (salle à clé) |
 | Météo de Saturne | Établi et améliorations |
-| Métro (renvoie vers L_TestProcedural1) | Moments d'équipage |
+| Métro (pupitre de gare, réseau à la console) | Moments d'équipage |
 | Mission et retour | Créatures (4 enclos) |
 | Infirmerie et relais d'équipage | Dispatch et carte du vaisseau |
 | Terminaux rétro | Drone télépiloté |
+| Nids de créatures | Vaisseau organique |
 
 ## Quoi vérifier, baie par baie
 
@@ -83,6 +85,16 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   la salle fermée par le trou au ras du sol, saisit la caisse ; `remote.battery 0.1`, `remote.damage 50`,
   `remote.recover`. `ship.powercut Zone.Test.Drone` éteint le poste et coupe le lien (pont
   RemoteOperationShipWorldBridge).
+- **Métro** : au pupitre, remettre la Gare centrale en service (`metro.list` avant et après) ; pendant
+  `ship.powercut Zone.Quarter.Station` le pupitre refuse. `metro.damage l92` et `metro.break rame_a`
+  créent un incident et une offre Dispatch. Les rames se testent dans `L_TestProcedural1`.
+- **Nids** : `nests.debug 1` ; spores à gauche, couvée mature à droite (un Listener sort quand on a le
+  dos tourné), site libre au milieu (`nests.grow 12`). `growth.set Zone.Test.Nests 1` accélère les nids,
+  `growth.scorch Zone.Test.Nests 0.5` les brûle.
+- **Vaisseau organique** : `growth.set Zone.Test.Growth 0.1`, `0.35`, `0.55` : le cœur, la membrane qui
+  pousse puis bloque, le panneau qui cède. Le trou doit laisser passer le joueur (accroupi). Rester dans la
+  porte pendant la pousse : la membrane ne durcit qu'une fois la place libre. À 0,55, incident et offre
+  Dispatch « Brûler la végétation ».
 
 ## Retouches à la main après construction (aussi dans le rapport)
 
@@ -98,7 +110,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - Équipier perdu : *Roster* du directeur, *Key Item* du site.
 - Magasin : un *Catalog* sur la vitrine, des crédits au joueur.
 - Casiers : un mesh si le C++ n'en donne pas ; stocks de `Zone.Test.Loot` pour le casier de zone.
-- Métro : à tester dans `L_TestProcedural1` tant qu'il n'existe pas de Blueprint de ligne réutilisable.
+- Métro : si le rapport le demande, ajouter un composant *Metro Service Panel* sur la gare de la baie. Les rames se testent dans `L_TestProcedural1` tant qu'il n'existe pas de Blueprint de ligne réutilisable.
 
 ## Ajouter une baie
 

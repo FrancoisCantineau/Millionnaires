@@ -7,6 +7,7 @@
 #include "Core/SaveGuidComponent.h"
 #include "Runtime/SaveFrameworkWorldState.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/GameInstance.h"
 
 void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 {

@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature Nests ↔ Ship World (bridge)",
+	"Description": "Nests and ship incidents: nests thrive in zones whose lights are cut (faster growth) and a fire incident burns the nests of its zone. Disable it and incidents leave nests alone.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureNestsShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "ShipWorld",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		}
+	]
+}

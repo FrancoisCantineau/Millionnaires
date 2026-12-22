@@ -116,7 +116,20 @@ public:
 protected:
 
 	void ActivateEligibleObjectives(FQuestRuntimeState& QuestState);
-	void CheckQuestCompletion(FQuestRuntimeState& QuestState);
+
+	/** Completes the quest once every objective is. Returns true if this call completed it (the
+	 *  caller then publishes the end, last). */
+	bool CheckQuestCompletion(FQuestRuntimeState& QuestState);
+
+	/** Closes the quest: stops its live objectives and sets the final states. Publishes nothing. */
+	void FinishQuest(FQuestRuntimeState& QuestState, bool bSuccess);
+
+	/** Event.Quest.* on the event bus. Name = the objective when given, else the quest. */
+	void PublishQuestEvent(const FGameplayTag& EventTag, FName QuestId, FName ObjectiveId = NAME_None) const;
+
+	/** Completed or failed event, then the events the definition asks for. */
+	void PublishQuestEnd(FName QuestId, bool bSuccess) const;
+
 	bool FindOwningEntry(UQuestObjective* Objective, FName& OutQuestId, FName& OutObjectiveId);
 
 	UFUNCTION()

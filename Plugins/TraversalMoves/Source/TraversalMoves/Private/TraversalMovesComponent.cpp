@@ -1235,7 +1235,9 @@ bool UTraversalMovesComponent::TryGrabLadder()
 	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
 	const FVector Location = OwnerCharacter->GetActorLocation();
 
-	for (const TWeakObjectPtr<ATraversalLadderVolume>& Weak : NearbyLadders)
+	// A copy: swinging onto the rungs from the top moves the body, which can add or remove nearby ladders.
+	const TArray<TWeakObjectPtr<ATraversalLadderVolume>> Candidates = NearbyLadders;
+	for (const TWeakObjectPtr<ATraversalLadderVolume>& Weak : Candidates)
 	{
 		ATraversalLadderVolume* Ladder = Weak.Get();
 		if (!Ladder || !Ladder->bEnabled)

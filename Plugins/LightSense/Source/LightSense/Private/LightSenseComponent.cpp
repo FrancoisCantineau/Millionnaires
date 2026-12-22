@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "HAL/IConsoleManager.h"
+#include "Components/LightComponent.h"
 
 static TAutoConsoleVariable<int32> CVarLightSenseDebug(
 	TEXT("lightsense.Debug"),

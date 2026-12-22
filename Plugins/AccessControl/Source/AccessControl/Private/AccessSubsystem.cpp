@@ -4,6 +4,7 @@
 #include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "Event/GameplayEventBus.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Engine/GameInstance.h"
 
 void UAccessSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {

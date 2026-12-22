@@ -1,0 +1,249 @@
+//@file UObject/ObjectMacros.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/ObjectPtr.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/WeakObjectPtr.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/SoftObjectPtr.h
+#pragma once
+#include "UObject/Object.h"
+//@file Runtime/CoreUObject/Public/UObject/SoftObjectPtr.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/ScriptInterface.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/Class.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/UnrealType.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/Package.h
+#pragma once
+#include "UObject/Object.h"
+//@file Templates/SubclassOf.h
+#pragma once
+#include "UObject/Object.h"
+//@file UObject/Interface.h
+#pragma once
+#include "UObject/Object.h"
+class UInterface : public UObject { public: typedef UInterface ThisClass; typedef UObject Super; static UClass* StaticClass(); UInterface(const FObjectInitializer& =FObjectInitializer::Get()); };
+class IInterface { protected: virtual ~IInterface(){} public: UObject* _getUObject() const; };
+//@file UObject/ObjectKey.h
+#pragma once
+#include "UObject/Object.h"
+struct FObjectKey { FObjectKey(); FObjectKey(const UObject*); template<class T> FObjectKey(TObjectPtr<T>); template<class T> FObjectKey(TWeakObjectPtr<T>); bool operator==(const FObjectKey&) const; UObject* ResolveObjectPtr() const; }; uint32 GetTypeHash(const FObjectKey&);
+template<class T> struct TObjectKey { TObjectKey(); template<class U> requires std::is_convertible_v<U*,T*> TObjectKey(const U*); template<class U> requires std::is_convertible_v<U*,T*> TObjectKey(TObjectPtr<U>); template<class U> TObjectKey(TWeakObjectPtr<U>); bool operator==(const TObjectKey&) const; T* ResolveObjectPtr() const; }; template<class T> uint32 GetTypeHash(const TObjectKey<T>&);
+//@file UObject/UObjectIterator.h
+#pragma once
+#include "UObject/Object.h"
+template<class T> struct TObjectIterator { TObjectIterator(EObjectFlags=(EObjectFlags)0,bool=true,EInternalObjectFlags=(EInternalObjectFlags)0); T* operator*() const; T* operator->() const; TObjectIterator& operator++(); explicit operator bool() const; };
+template<class T> struct TObjectRange { T** begin(); T** end(); };
+//@file UObject/ConstructorHelpers.h
+#pragma once
+#include "UObject/Object.h"
+struct ConstructorHelpers { template<class T> struct FObjectFinder { T* Object; FObjectFinder(const TCHAR*,uint32=0); bool Succeeded() const; }; template<class T> struct FObjectFinderOptional { FObjectFinderOptional(const TCHAR*,uint32=0); T* Get(); bool Succeeded(); }; template<class T> struct FClassFinder { TSubclassOf<T> Class; FClassFinder(const TCHAR*); bool Succeeded() const; }; };
+//@file UObject/ObjectSaveContext.h
+#pragma once
+class FObjectPreSaveContext { public: bool IsCooking() const; bool IsProceduralSave() const; bool IsUserSave() const; };
+//@file Misc/DataValidation.h
+#pragma once
+#include "UObject/Object.h"
+enum class EDataValidationResult : uint8; 
+class FDataValidationContext { public: void AddError(const FText&); void AddWarning(const FText&); int32 GetNumErrors() const; int32 GetNumWarnings() const; };
+EDataValidationResult CombineDataValidationResults(EDataValidationResult,EDataValidationResult);
+//@file UObject/Object.h
+#pragma once
+#include "CoreTypes.h"
+#define UPROPERTY(...)
+#define UFUNCTION(...)
+#define UCLASS(...)
+#define USTRUCT(...)
+#define UENUM(...)
+#define UMETA(...)
+#define UPARAM(...)
+#define UINTERFACE(...)
+#define UDELEGATE(...)
+#define FAKE_CAT4_(a,b,c,d) a##b##c##d
+#define FAKE_CAT4(a,b,c,d) FAKE_CAT4_(a,b,c,d)
+#define GENERATED_BODY(...) FAKE_CAT4(CURRENT_FILE_ID,_,__LINE__,_GENERATED_BODY)
+#define GENERATED_UCLASS_BODY(...) FAKE_CAT4(CURRENT_FILE_ID,_,__LINE__,_GENERATED_BODY)
+#define GENERATED_USTRUCT_BODY(...) FAKE_CAT4(CURRENT_FILE_ID,_,__LINE__,_GENERATED_BODY)
+enum EObjectFlags { RF_NoFlags=0, RF_Public=1, RF_Standalone=2, RF_Transactional=8, RF_ClassDefaultObject=0x10, RF_ArchetypeObject=0x20, RF_Transient=0x40, RF_BeginDestroyed=0x8000 }; inline EObjectFlags operator|(EObjectFlags a,EObjectFlags b){ return (EObjectFlags)((int)a|(int)b); }
+enum class EInternalObjectFlags : int32 { None=0, Garbage=1<<21 };
+enum EClassFlags : uint32 { CLASS_None=0, CLASS_Abstract=1, CLASS_Deprecated=2, CLASS_NewerVersionExists=4, CLASS_HideDropDown=8 }; inline constexpr EClassFlags operator|(EClassFlags a,EClassFlags b){ return (EClassFlags)((uint32)a|(uint32)b); }
+enum ELoadFlagsFake { LOAD_None=0, LOAD_NoWarn=2, LOAD_Quiet=8192 };
+enum class EDataValidationResult : uint8 { Invalid, Valid, NotValidated };
+class FDataValidationContext;
+struct FPropertyChangedEvent { FProperty* Property; FProperty* MemberProperty; FName GetPropertyName() const; FName GetMemberPropertyName() const; uint32 ChangeType; }; struct FPropertyChangedChainEvent : FPropertyChangedEvent {};
+template<class T> struct TObjectPtr; template<class T> struct TWeakObjectPtr; template<class T> struct TSubclassOf;
+class FObjectInitializer { public: static const FObjectInitializer& Get(); template<class T> T* CreateDefaultSubobject(UObject*,FName,bool=false) const; template<class R,class C> R* CreateDefaultSubobjectFake() const; template<class T> const FObjectInitializer& SetDefaultSubobjectClass(FName) const; const FObjectInitializer& DoNotCreateDefaultSubobject(FName) const; UObject* GetObj() const; };
+class FArchive { public: bool IsLoading() const; bool IsSaving() const; bool ArIsSaveGame; }; template<class T> FArchive& operator<<(FArchive&,T&);
+class FReferenceCollector { public: template<class T> void AddReferencedObject(TObjectPtr<T>&,const UObject* =nullptr); template<class T> void AddReferencedObjects(TArray<TObjectPtr<T>>&); };
+class UObjectBase { public: UObjectBase(); };
+class UObject : public UObjectBase { public: typedef UObject ThisClass; static UClass* StaticClass(); UObject(); UObject(const FObjectInitializer&); virtual ~UObject(); UObject(const UObject&)=delete;
+ UClass* GetClass() const; UObject* GetOuter() const; UPackage* GetOutermost() const; UPackage* GetPackage() const; FName GetFName() const; FString GetName() const; void GetName(FString&) const; FString GetPathName(const UObject* =nullptr) const; FString GetFullName() const; UWorld* GetWorldChecked(bool&) const; virtual UWorld* GetWorld() const; bool HasAnyFlags(EObjectFlags) const; bool HasAllFlags(EObjectFlags) const; EObjectFlags GetFlags() const; void SetFlags(EObjectFlags); void ClearFlags(EObjectFlags); bool IsA(const UClass*) const; template<class T> bool IsA() const { static_assert(sizeof(T)>0); return false; } bool IsIn(const UObject*) const; bool IsTemplate(EObjectFlags=RF_ArchetypeObject|RF_ClassDefaultObject) const; template<class T> T* GetTypedOuter() const; UObject* GetTypedOuter(UClass*) const; template<class T> bool Implements() const { static_assert(sizeof(T)>0); return false; } uint32 GetUniqueID() const; bool Rename(const TCHAR* =nullptr,UObject* =nullptr,uint32=0); void MarkPackageDirty() const; void Modify(bool=true); void AddToRoot(); void RemoveFromRoot(); bool IsRooted() const; void MarkAsGarbage(); void ConditionalBeginDestroy(); void SaveConfig(uint64=0,const TCHAR* =nullptr); void LoadConfig(); bool TryUpdateDefaultConfigFile(const FString& ="",bool=true); void ProcessEvent(UFunction*,void*); UFunction* FindFunction(FName) const; UFunction* FindFunctionChecked(FName) const; UObject* GetArchetype() const; UObject* CreateDefaultSubobject(FName,UClass*,UClass*,bool,bool);
+ template<class R> R* CreateDefaultSubobject(FName,bool=false){ static_assert(sizeof(R)>0,"CreateDefaultSubobject of incomplete type"); static_assert(std::is_base_of_v<UObject,R>); return nullptr; } template<class R,class C> R* CreateDefaultSubobject(FName,bool=false){ return (C*)nullptr; } template<class R> R* CreateOptionalDefaultSubobject(FName,bool=false); template<class R> R* CreateEditorOnlyDefaultSubobject(FName,bool=false);
+ virtual void PostInitProperties(); virtual void PostLoad(); virtual void BeginDestroy(); virtual bool IsReadyForFinishDestroy(); virtual void Serialize(FArchive&); virtual void PostEditChangeProperty(FPropertyChangedEvent&); virtual void PostEditChangeChainProperty(FPropertyChangedChainEvent&); virtual void PreEditChange(FProperty*); virtual bool CanEditChange(const FProperty*) const; virtual void PreSave(class FObjectPreSaveContext); virtual struct FPrimaryAssetId GetPrimaryAssetId() const; virtual EDataValidationResult IsDataValid(class FDataValidationContext&) const; virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&) const; virtual bool IsSupportedForNetworking() const; virtual void PostDuplicate(bool); virtual void PostReinitProperties(); virtual FString GetDesc(); virtual bool IsEditorOnly() const; virtual FString GetDetailedInfoInternalFake() const; static void AddReferencedObjects(UObject*,FReferenceCollector&); virtual void GetAssetRegistryTagsFake() const; };
+class UField : public UObject { public: static UClass* StaticClass(); }; 
+class FField { public: FName GetFName() const; FString GetName() const; }; class FProperty : public FField { public: template<class T> T* ContainerPtrToValuePtr(void*,int32=0) const; bool HasMetaData(const TCHAR*) const; }; class FObjectProperty : public FProperty{}; class FFieldClassFake;
+class UStruct : public UField { public: static UClass* StaticClass(); bool IsChildOf(const UStruct*) const; UStruct* GetSuperStruct() const; FText GetDisplayNameText(bool=false) const; int32 GetStructureSize() const; FProperty* FindPropertyByName(FName) const; FString GetMetaData(const TCHAR*) const; bool HasMetaData(const TCHAR*) const; };
+class UScriptStruct : public UStruct { public: static UClass* StaticClass(); }; class UFunction : public UStruct { public: static UClass* StaticClass(); uint16 ParmsSize; uint8 NumParms; uint32 FunctionFlags; };
+struct FTopLevelAssetPath { FTopLevelAssetPath(); explicit FTopLevelAssetPath(const FString&); FTopLevelAssetPath(FName,FName); FString ToString() const; FName GetAssetName() const; FName GetPackageName() const; bool operator==(const FTopLevelAssetPath&) const; };
+class UClass : public UStruct { public: static UClass* StaticClass(); UObject* GetDefaultObject(bool=true) const; template<class T> T* GetDefaultObject() const; bool ImplementsInterface(const UClass*) const; bool HasAnyClassFlags(EClassFlags) const; bool IsChildOf(const UStruct*) const; template<class T> bool IsChildOf() const; UClass* GetSuperClass() const; FTopLevelAssetPath GetClassPathName() const; UFunction* FindFunctionByName(FName,int=0) const; bool IsNative() const; };
+class UBlueprintGeneratedClass : public UClass{};
+namespace EGetByNameFlags_{} 
+class UEnum : public UField { public: static UClass* StaticClass(); FText GetDisplayNameTextByValue(int64) const; FText GetDisplayNameTextByIndex(int32) const; FString GetNameStringByValue(int64) const; FString GetNameStringByIndex(int32) const; FName GetNameByValue(int64) const; FName GetNameByIndex(int32) const; int64 GetValueByIndex(int32) const; int64 GetValueByName(FName) const; int64 GetValueByNameString(const FString&) const; int32 GetIndexByValue(int64) const; int32 NumEnums() const; int64 GetMaxEnumValue() const; template<class E> requires std::is_enum_v<E> static FString GetValueAsString(const E); template<class E> static FString GetValueAsString(const TEnumAsByte<E>); template<class E> requires std::is_enum_v<E> static FText GetDisplayValueAsText(const E); template<class E> static FText GetDisplayValueAsText(const TEnumAsByte<E>); template<class E> static FName GetValueAsName(const E); bool HasMetaData(const TCHAR*,int32=-1) const; bool IsValidEnumValue(int64) const; };
+class UPackage : public UObject { public: static UClass* StaticClass(); };
+UPackage* GetTransientPackage(); UPackage* CreatePackage(const TCHAR*);
+template<class E> constexpr bool FakeIsUEnum(E){ return false; }
+template<class E> UEnum* StaticEnum(){ static_assert(FakeIsUEnum(E()),"StaticEnum of an enum without UENUM"); return nullptr; }
+bool IsValid(const UObject*); FString GetNameSafe(const UObject*); FString GetPathNameSafe(const UObject*); FString GetFullNameSafe(const UObject*); template<class T> TArray<T*>& ObjectPtrDecay(TArray<TObjectPtr<T>>&); template<class T> const TArray<T*>& ObjectPtrDecay(const TArray<TObjectPtr<T>>&); template<class T> T* ObjectPtrDecay(TObjectPtr<T>);
+template<class T> UClass* FakeClassOf();
+template<class T> struct TSubclassOf { TSubclassOf(); TSubclassOf(UClass*); TSubclassOf(TObjectPtr<UClass>); template<class U> requires std::is_convertible_v<U*,T*> TSubclassOf(const TSubclassOf<U>&); TSubclassOf& operator=(UClass*); UClass* operator*() const; UClass* Get() const; UClass* operator->() const; operator UClass*() const; T* GetDefaultObject() const; }; template<class T> uint32 GetTypeHash(const TSubclassOf<T>&);
+template<class T> struct TObjectPtr { typedef T ElementType; TObjectPtr(); TObjectPtr(std::nullptr_t); TObjectPtr(T*); TObjectPtr(const TObjectPtr&); template<class U> requires (std::is_convertible_v<U*,T*>&&!std::is_same_v<U,T>) TObjectPtr(const TObjectPtr<U>&); template<class U> requires (std::is_convertible_v<U*,T*>&&!std::is_same_v<U,T>) TObjectPtr(U*); TObjectPtr& operator=(const TObjectPtr&); template<class U> requires (std::is_convertible_v<U*,T*>&&!std::is_same_v<U,T>) TObjectPtr& operator=(const TObjectPtr<U>&); template<class U> requires std::is_convertible_v<U*,T*> TObjectPtr& operator=(U*); TObjectPtr& operator=(std::nullptr_t); T* operator->() const; T& operator*() const; operator T*() const; T* Get() const; explicit operator bool() const; bool operator!() const; bool operator==(const TObjectPtr&) const; template<class U> requires (!std::is_same_v<U,T>&&(std::is_convertible_v<U*,T*>||std::is_convertible_v<T*,U*>)) bool operator==(const TObjectPtr<U>&) const; bool operator==(std::nullptr_t) const; template<class U> requires (std::is_convertible_v<U*,T*>||std::is_convertible_v<T*,U*>) bool operator==(U*) const; }; template<class T> uint32 GetTypeHash(const TObjectPtr<T>&);
+template<class T> T* ToRawPtr(const TObjectPtr<T>&); template<class T> T* ToRawPtr(T*); template<class T> TObjectPtr<T> ToObjectPtr(T*);
+template<class T> bool IsValid(const TObjectPtr<T>&);
+template<class T> struct TWeakObjectPtr { TWeakObjectPtr(); TWeakObjectPtr(std::nullptr_t); template<class U> requires std::is_convertible_v<U*,T*> TWeakObjectPtr(U*); template<class U> requires std::is_convertible_v<U*,T*> TWeakObjectPtr(const TObjectPtr<U>&); template<class U> requires std::is_convertible_v<U*,T*> TWeakObjectPtr(const TWeakObjectPtr<U>&); T* Get() const; T* Get(bool) const; T* GetEvenIfUnreachable() const; bool IsValid(bool=false,bool=false) const; bool IsStale(bool=true,bool=false) const; bool IsExplicitlyNull() const; void Reset(); T* operator->() const; T& operator*() const; explicit operator bool() const; template<class U> bool operator==(const TWeakObjectPtr<U>&) const; template<class U> requires requires(U*u,T*t){u==t;} bool operator==(U*) const; template<class U> requires requires(U*u,T*t){u==t;} bool operator==(const TObjectPtr<U>&) const; bool operator==(std::nullptr_t) const; }; template<class T> uint32 GetTypeHash(const TWeakObjectPtr<T>&); typedef TWeakObjectPtr<UObject> FWeakObjectPtr; template<class T> TWeakObjectPtr<T> MakeWeakObjectPtr(T*);
+template<class T> struct TStrongObjectPtr { TStrongObjectPtr(); explicit TStrongObjectPtr(T*); T* Get() const; T* operator->() const; bool IsValid() const; void Reset(T* =nullptr); };
+struct FSoftObjectPath { FSoftObjectPath(); FSoftObjectPath(const FString&); FSoftObjectPath(const TCHAR*); FSoftObjectPath(const UObject*); FString ToString() const; bool IsNull() const; bool IsValid() const; UObject* TryLoad(void* =nullptr) const; UObject* ResolveObject() const; FString GetAssetName() const; FString GetAssetPathString() const; FString GetLongPackageName() const; FTopLevelAssetPath GetAssetPath() const; void Reset(); bool operator==(const FSoftObjectPath&) const; }; uint32 GetTypeHash(const FSoftObjectPath&); struct FSoftClassPath : FSoftObjectPath { FSoftClassPath(); FSoftClassPath(const FString&); template<class T> UClass* TryLoadClass() const; UClass* ResolveClass() const; };
+template<class T> struct TSoftObjectPtr { TSoftObjectPtr(); TSoftObjectPtr(std::nullptr_t); template<class U> requires std::is_convertible_v<U*,T*> TSoftObjectPtr(U*); template<class U> requires std::is_convertible_v<U*,T*> TSoftObjectPtr(const TObjectPtr<U>&); template<class U> requires std::is_convertible_v<U*,T*> TSoftObjectPtr(const TSoftObjectPtr<U>&); explicit TSoftObjectPtr(FSoftObjectPath); T* Get() const; T* LoadSynchronous() const; bool IsNull() const; bool IsValid() const; bool IsPending() const; explicit operator bool() const; T* operator->() const; T& operator*() const; const FSoftObjectPath& ToSoftObjectPath() const; FString ToString() const; FString GetAssetName() const; FString GetLongPackageName() const; void Reset(); bool operator==(const TSoftObjectPtr&) const; }; template<class T> uint32 GetTypeHash(const TSoftObjectPtr<T>&);
+template<class T> struct TSoftClassPtr { TSoftClassPtr(); TSoftClassPtr(std::nullptr_t); TSoftClassPtr(const UClass*); template<class U> TSoftClassPtr(const TSubclassOf<U>&); explicit TSoftClassPtr(FSoftObjectPath); template<class U> TSoftClassPtr(const TSoftClassPtr<U>&); UClass* Get() const; UClass* LoadSynchronous() const; bool IsNull() const; bool IsValid() const; bool IsPending() const; explicit operator bool() const; const FSoftObjectPath& ToSoftObjectPath() const; FString ToString() const; FString GetAssetName() const; void Reset(); bool operator==(const TSoftClassPtr&) const; };
+template<class I> struct TScriptInterface { TScriptInterface(); TScriptInterface(std::nullptr_t); template<class U> requires (std::is_base_of_v<UObject,U>) TScriptInterface(U*); template<class U> TScriptInterface(TObjectPtr<U>); I* operator->() const; I& operator*() const; UObject* GetObject() const; I* GetInterface() const; void SetObject(UObject*); void SetInterface(void*); explicit operator bool() const; bool operator==(const TScriptInterface&) const; }; template<class T> uint32 GetTypeHash(const TScriptInterface<T>&);
+template<class T> struct TFakeStrip { using P = T*; }; 
+template<class To,class From> requires (!std::is_const_v<From>) To* Cast(From*){ static_assert(sizeof(To)>0&&sizeof(From)>0,"Cast needs both classes defined"); return nullptr; } template<class To,class From> const To* Cast(const From*){ static_assert(sizeof(To)>0&&sizeof(From)>0,"Cast needs both classes defined"); return nullptr; } template<class To,class From> To* Cast(const TObjectPtr<From>&){ static_assert(sizeof(To)>0&&sizeof(From)>0); return nullptr; } template<class To,class From> To* Cast(const TWeakObjectPtr<From>&)=delete; template<class To,class I> To* Cast(const TScriptInterface<I>&);
+template<class To,class From> requires (!std::is_const_v<From>) To* CastChecked(From*,int=0); template<class To,class From> const To* CastChecked(const From*,int=0); template<class To,class From> To* CastChecked(const TObjectPtr<From>&,int=0); template<class To,class From> To* ExactCast(From*); template<class To> To* CastField(FProperty*);
+template<class T> T* NewObject(UObject* =(UObject*)GetTransientPackage()){ static_assert(sizeof(T)>0); return nullptr; } template<class T> T* NewObject(UObject*,FName,EObjectFlags=RF_NoFlags,UObject* =nullptr,bool=false,void* =nullptr){ static_assert(sizeof(T)>0); return nullptr; } template<class T> T* NewObject(UObject*,const UClass*,FName=FName(),EObjectFlags=RF_NoFlags,UObject* =nullptr,bool=false,void* =nullptr){ static_assert(sizeof(T)>0); return nullptr; }
+template<class T> T* DuplicateObject(T const*,UObject*,FName=FName()); template<class T> T* DuplicateObject(const TObjectPtr<T>&,UObject*,FName=FName());
+template<class T> const T* GetDefault(){ static_assert(sizeof(T)>0); return nullptr; } template<class T> T* GetMutableDefault(){ static_assert(sizeof(T)>0); return nullptr; } template<class T> const T* GetDefault(const UClass*);
+template<class T> T* LoadObject(UObject*,const TCHAR*,const TCHAR* =nullptr,uint32=0,void* =nullptr); template<class T> UClass* LoadClass(UObject*,const TCHAR*,const TCHAR* =nullptr,uint32=0); template<class T> T* FindObject(UObject*,const TCHAR*,bool=false); template<class T> T* FindFirstObject(const TCHAR*,int=0); UClass* StaticLoadClass(UClass*,UObject*,const TCHAR*); UObject* StaticLoadObject(UClass*,UObject*,const TCHAR*); void GetDerivedClasses(const UClass*,TArray<UClass*>&,bool=true); FName MakeUniqueObjectName(UObject*,const UClass*,FName=FName());
+struct FPrimaryAssetType { FPrimaryAssetType(); FPrimaryAssetType(FName); FPrimaryAssetType(const TCHAR*); operator FName() const; FString ToString() const; FName GetName() const; }; struct FPrimaryAssetId { FPrimaryAssetType PrimaryAssetType; FName PrimaryAssetName; FPrimaryAssetId(); FPrimaryAssetId(FPrimaryAssetType,FName); FString ToString() const; bool IsValid() const; bool operator==(const FPrimaryAssetId&) const; }; uint32 GetTypeHash(const FPrimaryAssetId&);
+#define GET_MEMBER_NAME_CHECKED(C,M) ((void)sizeof(((C*)0)->M), FName(TEXT(#M)))
+#define GET_FUNCTION_NAME_CHECKED(C,M) ((void)sizeof(&C::M), FName(TEXT(#M)))
+class FLifetimeProperty { public: FLifetimeProperty(int32); };
+struct FDirectoryPath { FString Path; }; struct FFilePath { FString FilePath; };
+struct FFrame;
+//@file UObject/ScriptMacros.h
+#pragma once
+#include "UObject/Object.h"
+//@file Net/UnrealNetwork.h
+#pragma once
+#include "UObject/Object.h"
+enum ELifetimeCondition { COND_None, COND_OwnerOnly };
+#define DOREPLIFETIME(c,v) ((void)sizeof(((c*)0)->v), OutLifetimeProps.Num())
+#define DOREPLIFETIME_CONDITION(c,v,x) DOREPLIFETIME(c,v)
+//@file StructUtils/InstancedStruct.h
+#pragma once
+#include "UObject/Object.h"
+struct FConstStructView { FConstStructView(); template<class T> static FConstStructView Make(const T&); const UScriptStruct* GetScriptStruct() const; const uint8* GetMemory() const; bool IsValid() const; template<class T> const T* GetPtr() const; };
+struct FInstancedStruct { FInstancedStruct(); explicit FInstancedStruct(const UScriptStruct*); template<class T> static FInstancedStruct Make(){ T::StaticStruct(); return {}; } template<class T,class... A> static FInstancedStruct Make(A&&... a){ T::StaticStruct(); T(Forward<A>(a)...); return {}; } template<class T> static FInstancedStruct Make(const T&){ T::StaticStruct(); return {}; } template<class T> void InitializeAs(){ T::StaticStruct(); } template<class T,class... A> T& InitializeAs(A&&...); void InitializeAs(const UScriptStruct*,const uint8* =nullptr); void Reset(); bool IsValid() const; const UScriptStruct* GetScriptStruct() const; const uint8* GetMemory() const; uint8* GetMutableMemory(); template<class T> const T& Get() const { T::StaticStruct(); return *(const T*)0; } template<class T> const T* GetPtr() const { T::StaticStruct(); return nullptr; } template<class T> T& GetMutable(){ T::StaticStruct(); return *(T*)0; } template<class T> T* GetMutablePtr(){ T::StaticStruct(); return nullptr; } bool operator==(const FInstancedStruct&) const; };
+template<class B> struct TInstancedStruct { TInstancedStruct(); template<class T=B> static TInstancedStruct Make(); template<class T=B> const T* GetPtr() const; template<class T=B> T* GetMutablePtr(); template<class T> void InitializeAs(); bool IsValid() const; const UScriptStruct* GetScriptStruct() const; };
+//@file GameplayTagContainer.h
+#pragma once
+#include "UObject/Object.h"
+struct FGameplayTagContainer;
+struct FGameplayTag { FGameplayTag(); static FGameplayTag RequestGameplayTag(const FName&,bool=true); static bool IsValidGameplayTagString(const FString&,FString* =nullptr,FText* =nullptr); bool IsValid() const; bool MatchesTag(const FGameplayTag&) const; bool MatchesTagExact(const FGameplayTag&) const; int32 MatchesTagDepth(const FGameplayTag&) const; bool MatchesAny(const FGameplayTagContainer&) const; bool MatchesAnyExact(const FGameplayTagContainer&) const; FGameplayTag RequestDirectParent() const; FGameplayTagContainer GetGameplayTagParents() const; FGameplayTagContainer GetSingleTagContainer() const; const FName& GetTagName() const; FName GetTagLeafName() const; FString ToString() const; bool operator==(const FGameplayTag&) const; bool operator<(const FGameplayTag&) const; static const FGameplayTag EmptyTag; }; uint32 GetTypeHash(const FGameplayTag&);
+struct FGameplayTagContainer { FGameplayTagContainer(); FGameplayTagContainer(const FGameplayTagContainer&); FGameplayTagContainer& operator=(const FGameplayTagContainer&); explicit FGameplayTagContainer(const FGameplayTag&); template<class A> static FGameplayTagContainer CreateFromArray(const A&); static const FGameplayTagContainer EmptyContainer; bool HasTag(const FGameplayTag&) const; bool HasTagExact(const FGameplayTag&) const; bool HasAny(const FGameplayTagContainer&) const; bool HasAnyExact(const FGameplayTagContainer&) const; bool HasAll(const FGameplayTagContainer&) const; bool HasAllExact(const FGameplayTagContainer&) const; int32 Num() const; bool IsValid() const; bool IsEmpty() const; void AddTag(const FGameplayTag&); void AddTagFast(const FGameplayTag&); bool AddLeafTag(const FGameplayTag&); void AppendTags(const FGameplayTagContainer&); bool RemoveTag(const FGameplayTag&,bool=false); void RemoveTags(const FGameplayTagContainer&); void Reset(int32=0); FGameplayTagContainer Filter(const FGameplayTagContainer&) const; FGameplayTagContainer FilterExact(const FGameplayTagContainer&) const; void GetGameplayTagArray(TArray<FGameplayTag>&) const; const TArray<FGameplayTag>& GetGameplayTagArray() const; FGameplayTag GetByIndex(int32) const; FGameplayTag First() const; FGameplayTag Last() const; FGameplayTagContainer GetGameplayTagParents() const; FString ToString() const; FString ToStringSimple(bool=false) const; bool operator==(const FGameplayTagContainer&) const; TArray<FGameplayTag>::TConstIterator CreateConstIterator() const; const FGameplayTag* begin() const; const FGameplayTag* end() const; bool MatchesQuery(const struct FGameplayTagQuery&) const; };
+struct FGameplayTagQuery { bool Matches(const FGameplayTagContainer&) const; bool IsEmpty() const; static FGameplayTagQuery MakeQuery_MatchAnyTags(const FGameplayTagContainer&); static FGameplayTagQuery MakeQuery_MatchAllTags(const FGameplayTagContainer&); static FGameplayTagQuery MakeQuery_MatchTag(const FGameplayTag&); };
+//@file GameplayTagAssetInterface.h
+#pragma once
+#include "GameplayTagContainer.h"
+class IGameplayTagAssetInterface { public: virtual void GetOwnedGameplayTags(FGameplayTagContainer&) const=0; };
+//@file NativeGameplayTags.h
+#pragma once
+#include "GameplayTagContainer.h"
+class FNativeGameplayTag { public: FNativeGameplayTag(const char*,const FName&,const FString&); operator FGameplayTag() const; FGameplayTag GetTag() const; bool operator==(const FGameplayTag&) const; };
+#define UE_DECLARE_GAMEPLAY_TAG_EXTERN(N) extern FNativeGameplayTag N;
+#define UE_DEFINE_GAMEPLAY_TAG(N,T) FNativeGameplayTag N("",FName(T),FString(""));
+#define UE_DEFINE_GAMEPLAY_TAG_COMMENT(N,T,C) FNativeGameplayTag N("",FName(T),FString(C));
+#define UE_DEFINE_GAMEPLAY_TAG_STATIC(N,T) static FNativeGameplayTag N("",FName(T),FString(""));
+//@file GameplayTagsManager.h
+#pragma once
+#include "GameplayTagContainer.h"
+class UGameplayTagsManager : public UObject { public: static UClass* StaticClass(); static UGameplayTagsManager& Get(); FGameplayTag RequestGameplayTag(FName,bool=true) const; FGameplayTag RequestGameplayTagDirectParent(const FGameplayTag&) const; FGameplayTagContainer RequestGameplayTagParents(const FGameplayTag&) const; FGameplayTagContainer RequestGameplayTagChildren(const FGameplayTag&) const; void RequestAllGameplayTags(FGameplayTagContainer&,bool) const; int32 GetNumberOfTagNodes(const FGameplayTag&) const; bool IsValidGameplayTagString(const FString&) const; void SplitGameplayTagFName(const FGameplayTag&,TArray<FName>&) const; };
+//@file Modules/ModuleManager.h
+#pragma once
+#include "CoreTypes.h"
+class IModuleInterface { public: virtual ~IModuleInterface(){} virtual void StartupModule(){} virtual void ShutdownModule(){} virtual bool SupportsDynamicReloading(){return true;} virtual bool IsGameModule() const {return false;} }; class FDefaultModuleImpl : public IModuleInterface{}; class FDefaultGameModuleImpl : public FDefaultModuleImpl{};
+class FModuleManager { public: static FModuleManager& Get(); bool IsModuleLoaded(FName) const; template<class T> static T& LoadModuleChecked(FName); template<class T> static T* GetModulePtr(FName); template<class T> static T& GetModuleChecked(FName); };
+#define IMPLEMENT_MODULE(C,M) void FakeImpl_##M(){ new C(); }
+#define IMPLEMENT_GAME_MODULE(C,M) IMPLEMENT_MODULE(C,M)
+#define IMPLEMENT_PRIMARY_GAME_MODULE(C,M,N) void FakeImpl_##M(){ new C(); }
+//@file AssetRegistry/AssetData.h
+#pragma once
+#include "UObject/Object.h"
+struct FAssetData { FName PackageName,PackagePath,AssetName; FTopLevelAssetPath AssetClassPath; FAssetData(); UObject* GetAsset() const; UClass* GetClass() const; FSoftObjectPath GetSoftObjectPath() const; FSoftObjectPath ToSoftObjectPath() const; FString GetObjectPathString() const; bool IsValid() const; bool IsAssetLoaded() const; template<class T> bool GetTagValue(FName,T&) const; };
+//@file AssetRegistry/IAssetRegistry.h
+#pragma once
+#include "AssetRegistry/AssetData.h"
+struct FARFilter { TArray<FName> PackagePaths,PackageNames; TArray<FTopLevelAssetPath> ClassPaths; bool bRecursivePaths,bRecursiveClasses; };
+class IAssetRegistry { public: static IAssetRegistry* Get(); static IAssetRegistry& GetChecked(); virtual bool GetAssetsByClass(FTopLevelAssetPath,TArray<FAssetData>&,bool=false) const=0; virtual bool GetAssets(const FARFilter&,TArray<FAssetData>&,bool=true) const=0; virtual bool GetAssetsByPath(FName,TArray<FAssetData>&,bool=false,bool=false) const=0; virtual bool IsLoadingAssets() const=0; virtual void SearchAllAssets(bool)=0; virtual void WaitForCompletion()=0; DECLARE_MULTICAST_DELEGATE(FFilesLoadedEvent); virtual FFilesLoadedEvent& OnFilesLoaded()=0; };
+//@file AssetRegistry/AssetRegistryModule.h
+#pragma once
+#include "AssetRegistry/IAssetRegistry.h"
+#include "Modules/ModuleManager.h"
+class FAssetRegistryModule : public IModuleInterface { public: virtual IAssetRegistry& Get() const; static IAssetRegistry& GetRegistry(); };
+//@file HAL/IConsoleManager.h
+#pragma once
+#include "UObject/Object.h"
+enum EConsoleVariableFlags { ECVF_Default=0, ECVF_Cheat=1, ECVF_RenderThreadSafe=0x20, ECVF_Scalability=0x40 };
+typedef TDelegate<void()> FConsoleCommandDelegate; typedef TDelegate<void(const TArray<FString>&)> FConsoleCommandWithArgsDelegate; typedef TDelegate<void(const TArray<FString>&,UWorld*)> FConsoleCommandWithWorldAndArgsDelegate; typedef TDelegate<void(UWorld*)> FConsoleCommandWithWorldDelegate; typedef TDelegate<void(const TArray<FString>&,UWorld*,FOutputDevice&)> FConsoleCommandWithWorldArgsAndOutputDeviceDelegate;
+#define FAKE_CMD(N,D) class N { public: N(const TCHAR*,const TCHAR*,const D&,uint32=ECVF_Default); };
+class FAutoConsoleCommand { public: FAutoConsoleCommand(const TCHAR*,const TCHAR*,const FConsoleCommandDelegate&,uint32=ECVF_Default); FAutoConsoleCommand(const TCHAR*,const TCHAR*,const FConsoleCommandWithArgsDelegate&,uint32=ECVF_Default); }; FAKE_CMD(FAutoConsoleCommandWithArgs,FConsoleCommandWithArgsDelegate) FAKE_CMD(FAutoConsoleCommandWithWorldAndArgs,FConsoleCommandWithWorldAndArgsDelegate) FAKE_CMD(FAutoConsoleCommandWithWorld,FConsoleCommandWithWorldDelegate) FAKE_CMD(FAutoConsoleCommandWithWorldArgsAndOutputDevice,FConsoleCommandWithWorldArgsAndOutputDeviceDelegate)
+template<class T> class TAutoConsoleVariable { public: TAutoConsoleVariable(const TCHAR*,const T&,const TCHAR*,uint32=ECVF_Default); T GetValueOnGameThread() const; T GetValueOnAnyThread(bool=false) const; };
+class IConsoleVariable { public: virtual int32 GetInt() const=0; virtual float GetFloat() const=0; virtual void Set(int32,uint32=0)=0; }; class IConsoleManager { public: static IConsoleManager& Get(); IConsoleVariable* FindConsoleVariable(const TCHAR*,bool=true); };
+//@file HAL/PlatformTime.h
+#pragma once
+#include "CoreTypes.h"
+struct FPlatformTime { static double Seconds(); static uint32 Cycles(); };
+//@file Misc/App.h
+#pragma once
+#include "CoreTypes.h"
+struct FApp { static double GetDeltaTime(); static double GetCurrentTime(); static const TCHAR* GetProjectName(); static bool CanEverRender(); static bool IsUnattended(); };
+//@file Misc/ConfigCacheIni.h
+#pragma once
+#include "CoreTypes.h"
+class FConfigCacheIni { public: bool GetInt(const TCHAR*,const TCHAR*,int32&,const FString&); bool GetBool(const TCHAR*,const TCHAR*,bool&,const FString&); bool GetFloat(const TCHAR*,const TCHAR*,float&,const FString&); bool GetString(const TCHAR*,const TCHAR*,FString&,const FString&); int32 GetArray(const TCHAR*,const TCHAR*,TArray<FString>&,const FString&); void SetInt(const TCHAR*,const TCHAR*,int32,const FString&); void SetBool(const TCHAR*,const TCHAR*,bool,const FString&); void SetString(const TCHAR*,const TCHAR*,const TCHAR*,const FString&); void SetArray(const TCHAR*,const TCHAR*,const TArray<FString>&,const FString&); void Flush(bool,const FString& =FString()); }; extern FConfigCacheIni* GConfig;
+//@file Misc/FileHelper.h
+#pragma once
+#include "CoreTypes.h"
+struct FFileHelper { static bool LoadFileToString(FString&,const TCHAR*,int=0,uint32=0); static bool SaveStringToFile(FStringView,const TCHAR*,int=0,void* =nullptr,uint32=0); };
+//@file Misc/PackageName.h
+#pragma once
+#include "UObject/Object.h"
+class FPackageName { public: static FString GetShortName(const FString&); static FString GetShortName(const UPackage*); static FString GetShortName(const FName&); static FString GetShortName(const TCHAR*); static FName GetShortFName(const FName&); static bool DoesPackageExist(const FString&,FString* =nullptr,bool=true); static FString ObjectPathToPackageName(const FString&); };
+//@file Misc/Paths.h
+#pragma once
+#include "CoreTypes.h"
+class FPaths { public: static FString ProjectDir(); static FString ProjectContentDir(); static FString ProjectSavedDir(); static FString ProjectConfigDir(); static bool IsRelative(const FString&); static bool FileExists(const FString&); template<class... A> static FString Combine(A&&...); static FString ConvertRelativePathToFull(const FString&); static FString GetBaseFilename(const FString&,bool=true); static FString GetCleanFilename(const FString&); };
+//@file Interfaces/IPluginManager.h
+#pragma once
+#include "CoreTypes.h"
+class IPlugin { public: virtual FString GetBaseDir() const=0; virtual FString GetContentDir() const=0; }; class IPluginManager { public: static IPluginManager& Get(); virtual TSharedPtr<IPlugin> FindPlugin(FStringView)=0; };
+//@file Algo/Sort.h
+#pragma once
+//@file Math/RandomStream.h
+#pragma once
+#include "CoreTypes.h"
+//@file Dom/JsonValue.h
+#pragma once
+#include "CoreTypes.h"
+enum class EJson { None, Null, String, Number, Boolean, Array, Object }; class FJsonObject;
+class FJsonValue { public: EJson Type; double AsNumber() const; FString AsString() const; bool AsBool() const; const TArray<TSharedPtr<FJsonValue>>& AsArray() const; const TSharedPtr<FJsonObject>& AsObject() const; bool IsNull() const; bool TryGetNumber(double&) const; bool TryGetString(FString&) const; bool TryGetArray(const TArray<TSharedPtr<FJsonValue>>*&) const; bool TryGetObject(const TSharedPtr<FJsonObject>*&) const; };
+//@file Dom/JsonObject.h
+#pragma once
+#include "Dom/JsonValue.h"
+class FJsonObject { public: TMap<FString,TSharedPtr<FJsonValue>> Values; bool HasField(FStringView) const; template<EJson T> bool HasTypedField(FStringView) const; TSharedPtr<FJsonValue> TryGetField(FStringView) const; double GetNumberField(FStringView) const; int32 GetIntegerField(FStringView) const; FString GetStringField(FStringView) const; bool GetBoolField(FStringView) const; const TArray<TSharedPtr<FJsonValue>>& GetArrayField(FStringView) const; const TSharedPtr<FJsonObject>& GetObjectField(FStringView) const; bool TryGetNumberField(FStringView,double&) const; bool TryGetNumberField(FStringView,float&) const; bool TryGetNumberField(FStringView,int32&) const; bool TryGetStringField(FStringView,FString&) const; bool TryGetBoolField(FStringView,bool&) const; bool TryGetArrayField(FStringView,const TArray<TSharedPtr<FJsonValue>>*&) const; bool TryGetObjectField(FStringView,const TSharedPtr<FJsonObject>*&) const; };
+//@file Serialization/JsonReader.h
+#pragma once
+#include "CoreTypes.h"
+template<class C=TCHAR> class TJsonReader { public: const FString& GetErrorMessage() const; }; template<class C=TCHAR> struct TJsonReaderFactory { static TSharedRef<TJsonReader<C>> Create(const FString&); };
+//@file Serialization/JsonSerializer.h
+#pragma once
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+struct FJsonSerializer { template<class C> static bool Deserialize(const TSharedRef<TJsonReader<C>>&,TSharedPtr<FJsonObject>&,int=0); template<class C> static bool Deserialize(const TSharedRef<TJsonReader<C>>&,TArray<TSharedPtr<FJsonValue>>&); };

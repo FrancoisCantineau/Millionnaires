@@ -22,6 +22,7 @@
 #include "Abilities/GameplayAbilityTypes.h"
 
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
+#include "TimerManager.h"
 
 // Sets default values for this component's properties
 UAttackModeComponentBase::UAttackModeComponentBase()

@@ -2,6 +2,7 @@
 #include "QuestSystemLog.h"
 #include "Event/GameplayEventBus.h"
 #include "Core/GameplayEventContext.h"
+#include "Engine/GameInstance.h"
 
 UQuestObjective_Counter::UQuestObjective_Counter()
 {

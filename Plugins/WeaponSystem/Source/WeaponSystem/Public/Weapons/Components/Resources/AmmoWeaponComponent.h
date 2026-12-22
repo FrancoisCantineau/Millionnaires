@@ -12,6 +12,8 @@
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 #include "AmmoWeaponComponent.generated.h"
 
+class USoundBase;
+
 /**
  * Magazine + spare ammo, with a timed reload.
  *

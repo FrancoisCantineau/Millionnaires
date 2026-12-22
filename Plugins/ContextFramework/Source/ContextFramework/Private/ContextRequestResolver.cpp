@@ -10,6 +10,7 @@
 #include "Event/GameplayEventBus.h"
 #include "Core/GameplayEventContext.h"
 #include "Tags/CoreGameplayTags.h"
+#include "Engine/GameInstance.h"
 
 
 UContextRequestResolver::UContextRequestResolver()

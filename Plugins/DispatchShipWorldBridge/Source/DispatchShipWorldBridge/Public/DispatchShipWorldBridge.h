@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
 #include "GameplayTagContainer.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Map/Events/IncidentManager.h"
@@ -35,9 +36,10 @@ struct DISPATCHSHIPWORLDBRIDGE_API FDispatchRepairRule
  *  - every new incident is written on the dispatch log (system line);
  *  - each team out in a zone reached by a new incident (or by an escalation) loses some success
  *    chance and gains stress, and says so on the radio;
- *  - incidents listed in RepairRules become repair offers aimed at their zone (once per incident,
- *    as soon as they reach MinSeverity); a successful repair mission resolves the matching
- *    incidents of its zone; an offer whose incident is gone is withdrawn.
+ *  - incidents listed in RepairRules become repair offers aimed at their zone (as soon as they
+ *    reach MinSeverity); a successful repair mission resolves the matching incidents of its zone;
+ *    an offer whose incident is gone is withdrawn. While the incident lasts, an offer that
+ *    expired, was declined or whose mission failed comes back RepairRetrySeconds later.
  * Lines: game texts DispatchShipWorld.Log.Incident ({Incident}, {Zone}),
  * DispatchShipWorld.Log.Repaired ({Incident}, {Zone}), DispatchShipWorld.Radio.Incident.1, .2...
  * ({Agent}, {Incident}, {Zone}); English defaults.
@@ -72,6 +74,10 @@ public:
 	UPROPERTY(Config)
 	bool bWithdrawStaleOffers = true;
 
+	/** Dispatch seconds before a repair is offered again (offer expired or declined, mission failed). */
+	UPROPERTY(Config)
+	float RepairRetrySeconds = 60.f;
+
 private:
 	UFUNCTION()
 	void HandleIncidentTriggered(FShipIncident Incident);
@@ -83,13 +89,20 @@ private:
 	UFUNCTION()
 	void HandleIncidentsRestored();
 
+	/** New run or load: the Dispatch time restarts, so do the waits. */
+	UFUNCTION()
+	void HandleDispatchRestored();
+
+	/** Regular check: offers again the repairs nobody is doing. */
+	void RefreshRepairOffers();
+
 	UFUNCTION()
 	void HandleMissionFinished(const FDispatchMissionReport& Report);
 
 	/** Penalty, stress and a radio line for every team out where Incident hits (once per stage). */
 	void HitTeamsOut(UDispatchSubsystem& Dispatch, const FShipIncident& Incident);
 
-	/** Offers the repair of Incident if a rule matches and it is not offered yet. */
+	/** Offers the repair of Incident if a rule matches, nobody is on it and its wait is over. */
 	void TryOfferRepair(UDispatchSubsystem& Dispatch, const FShipIncident& Incident);
 
 	/** The most specific rule for this incident type, null if none. */
@@ -107,6 +120,7 @@ private:
 
 	/** Incident -> escalation stage already applied to teams out (an escalation hits again). */
 	TMap<FGuid, int32> HitStages;
-	/** Incidents whose repair was already offered. */
-	TSet<FGuid> Offered;
+	/** Incident -> Dispatch time from which its repair can be offered again. */
+	TMap<FGuid, double> NextOfferTime;
+	FTimerHandle RefreshTimer;
 };

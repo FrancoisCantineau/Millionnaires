@@ -215,13 +215,28 @@ def weather(bay):
 
 
 def metro(bay):
+    """The network without a line: a station console to restart, the rest from the console."""
+    P = bay.P
     bay.shell()
-    util.note(bay.name, "todo", "Metro: a line needs a spline actor with Metro Line + stations: test it in "
-                                "L_TestProcedural1 (line already built) until BP_MetroLine exists")
+    station = P.native("Metro", "MetroStation", bay.L(0, 1000, 0), bay.yaw_to_hub, "Station",
+                       props={"StationId": unreal.Name("g_cen")})
+    if station:
+        P.box(bay.L(0, 1060, 60), (120, 60, 120), "Desk")
+        panel = util.add_component(station, "MetroServicePanelComponent", "Console", bay.name)
+        if panel:
+            util.setp(panel, "relative_location", unreal.Vector(0, 0, 110))
+            util.setp(panel, "box_extent", unreal.Vector(60, 60, 40))
+    if util.asset("/Game/30-Game_Settings/Data/Metro/DA_MetroNetwork_Ship") is None:
+        util.note(bay.name, "warn", "DA_MetroNetwork_Ship missing: run py metro_content.py first")
+    util.note(bay.name, "todo", "Metro: trains need a real line (spline, stations, train): test them in "
+                                "L_TestProcedural1 with their network ids set")
     bay.sign([
-        "Le metro se teste dans L_TestProcedural1 (ligne montee).",
-        "ship.powercut Zone.Metro : lignes retenues (MetroShipWorldBridge). ship.powerrestore.",
-    ])
+        "Pupitre : remettre la Gare centrale (g_cen, endormie) en service. metro.list avant et apres.",
+        "ship.powercut Zone.Quarter.Station : le pupitre repond 'pas de courant'. ship.powerrestore",
+        "metro.cut l93 | metro.uncut | metro.damage l92 | metro.break rame_a : incidents et offres Dispatch",
+        "metro.repair l92 | metro.unlock Shortcut.Metro.Switch | metro.route g_cen g_tec",
+        "Rames, annonces a quai et tunnel : L_TestProcedural1 (ligne montee).",
+    ], dy=30.0, z=420.0)
 
 
 def mission(bay):

@@ -6,6 +6,7 @@
 #include "ShipWorldModule.h"
 #include "ShipWorldSettings.h"
 #include "TimerManager.h"
+#include "HAL/PlatformTime.h"
 
 const FString UMillionnaireSaveManager::ShipSlotName = TEXT("ShipSave_0");
 

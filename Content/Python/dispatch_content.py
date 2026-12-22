@@ -470,6 +470,9 @@ REPAIRS = [
      {"Engineering": 0.7, "Combat": 0.3}, (1, 2), 0.55),
     ("DA_DM_Repair_MetroTrack", "Dégager la voie", "Débris et rail tordu dans le tunnel : la ligne est coupée jusqu'à ce qu'on dégage.",
      {"Engineering": 0.6, "Combat": 0.2, "Security": 0.2}, (2, 3), 0.5),
+    # Organic growth (OrganicGrowthShipWorldBridge raises Incident.Growth; a repair burns it back a little)
+    ("DA_DM_Repair_Growth", "Brûler la végétation", "Ça pousse dans les gaines et ça étouffe les installations. Chalumeaux, gants, et on ne touche à rien.",
+     {"Engineering": 0.4, "Science": 0.3, "Combat": 0.3}, (2, 3), 0.5),
 ]
 
 
@@ -537,6 +540,20 @@ def build_missions():
         setp(asset, "events", common_events(asset))
         save(asset)
         log("  + %s" % name)
+
+    # Purge (CreatureNestsDispatchBridge): offered in a zone whose known nests weigh enough; a
+    # success burns the biggest nests there. Never offered at random.
+    asset = make_asset(MISSION_DIR, "DA_DM_Purge_Nids", unreal.DispatchMissionDefinition)
+    if asset:
+        setup_mission_common(asset, "Purger les nids", "Des nids grossissent dans la zone. Lance-flammes, charges, et ne rien laisser.",
+                             "Dispatch.Mission.Repair", {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, (2, 3), 0.5)
+        setp(asset, "bScriptOnly", True)
+        setp(asset, "bRequestable", False)
+        setp(asset, "maxConcurrent", 3)
+        setp(asset, "workDurationRangeSec", v2(30.0, 60.0))
+        setp(asset, "events", common_events(asset))
+        save(asset)
+        log("  + DA_DM_Purge_Nids")
 
     # Survivors: the crew may come back with someone (one of the profiles not yet in the crew).
     asset = make_asset(MISSION_DIR, "DA_DM_Survivants", unreal.DispatchMissionDefinition)

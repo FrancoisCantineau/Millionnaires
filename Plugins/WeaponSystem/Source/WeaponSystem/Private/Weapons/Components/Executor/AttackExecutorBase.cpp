@@ -7,6 +7,7 @@
 #include "Weapons/Components/Executor/AttackExecutorBase.h"
 #include "WeaponSystemTags.h"
 #include "Weapons/WeaponBase.h"
+#include "Weapons/WeaponHitEvents.h"
 #include "Combat/Damages/DamageStatic.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Abilities/GameplayAbilityTypes.h"
@@ -40,6 +41,8 @@ void UAttackExecutorBase::OnHit(const FHitResult& Hit, FVector ImpactPoint, AAct
 	}
 
 	UDamageStatic::ApplyImpactDamageToActor(CurrentDamageData, TargetActor, ImpactPoint);
+	// Actors without health (breakable props, growth...) learn they were hit through the event bus.
+	WeaponHitEvents::PublishHit(OwnerWeapon.Get(), TargetActor, ImpactPoint);
 
 	if (CurrentDamageData.Radius > 0.f)
 	{

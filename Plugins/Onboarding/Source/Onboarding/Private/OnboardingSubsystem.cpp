@@ -27,6 +27,7 @@
 #include "Sound/SoundBase.h"
 #include "StructUtils/InstancedStruct.h"
 #include "Text/GameTextSettings.h"
+#include "HAL/IConsoleManager.h"
 
 #define LOCTEXT_NAMESPACE "Onboarding"
 

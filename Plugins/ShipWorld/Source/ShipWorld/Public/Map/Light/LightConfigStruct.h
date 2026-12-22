@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "LightConfigStruct.generated.h"
 
+class USoundBase;
+
 
 class UNiagaraSystem;
 

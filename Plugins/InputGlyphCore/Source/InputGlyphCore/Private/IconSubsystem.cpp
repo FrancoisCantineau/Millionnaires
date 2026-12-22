@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerController.h"
 
 #include "EnhancedInputSubsystems.h"
+#include "Engine/Texture2D.h"
 
 UTexture2D* UIconSubsystem::GetIconForAction(const UInputAction* Action) const
 {

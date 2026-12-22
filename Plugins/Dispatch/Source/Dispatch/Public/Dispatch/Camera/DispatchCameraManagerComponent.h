@@ -12,6 +12,7 @@
 #include "Components/ActorComponent.h"
 #include "Engine/EngineTypes.h"
 #include "Dispatch/DispatchTypes.h"
+#include "Engine/Scene.h"
 #include "DispatchCameraManagerComponent.generated.h"
 
 class ADispatchCameraSpot;

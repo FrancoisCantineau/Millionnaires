@@ -1,5 +1,6 @@
 // MusicBroadcastSubsystem.cpp
 #include "Map/Music/MusicBroadcastSubsystem.h"
+#include "Engine/GameInstance.h"
 
 void UMusicBroadcastSubsystem::RequestMusic(bool bStart, USoundBase* Track)
 {

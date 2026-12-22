@@ -20,6 +20,8 @@
 #include "Weapons/Components/Executor/AttackExecutorBase.h"
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 #include "Perception/AISense_Hearing.h"
+#include "AbilitySystemComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 
 
 

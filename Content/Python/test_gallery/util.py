@@ -204,6 +204,26 @@ def component(actor, cls_name):
     return actor.get_component_by_class(cls)
 
 
+def add_component(actor, cls_name, label, bay):
+    """Adds a component to a placed actor (kept in the level). None and a report line if it fails."""
+    cls = getattr(unreal, cls_name, None)
+    if actor is None or cls is None:
+        note(bay, "warn", "%s: class missing" % cls_name)
+        return None
+    try:
+        subsystem = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+        handles = subsystem.k2_gather_subobject_data_for_instance(actor)
+        params = unreal.AddNewSubobjectParams(parent_handle=handles[0], new_class=cls)
+        handle, why = subsystem.add_new_subobject(params)
+        if not unreal.SubobjectDataBlueprintFunctionLibrary.is_handle_valid(handle):
+            raise RuntimeError(why)
+        subsystem.rename_subobject(handle, unreal.Text(label))
+        return actor.get_component_by_class(cls)
+    except Exception as exc:
+        note(bay, "todo", "Add a %s component to %s by hand (%s)" % (cls_name, actor.get_actor_label(), exc))
+        return None
+
+
 def write_report(path_dir):
     os.makedirs(path_dir, exist_ok=True)
     path = os.path.join(path_dir, "report.txt")

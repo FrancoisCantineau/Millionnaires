@@ -20,9 +20,12 @@ when code is written without the editor (cloud sessions):
 - `check_tags.py`: every gameplay tag named in C++ (`RequestGameplayTag`), config (`TagName=`) or
   content scripts is registered somewhere (native, `Config/DefaultGameplayTags.ini`, `Config/Tags`,
   a plugin's `Config/Tags`). Script hits are warnings (a string may be a suffix or a name).
+- `check_markers.py`: merge conflict markers left in a text file.
 - `check_unity.py`: unity build clashes: the same file-scope name (anonymous or private namespace,
   `static`, `UE_DEFINE_GAMEPLAY_TAG_STATIC`, `DEFINE_LOG_CATEGORY_STATIC`) in two `.cpp` of one module,
   and `LOCTEXT_NAMESPACE` defined without `#undef`.
+- `check_shadow.py`: locals and parameters that hide an inherited member (project classes, main engine
+  classes), refused by Unreal's shadowed variable errors.
 - `check_delegates.py`: `AddDynamic` / `BindDynamic` handlers are `UFUNCTION`s whose parameters match
   the delegate declaration exactly.
 - `check_config.py`: `[/Script/Module.Class]` sections of `Config/*.ini` name a real class, and their
@@ -39,9 +42,25 @@ python3 Tools/CodeChecks/check_uht.py
 python3 Tools/CodeChecks/check_layers.py
 python3 Tools/CodeChecks/check_tags.py
 python3 Tools/CodeChecks/check_unity.py
+python3 Tools/CodeChecks/check_shadow.py
 python3 Tools/CodeChecks/check_delegates.py
 python3 Tools/CodeChecks/check_config.py
 python3 Tools/CodeChecks/check_all.py
 ```
 
 They do not replace a compile: they only read the files.
+
+## Fake compile
+
+`fake_compile.py` runs clang (18 or later) on every `.cpp` against `FakeEngine/*.stubs`, hand-written
+declarations of the part of Unreal 5.7 the project uses, with a small stand-in for UHT. About 20 seconds:
+
+```
+python3 Tools/CodeChecks/fake_compile.py                # everything
+python3 Tools/CodeChecks/fake_compile.py Metro Dispatch # these modules only
+```
+
+It finds missing declarations and includes, wrong signatures, wrong types and shadowed variables. An
+alert on an engine function means either a mistake in the code or a gap in the stubs: check the engine
+documentation, then fix the right one. No alert does not prove that the real engine accepts the code:
+the stubs are only as right as they were written. Not part of `check_all.py`, since it needs clang.

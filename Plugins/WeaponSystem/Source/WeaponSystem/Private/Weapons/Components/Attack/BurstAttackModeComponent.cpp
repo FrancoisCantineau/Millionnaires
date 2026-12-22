@@ -10,6 +10,7 @@
 
 
 #include "Weapons/Components/Attack/BurstAttackModeComponent.h"
+#include "TimerManager.h"
 
 
 void UBurstAttackModeComponent::Attack()

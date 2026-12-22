@@ -23,6 +23,8 @@
 
 #include "WeaponBase.generated.h"
 
+class USkeletalMeshComponent;
+
 
 struct FWeaponContextStruct;
 class UAttackExecutorBase;
@@ -93,6 +95,9 @@ protected:
 	virtual void BeginPlay() override;
 
 	virtual void InitializeWeaponAttributes();
+
+	/** Reports the attack to the AI hearing sense, with the loudness and range of the weapon data. */
+	void ReportAttackNoise() const;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UAttackExecutorBase> AttackExecutor = nullptr;

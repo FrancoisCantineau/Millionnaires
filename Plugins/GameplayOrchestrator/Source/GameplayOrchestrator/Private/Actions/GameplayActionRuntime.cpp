@@ -4,6 +4,8 @@
 #include "Actions/GameplayActionRuntime.h"
 #include "Sequence/GameplaySequenceRuntime.h"
 #include "Event/GameplayEventBus.h"
+#include "Engine/GameInstance.h"
+#include "TimerManager.h"
 
 UWorld* UGameplayActionRuntime::GetWorld() const
 {

@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Sound/SoundBase.h"
 
 #define LOCTEXT_NAMESPACE "RecruitableCrew"
 

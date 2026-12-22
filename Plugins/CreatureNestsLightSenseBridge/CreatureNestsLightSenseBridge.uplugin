@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature Nests ↔ Light Sense (bridge)",
+	"Description": "Light hurts nests: a nest in strong light (lamps, flashlight, flares) loses health and grows slower, measured with LightSense. Disable it and light does nothing to nests.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureNestsLightSenseBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "LightSense",
+			"Enabled": true
+		}
+	]
+}

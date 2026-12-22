@@ -472,6 +472,9 @@ private:
 
 	void LoadSettingsContent();
 	void ListenToRecruitEvents();
+
+	UFUNCTION()
+	void HandleGameClockJumped(double SecondsSkipped);
 	void ListenToMoraleEvents();
 	/** Panic / flight of the most stressed members of a team (on arrival: bCanFlee). */
 	void CheckTeamNerve(const FGuid& MissionId, bool bCanFlee);

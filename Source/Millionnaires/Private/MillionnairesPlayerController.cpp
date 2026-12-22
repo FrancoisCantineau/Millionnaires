@@ -18,6 +18,7 @@
 #include "MillionnairesCameraManager.h"
 #include "MillionnairesCharacter.h"
 #include "Widgets/Input/SVirtualJoystick.h"
+#include "Engine/GameViewportClient.h"
 
 AMillionnairesPlayerController::AMillionnairesPlayerController()
 {

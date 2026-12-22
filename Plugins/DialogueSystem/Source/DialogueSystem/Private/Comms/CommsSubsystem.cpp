@@ -112,7 +112,8 @@ void UCommsSubsystem::ClearQueue(bool bIncludeCurrent)
 
 float UCommsSubsystem::ComputeDuration(const FCommsMessage& Message) const
 {
-	if (Message.Voice && Message.Voice->GetDuration() > 0.f && Message.Voice->GetDuration() < INDEFINITELY_LOOPING_DURATION)
+	// A looping sound reports a duration of 10000 s: treated as unknown.
+	if (Message.Voice && Message.Voice->GetDuration() > 0.f && Message.Voice->GetDuration() < 1000.f)
 	{
 		return Message.Voice->GetDuration();
 	}
