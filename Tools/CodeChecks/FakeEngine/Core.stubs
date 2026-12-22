@@ -1,0 +1,419 @@
+//@file CoreMinimal.h
+#pragma once
+#include "CoreTypes.h"
+#include "UObject/Object.h"
+//@file FakeSharedPCH.h
+#pragma once
+// What the engine's shared precompiled header brings to every module without an include.
+#include "CoreMinimal.h"
+#include "UObject/Interface.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "Components/PrimitiveComponent.h"
+//@file CoreGlobals.h
+#pragma once
+#include "CoreTypes.h"
+//@file CoreTypes.h
+#pragma once
+#include <type_traits>
+#include <utility>
+#include <initializer_list>
+#include <cstdint>
+#include <cstddef>
+#include <cmath>
+#include <new>
+#include <tuple>
+#include <concepts>
+
+#define WITH_EDITOR 1
+#define WITH_EDITORONLY_DATA 1
+#define UE_BUILD_SHIPPING 0
+#define UE_BUILD_TEST 0
+#define UE_BUILD_DEVELOPMENT 1
+#define ENABLE_DRAW_DEBUG 1
+#define WITH_AUTOMATION_TESTS 1
+#define PLATFORM_WINDOWS 1
+#define ENGINE_MAJOR_VERSION 5
+#define ENGINE_MINOR_VERSION 7
+#define UE_VERSION_OLDER_THAN(a,b,c) 0
+#define FORCEINLINE inline
+#define FORCENOINLINE
+#define INDEX_NONE (-1)
+#define NAME_None FName()
+#define TEXTVIEW(x) FStringView(TEXT(x))
+#define UE_PI (3.1415926535897932f)
+#define PI (3.1415926535897932f)
+#define TWO_PI (6.28318530717f)
+#define UE_TWO_PI (6.28318530717f)
+#define HALF_PI (1.57079632679f)
+#define UE_HALF_PI (1.57079632679f)
+#define UE_SMALL_NUMBER (1.e-8f)
+#define UE_KINDA_SMALL_NUMBER (1.e-4f)
+#define UE_BIG_NUMBER (3.4e+38f)
+#define UE_MAX_FLT 3.402823466e+38F
+#define SMALL_NUMBER UE_SMALL_NUMBER
+#define KINDA_SMALL_NUMBER UE_KINDA_SMALL_NUMBER
+#define BIG_NUMBER UE_BIG_NUMBER
+#define MAX_FLT UE_MAX_FLT
+#define MAX_dbl 1.7976931348623158e+308
+#define MAX_int32 ((int32)0x7fffffff)
+#define MIN_int32 ((int32)0x80000000)
+#define MAX_uint8 ((uint8)0xff)
+#define MAX_int64 ((int64)0x7fffffffffffffff)
+#define MAX_uint32 ((uint32)0xffffffff)
+#define UE_ARRAY_COUNT(a) (sizeof(a)/sizeof((a)[0]))
+#define PRAGMA_DISABLE_DEPRECATION_WARNINGS
+#define PRAGMA_ENABLE_DEPRECATION_WARNINGS
+#define UE_NODISCARD [[nodiscard]]
+#define PURE_VIRTUAL(func, ...) { __VA_ARGS__ }
+#define UE_NONCOPYABLE(T) T(const T&)=delete; T& operator=(const T&)=delete;
+#define DLLEXPORT
+
+typedef char16_t TCHAR; typedef char ANSICHAR; typedef char16_t WIDECHAR;
+typedef unsigned char uint8; typedef signed char int8; typedef unsigned short uint16; typedef short int16;
+typedef unsigned int uint32; typedef int int32; typedef unsigned long long uint64; typedef long long int64;
+typedef int64 SSIZE_T; typedef uint64 SIZE_T; typedef intptr_t PTRINT; typedef uintptr_t UPTRINT;
+#define TEXT_IMPL(x) u##x
+#define TEXT(x) TEXT_IMPL(x)
+
+#define check(e) do{ if(!(e)){} }while(0)
+#define checkf(e, f, ...) do{ if(!(e)){ FakeFormat<__VA_OPT__(FakeDecay<decltype(__VA_ARGS__)>)>(f); } }while(0)
+#define checkNoEntry() do{}while(0)
+#define verify(e) do{ if(!(e)){} }while(0)
+bool FakeEnsure(bool);
+#define ensure(e) FakeEnsure(!!(e))
+#define ensureAlways(e) FakeEnsure(!!(e))
+#define ensureMsgf(e, f, ...) (FakeEnsure(!!(e)) || (FakePrintf(f __VA_OPT__(,) __VA_ARGS__), false))
+#define ensureAlwaysMsgf(e, f, ...) ensureMsgf(e, f __VA_OPT__(,) __VA_ARGS__)
+#define unimplemented() do{}while(0)
+
+class FString; class FName; class FText; class UObject; class UClass; class UFunction; class UStruct; class UScriptStruct; class UEnum; class UPackage; class FArchive; class FOutputDevice; class UWorld; class FProperty; class ULevel;
+enum EForceInit { ForceInit, ForceInitToZero }; enum ENoInit { NoInit };
+enum EInPlace { InPlace };
+struct FNullOpt { explicit constexpr FNullOpt(int){} }; inline constexpr FNullOpt NullOpt{0};
+
+template<class T> std::remove_reference_t<T>&& MoveTemp(T&& O){ static_assert(std::is_lvalue_reference_v<T>, "MoveTemp called on an rvalue"); static_assert(!std::is_const_v<std::remove_reference_t<T>>, "MoveTemp called on a const object"); return static_cast<std::remove_reference_t<T>&&>(O); }
+template<class T> std::remove_reference_t<T>&& MoveTempIfPossible(T&& O);
+template<class T> constexpr T&& Forward(std::remove_reference_t<T>& O){ return static_cast<T&&>(O); }
+template<class T> constexpr T&& Forward(std::remove_reference_t<T>&& O){ return static_cast<T&&>(O); }
+template<class T> void Swap(T& A, T& B);
+template<class T, class... U> struct TIsDerivedFromAny;
+template<class D, class B> struct TIsDerivedFrom { static constexpr bool Value = std::is_base_of_v<B,D>; static constexpr bool IsDerived = Value; };
+template<class A, class B> struct TIsSame { static constexpr bool Value = std::is_same_v<A,B>; };
+template<bool P, class R=void> using TEnableIf = std::enable_if<P,R>;
+template<class T> struct TIdentityFake { using Type = T; };
+struct FNoncopyable { FNoncopyable()=default; FNoncopyable(const FNoncopyable&)=delete; };
+
+#define ENUM_CLASS_FLAGS(E) \
+ inline E& operator|=(E& L,E R){return L=(E)((__underlying_type(E))L|(__underlying_type(E))R);} inline E& operator&=(E& L,E R){return L=(E)((__underlying_type(E))L&(__underlying_type(E))R);} \
+ inline constexpr E operator|(E L,E R){return (E)((__underlying_type(E))L|(__underlying_type(E))R);} inline constexpr E operator&(E L,E R){return (E)((__underlying_type(E))L&(__underlying_type(E))R);} inline constexpr E operator~(E L){return (E)~(__underlying_type(E))L;} inline constexpr bool operator!(E L){return !(__underlying_type(E))L;}
+template<class E> constexpr bool EnumHasAnyFlags(E F, E C){ return ((__underlying_type(E))F&(__underlying_type(E))C)!=0; }
+template<class E> constexpr bool EnumHasAllFlags(E F, E C){ return ((__underlying_type(E))F&(__underlying_type(E))C)==(__underlying_type(E))C; }
+template<class E> void EnumAddFlags(E& F, E C); template<class E> void EnumRemoveFlags(E& F, E C);
+template<class T> constexpr std::underlying_type_t<T> ToUnderlying(T V){ return (std::underlying_type_t<T>)V; }
+
+template<class T> struct TNumericLimits { static constexpr T Min(); static constexpr T Max(); static constexpr T Lowest(); };
+
+// ---- hashing ----
+uint32 GetTypeHash(uint8); uint32 GetTypeHash(int8); uint32 GetTypeHash(uint16); uint32 GetTypeHash(int16); uint32 GetTypeHash(int32); uint32 GetTypeHash(uint32); uint32 GetTypeHash(uint64); uint32 GetTypeHash(int64); uint32 GetTypeHash(float); uint32 GetTypeHash(double); uint32 GetTypeHash(const TCHAR*); 
+template<class T> requires std::is_pointer_v<T> uint32 GetTypeHash(T);
+template<class T> requires std::is_enum_v<T> uint32 GetTypeHash(T);
+uint32 HashCombine(uint32,uint32); uint32 HashCombineFast(uint32,uint32);
+
+// ---- printf checker: same rules as UE::Core::TCheckedFormatString ----
+template<class T> using FakeDecay = std::decay_t<T>;
+template<class T> struct FakeKind { static constexpr int V = std::is_floating_point_v<T> ? 2 : std::is_enum_v<T> ? 1 : std::is_integral_v<T> ? (sizeof(T)>4 ? 4 : 1) : (std::is_same_v<T,const TCHAR*>||std::is_same_v<T,TCHAR*>) ? 3 : (std::is_same_v<T,const char*>||std::is_same_v<T,char*>) ? 6 : std::is_pointer_v<T> ? 5 : 0; };
+template<class... A> struct FakeFormat {
+  const TCHAR* F;
+  static constexpr bool bAllOk = ((FakeKind<A>::V != 0) && ...);
+  template<int N> consteval FakeFormat(const TCHAR (&S)[N]) : F(S) {
+    static_assert(bAllOk, "printf argument is a class (missing * on an FString?)");
+    int K[] = { FakeKind<A>::V..., 0 }; int I = 0; int Cnt = sizeof...(A);
+    for (int P = 0; P < N && S[P]; ++P) {
+      if (S[P] != u'%') continue; ++P; if (S[P] == u'%') continue;
+      bool L64=false; 
+      while (S[P]==u'-'||S[P]==u'+'||S[P]==u'0'||S[P]==u'#'||S[P]==u' '||S[P]==u'.'||(S[P]>=u'1'&&S[P]<=u'9')||S[P]==u'*'||S[P]==u'l'||S[P]==u'h') { if (S[P]==u'*'){ if(I>=Cnt||K[I]!=1) throw "bad * argument"; ++I; } if(S[P]==u'l'&&S[P+1]==u'l') L64=true; ++P; }
+      if (I>=Cnt) throw "not enough printf arguments";
+      int k=K[I++];
+      switch(S[P]) { case u'd': case u'i': case u'u': case u'x': case u'X': case u'o': if (!(k==1 || k==4)) throw "integer expected"; if (k==4&&!L64) throw "64-bit integer needs %lld"; if(k!=4&&L64) throw "%lld needs a 64-bit integer"; break;
+        case u'c': if(k!=1) throw "char expected"; break;
+        case u'f': case u'g': case u'e': case u'G': if(k!=2) throw "floating point expected"; break;
+        case u's': if(k!=3) throw "TCHAR* expected (missing *?)"; break; case u'S': if(k!=6 && k!=3) throw "char*"; break; case u'p': if(k<3) throw "pointer expected"; break; default: throw "unknown printf specifier"; }
+    }
+    if (I!=Cnt) throw "too many printf arguments";
+  }
+};
+template<class... A> void FakePrintf(FakeFormat<FakeDecay<A>...>, A...);
+
+// ---- function / smart pointers ----
+template<class S> class TFunctionRef; template<class S> class TFunction; template<class S> class TUniqueFunction;
+template<class R,class... A> class TFunctionRef<R(A...)> { public: template<class F> requires std::is_invocable_r_v<R,F&,A...> TFunctionRef(F&&); R operator()(A...) const; };
+template<class R,class... A> class TFunction<R(A...)> { public: TFunction(); TFunction(std::nullptr_t); TFunction(const TFunction&); TFunction(TFunction&&); TFunction& operator=(const TFunction&); template<class F> requires (std::is_invocable_r_v<R,std::decay_t<F>&,A...> && !std::is_same_v<std::decay_t<F>,TFunction>) TFunction(F&&); explicit operator bool() const; bool IsSet() const; void Reset(); R operator()(A...) const; bool operator==(std::nullptr_t) const; };
+template<class S> struct TIsTFunctionFake;
+template<class R,class... A> class TUniqueFunction<R(A...)> { public: TUniqueFunction(); template<class F> TUniqueFunction(F&&); explicit operator bool() const; R operator()(A...) const; };
+template<class T> struct TDefaultDelete { };
+template<class T, class D=TDefaultDelete<T>> class TUniquePtr { public: TUniquePtr(); TUniquePtr(std::nullptr_t); explicit TUniquePtr(T*); TUniquePtr(TUniquePtr&&); template<class O> TUniquePtr(TUniquePtr<O>&&); TUniquePtr& operator=(TUniquePtr&&); TUniquePtr& operator=(std::nullptr_t); ~TUniquePtr(){ static_assert(sizeof(T)>0,"TUniquePtr of incomplete type"); } T* operator->() const; T& operator*() const; T* Get() const; bool IsValid() const; explicit operator bool() const; void Reset(T* =nullptr); T* Release(); };
+template<class T,class... A> TUniquePtr<T> MakeUnique(A&&... a){ new T(Forward<A>(a)...); return TUniquePtr<T>(); }
+enum class ESPMode : uint8 { NotThreadSafe, ThreadSafe };
+template<class T, ESPMode M=ESPMode::ThreadSafe> class TWeakPtr;
+template<class T> struct FRawPtrProxyFake { T* P; };
+template<class T, ESPMode M=ESPMode::ThreadSafe> class TSharedRef { public: explicit TSharedRef(T*); template<class O> requires std::is_convertible_v<O*,T*> TSharedRef(const TSharedRef<O,M>&); template<class O> requires std::is_convertible_v<O*,T*> TSharedRef(FRawPtrProxyFake<O>); TSharedRef(const TSharedRef&); T* operator->() const; T& operator*() const; T& Get() const; TWeakPtr<T,M> ToWeakPtr() const; };
+template<class T, ESPMode M=ESPMode::ThreadSafe> class TSharedPtr { public: TSharedPtr(std::nullptr_t=nullptr); explicit TSharedPtr(T*); template<class O> requires std::is_convertible_v<O*,T*> TSharedPtr(const TSharedPtr<O,M>&); template<class O> requires std::is_convertible_v<O*,T*> TSharedPtr(const TSharedRef<O,M>&); template<class O> requires std::is_convertible_v<O*,T*> TSharedPtr(FRawPtrProxyFake<O>); TSharedPtr(const TSharedPtr&); TSharedPtr& operator=(const TSharedPtr&); T* operator->() const; T& operator*() const requires (!std::is_void_v<T>); T* Get() const; bool IsValid() const; explicit operator bool() const; void Reset(); TSharedRef<T,M> ToSharedRef() const; bool operator==(std::nullptr_t) const; template<class O> bool operator==(const TSharedPtr<O,M>&) const; };
+template<class T, ESPMode M> class TWeakPtr { public: TWeakPtr(std::nullptr_t=nullptr); template<class O> requires std::is_convertible_v<O*,T*> TWeakPtr(const TSharedPtr<O,M>&); template<class O> requires std::is_convertible_v<O*,T*> TWeakPtr(const TSharedRef<O,M>&); TSharedPtr<T,M> Pin() const; bool IsValid() const; void Reset(); };
+template<class T, ESPMode M=ESPMode::ThreadSafe,class... A> TSharedRef<T,M> MakeShared(A&&... a){ new T(Forward<A>(a)...); return TSharedRef<T,M>((T*)nullptr); }
+template<class T> FRawPtrProxyFake<T> MakeShareable(T*);
+template<class To,class From,ESPMode M> TSharedPtr<To,M> StaticCastSharedPtr(const TSharedPtr<From,M>&);
+template<class To,class From,ESPMode M> TSharedRef<To,M> StaticCastSharedRef(const TSharedRef<From,M>&);
+template<class T, ESPMode M=ESPMode::ThreadSafe> class TSharedFromThis { public: TSharedRef<T,M> AsShared(); TSharedRef<const T,M> AsShared() const; protected: TSharedFromThis(); template<class O> static TSharedRef<O,M> SharedThis(O*); };
+template<class T> class TOptional { public: TOptional(); TOptional(FNullOpt); TOptional(const T&); TOptional(T&&); template<class... A> TOptional(EInPlace,A&&...); bool IsSet() const; explicit operator bool() const; T& GetValue(); const T& GetValue() const; const T& Get(const T&) const; T* operator->(); const T* operator->() const; T& operator*(); const T& operator*() const; void Reset(); template<class... A> T& Emplace(A&&...); bool operator==(const TOptional&) const; const T* GetPtrOrNull() const; };
+template<class T> class TAtomic { public: TAtomic(); TAtomic(T); T Load() const; void Store(T); operator T() const; T operator=(T); T operator++(); T operator++(int); };
+template<class T, class A=T> struct TGuardValue { TGuardValue(T&, const A&); ~TGuardValue(); };
+template<class F> struct TFakeScopeGuard { F f; ~TFakeScopeGuard(){ f(); } }; struct FFakeScopeSyntax { template<class F> TFakeScopeGuard<std::decay_t<F>> operator+(F&& f); };
+#define FAKE_CAT2(a,b) a##b
+#define FAKE_CAT(a,b) FAKE_CAT2(a,b)
+#define ON_SCOPE_EXIT const auto FAKE_CAT(ScopeGuard_,__LINE__) = FFakeScopeSyntax()+[&]()
+template<class T> class TEnumAsByte { public: TEnumAsByte()=default; TEnumAsByte(T); explicit TEnumAsByte(int32); operator T() const; T GetValue() const; uint32 GetIntValue() const; };
+template<class T> uint32 GetTypeHash(const TEnumAsByte<T>&);
+
+#include "FakeContainers.h"
+#include "FakeMath.h"
+#include "UObject/NameTypes.h"
+#include "FakeDelegates.h"
+#include "Logging/LogMacros.h"
+//@file FakeContainers.h
+#pragma once
+enum class EAllowShrinking : uint8 { No, Yes, Default=Yes };
+template<class T> using TInitFake = std::initializer_list<T>;
+template<uint32 N> class TInlineAllocator{}; template<uint32 N> class TFixedAllocator{}; class FDefaultAllocator{}; class FDefaultSetAllocator{};
+template<class T> struct FakeDeref { using Ref = const T&; }; template<class T> struct FakeDeref<T*> { using Ref = T&; };
+template<class T> struct TObjectPtr; template<class T> struct FakeDeref<TObjectPtr<T>> { using Ref = T&; };
+struct FLess2Fake{};
+template<class T, class A=FDefaultAllocator> class TArray;
+template<class T, class S=int32> class TArrayView { public: TArrayView(); template<class O,class Al> requires std::is_convertible_v<O(*)[],T(*)[]> TArrayView(TArray<O,Al>&); template<class O,class Al> requires std::is_convertible_v<const O(*)[],T(*)[]> TArrayView(const TArray<O,Al>&); TArrayView(std::initializer_list<std::remove_const_t<T>>) requires std::is_const_v<T>; template<int N> TArrayView(T(&)[N]); TArrayView(T*, int32); T& operator[](int32) const; int32 Num() const; T* begin() const; T* end() const; bool IsEmpty() const; bool Contains(const std::remove_const_t<T>&) const; bool IsValidIndex(int32) const; T* GetData() const; int32 Find(const std::remove_const_t<T>&) const; template<class P> T* FindByPredicate(P) const; TArrayView Slice(int32,int32) const; TArrayView Left(int32) const; T& Last(int32=0) const; };
+template<class T> using TConstArrayView = TArrayView<const T>;
+template<class T, class A> TArrayView<T> MakeArrayView(TArray<T,A>&); template<class T, class A> TArrayView<const T> MakeArrayView(const TArray<T,A>&); template<class T> TArrayView<T> MakeArrayView(T*,int32); template<class T,int N> TArrayView<T> MakeArrayView(T(&)[N]);
+template<class P,class T> concept FakePredicate = std::is_invocable_r_v<bool,P&,const T&>;
+template<class P,class T> concept FakeSortPred = std::is_invocable_r_v<bool,P&,typename FakeDeref<T>::Ref,typename FakeDeref<T>::Ref>;
+template<class T, class A> class TArray { T* D; public: typedef T ElementType;
+ TArray(); TArray(const TArray&); TArray(TArray&&); TArray(std::initializer_list<T>); TArray(const T*, int32); template<class O,class Al> requires (std::is_convertible_v<O,T> && !std::is_same_v<TArray<O,Al>,TArray>) explicit(!std::is_same_v<O,T> && !(std::is_pointer_v<T>||std::is_same_v<O,T>)) TArray(const TArray<O,Al>&); template<class O> requires std::is_same_v<std::remove_const_t<O>,T> explicit TArray(TArrayView<O>);
+ TArray& operator=(const TArray&); TArray& operator=(TArray&&); TArray& operator=(std::initializer_list<T>); template<class Al> TArray& operator=(const TArray<T,Al>&);
+ template<class U> requires (std::is_same_v<T,TObjectPtr<U>>) operator TArray<U*>&() ;
+ int32 Num() const; bool IsEmpty() const; int32 Max() const; bool IsValidIndex(int32) const; T& operator[](int32); const T& operator[](int32) const; T* GetData(); const T* GetData() const; T& Last(int32=0); const T& Last(int32=0) const; T& Top(); const T& Top() const;
+ T* begin(); T* end(); const T* begin() const; const T* end() const;
+ int32 Add(const T&); int32 Add(T&&); template<class... X> int32 Emplace(X&&... x){ T(Forward<X>(x)...); return 0; } template<class... X> T& Emplace_GetRef(X&&... x){ T(Forward<X>(x)...); return D[0]; } T& Add_GetRef(const T&); T& Add_GetRef(T&&); int32 AddUnique(const T&); int32 AddDefaulted(int32=1); T& AddDefaulted_GetRef(); int32 AddZeroed(int32=1); int32 AddUninitialized(int32=1); void Append(const T*,int32); void Append(std::initializer_list<T>); template<class C> requires requires(const C& c){ c.Num(); } void Append(C&&);
+ template<class O,class Al> TArray& operator+=(const TArray<O,Al>&); TArray& operator+=(std::initializer_list<T>);
+ int32 Insert(const T&,int32); int32 Insert(T&&,int32); int32 Insert(std::initializer_list<T>, int32); template<class Al> int32 Insert(const TArray<T,Al>&,int32); T& InsertDefaulted_GetRef(int32); int32 InsertDefaulted(int32,int32=1); template<class... X> void EmplaceAt(int32,X&&...);
+ void Reserve(int32); void SetNum(int32,EAllowShrinking=EAllowShrinking::Default); void SetNumZeroed(int32,EAllowShrinking=EAllowShrinking::Default); void SetNumUninitialized(int32,EAllowShrinking=EAllowShrinking::Default); void Empty(int32=0); void Reset(int32=0); void Shrink(); void Init(const T&,int32);
+ void RemoveAt(int32); template<class C> requires std::is_integral_v<C> && (!std::is_same_v<C,bool>) void RemoveAt(int32,C,EAllowShrinking=EAllowShrinking::Default); void RemoveAt(int32,EAllowShrinking); void RemoveAtSwap(int32); void RemoveAtSwap(int32,EAllowShrinking); template<class C> requires std::is_integral_v<C> && (!std::is_same_v<C,bool>) void RemoveAtSwap(int32,C,EAllowShrinking=EAllowShrinking::Default);
+ int32 Remove(const T&); int32 RemoveSingle(const T&); int32 RemoveSwap(const T&,EAllowShrinking=EAllowShrinking::Default); int32 RemoveSingleSwap(const T&,EAllowShrinking=EAllowShrinking::Default); template<class P> requires FakePredicate<P,T> int32 RemoveAll(const P&); template<class P> requires FakePredicate<P,T> int32 RemoveAllSwap(const P&,EAllowShrinking=EAllowShrinking::Default);
+ T Pop(EAllowShrinking=EAllowShrinking::Default); void Push(const T&); void Push(T&&);
+ template<class K> requires requires(const T& t,const K& k){ {t==k}->std::convertible_to<bool>; } bool Contains(const K&) const; template<class P> requires FakePredicate<P,T> bool ContainsByPredicate(P) const;
+ int32 Find(const T&) const; bool Find(const T&,int32&) const; int32 FindLast(const T&) const; template<class P> requires FakePredicate<P,T> T* FindByPredicate(P); template<class P> requires FakePredicate<P,T> const T* FindByPredicate(P) const; template<class K> requires requires(const T& t,const K& k){ {t==k}->std::convertible_to<bool>; } T* FindByKey(const K&); template<class K> requires requires(const T& t,const K& k){ {t==k}->std::convertible_to<bool>; } const T* FindByKey(const K&) const; template<class P> requires FakePredicate<P,T> int32 IndexOfByPredicate(P) const; template<class P> requires FakePredicate<P,T> int32 FindLastByPredicate(P) const; template<class K> requires requires(const T& t,const K& k){ {t==k}->std::convertible_to<bool>; } int32 IndexOfByKey(const K&) const; template<class P> requires FakePredicate<P,T> TArray FilterByPredicate(P) const;
+ void Sort(); template<class P> requires FakeSortPred<P,T> void Sort(const P&); void StableSort(); template<class P> requires FakeSortPred<P,T> void StableSort(const P&); template<class P> void HeapPush(T,const P&); template<class P> void HeapPop(T&,const P&,EAllowShrinking=EAllowShrinking::Default);
+ void Swap(int32,int32); void SwapMemory(int32,int32); bool operator==(const TArray&) const;
+ struct TIterator { TIterator& operator++(); explicit operator bool() const; T& operator*() const; T* operator->() const; int32 GetIndex() const; void RemoveCurrent(); }; TIterator CreateIterator(); struct TConstIterator { TConstIterator& operator++(); explicit operator bool() const; const T& operator*() const; const T* operator->() const; int32 GetIndex() const; }; TConstIterator CreateConstIterator() const; };
+template<class K,class V> struct TPair { K Key; V Value; TPair(); template<class A,class B> TPair(A&&,B&&); bool operator==(const TPair&) const; }; 
+template<class K,class V> uint32 GetTypeHash(const TPair<K,V>&);
+template<class K,class V> TPair<std::decay_t<K>,std::decay_t<V>> MakeTuple(K&&,V&&);
+template<class... T> struct TTuple { TTuple(); TTuple(const T&...); template<int I> auto Get() const -> const std::tuple_element_t<I,std::tuple<T...>>&; };
+template<class T> concept FakeHashable = requires(const T& t){ GetTypeHash(t); };
+struct FSetElementId { bool IsValidId() const; int32 AsInteger() const; }; 
+template<class T> struct FakeKeyArg { using A = const T&; };
+template<class T, class KF=int, class A=FDefaultSetAllocator> class TSet { public: TSet(); TSet(const TSet&); TSet(TSet&&); TSet& operator=(const TSet&); TSet(std::initializer_list<T>); template<class Al> explicit TSet(const TArray<T,Al>&); ~TSet(){ static_assert(FakeHashable<T>,"TSet element without GetTypeHash"); } int32 Num() const; bool IsEmpty() const; FSetElementId Add(const T&, bool* =nullptr); FSetElementId Add(T&&, bool* =nullptr); template<class X> FSetElementId Emplace(X&&, bool* =nullptr); template<class Al> void Append(const TArray<T,Al>&); void Append(const TSet&); void Append(std::initializer_list<T>); bool Contains(typename FakeKeyArg<T>::A) const; T* Find(const T&); const T* Find(const T&) const; int32 Remove(const T&); void Empty(int32=0); void Reset(); void Reserve(int32); TArray<T> Array() const; TSet Union(const TSet&) const; TSet Intersect(const TSet&) const; TSet Difference(const TSet&) const; bool Includes(const TSet&) const; T& FindOrAdd(const T&,bool* =nullptr); template<class P> void Sort(const P&); void Compact();
+ struct It { T& operator*() const; T* operator->() const; It& operator++(); explicit operator bool() const; bool operator!=(const It&) const; void RemoveCurrent(); }; struct CIt { const T& operator*() const; const T* operator->() const; CIt& operator++(); explicit operator bool() const; bool operator!=(const CIt&) const; }; typedef It TIterator; typedef CIt TConstIterator; It begin(); It end(); CIt begin() const; CIt end() const; It CreateIterator(); CIt CreateConstIterator() const; };
+template<class K,class V> class TMapBaseFake { public: ~TMapBaseFake(){ static_assert(FakeHashable<K>,"TMap key without GetTypeHash"); } int32 Num() const; bool IsEmpty() const; void Empty(int32=0); void Reset(); void Reserve(int32); void Shrink(); V& Add(const K&,const V&); V& Add(const K&,V&&); V& Add(K&&,V&&); V& Add(const K&); template<class A,class B> V& Emplace(A&&,B&&); template<class A> V& Emplace(A&&); int32 Remove(const K&); const K* FindKey(const V&) const; V* Find(const K&); const V* Find(const K&) const; V FindRef(const K&) const; V FindRef(const K&,const V&) const; V& FindOrAdd(const K&); V& FindOrAdd(const K&,const V&); bool Contains(const K&) const; template<class Al> int32 GetKeys(TArray<K,Al>&) const; template<class S> int32 GetKeys(TSet<K,S>&) const; template<class Al> void GenerateKeyArray(TArray<K,Al>&) const; template<class Al> void GenerateValueArray(TArray<V,Al>&) const; template<class P> requires std::is_invocable_r_v<bool,P&,typename FakeDeref<K>::Ref,typename FakeDeref<K>::Ref> void KeySort(const P&); template<class P> requires std::is_invocable_r_v<bool,P&,typename FakeDeref<V>::Ref,typename FakeDeref<V>::Ref> void ValueSort(const P&);
+ typedef TPair<K,V> P_; struct It { P_& operator*() const; P_* operator->() const; It& operator++(); explicit operator bool() const; bool operator!=(const It&) const; void RemoveCurrent(); const K& Key() const; V& Value() const; }; struct CIt { const P_& operator*() const; const P_* operator->() const; CIt& operator++(); explicit operator bool() const; bool operator!=(const CIt&) const; const K& Key() const; const V& Value() const; }; typedef It TIterator; typedef CIt TConstIterator; It begin(); It end(); CIt begin() const; CIt end() const; It CreateIterator(); CIt CreateConstIterator() const; };
+template<class K,class V,class A=FDefaultSetAllocator,class F=int> class TMap : public TMapBaseFake<K,V> { public: TMap(); TMap(const TMap&); TMap(TMap&&); TMap& operator=(const TMap&); TMap& operator=(TMap&&); TMap(std::initializer_list<TPair<K,V>>); void Append(const TMap&); bool RemoveAndCopyValue(const K&,V&); V FindAndRemoveChecked(const K&); V& operator[](const K&); const V& operator[](const K&) const; V& FindChecked(const K&); const V& FindChecked(const K&) const; template<class P> TMap FilterByPredicate(P) const; };
+template<class K,class V> class TMultiMap : public TMapBaseFake<K,V> { public: template<class Al> void MultiFind(const K&,TArray<V,Al>&,bool=false) const; int32 RemoveSingle(const K&,const V&); int32 Remove(const K&); int32 Remove(const K&,const V&); V& AddUnique(const K&,const V&); struct KIt { KIt& operator++(); explicit operator bool() const; const K& Key() const; V& Value() const; V& operator*() const; void RemoveCurrent(); }; KIt CreateKeyIterator(const K&); };
+template<class T> class TQueue { public: bool Enqueue(const T&); bool Dequeue(T&); bool IsEmpty() const; void Empty(); bool Peek(T&) const; T* Peek(); };
+namespace Algo { template<class C> void Sort(C&&); template<class C,class P> void Sort(C&&,P); template<class C> void Reverse(C&&); template<class C,class Pj> void SortBy(C&&,Pj); template<class C,class Pj,class P> void SortBy(C&&,Pj,P); template<class C,class P> bool AnyOf(const C&,P); template<class C,class P> bool AllOf(const C&,P); template<class C,class P> int32 CountIf(const C&,P); template<class C,class P> void StableSort(C&&,P); template<class C> void RandomShuffle(C&); template<class I,class O,class T> void Transform(const I&,O&&,T); template<class I,class O,class P,class T> void TransformIf(const I&,O&&,P,T); }
+
+namespace ESearchCase { enum Type { CaseSensitive, IgnoreCase }; } namespace ESearchDir { enum Type { FromStart, FromEnd }; }
+class FStringView { public: FStringView(); FStringView(const TCHAR*); FStringView(const TCHAR*,int32); FStringView(const FString&); int32 Len() const; bool IsEmpty() const; const TCHAR* GetData() const; TCHAR operator[](int32) const; FStringView Left(int32) const; FStringView Right(int32) const; FStringView Mid(int32,int32=0) const; bool Equals(FStringView,ESearchCase::Type=ESearchCase::CaseSensitive) const; bool StartsWith(FStringView) const; const TCHAR* begin() const; const TCHAR* end() const; };
+template<class T> concept FakeCharPtr = std::is_same_v<std::decay_t<T>,const TCHAR*>||std::is_same_v<std::decay_t<T>,TCHAR*>;
+class FString { public: FString(); FString(const FString&); FString(FString&&); FString& operator=(const FString&); FString& operator=(FString&&); FString& operator=(const TCHAR*); FString(const TCHAR*); FString(const char*); FString(int32,const TCHAR*); explicit FString(FStringView);
+ const TCHAR* operator*() const; TCHAR& operator[](int32); const TCHAR& operator[](int32) const; int32 Len() const; bool IsEmpty() const; void Empty(int32=0); void Reset(int32=0); void Reserve(int32); TArray<TCHAR>& GetCharArray(); const TArray<TCHAR>& GetCharArray() const; bool IsValidIndex(int32) const; TCHAR* begin(); TCHAR* end(); const TCHAR* begin() const; const TCHAR* end() const;
+ FString& Append(const FString&); FString& Append(const TCHAR*,int32); FString& Append(const TCHAR*); FString& AppendChar(TCHAR); FString& AppendInt(int32); template<class S> requires (std::is_convertible_v<S,FStringView>) FString& operator+=(const S&); FString& operator+=(TCHAR); 
+ template<class... A> static FString Printf(FakeFormat<FakeDecay<A>...>, A...); template<class... A> FString& Appendf(FakeFormat<FakeDecay<A>...>, A...); static FString Chr(TCHAR); static FString ChrN(int32,TCHAR); static FString FromInt(int32); static FString SanitizeFloat(double,int32=1); static FString FormatAsNumber(int32);
+ template<class R> static FString Join(const R&,const TCHAR*); template<class R,class P> static FString JoinBy(const R&,const TCHAR*,P);
+ FString Left(int32) const; FString LeftChop(int32) const; void LeftInline(int32,EAllowShrinking=EAllowShrinking::Default); void LeftChopInline(int32,EAllowShrinking=EAllowShrinking::Default); FString Right(int32) const; FString RightChop(int32) const; void RightInline(int32,EAllowShrinking=EAllowShrinking::Default); void RightChopInline(int32,EAllowShrinking=EAllowShrinking::Default); FString Mid(int32) const; FString Mid(int32,int32) const; void MidInline(int32,int32,EAllowShrinking=EAllowShrinking::Default); void RemoveAt(int32,int32=1,EAllowShrinking=EAllowShrinking::Default); void InsertAt(int32,TCHAR); void InsertAt(int32,const FString&);
+ bool Equals(const FString&,ESearchCase::Type=ESearchCase::CaseSensitive) const; int32 Compare(const FString&,ESearchCase::Type=ESearchCase::CaseSensitive) const; bool Contains(const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase,ESearchDir::Type=ESearchDir::FromStart) const; bool Contains(const FString&,ESearchCase::Type=ESearchCase::IgnoreCase,ESearchDir::Type=ESearchDir::FromStart) const; int32 Find(const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase,ESearchDir::Type=ESearchDir::FromStart,int32=-1) const; int32 Find(const FString&,ESearchCase::Type=ESearchCase::IgnoreCase,ESearchDir::Type=ESearchDir::FromStart,int32=-1) const; bool FindChar(TCHAR,int32&) const; bool FindLastChar(TCHAR,int32&) const; bool StartsWith(const FString&,ESearchCase::Type=ESearchCase::IgnoreCase) const; bool StartsWith(const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase) const; bool EndsWith(const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase) const; bool EndsWith(const FString&,ESearchCase::Type=ESearchCase::IgnoreCase) const; bool RemoveFromStart(const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase); bool RemoveFromStart(const FString&,ESearchCase::Type=ESearchCase::IgnoreCase); bool RemoveFromEnd(const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase); bool RemoveFromEnd(const FString&,ESearchCase::Type=ESearchCase::IgnoreCase); bool Split(const FString&,FString*,FString*,ESearchCase::Type=ESearchCase::IgnoreCase,ESearchDir::Type=ESearchDir::FromStart) const; bool Split(const TCHAR*,FString*,FString*,ESearchCase::Type=ESearchCase::IgnoreCase,ESearchDir::Type=ESearchDir::FromStart) const;
+ FString ToUpper() const&; FString ToLower() const&; void ToUpperInline(); void ToLowerInline(); FString TrimStart() const&; FString TrimEnd() const&; FString TrimStartAndEnd() const&; void TrimStartAndEndInline(); void TrimEndInline(); FString LeftPad(int32) const; FString RightPad(int32) const; FString Replace(const TCHAR*,const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase) const&; int32 ReplaceInline(const TCHAR*,const TCHAR*,ESearchCase::Type=ESearchCase::IgnoreCase); void ReplaceCharInline(TCHAR,TCHAR,ESearchCase::Type=ESearchCase::IgnoreCase); FString Reverse() const&; bool IsNumeric() const; bool ToBool() const; int32 ParseIntoArray(TArray<FString>&,const TCHAR*,bool=true) const; int32 ParseIntoArrayWS(TArray<FString>&,const TCHAR* =nullptr,bool=true) const; int32 ParseIntoArrayLines(TArray<FString>&,bool=true) const;
+ bool operator<(const FString&) const; bool operator==(const FString&) const; bool operator==(const TCHAR*) const; };
+FString operator+(const FString&,const FString&); FString operator+(const FString&,const TCHAR*); FString operator+(const TCHAR*,const FString&); FString operator+(const FString&,TCHAR);
+FString operator/(const FString&,const TCHAR*); FString operator/(const FString&,const FString&);
+uint32 GetTypeHash(const FString&);
+template<class T> requires requires(T t){ (int)(typename std::enable_if<std::is_arithmetic_v<T>,int>::type)0; } FString LexToString(T); FString LexToString(const FString&); FString LexToString(bool); FString LexToString(const FText&); void LexFromString(int32&,const TCHAR*); void LexFromString(float&,const TCHAR*);
+struct FCString { static int32 Atoi(const TCHAR*); static int64 Atoi64(const TCHAR*); static float Atof(const TCHAR*); static double Atod(const TCHAR*); static int32 Strlen(const TCHAR*); static int32 Stricmp(const TCHAR*,const TCHAR*); static int32 Strcmp(const TCHAR*,const TCHAR*); static bool IsNumeric(const TCHAR*); static bool ToBool(const TCHAR*); static const TCHAR* Strstr(const TCHAR*,const TCHAR*); };
+struct FChar { static bool IsDigit(TCHAR); static bool IsAlpha(TCHAR); static bool IsAlnum(TCHAR); static bool IsWhitespace(TCHAR); static TCHAR ToUpper(TCHAR); static TCHAR ToLower(TCHAR); static bool IsUpper(TCHAR); static bool IsLower(TCHAR); static bool IsPrint(TCHAR); static bool IsControl(TCHAR); static bool IsPunct(TCHAR); static bool IsLinebreak(TCHAR); };
+struct FTCHARToUTF8 { FTCHARToUTF8(const TCHAR*); const char* Get() const; int32 Length() const; };
+#define TCHAR_TO_ANSI(s) ((const char*)FTCHARToUTF8(s).Get())
+#define TCHAR_TO_UTF8(s) ((const char*)FTCHARToUTF8(s).Get())
+#define ANSI_TO_TCHAR(s) ((const TCHAR*)nullptr)
+#define UTF8_TO_TCHAR(s) ((const TCHAR*)nullptr)
+class FStringBuilderBase { public: FStringBuilderBase& operator<<(const TCHAR*); FStringBuilderBase& operator<<(const FString&); const TCHAR* ToString() const; const TCHAR* operator*() const; template<class... A> FStringBuilderBase& Appendf(FakeFormat<FakeDecay<A>...>,A...); }; template<int N> class TStringBuilder : public FStringBuilderBase{};
+//@file UObject/NameTypes.h
+#pragma once
+enum EFindName { FNAME_Find, FNAME_Add };
+class FName { public: FName(); FName(const TCHAR*,EFindName=FNAME_Add); FName(const char*,EFindName=FNAME_Add); explicit FName(FStringView,EFindName=FNAME_Add); explicit FName(const FString&,EFindName=FNAME_Add); FName(const FName&,int32); FName(const TCHAR*,int32); FString ToString() const; void ToString(FString&) const; bool IsNone() const; bool IsValid() const; int32 GetNumber() const; void SetNumber(int32); int32 Compare(const FName&) const; bool LexicalLess(const FName&) const; bool FastLess(const FName&) const; bool operator==(const FName&) const; bool operator==(const TCHAR*) const; void AppendString(FString&) const; bool IsEqual(const FName&) const; FString GetPlainNameString() const; };
+uint32 GetTypeHash(const FName&); struct FNameLexicalLess { bool operator()(const FName&,const FName&) const; }; struct FNameFastLess { bool operator()(const FName&,const FName&) const; }; FString LexToString(const FName&);
+#include "Internationalization/Text.h"
+//@file Internationalization/Text.h
+#pragma once
+struct FNumberFormattingOptions { FNumberFormattingOptions(); int32 MinimumIntegralDigits, MaximumIntegralDigits, MinimumFractionalDigits, MaximumFractionalDigits; bool UseGrouping, AlwaysSign; FNumberFormattingOptions& SetMinimumIntegralDigits(int32); FNumberFormattingOptions& SetMaximumFractionalDigits(int32); FNumberFormattingOptions& SetMinimumFractionalDigits(int32); FNumberFormattingOptions& SetUseGrouping(bool); FNumberFormattingOptions& SetAlwaysSign(bool); static const FNumberFormattingOptions& DefaultNoGrouping(); static const FNumberFormattingOptions& DefaultWithGrouping(); };
+class FTextFormat { public: FTextFormat(); FTextFormat(const FText&); static FTextFormat FromString(const FString&); };
+enum class ETextGender : uint8 { Masculine, Feminine, Neuter };
+class FFormatArgumentValue { public: FFormatArgumentValue(); FFormatArgumentValue(int32); FFormatArgumentValue(uint32); FFormatArgumentValue(int64); FFormatArgumentValue(uint64); FFormatArgumentValue(float); FFormatArgumentValue(double); FFormatArgumentValue(const FText&); FFormatArgumentValue(ETextGender); };
+typedef TMap<FString,FFormatArgumentValue> FFormatNamedArguments; typedef TArray<FFormatArgumentValue> FFormatOrderedArguments;
+struct FDateTime; struct FTimespan; struct FTextComparisonLevelFake;
+class FText { public: FText(); FText(const FText&); FText(FText&&); FText& operator=(const FText&); static const FText& GetEmpty(); static FText FromString(const FString&); static FText FromString(FString&&); static FText FromStringView(FStringView); static FText FromName(const FName&); static FText AsCultureInvariant(const FString&); template<class T> requires std::is_arithmetic_v<T> static FText AsNumber(T,const FNumberFormattingOptions* =nullptr); static FText AsPercent(float,const FNumberFormattingOptions* =nullptr); static FText AsPercent(double,const FNumberFormattingOptions* =nullptr); static FText AsTimespan(const FTimespan&); const FString& ToString() const; bool IsEmpty() const; bool IsEmptyOrWhitespace() const; FText ToUpper() const; FText ToLower() const; bool EqualTo(const FText&) const; bool IdenticalTo(const FText&) const; int32 CompareTo(const FText&) const; static FText TrimPrecedingAndTrailing(const FText&); bool IsFromStringTable() const; bool IsCultureInvariant() const; bool IsTransient() const;
+ static FText Format(FTextFormat,const FFormatNamedArguments&); static FText Format(FTextFormat,const FFormatOrderedArguments&); template<class... A> requires (sizeof...(A)>0 && (std::is_constructible_v<FFormatArgumentValue,A> && ...)) static FText Format(FTextFormat,A&&...); template<class... A> static FText FormatNamed(FTextFormat,A&&...); static FText FormatOrdered(FTextFormat,const FFormatOrderedArguments&); static FText Join(const FText&,const TArray<FText>&); static FText Join(const FText&,const FFormatOrderedArguments&); template<class... A> requires (std::is_constructible_v<FFormatArgumentValue,A> && ...) static FText Join(const FText&,A&&...); static FText ChangeKey(const FString&,const FString&,const FText&); };
+struct FTextBuilder { void AppendLine(); void AppendLine(const FText&); void AppendLine(const FString&); void AppendLineFormat(const FTextFormat&,FFormatNamedArguments); template<class... A> void AppendLineFormat(FTextFormat,A&&...); FText ToText() const; bool IsEmpty(); void Clear(); void Indent(); void Unindent(); int32 GetNumLines() const; };
+template<int A,int B> FText FakeLoc(const TCHAR(&)[A],const TCHAR(&)[B]); 
+#define NSLOCTEXT(ns,k,t) FakeLoc(TEXT(k),TEXT(t))
+#define LOCTEXT(k,t) (sizeof(LOCTEXT_NAMESPACE), FakeLoc(TEXT(k),TEXT(t)))
+#define INVTEXT(t) FText::FromString(FString(TEXT(t)))
+struct FFakeEvenOdd{};
+//@file Logging/LogMacros.h
+#pragma once
+#include "CoreTypes.h"
+namespace ELogVerbosity { enum Type : uint8 { NoLogging, Fatal, Error, Warning, Display, Log, Verbose, VeryVerbose, All=VeryVerbose }; }
+struct FLogCategoryBase { FName GetCategoryName() const; bool IsSuppressed(ELogVerbosity::Type) const; };
+template<int D,int C> struct FLogCategory : FLogCategoryBase {};
+#define DECLARE_LOG_CATEGORY_EXTERN(N,D,C) extern struct FLogCategory##N : public FLogCategory<ELogVerbosity::D,ELogVerbosity::C> { FLogCategory##N(){} } N
+#define DEFINE_LOG_CATEGORY(N) FLogCategory##N N
+#define DEFINE_LOG_CATEGORY_STATIC(N,D,C) static struct FLogCategory##N : public FLogCategory<ELogVerbosity::D,ELogVerbosity::C> { FLogCategory##N(){} } N
+#define UE_LOG(C,V,F,...) do{ (void)C; (void)ELogVerbosity::V; FakePrintf(F __VA_OPT__(,) __VA_ARGS__); }while(0)
+#define UE_CLOG(X,C,V,F,...) do{ if(X){ UE_LOG(C,V,F __VA_OPT__(,) __VA_ARGS__);} }while(0)
+#define UE_LOG_ACTIVE(C,V) (!C.IsSuppressed(ELogVerbosity::V))
+DECLARE_LOG_CATEGORY_EXTERN(LogTemp,Log,All); DECLARE_LOG_CATEGORY_EXTERN(LogConfig,Log,All); DECLARE_LOG_CATEGORY_EXTERN(LogConsoleResponse,Log,All);
+class FOutputDevice { public: void Log(const FString&); void Log(const TCHAR*); template<class... A> void Logf(FakeFormat<FakeDecay<A>...>,A...); }; extern FOutputDevice* GLog;
+//@file FakeMath.h
+#pragma once
+enum class EAxisList{}; namespace EAxis { enum Type { None, X, Y, Z }; } namespace EAxisList_ {}
+struct FMathFwd; struct FLinearColor; struct FRotator; struct FQuat; struct FMatrix; struct FTransform; struct FVector2D; struct FVector; struct FVector2f; struct FVector3f; struct FVector4; struct FPlane; struct FIntVector; struct FIntPoint; struct FColor; struct FBox;
+#define FAKE_VEC(T,F) T operator+(const T&) const; T operator-(const T&) const; T operator*(const T&) const; T operator/(const T&) const; T operator-() const; T operator*(F) const; T operator/(F) const; T operator+(F) const; T operator-(F) const; T& operator+=(const T&); T& operator-=(const T&); T& operator*=(F); T& operator/=(F); T& operator*=(const T&); bool operator==(const T&) const; friend T operator*(F,const T&); F& operator[](int32); F operator[](int32) const; bool Equals(const T&,F=1.e-4f) const; F Size() const; F Length() const; F SizeSquared() const; F SquaredLength() const; bool IsNearlyZero(F=1.e-4f) const; bool IsZero() const; bool Normalize(F=1.e-8f); T GetSafeNormal(F=1.e-8f) const; T GetSafeNormal(F,const T&) const; bool ContainsNaN() const; F GetAbsMax() const; F GetMax() const; F GetMin() const; T GetAbs() const; F Dot(const T&) const; static F DotProduct(const T&,const T&); static F Dist(const T&,const T&); static F Distance(const T&,const T&); static F DistSquared(const T&,const T&); FString ToString() const; T GetClampedToMaxSize(F) const; T GetClampedToSize(F,F) const;
+struct FVector { double X,Y,Z; typedef double FReal; FVector(); explicit constexpr FVector(double A):X(A),Y(A),Z(A){} constexpr FVector(double A,double B,double C):X(A),Y(B),Z(C){} explicit FVector(EForceInit); explicit FVector(const FVector2D&,double=0); FVector(const FLinearColor&); explicit FVector(FIntVector); explicit FVector(const FVector3f&); FAKE_VEC(FVector,double) static const FVector ZeroVector,OneVector,UpVector,DownVector,ForwardVector,BackwardVector,RightVector,LeftVector,XAxisVector,YAxisVector,ZAxisVector; double operator|(const FVector&) const; FVector operator^(const FVector&) const; FVector Cross(const FVector&) const; static FVector CrossProduct(const FVector&,const FVector&); double Size2D() const; double SizeSquared2D() const; static double Dist2D(const FVector&,const FVector&); static double DistXY(const FVector&,const FVector&); static double DistSquared2D(const FVector&,const FVector&); static double DistSquaredXY(const FVector&,const FVector&); FVector GetSafeNormal2D(double=1.e-8f) const; FVector GetSafeNormal2D(double,const FVector&) const; FVector GetUnsafeNormal() const; FRotator Rotation() const; FRotator ToOrientationRotator() const; FQuat ToOrientationQuat() const; static FVector VectorPlaneProject(const FVector&,const FVector&); static FVector PointPlaneProject(const FVector&,const FVector&,const FVector&); FVector ProjectOnTo(const FVector&) const; FVector ProjectOnToNormal(const FVector&) const; FVector MirrorByVector(const FVector&) const; FVector RotateAngleAxis(double,const FVector&) const; FString ToCompactString() const; FText ToText() const; bool IsUnit(double=1.e-4f) const; bool IsNormalized() const; FVector GetSignVector() const; FVector GetClampedToMaxSize2D(double) const; void Set(double,double,double); bool InitFromString(const FString&); static bool Parallel(const FVector&,const FVector&,double=0.9998); static bool Coincident(const FVector&,const FVector&,double=0.9998); void ToDirectionAndLength(FVector&,double&) const; void ToDirectionAndLength(FVector&,float&) const; void FindBestAxisVectors(FVector&,FVector&) const; double HeadingAngle() const; static double Triple(const FVector&,const FVector&,const FVector&); FVector GridSnap(double) const; FVector ComponentMax(const FVector&) const; FVector ComponentMin(const FVector&) const; static FVector Max(const FVector&,const FVector&); static FVector Min(const FVector&,const FVector&); FVector Reciprocal() const; };
+struct FLinearColor;
+uint32 GetTypeHash(const FVector&);
+struct FVector3f { float X,Y,Z; FVector3f(); explicit FVector3f(float); FVector3f(float,float,float); explicit FVector3f(const FVector&); FAKE_VEC(FVector3f,float) static const FVector3f ZeroVector; };
+struct FVector2D { double X,Y; typedef double FReal; FVector2D(); explicit constexpr FVector2D(double A):X(A),Y(A){} constexpr FVector2D(double A,double B):X(A),Y(B){} explicit FVector2D(EForceInit); FVector2D(FIntPoint); explicit FVector2D(const FVector&); explicit FVector2D(const FVector2f&); FAKE_VEC(FVector2D,double) static const FVector2D ZeroVector,UnitVector; double operator^(const FVector2D&) const; double operator|(const FVector2D&) const; static double CrossProduct(const FVector2D&,const FVector2D&); FVector2D GetRotated(double) const; double GetAbsMin() const; void Set(double,double); FIntPoint IntPoint() const; FVector2D RoundToVector() const; FVector2D ClampAxes(double,double) const; void ToDirectionAndLength(FVector2D&,double&) const; static FVector2D Max(const FVector2D&,const FVector2D&); static FVector2D Min(const FVector2D&,const FVector2D&); };
+struct FVector2f { float X,Y; typedef float FReal; FVector2f(); explicit constexpr FVector2f(float A):X(A),Y(A){} constexpr FVector2f(float A,float B):X(A),Y(B){} explicit FVector2f(EForceInit); FVector2f(FIntPoint); explicit FVector2f(const FVector2D&); FAKE_VEC(FVector2f,float) static const FVector2f ZeroVector,UnitVector; static float CrossProduct(const FVector2f&,const FVector2f&); FIntPoint IntPoint() const; };
+struct FVector4 { double X,Y,Z,W; FVector4(); FVector4(double,double=0,double=0,double=1); FVector4(const FVector&,double=1); FVector4(const FLinearColor&); }; typedef FVector4 FVector4d; struct FVector4f { float X,Y,Z,W; FVector4f(float,float,float,float); explicit FVector4f(const FVector4&); FVector4f(const FLinearColor&); };
+struct FIntPoint { int32 X,Y; constexpr FIntPoint():X(0),Y(0){} constexpr FIntPoint(int32 A,int32 B):X(A),Y(B){} constexpr FIntPoint(int32 A):X(A),Y(A){} FIntPoint(EForceInit); FIntPoint operator+(const FIntPoint&) const; FIntPoint operator-(const FIntPoint&) const; FIntPoint operator*(int32) const; FIntPoint operator/(int32) const; bool operator==(const FIntPoint&) const; int32 Size() const; int32 SizeSquared() const; FString ToString() const; static const FIntPoint ZeroValue,NoneValue; int32& operator[](int32); }; uint32 GetTypeHash(const FIntPoint&);
+struct FIntVector { int32 X,Y,Z; FIntVector(); FIntVector(int32,int32,int32); explicit FIntVector(int32); explicit FIntVector(FVector); static const FIntVector ZeroValue,NoneValue; bool operator==(const FIntVector&) const; FIntVector operator+(const FIntVector&) const; }; uint32 GetTypeHash(const FIntVector&);
+struct FRotator { double Pitch,Yaw,Roll; FRotator(); explicit constexpr FRotator(double A):Pitch(A),Yaw(A),Roll(A){} constexpr FRotator(double P,double Y,double R):Pitch(P),Yaw(Y),Roll(R){} explicit FRotator(EForceInit); explicit FRotator(const FQuat&); static const FRotator ZeroRotator; FRotator operator+(const FRotator&) const; FRotator operator-(const FRotator&) const; FRotator operator*(double) const; FRotator operator*=(double); FRotator operator+=(const FRotator&); FRotator operator-=(const FRotator&); bool operator==(const FRotator&) const; bool Equals(const FRotator&,double=1.e-4f) const; bool IsNearlyZero(double=1.e-4f) const; bool IsZero() const; FVector Vector() const; FQuat Quaternion() const; FVector Euler() const; FVector RotateVector(const FVector&) const; FVector UnrotateVector(const FVector&) const; FRotator Clamp() const; FRotator GetNormalized() const; FRotator GetDenormalized() const; void Normalize(); FRotator GetInverse() const; static double ClampAxis(double); static double NormalizeAxis(double); static FRotator MakeFromEuler(const FVector&); FString ToString() const; FString ToCompactString() const; FRotator Add(double,double,double); };
+FRotator operator*(double,const FRotator&);
+struct FQuat { double X,Y,Z,W; FQuat(); FQuat(double,double,double,double); explicit FQuat(EForceInit); explicit FQuat(const FRotator&); explicit FQuat(const FMatrix&); FQuat(FVector,double); static const FQuat Identity; FQuat operator*(const FQuat&) const; FVector operator*(const FVector&) const; FQuat& operator*=(const FQuat&); FQuat operator*(double) const; FQuat operator+(const FQuat&) const; bool operator==(const FQuat&) const; bool Equals(const FQuat&,double=1.e-4f) const; FVector RotateVector(FVector) const; FVector UnrotateVector(FVector) const; FQuat Inverse() const; void Normalize(double=1.e-8f); FQuat GetNormalized(double=1.e-8f) const; FVector GetAxisX() const; FVector GetAxisY() const; FVector GetAxisZ() const; FVector GetForwardVector() const; FVector GetRightVector() const; FVector GetUpVector() const; FVector Vector() const; FRotator Rotator() const; double AngularDistance(const FQuat&) const; void ToAxisAndAngle(FVector&,double&) const; void ToAxisAndAngle(FVector&,float&) const; FVector GetRotationAxis() const; double GetAngle() const; void EnforceShortestArcWith(const FQuat&); static FQuat FindBetween(const FVector&,const FVector&); static FQuat FindBetweenNormals(const FVector&,const FVector&); static FQuat FindBetweenVectors(const FVector&,const FVector&); static FQuat Slerp(const FQuat&,const FQuat&,double); static FQuat MakeFromEuler(const FVector&); static FQuat MakeFromRotationVector(const FVector&); FVector ToRotationVector() const; FVector Euler() const; bool IsNormalized() const; bool IsIdentity(double=1.e-8f) const; bool ContainsNaN() const; FQuat GetTwist(const FVector&) const; double GetTwistAngle(const FVector&) const; void ToSwingTwist(const FVector&,FQuat&,FQuat&) const; };
+struct FMatrix { FMatrix(); FMatrix(const FVector&,const FVector&,const FVector&,const FVector&); FQuat ToQuat() const; FRotator Rotator() const; FVector GetScaledAxis(EAxis::Type) const; FVector GetUnitAxis(EAxis::Type) const; FVector4 TransformPosition(const FVector&) const; FVector4 TransformVector(const FVector&) const; FVector GetOrigin() const; FMatrix GetTransposed() const; FMatrix Inverse() const; FMatrix operator*(const FMatrix&) const; static const FMatrix Identity; };
+struct FRotationMatrix : FMatrix { FRotationMatrix(const FRotator&); static FMatrix Make(const FRotator&); static FMatrix Make(const FQuat&); static FMatrix MakeFromX(const FVector&); static FMatrix MakeFromY(const FVector&); static FMatrix MakeFromZ(const FVector&); static FMatrix MakeFromXY(const FVector&,const FVector&); static FMatrix MakeFromXZ(const FVector&,const FVector&); static FMatrix MakeFromYX(const FVector&,const FVector&); static FMatrix MakeFromYZ(const FVector&,const FVector&); static FMatrix MakeFromZX(const FVector&,const FVector&); static FMatrix MakeFromZY(const FVector&,const FVector&); };
+struct FTransform { FTransform(); explicit FTransform(ENoInit); explicit FTransform(const FVector&); explicit FTransform(const FQuat&); explicit FTransform(const FRotator&); FTransform(const FQuat&,const FVector&,const FVector& =FVector::OneVector); FTransform(const FRotator&,const FVector&,const FVector& =FVector::OneVector); FTransform(const FVector&,const FVector&,const FVector&,const FVector&); explicit FTransform(const FMatrix&); static const FTransform Identity; FVector GetLocation() const; FVector GetTranslation() const; FQuat GetRotation() const; FRotator Rotator() const; FVector GetScale3D() const; void SetLocation(const FVector&); void SetTranslation(const FVector&); void AddToTranslation(const FVector&); void SetRotation(const FQuat&); void SetScale3D(const FVector&); FVector TransformPosition(const FVector&) const; FVector TransformPositionNoScale(const FVector&) const; FVector TransformVector(const FVector&) const; FVector TransformVectorNoScale(const FVector&) const; FVector InverseTransformPosition(const FVector&) const; FVector InverseTransformPositionNoScale(const FVector&) const; FVector InverseTransformVector(const FVector&) const; FVector InverseTransformVectorNoScale(const FVector&) const; FQuat TransformRotation(const FQuat&) const; FQuat InverseTransformRotation(const FQuat&) const; FTransform Inverse() const; FTransform operator*(const FTransform&) const; FTransform GetRelativeTransform(const FTransform&) const; FTransform GetRelativeTransformReverse(const FTransform&) const; FVector GetUnitAxis(EAxis::Type) const; FVector GetScaledAxis(EAxis::Type) const; bool Equals(const FTransform&,double=1.e-4f) const; void NormalizeRotation(); void Blend(const FTransform&,const FTransform&,float); void BlendWith(const FTransform&,float); FString ToString() const; void SetIdentity(); double GetMaximumAxisScale() const; double GetMinimumAxisScale() const; bool IsValid() const; bool ContainsNaN() const; FString ToHumanReadableString() const; void SetToRelativeTransform(const FTransform&); void ConcatenateRotation(const FQuat&); };
+struct FBox { FVector Min,Max; uint8 IsValid; FBox(); explicit FBox(EForceInit); FBox(const FVector&,const FVector&); FBox(const FVector*,int32); FBox(const TArray<FVector>&); FBox& operator+=(const FVector&); FBox& operator+=(const FBox&); FBox operator+(const FVector&) const; FBox operator+(const FBox&) const; FBox ExpandBy(double) const; FBox ExpandBy(const FVector&) const; FBox ShiftBy(const FVector&) const; FVector GetCenter() const; FVector GetExtent() const; FVector GetSize() const; double GetVolume() const; bool IsInside(const FVector&) const; bool IsInside(const FBox&) const; bool IsInsideOrOn(const FVector&) const; bool Intersect(const FBox&) const; FVector GetClosestPointTo(const FVector&) const; double ComputeSquaredDistanceToPoint(const FVector&) const; void GetCenterAndExtents(FVector&,FVector&) const; FBox TransformBy(const FTransform&) const; static FBox BuildAABB(const FVector&,const FVector&); FString ToString() const; void Init(); };
+struct FBox2D { FVector2D Min,Max; bool bIsValid; FBox2D(); explicit FBox2D(EForceInit); FBox2D(const FVector2D&,const FVector2D&); FBox2D& operator+=(const FVector2D&); FBox2D& operator+=(const FBox2D&); FBox2D operator+(const FBox2D&) const; FVector2D GetCenter() const; FVector2D GetExtent() const; FVector2D GetSize() const; double GetArea() const; bool IsInside(const FVector2D&) const; bool IsInsideOrOn(const FVector2D&) const; bool Intersect(const FBox2D&) const; FBox2D ExpandBy(double) const; FVector2D GetClosestPointTo(const FVector2D&) const; double ComputeSquaredDistanceToPoint(const FVector2D&) const; };
+struct FSphere { FVector Center; double W; FSphere(FVector,double); bool IsInside(const FVector&,double=1.e-4f) const; };
+struct FBoxSphereBounds { FVector Origin,BoxExtent; double SphereRadius; FBoxSphereBounds(); FBoxSphereBounds(const FVector&,const FVector&,double); FBoxSphereBounds(const FBox&); FBox GetBox() const; FBoxSphereBounds ExpandBy(double) const; FBoxSphereBounds TransformBy(const FTransform&) const; };
+struct FPlane : FVector4 { FPlane(FVector,FVector); double PlaneDot(const FVector&) const; };
+struct FIntRect { FIntPoint Min,Max; FIntRect(); FIntRect(FIntPoint,FIntPoint); FIntRect(int32,int32,int32,int32); int32 Width() const; int32 Height() const; FIntPoint Size() const; };
+struct FColor { uint8 B,G,R,A; FColor(); constexpr FColor(uint8 r,uint8 g,uint8 b,uint8 a=255):B(b),G(g),R(r),A(a){} explicit FColor(uint32); static const FColor White,Black,Red,Green,Blue,Yellow,Cyan,Magenta,Orange,Purple,Turquoise,Silver,Emerald,Transparent; FLinearColor ReinterpretAsLinear() const; FString ToHex() const; static FColor FromHex(const FString&); FColor WithAlpha(uint8) const; bool operator==(const FColor&) const; uint32 ToPackedARGB() const; static FColor MakeRandomColor(); static FColor MakeRedToGreenColorFromScalar(float); };
+struct FLinearColor { float R,G,B,A; FLinearColor(); explicit FLinearColor(EForceInit); constexpr FLinearColor(float r,float g,float b,float a=1.f):R(r),G(g),B(b),A(a){} FLinearColor(const FColor&); explicit FLinearColor(const FVector&); explicit FLinearColor(const FVector3f&); explicit FLinearColor(const FVector4&); static const FLinearColor White,Gray,Black,Transparent,Red,Green,Blue,Yellow; FColor ToFColor(bool) const; FColor ToFColorSRGB() const; FLinearColor operator*(float) const; FLinearColor operator*(const FLinearColor&) const; FLinearColor operator+(const FLinearColor&) const; FLinearColor operator-(const FLinearColor&) const; FLinearColor operator/(float) const; FLinearColor& operator*=(float); FLinearColor& operator+=(const FLinearColor&); bool operator==(const FLinearColor&) const; bool Equals(const FLinearColor&,float=1.e-4f) const; float GetLuminance() const; float GetMax() const; FLinearColor Desaturate(float) const; FLinearColor CopyWithNewOpacity(float) const; FLinearColor GetClamped(float=0,float=1) const; FLinearColor LinearRGBToHSV() const; FLinearColor HSVToLinearRGB() const; static FLinearColor LerpUsingHSV(const FLinearColor&,const FLinearColor&,const float); static FLinearColor FromSRGBColor(const FColor&); static FLinearColor MakeFromHSV8(uint8,uint8,uint8); static FLinearColor MakeFromColorTemperature(float); static FLinearColor MakeRandomColor(); FString ToString() const; bool IsAlmostBlack() const; float ComputeLuminance() const; };
+FLinearColor operator*(float,const FLinearColor&);
+struct FRandomStream { FRandomStream(); FRandomStream(int32); FRandomStream(FName); void Initialize(int32); void Initialize(FName); void GenerateNewSeed(); int32 GetInitialSeed() const; int32 GetCurrentSeed() const; float GetFraction() const; float FRand() const; uint32 GetUnsignedInt() const; FVector GetUnitVector() const; FVector VRand() const; int32 RandHelper(int32) const; int32 RandRange(int32,int32) const; float FRandRange(float,float) const; double FRandRange(double,double) const; double FRandRange(float,double) const; double FRandRange(double,float) const; FVector VRandCone(const FVector&,float) const; FVector RandPointInBox(const FBox&) const; void Reset() const; };
+template<class T> concept FakeFloat = std::is_floating_point_v<T>; template<class T> concept FakeArith = std::is_arithmetic_v<T>;
+template<class... T> using FakeCommon = std::common_type_t<T...>;
+struct FMath {
+ template<class T> static constexpr T Max(const T A,const T B){return A<B?B:A;} template<class T> static constexpr T Min(const T A,const T B){return A<B?A:B;}
+ template<class A,class B> requires (FakeArith<A>&&FakeArith<B>&&!std::is_same_v<A,B>&&(FakeFloat<A>||FakeFloat<B>||(std::is_signed_v<A>&&std::is_signed_v<B>))) static constexpr decltype(A()*B()) Max(A X,B){ return X; } template<class A,class B> requires (FakeArith<A>&&FakeArith<B>&&!std::is_same_v<A,B>&&(FakeFloat<A>||FakeFloat<B>||(std::is_signed_v<A>&&std::is_signed_v<B>))) static constexpr decltype(A()*B()) Min(A X,B){ return X; }
+ template<class T> static T Max(const TArray<T>&,int32* =nullptr); template<class T> static T Min(const TArray<T>&,int32* =nullptr);
+ template<class T> static constexpr T Max3(T A,T B,T C){return A;} template<class T> static constexpr T Min3(T A,T B,T C){return A;}
+ template<class T> static constexpr T Clamp(T A,T,T){return A;} template<class A,class B,class C> requires ((FakeFloat<A>||FakeFloat<B>||FakeFloat<C>)&&!(std::is_same_v<A,B>&&std::is_same_v<B,C>)) static constexpr double Clamp(A,B,C){return 0;} static constexpr int64 Clamp(const int64 X,const int32,const int32){return X;} template<class T> static T Wrap(T,T,T);
+ template<class T> static constexpr T Abs(T A){return A;} template<class T> static constexpr T Sign(T A){return A;} template<class T> static constexpr T Square(T A){return A*A;} template<class T> static constexpr T Cube(T A){return A;} template<class T> static T ModuloInRangeFake(T);
+#define FAKE_F1(N) template<class T> requires FakeFloat<T> static T N(T); static double N(int32);
+ FAKE_F1(Sin) FAKE_F1(Cos) FAKE_F1(Tan) FAKE_F1(Asin) FAKE_F1(Acos) FAKE_F1(Atan) FAKE_F1(Sqrt) FAKE_F1(InvSqrt) FAKE_F1(Exp) FAKE_F1(Exp2) FAKE_F1(Loge) FAKE_F1(Log2) FAKE_F1(Sinh) FAKE_F1(Tanh)
+ FAKE_F1(FloorToFloat) FAKE_F1(CeilToFloat) FAKE_F1(RoundToFloat) FAKE_F1(FloorToZero) FAKE_F1(Frac) FAKE_F1(Fractional) FAKE_F1(TruncToFloat) FAKE_F1(RoundToZero) FAKE_F1(RoundHalfFromZero)
+ static void SinCos(float*,float*,float); static void SinCos(double*,double*,double); static double Atan2(double,double); static float Atan2(float,float); static double Atan2(float,double); static double Atan2(double,float);
+ static double FloorToDouble(double); static double CeilToDouble(double); static double RoundToDouble(double); static int32 FloorToInt(float); static int64 FloorToInt(double); static int32 CeilToInt(float); static int64 CeilToInt(double); static int32 RoundToInt(float); static int64 RoundToInt(double); static int32 TruncToInt(float); static int64 TruncToInt(double); static int32 FloorToInt32(double); static int32 CeilToInt32(double); static int32 RoundToInt32(double); static int32 TruncToInt32(double); static int32 FloorToInt32(float); static int32 CeilToInt32(float); static int32 RoundToInt32(float); static int32 TruncToInt32(float); static int64 FloorToInt64(double); static int64 CeilToInt64(double); static int64 RoundToInt64(double);
+ static float Pow(float,float); static double Pow(double,double); static double Pow(float,double); static double Pow(double,float); static float Fmod(float,float); static double Fmod(double,double); static double Fmod(float,double); static double Fmod(double,float); static float LogX(float,float);
+ static int32 Rand(); static float FRand(); static bool RandBool(); static int32 RandHelper(int32); static int32 RandRange(int32,int32); static int64 RandRange(int64,int64); static float RandRange(float,float); static double RandRange(double,double); static float FRandRange(float,float); static double FRandRange(double,double); static double FRandRange(float,double); static double FRandRange(double,float); static FVector VRand(); static FVector VRandCone(const FVector&,float); static FVector VRandCone(const FVector&,float,float); static FVector2D RandPointInCircle(float); static FVector RandPointInBox(const FBox&);
+ template<class T> requires FakeArith<T> static constexpr T DegreesToRadians(T A){return A;} template<class T> requires FakeArith<T> static constexpr T RadiansToDegrees(T A){return A;} static FVector DegreesToRadians(const FVector&); static FVector RadiansToDegrees(const FVector&);
+ static bool IsNearlyEqual(float,float,float=1.e-8f); static bool IsNearlyEqual(double,double,double=1.e-8f); template<class A,class B> requires (FakeFloat<A>&&FakeFloat<B>&&!std::is_same_v<A,B>) static bool IsNearlyEqual(A,B); template<class A,class B,class C> requires (FakeFloat<A>&&FakeFloat<B>&&FakeFloat<C>&&!(std::is_same_v<A,B>&&std::is_same_v<B,C>)) static bool IsNearlyEqual(A,B,C); static bool IsNearlyZero(float,float=1.e-8f); static bool IsNearlyZero(double,double=1.e-8f); static bool IsFinite(float); static bool IsFinite(double); static bool IsNaN(float); static bool IsNaN(double);
+ template<class T,class U> static constexpr T Lerp(const T& A,const T&,const U&){return A;} template<class A,class B,class C> requires (FakeFloat<A>&&FakeFloat<B>&&FakeFloat<C>&&!std::is_same_v<A,B>) static constexpr double Lerp(A,B,C){return 0;} static FRotator Lerp(const FRotator&,const FRotator&,float); static FRotator LerpRange(const FRotator&,const FRotator&,float); static FQuat Lerp(const FQuat&,const FQuat&,float); template<class T> static T LerpStable(T,T,double); static float InvLerpFake();
+ template<class T> requires FakeFloat<T> static T InterpEaseIn(const T&,const T&,float,float); template<class T> static T InterpEaseInOut(const T&,const T&,float,float); template<class T> static T InterpEaseOut(const T&,const T&,float,float); template<class T> static T InterpSinInOut(const T&,const T&,float); template<class T> static T InterpSinIn(const T&,const T&,float); template<class T> static T InterpExpoOut(const T&,const T&,float); template<class T> static T CubicInterp(const T&,const T&,const T&,const T&,float);
+#define FAKE_INTERP(N) template<class A,class B,class C,class D> requires (FakeArith<A>&&FakeArith<B>&&FakeArith<C>&&FakeArith<D>) static std::common_type_t<A,B,float> N(A,B,C,D);
+ FAKE_INTERP(FInterpTo) FAKE_INTERP(FInterpConstantTo) static FVector VInterpTo(const FVector&,const FVector&,float,float); static FVector VInterpConstantTo(const FVector&,const FVector&,float,float); static FVector VInterpNormalRotationTo(const FVector&,const FVector&,float,float); static FVector2D Vector2DInterpTo(const FVector2D&,const FVector2D&,float,float); static FVector2D Vector2DInterpConstantTo(const FVector2D&,const FVector2D&,float,float); static FRotator RInterpTo(const FRotator&,const FRotator&,float,float); static FRotator RInterpConstantTo(const FRotator&,const FRotator&,float,float); static FQuat QInterpTo(const FQuat&,const FQuat&,float,float); static FQuat QInterpConstantTo(const FQuat&,const FQuat&,float,float); static FLinearColor CInterpTo(const FLinearColor&,const FLinearColor&,float,float);
+ template<class T> static T SmoothStep(T,T,T); template<class T,class T2> static double GetRangePct(T,T,T2); static float GetRangePct(const FVector2f&,float); static double GetRangePct(const FVector2D&,double); static double GetRangeValue(const FVector2D&,double); static float GetRangeValue(const FVector2f&,float); static double GetMappedRangeValueClamped(const FVector2D&,const FVector2D&,double); static float GetMappedRangeValueClamped(const FVector2f&,const FVector2f&,float); static double GetMappedRangeValueUnclamped(const FVector2D&,const FVector2D&,double); static float GetMappedRangeValueUnclamped(const FVector2f&,const FVector2f&,float);
+ static float FindDeltaAngleDegrees(float,float); static double FindDeltaAngleDegrees(double,double); static double FindDeltaAngleDegrees(float,double); static double FindDeltaAngleDegrees(double,float); static double FindDeltaAngleRadians(double,double); static float UnwindDegrees(float); static double UnwindDegrees(double); static float UnwindRadians(float); static double UnwindRadians(double); static float FixedTurn(float,float,float); static float ClampAngle(float,float,float); static double ClampAngle(double,double,double); static float GridSnap(float,float); static double GridSnap(double,double); static int32 DivideAndRoundUp(int32,int32); static int32 DivideAndRoundDown(int32,int32); template<class T> static bool IsWithin(const T&,const T&,const T&); template<class T> static bool IsWithinInclusive(const T&,const T&,const T&); static bool IsPowerOfTwo(int32); static uint32 RoundUpToPowerOfTwo(uint32); static float PerlinNoise1D(float); static float PerlinNoise2D(const FVector2D&); static float PerlinNoise3D(const FVector&);
+ static bool LineBoxIntersection(const FBox&,const FVector&,const FVector&,const FVector&); static bool LineBoxIntersection(const FBox&,const FVector&,const FVector&,const FVector&,const FVector&); static bool LineExtentBoxIntersection(const FBox&,const FVector&,const FVector&,const FVector&,FVector&,FVector&,float&); static FVector ClosestPointOnSegment(const FVector&,const FVector&,const FVector&); static FVector ClosestPointOnInfiniteLine(const FVector&,const FVector&,const FVector&); static float PointDistToSegment(const FVector&,const FVector&,const FVector&); static float PointDistToLine(const FVector&,const FVector&,const FVector&); static float PointDistToLine(const FVector&,const FVector&,const FVector&,FVector&); static void SegmentDistToSegmentSafe(FVector,FVector,FVector,FVector,FVector&,FVector&); static FVector LinePlaneIntersection(const FVector&,const FVector&,const FVector&,const FVector&); static FVector2D ClosestPointOnSegment2D(const FVector2D&,const FVector2D&,const FVector2D&); static bool SphereAABBIntersection(const FVector&,double,const FBox&); static FVector GetReflectionVector(const FVector&,const FVector&); static float Log10Fake(); static float MakePulsatingValue(double,float,float=0); static void PolarToCartesian(float,float,float&,float&); static uint32 CountBits(uint64); };
+struct FTimespan { FTimespan(); explicit FTimespan(int64); FTimespan(int32,int32,int32); static FTimespan FromSeconds(double); static FTimespan FromMinutes(double); static FTimespan FromHours(double); double GetTotalSeconds() const; double GetTotalMinutes() const; double GetTotalHours() const; int32 GetHours() const; int32 GetMinutes() const; int32 GetSeconds() const; FString ToString() const; FString ToString(const TCHAR*) const; bool operator<(const FTimespan&) const; };
+struct FDateTime { FDateTime(); explicit FDateTime(int64); FDateTime(int32,int32,int32,int32=0,int32=0,int32=0,int32=0); static FDateTime Now(); static FDateTime UtcNow(); static FDateTime MinValue(); FTimespan operator-(const FDateTime&) const; bool operator<(const FDateTime&) const; bool operator>(const FDateTime&) const; bool operator==(const FDateTime&) const; int64 GetTicks() const; int64 ToUnixTimestamp() const; FString ToString() const; FString ToString(const TCHAR*) const; int32 GetHour() const; int32 GetMinute() const; int32 GetDay() const; int32 GetMonth() const; int32 GetYear() const; };
+enum class EGuidFormats { Digits, DigitsWithHyphens, DigitsWithHyphensLower, Short };
+struct FGuid { uint32 A,B,C,D; constexpr FGuid():A(0),B(0),C(0),D(0){} constexpr FGuid(uint32,uint32,uint32,uint32):A(0),B(0),C(0),D(0){} explicit FGuid(const FString&); static FGuid NewGuid(); static bool Parse(const FString&,FGuid&); static FGuid NewDeterministicGuid(FStringView,uint64=0); bool IsValid() const; void Invalidate(); FString ToString(EGuidFormats=EGuidFormats::Digits) const; bool operator==(const FGuid&) const; bool operator<(const FGuid&) const; }; uint32 GetTypeHash(const FGuid&);
+extern uint64 GFrameCounter; extern uint32 GFrameNumber; extern bool GIsEditor; extern bool GIsRHIInitialized; bool IsInGameThread(); bool IsRunningCommandlet(); bool IsRunningDedicatedServer(); bool IsEngineExitRequested(); extern FString GGameUserSettingsIni,GGameIni,GEngineIni,GInputIni;
+struct FCrc { static uint32 StrCrc32(const TCHAR*,uint32=0); static uint32 MemCrc32(const void*,int32,uint32=0); };
+struct FMemory { static void Memcpy(void*,const void*,SIZE_T); static void Memzero(void*,SIZE_T); };
+struct TStatId { TStatId(); }; struct STATGROUP_Tickables; struct STATGROUP_Game;
+#define RETURN_QUICK_DECLARE_CYCLE_STAT(n,g) (void)sizeof(g*); return TStatId()
+#define QUICK_SCOPE_CYCLE_COUNTER(x)
+#define TRACE_CPUPROFILER_EVENT_SCOPE(x)
+struct FMargin { float Left,Top,Right,Bottom; constexpr FMargin():Left(0),Top(0),Right(0),Bottom(0){} constexpr FMargin(float A):Left(A),Top(A),Right(A),Bottom(A){} constexpr FMargin(float A,float B):Left(A),Top(B),Right(A),Bottom(B){} constexpr FMargin(float A,float B,float C,float D):Left(A),Top(B),Right(C),Bottom(D){} FMargin(const FLinearColor&); FMargin operator*(float) const; FMargin operator+(const FMargin&) const; };
+//@file FakeDelegates.h
+#pragma once
+class FDelegateHandle { public: enum EGenerateNewHandleType { GenerateNewHandle }; FDelegateHandle(); explicit FDelegateHandle(EGenerateNewHandleType); bool IsValid() const; void Reset(); bool operator==(const FDelegateHandle&) const; }; uint32 GetTypeHash(const FDelegateHandle&);
+template<bool C,class U,class S> struct TMemFunPtrType; template<class U,class R,class... A> struct TMemFunPtrType<false,U,R(A...)>{ typedef R(U::*Type)(A...); }; template<class U,class R,class... A> struct TMemFunPtrType<true,U,R(A...)>{ typedef R(U::*Type)(A...) const; };
+template<class T> using FakeND = typename TIdentityFake<T>::Type;
+template<class T> struct FakeUCheck { static_assert(sizeof(T)>0); static constexpr bool V=true; };
+#define FAKE_BINDS(RET,Pre,R,...) \
+ template<class U,class... V> RET Pre##UObject(U* O,typename TMemFunPtrType<false,U,R(__VA_ARGS__ __VA_OPT__(,) std::decay_t<V>...)>::Type,V&&...){ static_assert(std::is_base_of_v<UObject,U>); return RET(); } \
+ template<class U,class... V> RET Pre##UObject(const U* O,typename TMemFunPtrType<true,U,R(__VA_ARGS__ __VA_OPT__(,) std::decay_t<V>...)>::Type,V&&...){ static_assert(std::is_base_of_v<UObject,U>); return RET(); } \
+ template<class U,class... V> RET Pre##Raw(U*,typename TMemFunPtrType<false,U,R(__VA_ARGS__ __VA_OPT__(,) std::decay_t<V>...)>::Type,V&&...); \
+ template<class U,class... V> RET Pre##Raw(const U*,typename TMemFunPtrType<true,U,R(__VA_ARGS__ __VA_OPT__(,) std::decay_t<V>...)>::Type,V&&...); \
+ template<class U,class... V> RET Pre##SP(U*,typename TMemFunPtrType<false,U,R(__VA_ARGS__ __VA_OPT__(,) std::decay_t<V>...)>::Type,V&&...); \
+ template<class U,class... V> RET Pre##SP(const U*,typename TMemFunPtrType<true,U,R(__VA_ARGS__ __VA_OPT__(,) std::decay_t<V>...)>::Type,V&&...); \
+ template<class... V> RET Pre##Static(R(*)(__VA_ARGS__ __VA_OPT__(,) FakeND<std::decay_t<V>>...),V&&...); \
+ template<class F,class... V> requires std::is_invocable_r_v<R,std::decay_t<F>&__VA_OPT__(,) __VA_ARGS__,V...> RET Pre##Lambda(F&&,V&&...); \
+ template<class U,class F,class... V> requires (std::is_invocable_r_v<R,std::decay_t<F>&__VA_OPT__(,) __VA_ARGS__,V...>) RET Pre##WeakLambda(const U* O,F&&,V&&...); \
+ template<class U,class... V> RET Pre##UFunction(U*,const FName&,V&&...);
+template<class S,class P=int> class TDelegate; template<class R,class... A,class P> class TDelegate<R(A...),P> { public: typedef TDelegate FDelegate; TDelegate(); TDelegate(std::nullptr_t); TDelegate(const TDelegate&); TDelegate& operator=(const TDelegate&); FAKE_BINDS(void,Bind,R,A...) template<class U,class... V> static TDelegate CreateUObject(U* O,typename TMemFunPtrType<false,U,R(A...,std::decay_t<V>...)>::Type,V&&...); template<class U,class... V> static TDelegate CreateUObject(const U* O,typename TMemFunPtrType<true,U,R(A...,std::decay_t<V>...)>::Type,V&&...); template<class U,class... V> static TDelegate CreateRaw(U*,typename TMemFunPtrType<false,U,R(A...,std::decay_t<V>...)>::Type,V&&...); template<class U,class... V> static TDelegate CreateSP(U*,typename TMemFunPtrType<false,U,R(A...,std::decay_t<V>...)>::Type,V&&...); template<class U,class... V> static TDelegate CreateSP(const TSharedRef<U>&,typename TMemFunPtrType<false,U,R(A...,std::decay_t<V>...)>::Type,V&&...); template<class U,class... V> static TDelegate CreateSP(const U*,typename TMemFunPtrType<true,U,R(A...,std::decay_t<V>...)>::Type,V&&...); template<class... V> static TDelegate CreateStatic(R(*)(A...,FakeND<std::decay_t<V>>...),V&&...); template<class F,class... V> requires std::is_invocable_r_v<R,std::decay_t<F>&,A...,V...> static TDelegate CreateLambda(F&&,V&&...); template<class U,class F,class... V> requires std::is_invocable_r_v<R,std::decay_t<F>&,A...,V...> static TDelegate CreateWeakLambda(const U*,F&&,V&&...); template<class U,class... V> static TDelegate CreateUFunction(U*,const FName&,V&&...); bool IsBound() const; R Execute(A...) const; bool ExecuteIfBound(A...) const requires std::is_void_v<R>; template<class U> struct FakeMF{ typedef typename TMemFunPtrType<false,U,R(A...)>::Type T; }; void Unbind(); FDelegateHandle GetHandle() const; UObject* GetUObject() const; bool IsBoundToObject(const void*) const; };
+template<class S,class P=int> class TMulticastDelegate; template<class... A,class P> class TMulticastDelegate<void(A...),P> { public: typedef TDelegate<void(A...)> FDelegate; TMulticastDelegate(); FDelegateHandle Add(const FDelegate&); FAKE_BINDS(FDelegateHandle,Add,void,A...) bool Remove(FDelegateHandle); int32 RemoveAll(const void*); void Clear(); bool IsBound() const; bool IsBoundToObject(const void*) const; void Broadcast(A...) const; };
+#define DECLARE_DELEGATE(N) typedef TDelegate<void()> N
+#define DECLARE_DELEGATE_OneParam(N,...) typedef TDelegate<void(__VA_ARGS__)> N
+#define DECLARE_DELEGATE_TwoParams DECLARE_DELEGATE_OneParam
+#define DECLARE_DELEGATE_ThreeParams DECLARE_DELEGATE_OneParam
+#define DECLARE_DELEGATE_FourParams DECLARE_DELEGATE_OneParam
+#define DECLARE_DELEGATE_FiveParams DECLARE_DELEGATE_OneParam
+#define DECLARE_DELEGATE_RetVal(R,N) typedef TDelegate<R()> N
+#define DECLARE_DELEGATE_RetVal_OneParam(R,N,...) typedef TDelegate<R(__VA_ARGS__)> N
+#define DECLARE_DELEGATE_RetVal_TwoParams DECLARE_DELEGATE_RetVal_OneParam
+#define DECLARE_DELEGATE_RetVal_ThreeParams DECLARE_DELEGATE_RetVal_OneParam
+#define DECLARE_DELEGATE_RetVal_FourParams DECLARE_DELEGATE_RetVal_OneParam
+#define DECLARE_MULTICAST_DELEGATE(N) typedef TMulticastDelegate<void()> N
+#define DECLARE_MULTICAST_DELEGATE_OneParam(N,...) typedef TMulticastDelegate<void(__VA_ARGS__)> N
+#define DECLARE_MULTICAST_DELEGATE_TwoParams DECLARE_MULTICAST_DELEGATE_OneParam
+#define DECLARE_MULTICAST_DELEGATE_ThreeParams DECLARE_MULTICAST_DELEGATE_OneParam
+#define DECLARE_MULTICAST_DELEGATE_FourParams DECLARE_MULTICAST_DELEGATE_OneParam
+#define DECLARE_MULTICAST_DELEGATE_FiveParams DECLARE_MULTICAST_DELEGATE_OneParam
+#define DECLARE_MULTICAST_DELEGATE_SixParams DECLARE_MULTICAST_DELEGATE_OneParam
+typedef TMulticastDelegate<void()> FSimpleMulticastDelegate; typedef TDelegate<void()> FSimpleDelegate;
+class FScriptDelegate { public: void BindUFunction(UObject*,const FName&); bool IsBound() const; };
+template<class R,class... A> class TDynDelegateFake { public: template<class U> using M=R(U::*)(A...); template<class U> void __Internal_BindDynamic(U* O,FakeND<R(U::*)(A...)>,FName){ static_assert(std::is_base_of_v<UObject,U>); } template<class U> bool __Internal_IsAlreadyBound(U*,FakeND<R(U::*)(A...)>,FName) const; bool IsBound() const; void Unbind(); void Clear(); R Execute(A...) const; bool ExecuteIfBound(A...) const; void BindUFunction(UObject*,const FName&); UObject* GetUObject() const; FName GetFunctionName() const; bool IsBoundToObject(const UObject*) const; bool operator==(const TDynDelegateFake&) const; };
+template<class... A> class TDynMultiFake { public: template<class U> void __Internal_AddDynamic(U* O,FakeND<void(U::*)(A...)>,FName){ static_assert(std::is_base_of_v<UObject,U>); } template<class U> void __Internal_AddUniqueDynamic(U*,FakeND<void(U::*)(A...)>,FName); template<class U> void __Internal_RemoveDynamic(U*,FakeND<void(U::*)(A...)>,FName); template<class U> bool __Internal_IsAlreadyBound(U*,FakeND<void(U::*)(A...)>,FName) const; bool IsBound() const; void Clear(); void Broadcast(A...) const; void Add(const FScriptDelegate&); void AddUnique(const FScriptDelegate&); void Remove(UObject*,FName); void RemoveAll(const UObject*); };
+#define BindDynamic(o,f) __Internal_BindDynamic(o,f,FName())
+#define AddDynamic(o,f) __Internal_AddDynamic(o,f,FName())
+#define AddUniqueDynamic(o,f) __Internal_AddUniqueDynamic(o,f,FName())
+#define RemoveDynamic(o,f) __Internal_RemoveDynamic(o,f,FName())
+#define IsAlreadyBound(o,f) __Internal_IsAlreadyBound(o,f,FName())
+#define DECLARE_DYNAMIC_DELEGATE(N) class N : public TDynDelegateFake<void>{}
+#define DECLARE_DYNAMIC_DELEGATE_OneParam(N,T,n) class N : public TDynDelegateFake<void,T>{}
+#define DECLARE_DYNAMIC_DELEGATE_TwoParams(N,T,n,T2,n2) class N : public TDynDelegateFake<void,T,T2>{}
+#define DECLARE_DYNAMIC_DELEGATE_ThreeParams(N,T,n,T2,n2,T3,n3) class N : public TDynDelegateFake<void,T,T2,T3>{}
+#define DECLARE_DYNAMIC_DELEGATE_RetVal(R,N) class N : public TDynDelegateFake<R>{}
+#define DECLARE_DYNAMIC_DELEGATE_RetVal_OneParam(R,N,T,n) class N : public TDynDelegateFake<R,T>{}
+#define DECLARE_DYNAMIC_DELEGATE_RetVal_TwoParams(R,N,T,n,T2,n2) class N : public TDynDelegateFake<R,T,T2>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE(N) class N : public TDynMultiFake<>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(N,T,n) class N : public TDynMultiFake<T>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(N,T,n,T2,n2) class N : public TDynMultiFake<T,T2>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(N,T,n,T2,n2,T3,n3) class N : public TDynMultiFake<T,T2,T3>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(N,T,n,T2,n2,T3,n3,T4,n4) class N : public TDynMultiFake<T,T2,T3,T4>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(N,T,n,T2,n2,T3,n3,T4,n4,T5,n5) class N : public TDynMultiFake<T,T2,T3,T4,T5>{}
+#define DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(N,T,n,T2,n2,T3,n3,T4,n4,T5,n5,T6,n6) class N : public TDynMultiFake<T,T2,T3,T4,T5,T6>{}
+#define DECLARE_DYNAMIC_MULTICAST_SPARSE_DELEGATE_OneParam(N,...) 

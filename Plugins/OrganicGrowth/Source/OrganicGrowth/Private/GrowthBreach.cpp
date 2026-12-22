@@ -8,6 +8,7 @@
 #include "Event/GameplayEventBus.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Components/PrimitiveComponent.h"
 
 namespace GrowthBreachPrivate
 {

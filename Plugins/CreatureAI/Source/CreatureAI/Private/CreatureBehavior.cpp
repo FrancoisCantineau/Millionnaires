@@ -7,20 +7,20 @@
 
 APawn* UCreatureBehavior::GetPawn() const
 {
-	const UCreatureBrainComponent* B = Brain.Get();
+	const UCreatureBrainComponent* B = OwningBrain.Get();
 	return B ? B->GetPawn() : nullptr;
 }
 
 AAIController* UCreatureBehavior::GetController() const
 {
-	const UCreatureBrainComponent* B = Brain.Get();
+	const UCreatureBrainComponent* B = OwningBrain.Get();
 	return B ? B->GetAIController() : nullptr;
 }
 
 const FCreatureKnowledge& UCreatureBehavior::GetKnowledge() const
 {
 	static const FCreatureKnowledge Empty;
-	const UCreatureBrainComponent* B = Brain.Get();
+	const UCreatureBrainComponent* B = OwningBrain.Get();
 	return B ? B->GetKnowledge() : Empty;
 }
 
@@ -51,7 +51,7 @@ UWorld* UCreatureBehavior::GetWorld() const
 	{
 		return nullptr;
 	}
-	const UCreatureBrainComponent* B = Brain.Get();
+	const UCreatureBrainComponent* B = OwningBrain.Get();
 	return B ? B->GetWorld() : nullptr;
 }
 

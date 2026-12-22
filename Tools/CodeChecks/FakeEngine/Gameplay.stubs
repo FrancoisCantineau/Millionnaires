@@ -1,0 +1,297 @@
+//@file AITypes.h
+#pragma once
+#include "CoreMinimal.h"
+class AActor; namespace EPathFollowingRequestResult { enum Type : int { Failed, AlreadyAtGoal, RequestSuccessful }; } namespace EPathFollowingStatus { enum Type { Idle, Waiting, Paused, Moving }; } namespace EAIFocusPriority { typedef uint8 Type; const Type Default=0,Move=1,Gameplay=2,LastFocusPriority=2; } struct FAIRequestID { bool IsValid() const; }; namespace FAISystem { static const FVector InvalidLocation(1,1,1); bool IsValidLocation(const FVector&); } struct FAIMoveRequest { FAIMoveRequest(); FAIMoveRequest(const AActor*); FAIMoveRequest(const FVector&); FAIMoveRequest& SetAcceptanceRadius(float); FAIMoveRequest& SetUsePathfinding(bool); FAIMoveRequest& SetAllowPartialPath(bool); void SetGoalActor(const AActor*); void SetGoalLocation(const FVector&); }; struct FPathFollowingResult { bool IsSuccess() const; bool IsInterrupted() const; }; struct FPathFollowingRequestResult { EPathFollowingRequestResult::Type Code; FAIRequestID MoveId; operator EPathFollowingRequestResult::Type() const; };
+struct FGenericTeamId { FGenericTeamId(uint8=255); uint8 GetId() const; }; namespace ETeamAttitude { enum Type { Friendly, Neutral, Hostile }; } class IGenericTeamAgentInterface { public: virtual ~IGenericTeamAgentInterface(){} virtual FGenericTeamId GetGenericTeamId() const; virtual ETeamAttitude::Type GetTeamAttitudeTowards(const AActor&) const; virtual void SetGenericTeamId(const FGenericTeamId&); };
+//@file AIController.h
+#pragma once
+#include "GameFramework/Controller.h"
+#include "AITypes.h"
+#include "Navigation/PathFollowingComponent.h"
+class UBehaviorTree; class UBlackboardComponent; class UBrainComponent; class UAIPerceptionComponent; class UBlackboardData; class UPathFollowingComponent; class UNavigationQueryFilter;
+class AAIController : public AController, public IGenericTeamAgentInterface { public: static UClass* StaticClass(); AAIController(const FObjectInitializer& =FObjectInitializer::Get()); uint32 bStartAILogicOnPossess:1,bStopAILogicOnUnposses:1,bWantsPlayerState:1,bAllowStrafe:1,bSetControlRotationFromPawnOrientation:1; TObjectPtr<UBrainComponent> BrainComponent; TObjectPtr<UAIPerceptionComponent> PerceptionComponent; TObjectPtr<UBlackboardComponent> Blackboard; EPathFollowingRequestResult::Type MoveToActor(AActor*,float=-1,bool=true,bool=true,bool=true,TSubclassOf<UNavigationQueryFilter> =nullptr,bool=true); EPathFollowingRequestResult::Type MoveToLocation(const FVector&,float=-1,bool=true,bool=true,bool=false,bool=true,TSubclassOf<UNavigationQueryFilter> =nullptr,bool=true); FPathFollowingRequestResult MoveTo(const FAIMoveRequest&,FNavPathSharedPtr* =nullptr); virtual void StopMovement() override; virtual void OnMoveCompleted(FAIRequestID,const FPathFollowingResult&); EPathFollowingStatus::Type GetMoveStatus() const; bool HasPartialPath() const; virtual bool RunBehaviorTree(UBehaviorTree*); bool UseBlackboard(UBlackboardData*,UBlackboardComponent*&); UBlackboardComponent* GetBlackboardComponent(); const UBlackboardComponent* GetBlackboardComponent() const; UBrainComponent* GetBrainComponent() const; UAIPerceptionComponent* GetAIPerceptionComponent(); UAIPerceptionComponent* GetPerceptionComponent(); void SetPerceptionComponent(UAIPerceptionComponent&); UPathFollowingComponent* GetPathFollowingComponent() const; virtual void SetFocus(AActor*,EAIFocusPriority::Type=EAIFocusPriority::Gameplay); virtual void SetFocalPoint(FVector,EAIFocusPriority::Type=EAIFocusPriority::Gameplay); virtual void ClearFocus(EAIFocusPriority::Type); AActor* GetFocusActor() const; FVector GetFocalPoint() const; virtual void UpdateControlRotation(float,bool=true); virtual FVector GetFocalPointOnActor(const AActor*) const; FVector GetImmediateMoveDestination() const; };
+//@file Navigation/PathFollowingComponent.h
+#pragma once
+#include "AITypes.h"
+#include "Components/ActorComponent.h"
+typedef TSharedPtr<struct FNavigationPath> FNavPathSharedPtr; struct FNavigationPath{}; class UPathFollowingComponent : public UActorComponent { public: static UClass* StaticClass(); TMulticastDelegate<void(FAIRequestID,const FPathFollowingResult&)> OnRequestFinished; EPathFollowingStatus::Type GetStatus() const; const FNavPathSharedPtr GetPath() const; bool DidMoveReachGoal() const; void SetBlockDetectionState(bool); FVector GetPathDestination() const; };
+//@file BrainComponent.h
+#pragma once
+#include "Components/ActorComponent.h"
+class UBrainComponent : public UActorComponent { public: static UClass* StaticClass(); virtual void StartLogic(); virtual void RestartLogic(); virtual void StopLogic(const FString&); virtual void PauseLogic(const FString&); virtual int ResumeLogic(const FString&); virtual bool IsRunning() const; virtual bool IsPaused() const; class UBlackboardComponent* GetBlackboardComponent(); };
+//@file BehaviorTree/BehaviorTreeTypes.h
+#pragma once
+#include "CoreMinimal.h"
+class UBlackboardData; class UBehaviorTreeComponent; class UBlackboardKeyType; class AAIController; namespace EBTNodeResult { enum Type : int { Succeeded, Failed, Aborted, InProgress }; } struct FBlackboardKeySelector { FName SelectedKeyName; TSubclassOf<UBlackboardKeyType> SelectedKeyType; void ResolveSelectedKey(const UBlackboardData&); void AddObjectFilter(UObject*,FName,TSubclassOf<UObject>); void AddClassFilter(UObject*,FName,TSubclassOf<UObject>); void AddVectorFilter(UObject*,FName); void AddBoolFilter(UObject*,FName); void AddFloatFilter(UObject*,FName); void AddIntFilter(UObject*,FName); void AddNameFilter(UObject*,FName); void AddRotatorFilter(UObject*,FName); void AddStringFilter(UObject*,FName); void AllowNoneAsValue(bool); bool IsSet() const; bool IsNone() const; }; namespace EBTFlowAbortMode { enum Type : int { None, LowerPriority, Self, Both }; }
+//@file BehaviorTree/BTNode.h
+#pragma once
+#include "BehaviorTree/BehaviorTreeTypes.h"
+class UBehaviorTree; class UBTNode : public UObject { public: static UClass* StaticClass(); UBTNode(const FObjectInitializer& =FObjectInitializer::Get()); FString NodeName; virtual void InitializeFromAsset(UBehaviorTree&); virtual FString GetStaticDescription() const; virtual uint16 GetInstanceMemorySize() const; virtual void InitializeMemory(UBehaviorTreeComponent&,uint8*,int) const; virtual FName GetNodeIconName() const; UBlackboardData* GetBlackboardAsset() const; UBehaviorTree* GetTreeAsset() const; template<class T> T* CastInstanceNodeMemory(uint8*) const; template<class T> T* GetSpecialNodeMemory(uint8*) const; FString GetNodeName() const; protected: uint8 bCreateNodeInstance:1,bOwnsGameplayTasks:1; };
+//@file BehaviorTree/BTTaskNode.h
+#pragma once
+#include "BehaviorTree/BTNode.h"
+class UBTTaskNode : public UBTNode { public: static UClass* StaticClass(); UBTTaskNode(const FObjectInitializer& =FObjectInitializer::Get()); virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent&,uint8*); virtual void OnTaskFinished(UBehaviorTreeComponent&,uint8*,EBTNodeResult::Type); void FinishLatentTask(UBehaviorTreeComponent&,EBTNodeResult::Type) const; void FinishLatentAbort(UBehaviorTreeComponent&) const; protected: virtual EBTNodeResult::Type AbortTask(UBehaviorTreeComponent&,uint8*); virtual void TickTask(UBehaviorTreeComponent&,uint8*,float); uint8 bNotifyTick:1,bNotifyTaskFinished:1,bTickIntervals:1,bIgnoreRestartSelf:1; void SetNextTickTime(uint8*,float) const; };
+//@file BehaviorTree/BTAuxiliaryNode.h
+#pragma once
+#include "BehaviorTree/BTNode.h"
+class UBTAuxiliaryNode : public UBTNode { public: static UClass* StaticClass(); UBTAuxiliaryNode(const FObjectInitializer& =FObjectInitializer::Get()); protected: uint8 bNotifyBecomeRelevant:1,bNotifyCeaseRelevant:1,bNotifyTick:1,bTickIntervals:1; virtual void OnBecomeRelevant(UBehaviorTreeComponent&,uint8*); virtual void OnCeaseRelevant(UBehaviorTreeComponent&,uint8*); virtual void TickNode(UBehaviorTreeComponent&,uint8*,float); void SetNextTickTime(uint8*,float) const; };
+//@file BehaviorTree/BTDecorator.h
+#pragma once
+#include "BehaviorTree/BTAuxiliaryNode.h"
+#include "BehaviorTree/BehaviorTreeComponent.h"
+class UBTDecorator : public UBTAuxiliaryNode { public: static UClass* StaticClass(); UBTDecorator(const FObjectInitializer& =FObjectInitializer::Get()); protected: uint32 bAllowAbortNone:1,bAllowAbortLowerPri:1,bAllowAbortChildNodes:1; TEnumAsByte<EBTFlowAbortMode::Type> FlowAbortMode; virtual bool CalculateRawConditionValue(UBehaviorTreeComponent&,uint8*) const; bool IsInversed() const; void ConditionalFlowAbort(UBehaviorTreeComponent&,EBTDecoratorAbortRequest) const; };
+//@file BehaviorTree/BTService.h
+#pragma once
+#include "BehaviorTree/BTAuxiliaryNode.h"
+class UBTService : public UBTAuxiliaryNode { public: static UClass* StaticClass(); UBTService(const FObjectInitializer& =FObjectInitializer::Get()); protected: float Interval,RandomDeviation; uint32 bCallTickOnSearchStart:1; };
+//@file BehaviorTree/BehaviorTree.h
+#pragma once
+#include "CoreMinimal.h"
+class UBlackboardData; class UBehaviorTree : public UObject { public: static UClass* StaticClass(); TObjectPtr<UBlackboardData> BlackboardAsset; };
+//@file BehaviorTree/BehaviorTreeComponent.h
+#pragma once
+#include "BrainComponent.h"
+#include "BehaviorTree/BehaviorTreeTypes.h"
+class UBehaviorTree; class UBTDecorator; enum class EBTDecoratorAbortRequest : uint8 { ConditionResultChanged, ConditionPassing }; class UBehaviorTreeComponent : public UBrainComponent { public: static UClass* StaticClass(); AAIController* GetAIOwner() const; UBehaviorTree* GetCurrentTree() const; void RequestExecution(const UBTDecorator*); void RequestBranchEvaluation(const UBTDecorator&); void StartTree(UBehaviorTree&,int=0); void StopTree(int=0); };
+//@file BehaviorTree/BlackboardComponent.h
+#pragma once
+#include "Components/ActorComponent.h"
+#include "BehaviorTree/BlackboardData.h"
+class UBlackboardComponent : public UActorComponent { public: static UClass* StaticClass(); template<class K> bool SetValue(const FName&,typename K::FDataType); template<class K> typename K::FDataType GetValue(const FName&) const; UObject* GetValueAsObject(const FName&) const; UClass* GetValueAsClass(const FName&) const; uint8 GetValueAsEnum(const FName&) const; int32 GetValueAsInt(const FName&) const; float GetValueAsFloat(const FName&) const; bool GetValueAsBool(const FName&) const; FString GetValueAsString(const FName&) const; FName GetValueAsName(const FName&) const; FVector GetValueAsVector(const FName&) const; FRotator GetValueAsRotator(const FName&) const; void SetValueAsObject(const FName&,UObject*); void SetValueAsClass(const FName&,UClass*); void SetValueAsEnum(const FName&,uint8); void SetValueAsInt(const FName&,int32); void SetValueAsFloat(const FName&,float); void SetValueAsBool(const FName&,bool); void SetValueAsString(const FName&,FString); void SetValueAsName(const FName&,FName); void SetValueAsVector(const FName&,FVector); void SetValueAsRotator(const FName&,FRotator); bool IsVectorValueSet(const FName&) const; void ClearValue(const FName&); FBlackboard::FKey GetKeyID(const FName&) const; bool HasValidAsset() const; UBlackboardData* GetBlackboardAsset() const; bool InitializeBlackboard(UBlackboardData&); };
+//@file BehaviorTree/BlackboardData.h
+#pragma once
+#include "CoreMinimal.h"
+namespace FBlackboard { struct FKey { operator int32() const; bool operator==(const FKey&) const; }; extern const FKey InvalidKey; } class UBlackboardKeyType : public UObject { public: static UClass* StaticClass(); }; class UBlackboardData : public UObject { public: static UClass* StaticClass(); FBlackboard::FKey GetKeyID(const FName&) const; TSubclassOf<UBlackboardKeyType> GetKeyType(FBlackboard::FKey) const; bool IsValid() const; };
+//@file BehaviorTree/Blackboard/BlackboardKeyType_Object.h
+#pragma once
+#include "BehaviorTree/BlackboardData.h"
+class UBlackboardKeyType_Object : public UBlackboardKeyType { public: typedef UObject* FDataType; static UClass* StaticClass(); TObjectPtr<UClass> BaseClass; };
+//@file BehaviorTree/Blackboard/BlackboardKeyType_Vector.h
+#pragma once
+#include "BehaviorTree/BlackboardData.h"
+class UBlackboardKeyType_Vector : public UBlackboardKeyType { public: typedef FVector FDataType; static UClass* StaticClass(); };
+//@file EnvironmentQuery/EnvQueryTypes.h
+#pragma once
+#include "CoreMinimal.h"
+class UEnvQueryItemType; class UEnvQueryContext; struct FEnvQueryContextData { TSubclassOf<UEnvQueryItemType> ValueType; int32 NumValues; }; namespace EEnvTestCost { enum Type { Low, Medium, High }; } namespace EEnvTestPurpose { enum Type : int { Filter, Score, FilterAndScore }; } namespace EEnvTestFilterType { enum Type : int { Minimum, Maximum, Range, Match }; } namespace EEnvTestScoreEquation { enum Type : int { Linear, Square, InverseLinear, SquareRoot, Constant }; } struct FAIDataProviderFloatValue { float DefaultValue; void BindData(const UObject*,int32) const; float GetValue() const; }; struct FAIDataProviderBoolValue { bool DefaultValue; void BindData(const UObject*,int32) const; bool GetValue() const; };
+struct FEnvQueryInstance { TWeakObjectPtr<UObject> Owner; UWorld* World; int32 QueryID; TArray<uint8> RawData; UObject* GetCurrentFake(); bool PrepareContext(TSubclassOf<UEnvQueryContext>,TArray<FVector>&); bool PrepareContext(TSubclassOf<UEnvQueryContext>,TArray<AActor*>&); struct ItemIterator { ItemIterator(const class UEnvQueryTest*,FEnvQueryInstance&,int32=-1); void SetScore(EEnvTestPurpose::Type,EEnvTestFilterType::Type,float,float,float); void SetScore(EEnvTestPurpose::Type,EEnvTestFilterType::Type,bool,bool); void ForceItemState(int,int=0); int32 GetIndex() const; explicit operator bool() const; ItemIterator& operator++(); ItemIterator& operator++(int); operator int32() const; uint8* GetItemData(); }; };class AActor;
+//@file EnvironmentQuery/EnvQueryContext.h
+#pragma once
+#include "EnvironmentQuery/EnvQueryTypes.h"
+class UEnvQueryContext : public UObject { public: static UClass* StaticClass(); UEnvQueryContext(const FObjectInitializer& =FObjectInitializer::Get()); virtual void ProvideContext(FEnvQueryInstance&,FEnvQueryContextData&) const; };
+//@file EnvironmentQuery/EnvQueryNode.h
+#pragma once
+#include "EnvironmentQuery/EnvQueryTypes.h"
+class UEnvQueryNode : public UObject { public: static UClass* StaticClass(); UEnvQueryNode(const FObjectInitializer& =FObjectInitializer::Get()); virtual FText GetDescriptionTitle() const; virtual FText GetDescriptionDetails() const; };
+//@file EnvironmentQuery/EnvQueryTest.h
+#pragma once
+#include "EnvironmentQuery/EnvQueryNode.h"
+class UEnvQueryTest : public UEnvQueryNode { public: static UClass* StaticClass(); UEnvQueryTest(const FObjectInitializer& =FObjectInitializer::Get()); TEnumAsByte<EEnvTestPurpose::Type> TestPurpose; TEnumAsByte<EEnvTestFilterType::Type> FilterType; TEnumAsByte<EEnvTestScoreEquation::Type> ScoringEquation; TEnumAsByte<EEnvTestCost::Type> Cost; TSubclassOf<UEnvQueryItemType> ValidItemType; FAIDataProviderFloatValue FloatValueMin,FloatValueMax; FAIDataProviderBoolValue BoolValue; void SetWorkOnFloatValues(bool); virtual void RunTest(FEnvQueryInstance&) const; FVector GetItemLocation(FEnvQueryInstance&,int32) const; FVector GetItemLocation(FEnvQueryInstance&,FEnvQueryInstance::ItemIterator&) const; AActor* GetItemActor(FEnvQueryInstance&,int32) const; };
+//@file EnvironmentQuery/Items/EnvQueryItemType_VectorBase.h
+#pragma once
+#include "EnvironmentQuery/EnvQueryTypes.h"
+class UEnvQueryItemType : public UObject{ public: static UClass* StaticClass(); }; class UEnvQueryItemType_VectorBase : public UEnvQueryItemType { public: static UClass* StaticClass(); virtual FVector GetItemLocation(const uint8*) const; };
+//@file EnvironmentQuery/Items/EnvQueryItemType_ActorBase.h
+#pragma once
+#include "EnvironmentQuery/Items/EnvQueryItemType_VectorBase.h"
+class UEnvQueryItemType_ActorBase : public UEnvQueryItemType_VectorBase{ public: static UClass* StaticClass(); };
+//@file EnvironmentQuery/Items/EnvQueryItemType_Actor.h
+#pragma once
+#include "EnvironmentQuery/Items/EnvQueryItemType_ActorBase.h"
+class UEnvQueryItemType_Actor : public UEnvQueryItemType_ActorBase { public: static UClass* StaticClass(); static void SetContextHelper(FEnvQueryContextData&,const AActor*); static void SetContextHelper(FEnvQueryContextData&,const TArray<const AActor*>&); static void SetContextHelper(FEnvQueryContextData&,const TArray<AActor*>&); };
+//@file Perception/AISense.h
+#pragma once
+#include "CoreMinimal.h"
+struct FAISenseID { bool IsValid() const; bool operator==(const FAISenseID&) const; operator uint8() const; }; class AActor; class UAISense : public UObject { public: static UClass* StaticClass(); static FAISenseID GetSenseID(const TSubclassOf<UAISense>); template<class T> static FAISenseID GetSenseID(); };
+//@file Perception/AIPerceptionTypes.h
+#pragma once
+#include "Perception/AISense.h"
+struct FAIStimulus { FAISenseID Type; float Strength; FVector StimulusLocation,ReceiverLocation; FName Tag; bool WasSuccessfullySensed() const; float GetAge() const; bool IsActive() const; bool IsValid() const; bool IsExpired() const; }; struct FAISenseAffiliationFilter { uint32 bDetectEnemies:1,bDetectNeutrals:1,bDetectFriendlies:1; }; struct FActorPerceptionInfo { TWeakObjectPtr<AActor> Target; TArray<FAIStimulus> LastSensedStimuli; bool HasAnyCurrentStimulus() const; }; struct FActorPerceptionBlueprintInfo { AActor* Target; TArray<FAIStimulus> LastSensedStimuli; };
+//@file Perception/AISenseConfig.h
+#pragma once
+#include "Perception/AIPerceptionTypes.h"
+class UAISenseConfig : public UObject { public: static UClass* StaticClass(); void SetMaxAge(float); TSubclassOf<UAISense> GetSenseImplementation() const; FColor DebugColor_; };
+//@file Perception/AISenseConfig_Sight.h
+#pragma once
+#include "Perception/AISenseConfig.h"
+#include "Perception/AISense_Sight.h"
+class UAISenseConfig_Sight : public UAISenseConfig { public: static UClass* StaticClass(); float SightRadius,LoseSightRadius,PeripheralVisionAngleDegrees,AutoSuccessRangeFromLastSeenLocation,PointOfViewBackwardOffset,NearClippingRadius; FAISenseAffiliationFilter DetectionByAffiliation; };
+//@file Perception/AISenseConfig_Hearing.h
+#pragma once
+#include "Perception/AISenseConfig.h"
+#include "Perception/AISense_Hearing.h"
+class UAISenseConfig_Hearing : public UAISenseConfig { public: static UClass* StaticClass(); float HearingRange; FAISenseAffiliationFilter DetectionByAffiliation; };
+//@file Perception/AISense_Sight.h
+#pragma once
+#include "Perception/AISense.h"
+class UAISense_Sight : public UAISense { public: static UClass* StaticClass(); };
+//@file Perception/AISense_Hearing.h
+#pragma once
+#include "Perception/AISense.h"
+class UAISense_Hearing : public UAISense { public: static UClass* StaticClass(); static void ReportNoiseEvent(UObject*,FVector,float=1,AActor* =nullptr,float=0,FName=FName()); };
+//@file Perception/AIPerceptionComponent.h
+#pragma once
+#include "Components/ActorComponent.h"
+#include "Perception/AIPerceptionTypes.h"
+class UAISenseConfig; DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPerceptionUpdatedDelegate,const TArray<AActor*>&,a); DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FActorPerceptionUpdatedDelegate,AActor*,a,FAIStimulus,b); DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FActorPerceptionForgetUpdatedDelegate,AActor*,a);
+class UAIPerceptionComponent : public UActorComponent { public: static UClass* StaticClass(); FPerceptionUpdatedDelegate OnPerceptionUpdated; FActorPerceptionUpdatedDelegate OnTargetPerceptionUpdated; FActorPerceptionForgetUpdatedDelegate OnTargetPerceptionForgotten; void ConfigureSense(UAISenseConfig&); void SetDominantSense(TSubclassOf<UAISense>); void SetSenseEnabled(TSubclassOf<UAISense>,const bool); void RequestStimuliListenerUpdate(); void GetCurrentlyPerceivedActors(TSubclassOf<UAISense>,TArray<AActor*>&) const; void GetKnownPerceivedActors(TSubclassOf<UAISense>,TArray<AActor*>&) const; bool GetActorsPerception(AActor*,FActorPerceptionBlueprintInfo&); const FActorPerceptionInfo* GetActorInfo(const AActor&) const; void ForgetActor(AActor*); void ForgetAll(); };
+//@file NavigationSystem.h
+#pragma once
+#include "CoreMinimal.h"
+#include "AITypes.h"
+struct FNavLocation { FVector Location; FNavLocation(); operator FVector() const; }; class ANavigationData; class UNavigationPath; struct FNavigationQueryFilter; typedef TSharedPtr<const FNavigationQueryFilter> FSharedConstNavQueryFilter; class UNavigationSystemBase : public UObject{ public: static UClass* StaticClass(); }; class UNavigationQueryFilter; struct FNavAgentProperties;
+namespace FNavigationSystem { template<class T> T* GetCurrent(UWorld*); template<class T> const T* GetCurrent(const UWorld*); }
+class UNavigationSystemV1 : public UNavigationSystemBase { public: static UClass* StaticClass(); static UNavigationSystemV1* GetCurrent(UWorld*); static const UNavigationSystemV1* GetCurrent(const UWorld*); static UNavigationSystemV1* GetNavigationSystem(UObject*); bool ProjectPointToNavigation(const FVector&,FNavLocation&,const FVector& =FVector::ZeroVector,const ANavigationData* =nullptr,FSharedConstNavQueryFilter=nullptr) const; bool GetRandomReachablePointInRadius(const FVector&,float,FNavLocation&,ANavigationData* =nullptr,FSharedConstNavQueryFilter=nullptr) const; bool GetRandomPointInNavigableRadius(const FVector&,float,FNavLocation&,ANavigationData* =nullptr,FSharedConstNavQueryFilter=nullptr) const; static UNavigationPath* FindPathToLocationSynchronously(UObject*,const FVector&,const FVector&,AActor* =nullptr,TSubclassOf<UNavigationQueryFilter> =nullptr); static UNavigationPath* FindPathToActorSynchronously(UObject*,const FVector&,AActor*,float=50,AActor* =nullptr,TSubclassOf<UNavigationQueryFilter> =nullptr); ANavigationData* GetDefaultNavDataInstance() const; }; 
+//@file NavigationPath.h
+#pragma once
+#include "CoreMinimal.h"
+class UNavigationPath : public UObject { public: static UClass* StaticClass(); TArray<FVector> PathPoints; bool IsValid() const; bool IsPartial() const; double GetPathLength() const; double GetPathCost() const; };
+//@file InputActionValue.h
+#pragma once
+#include "CoreMinimal.h"
+enum class EInputActionValueType : uint8 { Boolean, Axis1D, Axis2D, Axis3D }; struct FInputActionValue { typedef float Axis1D; typedef FVector2D Axis2D; typedef FVector Axis3D; FInputActionValue(); explicit FInputActionValue(bool); FInputActionValue(Axis1D); FInputActionValue(Axis2D); FInputActionValue(Axis3D); FInputActionValue(EInputActionValueType,Axis3D); template<class T> T Get() const; EInputActionValueType GetValueType() const; float GetMagnitude() const; float GetMagnitudeSq() const; bool IsNonZero(float=0) const; FString ToString() const; };
+//@file InputTriggers.h
+#pragma once
+#include "InputActionValue.h"
+enum class ETriggerEvent : uint8 { None=0, Triggered=1, Started=2, Ongoing=4, Canceled=8, Completed=16 }; class UInputTrigger : public UObject{ public: static UClass* StaticClass(); }; class UInputTriggerHold : public UInputTrigger { public: static UClass* StaticClass(); float HoldTimeThreshold; bool bIsOneShot; }; class UInputTriggerPressed : public UInputTrigger { public: static UClass* StaticClass(); };
+//@file InputModifiers.h
+#pragma once
+#include "InputActionValue.h"
+class UInputModifier : public UObject{ public: static UClass* StaticClass(); }; class UInputModifierNegate : public UInputModifier { public: static UClass* StaticClass(); bool bX,bY,bZ; }; enum class EInputAxisSwizzle : uint8 { YXZ, ZYX, XZY, YZX, ZXY }; class UInputModifierSwizzleAxis : public UInputModifier { public: static UClass* StaticClass(); EInputAxisSwizzle Order; }; class UInputModifierScalar : public UInputModifier { public: static UClass* StaticClass(); FVector Scalar; };
+//@file InputAction.h
+#pragma once
+#include "Engine/DataAsset.h"
+#include "InputActionValue.h"
+#include "InputTriggers.h"
+class UInputModifier; class UInputAction : public UDataAsset { public: static UClass* StaticClass(); FText ActionDescription; EInputActionValueType ValueType; bool bConsumeInput,bTriggerWhenPaused; TArray<TObjectPtr<UInputTrigger>> Triggers; TArray<TObjectPtr<UInputModifier>> Modifiers; };
+struct FInputActionInstance { ETriggerEvent GetTriggerEvent() const; FInputActionValue GetValue() const; float GetElapsedTime() const; float GetTriggeredTime() const; const UInputAction* GetSourceAction() const; };
+//@file EnhancedActionKeyMapping.h
+#pragma once
+#include "InputCoreTypes.h"
+class UInputAction; class UInputTrigger; class UInputModifier; struct FEnhancedActionKeyMapping { TArray<TObjectPtr<UInputTrigger>> Triggers; TArray<TObjectPtr<UInputModifier>> Modifiers; TObjectPtr<const UInputAction> Action; FKey Key; };
+//@file InputMappingContext.h
+#pragma once
+#include "Engine/DataAsset.h"
+#include "EnhancedActionKeyMapping.h"
+class UInputMappingContext : public UDataAsset { public: static UClass* StaticClass(); FText ContextDescription; const TArray<FEnhancedActionKeyMapping>& GetMappings() const; FEnhancedActionKeyMapping& GetMapping(TArray<FEnhancedActionKeyMapping>::ElementType*); FEnhancedActionKeyMapping& MapKey(const UInputAction*,FKey); void UnmapKey(const UInputAction*,FKey); void UnmapAll(); };
+//@file EnhancedInputSubsystems.h
+#pragma once
+#include "Subsystems/LocalPlayerSubsystem.h"
+#include "EnhancedInputSubsystemInterface.h"
+class UEnhancedInputLocalPlayerSubsystem : public ULocalPlayerSubsystem, public IEnhancedInputSubsystemInterface { public: static UClass* StaticClass(); };
+//@file EnhancedInputSubsystemInterface.h
+#pragma once
+#include "InputCoreTypes.h"
+#include "InputActionValue.h"
+class UInputMappingContext; class UInputAction; class UInputModifier; class UInputTrigger; class UEnhancedPlayerInput; struct FModifyContextOptions { uint8 bIgnoreAllPressedKeysUntilRelease:1,bForceImmediately:1,bNotifyUserSettings:1; FModifyContextOptions(); }; class IEnhancedInputSubsystemInterface { public: virtual ~IEnhancedInputSubsystemInterface(){} virtual UEnhancedPlayerInput* GetPlayerInput() const; virtual void AddMappingContext(const UInputMappingContext*,int32,const FModifyContextOptions& =FModifyContextOptions()); virtual void RemoveMappingContext(const UInputMappingContext*,const FModifyContextOptions& =FModifyContextOptions()); virtual bool HasMappingContext(const UInputMappingContext*) const; bool HasMappingContext(const UInputMappingContext*,int32&) const; virtual void ClearAllMappings(); virtual TArray<FKey> QueryKeysMappedToAction(const UInputAction*) const; virtual void RequestRebuildControlMappings(const FModifyContextOptions& =FModifyContextOptions(),int=0); void InjectInputForAction(const UInputAction*,FInputActionValue,const TArray<UInputModifier*>&,const TArray<UInputTrigger*>&); };
+//@file EnhancedPlayerInput.h
+#pragma once
+#include "InputAction.h"
+class UPlayerInput : public UObject{ public: static UClass* StaticClass(); bool IsPressed(FKey) const; }; class UEnhancedPlayerInput : public UPlayerInput { public: static UClass* StaticClass(); FInputActionValue GetActionValue(const UInputAction*) const; const FInputActionInstance* FindActionInstanceData(const UInputAction*) const; void FlushPressedKeys(); };
+//@file EnhancedInputComponent.h
+#pragma once
+#include "Components/InputComponent.h"
+#include "InputAction.h"
+struct FInputBindingHandle { uint32 GetHandle() const; }; struct FEnhancedInputActionEventBinding : FInputBindingHandle { const UInputAction* GetAction() const; };
+class UEnhancedInputComponent : public UInputComponent { public: static UClass* StaticClass();
+ template<class U,class... V> FEnhancedInputActionEventBinding& BindAction(const UInputAction*,ETriggerEvent,U*,typename TMemFunPtrType<false,U,void(FakeND<std::decay_t<V>>...)>::Type,V&&...); template<class U,class... V> FEnhancedInputActionEventBinding& BindAction(const UInputAction*,ETriggerEvent,U*,typename TMemFunPtrType<false,U,void(const FInputActionValue&,FakeND<std::decay_t<V>>...)>::Type,V&&...); template<class U,class... V> FEnhancedInputActionEventBinding& BindAction(const UInputAction*,ETriggerEvent,U*,typename TMemFunPtrType<false,U,void(const FInputActionInstance&,FakeND<std::decay_t<V>>...)>::Type,V&&...); template<class F> FEnhancedInputActionEventBinding& BindActionValueLambda(const UInputAction*,ETriggerEvent,F&&); bool RemoveBinding(const FInputBindingHandle&); bool RemoveBindingByHandle(uint32); void ClearActionEventBindings(); const TArray<TUniquePtr<FEnhancedInputActionEventBinding>>& GetActionEventBindings() const; void ClearActionBindings(); };
+//@file GameplayEffectTypes.h
+#pragma once
+#include "GameplayTagContainer.h"
+#include "AttributeSet.h"
+#include "Engine/HitResult.h"
+class UAbilitySystemComponent; class AActor; class UGameplayEffect; struct FGameplayEffectContextHandle { FGameplayEffectContextHandle(); bool IsValid() const; void AddSourceObject(const UObject*); void AddInstigator(AActor*,AActor*); void AddHitResult(const FHitResult&,bool=false); AActor* GetInstigator() const; AActor* GetEffectCauser() const; UObject* GetSourceObject() const; const FHitResult* GetHitResult() const; UAbilitySystemComponent* GetInstigatorAbilitySystemComponent() const; AActor* GetOriginalInstigator() const; const class UGameplayAbility* GetAbility() const; void AddOrigin(FVector); };
+struct FGameplayEffectSpec; struct FGameplayEffectSpecHandle { TSharedPtr<FGameplayEffectSpec> Data; bool IsValid() const; }; struct FActiveGameplayEffectHandle { bool IsValid() const; bool WasSuccessfullyApplied() const; void Invalidate(); bool operator==(const FActiveGameplayEffectHandle&) const; }; uint32 GetTypeHash(const FActiveGameplayEffectHandle&); struct FOnAttributeChangeData { FGameplayAttribute Attribute; float NewValue,OldValue; const struct FGameplayEffectModCallbackData* GEModData; }; typedef TMulticastDelegate<void(const FOnAttributeChangeData&)> FOnGameplayAttributeValueChange; namespace EGameplayModOp { enum Type : int { Additive, Multiplicitive, Division, Override, Max, AddBase }; } struct FGameplayModifierEvaluatedData { FGameplayAttribute Attribute; TEnumAsByte<EGameplayModOp::Type> ModifierOp; float Magnitude; FGameplayModifierEvaluatedData(); FGameplayModifierEvaluatedData(const FGameplayAttribute&,TEnumAsByte<EGameplayModOp::Type>,float,FActiveGameplayEffectHandle=FActiveGameplayEffectHandle()); }; struct FGameplayCueParameters { float NormalizedMagnitude,RawMagnitude; FVector Location,Normal; TWeakObjectPtr<AActor> Instigator,EffectCauser; TWeakObjectPtr<const UObject> SourceObject; FGameplayEffectContextHandle EffectContext; TWeakObjectPtr<USceneComponent> TargetAttachComponent; FGameplayCueParameters(); explicit FGameplayCueParameters(const FGameplayEffectContextHandle&); }; enum class EGameplayEffectReplicationMode : uint8 { Minimal, Mixed, Full }; struct FTagContainerAggregator { const FGameplayTagContainer* GetAggregatedTags() const; };
+namespace EGameplayTagEventType { enum Type { NewOrRemoved, AnyCountChange }; } struct FOnGameplayEffectTagCountChanged : TMulticastDelegate<void(const FGameplayTag,int32)> {};
+//@file AttributeSet.h
+#pragma once
+#include "CoreMinimal.h"
+class UAbilitySystemComponent; class AActor; struct FGameplayAttributeData { FGameplayAttributeData(); FGameplayAttributeData(float); float GetCurrentValue() const; float GetBaseValue() const; void SetCurrentValue(float); void SetBaseValue(float); }; struct FGameplayAttribute { FGameplayAttribute(); FGameplayAttribute(FProperty*); bool IsValid() const; bool operator==(const FGameplayAttribute&) const; FString GetName() const; float GetNumericValue(const class UAttributeSet*) const; }; uint32 GetTypeHash(const FGameplayAttribute&); struct FGameplayEffectModCallbackData; class UAttributeSet : public UObject { public: static UClass* StaticClass(); virtual bool PreGameplayEffectExecute(FGameplayEffectModCallbackData&); virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData&); virtual void PreAttributeChange(const FGameplayAttribute&,float&); virtual void PostAttributeChange(const FGameplayAttribute&,float,float); virtual void PreAttributeBaseChange(const FGameplayAttribute&,float&) const; UAbilitySystemComponent* GetOwningAbilitySystemComponent() const; AActor* GetOwningActor() const; };
+#define GAMEPLAYATTRIBUTE_PROPERTY_GETTER(C,P) static FGameplayAttribute Get##P##Attribute();
+#define GAMEPLAYATTRIBUTE_VALUE_GETTER(P) float Get##P() const { return P.GetCurrentValue(); }
+#define GAMEPLAYATTRIBUTE_VALUE_SETTER(P) void Set##P(float);
+#define GAMEPLAYATTRIBUTE_VALUE_INITTER(P) void Init##P(float);
+//@file GameplayEffect.h
+#pragma once
+#include "GameplayEffectTypes.h"
+struct FScalableFloat { float Value; FScalableFloat(float=0); float GetValueAtLevel(float) const; }; class UGameplayEffectExecutionCalculation; enum class EGameplayEffectDurationType : uint8 { Instant, Infinite, HasDuration }; class UGameplayEffect : public UObject { public: static UClass* StaticClass(); EGameplayEffectDurationType DurationPolicy; }; struct FAggregatorEvaluateParameters { const FGameplayTagContainer* SourceTags; const FGameplayTagContainer* TargetTags; }; struct FGameplayEffectAttributeCaptureDefinition{ FGameplayAttribute AttributeToCapture; }; struct FGameplayEffectSpec { TObjectPtr<const UGameplayEffect> Def; FTagContainerAggregator CapturedSourceTags,CapturedTargetTags; void SetSetByCallerMagnitude(FGameplayTag,float); void SetSetByCallerMagnitude(FName,float); float GetSetByCallerMagnitude(FGameplayTag,bool=true,float=0) const; FGameplayEffectContextHandle GetContext() const; const FGameplayEffectContextHandle& GetEffectContext() const; float GetLevel() const; void AddDynamicAssetTag(const FGameplayTag&); void AppendDynamicAssetTags(const FGameplayTagContainer&); const FGameplayTagContainer& GetDynamicAssetTags() const; void GetAllAssetTags(FGameplayTagContainer&) const; }; struct FGameplayEffectQuery{};
+//@file GameplayEffectExtension.h
+#pragma once
+#include "GameplayEffect.h"
+struct FGameplayEffectModCallbackData { const FGameplayEffectSpec& EffectSpec; FGameplayModifierEvaluatedData& EvaluatedData; UAbilitySystemComponent& Target; };
+//@file GameplayEffectExecutionCalculation.h
+#pragma once
+#include "GameplayEffect.h"
+#include "GameplayEffectCalculationFake.h"
+struct FGameplayEffectCustomExecutionParameters { const FGameplayEffectSpec& GetOwningSpec() const; FGameplayEffectSpec* GetOwningSpecForPreExecuteMod() const; UAbilitySystemComponent* GetTargetAbilitySystemComponent() const; UAbilitySystemComponent* GetSourceAbilitySystemComponent() const; bool AttemptCalculateCapturedAttributeMagnitude(const FGameplayEffectAttributeCaptureDefinition&,const FAggregatorEvaluateParameters&,float&) const; }; struct FGameplayEffectCustomExecutionOutput { void AddOutputModifier(const FGameplayModifierEvaluatedData&); };
+class UGameplayEffectExecutionCalculation : public UGameplayEffectCalculation { public: static UClass* StaticClass(); void Execute(const FGameplayEffectCustomExecutionParameters&,FGameplayEffectCustomExecutionOutput&) const; virtual void Execute_Implementation(const FGameplayEffectCustomExecutionParameters&,FGameplayEffectCustomExecutionOutput&) const; };
+//@file GameplayEffectCalculationFake.h
+#pragma once
+class UGameplayEffectCalculation : public UObject { public: static UClass* StaticClass(); protected: TArray<FGameplayEffectAttributeCaptureDefinition> RelevantAttributesToCapture; };
+#define DECLARE_ATTRIBUTE_CAPTUREDEF(P) FProperty* P##Property; FGameplayEffectAttributeCaptureDefinition P##Def;
+#define DEFINE_ATTRIBUTE_CAPTUREDEF(S,P,T,B) (void)sizeof(S)
+//@file GameplayModMagnitudeCalculation.h
+#pragma once
+#include "GameplayEffect.h"
+#include "GameplayEffectCalculationFake.h"
+class UGameplayModMagnitudeCalculation : public UGameplayEffectCalculation { public: static UClass* StaticClass(); virtual float CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec&) const; };
+//@file Abilities/GameplayAbilityTypes.h
+#pragma once
+#include "GameplayEffectTypes.h"
+#include "Abilities/GameplayAbilityTargetTypes.h"
+struct FGameplayEventData { FGameplayTag EventTag; TObjectPtr<const AActor> Instigator,Target; TObjectPtr<const UObject> OptionalObject,OptionalObject2; FGameplayEffectContextHandle ContextHandle; FGameplayTagContainer InstigatorTags,TargetTags; float EventMagnitude; FGameplayAbilityTargetDataHandle TargetData; FGameplayEventData(); }; struct FGameplayAbilityActorInfo { TWeakObjectPtr<AActor> OwnerActor,AvatarActor; }; struct FGameplayAbilitySpecHandle { bool IsValid() const; bool operator==(const FGameplayAbilitySpecHandle&) const; }; uint32 GetTypeHash(const FGameplayAbilitySpecHandle&); struct FGameplayAbilityActivationInfo{};
+//@file Abilities/GameplayAbilityTargetTypes.h
+#pragma once
+#include "GameplayEffectTypes.h"
+struct FGameplayAbilityTargetData { virtual ~FGameplayAbilityTargetData(){} }; namespace EGameplayAbilityTargetingLocationType { enum Type : int { LiteralTransform, ActorTransform, SocketTransform }; } struct FGameplayAbilityTargetingLocationInfo { TEnumAsByte<EGameplayAbilityTargetingLocationType::Type> LocationType; FTransform LiteralTransform; TObjectPtr<AActor> SourceActor; }; struct FGameplayAbilityTargetData_LocationInfo : FGameplayAbilityTargetData { FGameplayAbilityTargetingLocationInfo SourceLocation,TargetLocation; }; struct FGameplayAbilityTargetDataHandle { FGameplayAbilityTargetDataHandle(); FGameplayAbilityTargetDataHandle(FGameplayAbilityTargetData*); void Add(FGameplayAbilityTargetData*); bool IsValid(int32) const; int32 Num() const; };
+//@file Abilities/GameplayAbility.h
+#pragma once
+#include "Abilities/GameplayAbilityTypes.h"
+class UGameplayAbility : public UObject { public: static UClass* StaticClass(); FGameplayTagContainer AbilityTags; const FGameplayTagContainer& GetAssetTags() const; virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle,const FGameplayAbilityActorInfo*,const FGameplayTagContainer* =nullptr,const FGameplayTagContainer* =nullptr,FGameplayTagContainer* =nullptr) const; };
+//@file GameplayAbilitySpec.h
+#pragma once
+#include "Abilities/GameplayAbility.h"
+struct FGameplayAbilitySpec { FGameplayAbilitySpecHandle Handle; TObjectPtr<UGameplayAbility> Ability; int32 Level,InputID; FGameplayAbilitySpec(); FGameplayAbilitySpec(TSubclassOf<UGameplayAbility>,int32=1,int32=-1,UObject* =nullptr); FGameplayAbilitySpec(UGameplayAbility*,int32=1,int32=-1,UObject* =nullptr); bool IsActive() const; };
+//@file AbilitySystemInterface.h
+#pragma once
+#include "UObject/Interface.h"
+class UAbilitySystemComponent; class UAbilitySystemInterface : public UInterface { public: static UClass* StaticClass(); }; class IAbilitySystemInterface { public: typedef UAbilitySystemInterface UClassType; virtual ~IAbilitySystemInterface(){} virtual UAbilitySystemComponent* GetAbilitySystemComponent() const=0; UObject* _getUObject() const; };
+//@file AbilitySystemComponent.h
+#pragma once
+#include "Components/ActorComponent.h"
+#include "GameplayTagAssetInterface.h"
+#include "GameplayEffect.h"
+#include "GameplayAbilitySpec.h"
+#include "AttributeSet.h"
+class UGameplayTasksComponent : public UActorComponent{ public: static UClass* StaticClass(); }; class UAbilitySystemComponent : public UGameplayTasksComponent, public IGameplayTagAssetInterface { public: static UClass* StaticClass(); void InitAbilityActorInfo(AActor*,AActor*); void SetReplicationMode(EGameplayEffectReplicationMode); FGameplayEffectContextHandle MakeEffectContext() const; FGameplayEffectSpecHandle MakeOutgoingSpec(TSubclassOf<UGameplayEffect>,float,FGameplayEffectContextHandle) const; FActiveGameplayEffectHandle ApplyGameplayEffectSpecToSelf(const FGameplayEffectSpec&,int=0); FActiveGameplayEffectHandle ApplyGameplayEffectSpecToTarget(const FGameplayEffectSpec&,UAbilitySystemComponent*,int=0); FActiveGameplayEffectHandle ApplyGameplayEffectToSelf(const UGameplayEffect*,float,const FGameplayEffectContextHandle&,int=0); bool RemoveActiveGameplayEffect(FActiveGameplayEffectHandle,int32=-1); int32 RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer); int32 RemoveActiveEffectsWithTags(FGameplayTagContainer); void RemoveActiveGameplayEffectBySourceEffect(TSubclassOf<UGameplayEffect>,UAbilitySystemComponent*,int32=-1); int32 HandleGameplayEvent(FGameplayTag,const FGameplayEventData*); FGameplayAbilitySpecHandle GiveAbility(const FGameplayAbilitySpec&); void ClearAbility(const FGameplayAbilitySpecHandle&); void ClearAllAbilities(); bool TryActivateAbility(FGameplayAbilitySpecHandle,bool=true); bool TryActivateAbilitiesByTag(const FGameplayTagContainer&,bool=true); bool TryActivateAbilityByClass(TSubclassOf<UGameplayAbility>,bool=true); void CancelAbilities(const FGameplayTagContainer* =nullptr,const FGameplayTagContainer* =nullptr,UGameplayAbility* =nullptr); void CancelAllAbilities(UGameplayAbility* =nullptr); FOnGameplayAttributeValueChange& GetGameplayAttributeValueChangeDelegate(FGameplayAttribute); float GetNumericAttribute(const FGameplayAttribute&) const; float GetNumericAttributeBase(const FGameplayAttribute&) const; void SetNumericAttributeBase(const FGameplayAttribute&,float); void ApplyModToAttribute(const FGameplayAttribute&,TEnumAsByte<EGameplayModOp::Type>,float); bool HasAttributeSetForAttribute(FGameplayAttribute) const; template<class T> const T* GetSet() const; template<class T> const T* AddSet(); void AddAttributeSetSubobject(UAttributeSet*); void AddLooseGameplayTag(const FGameplayTag&,int32=1); void AddLooseGameplayTags(const FGameplayTagContainer&,int32=1); void RemoveLooseGameplayTag(const FGameplayTag&,int32=1); void RemoveLooseGameplayTags(const FGameplayTagContainer&,int32=1); void SetLooseGameplayTagCount(const FGameplayTag&,int32); bool HasMatchingGameplayTag(FGameplayTag) const; bool HasAnyMatchingGameplayTags(const FGameplayTagContainer&) const; bool HasAllMatchingGameplayTags(const FGameplayTagContainer&) const; void GetOwnedGameplayTags(FGameplayTagContainer&) const override; const FGameplayTagContainer& GetOwnedGameplayTags() const; int32 GetTagCount(FGameplayTag) const; void ExecuteGameplayCue(const FGameplayTag,FGameplayEffectContextHandle=FGameplayEffectContextHandle()); void ExecuteGameplayCue(const FGameplayTag,const FGameplayCueParameters&); void AddGameplayCue(const FGameplayTag,const FGameplayCueParameters&); void RemoveGameplayCue(const FGameplayTag); AActor* GetAvatarActor() const; AActor* GetOwnerActor() const; FOnGameplayEffectTagCountChanged& RegisterGameplayTagEvent(FGameplayTag,EGameplayTagEventType::Type=EGameplayTagEventType::NewOrRemoved); TArray<FGameplayAbilitySpec>& GetActivatableAbilities(); FGameplayAbilitySpec* FindAbilitySpecFromClass(TSubclassOf<UGameplayAbility>) const; FGameplayAbilitySpec* FindAbilitySpecFromHandle(FGameplayAbilitySpecHandle) const; TSharedPtr<FGameplayAbilityActorInfo> AbilityActorInfo; int32 GetGameplayEffectCount_(TSubclassOf<UGameplayEffect>) const; };
+//@file AbilitySystemGlobals.h
+#pragma once
+#include "CoreMinimal.h"
+class UAbilitySystemComponent; class AActor; class UAbilitySystemGlobals : public UObject { public: static UClass* StaticClass(); static UAbilitySystemGlobals& Get(); static UAbilitySystemComponent* GetAbilitySystemComponentFromActor(const AActor*,bool=true); };
+//@file AbilitySystemBlueprintLibrary.h
+#pragma once
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "Abilities/GameplayAbilityTypes.h"
+class UAbilitySystemBlueprintLibrary : public UBlueprintFunctionLibrary { public: static UAbilitySystemComponent* GetAbilitySystemComponent(AActor*); static void SendGameplayEventToActor(AActor*,FGameplayTag,FGameplayEventData); };
+//@file NiagaraSystem.h
+#pragma once
+#include "CoreMinimal.h"
+class UNiagaraSystem : public UObject { public: static UClass* StaticClass(); };
+//@file NiagaraComponent.h
+#pragma once
+#include "Components/PrimitiveComponent.h"
+#include "NiagaraSystem.h"
+class UNiagaraComponent : public UPrimitiveComponent { public: static UClass* StaticClass(); void SetVectorParameter(FName,FVector); void SetVariableVec3(FName,FVector); void SetVariablePosition(FName,FVector); void SetVariableFloat(FName,float); void SetFloatParameter(FName,float); void SetAsset(UNiagaraSystem*,bool=true); };
+//@file NiagaraFunctionLibrary.h
+#pragma once
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "NiagaraComponent.h"
+class UNiagaraFunctionLibrary : public UBlueprintFunctionLibrary { public: static UNiagaraComponent* SpawnSystemAtLocation(const UObject*,UNiagaraSystem*,FVector,FRotator=FRotator::ZeroRotator,FVector=FVector(1.f),bool=true,bool=true,int=0,bool=true); static UNiagaraComponent* SpawnSystemAttached(UNiagaraSystem*,USceneComponent*,FName,FVector,FRotator,EAttachLocation::Type,bool,bool=true,int=0,bool=true); };
+//@file MotionWarpingComponent.h
+#pragma once
+#include "Components/ActorComponent.h"
+class UMotionWarpingComponent : public UActorComponent { public: static UClass* StaticClass(); void AddOrUpdateWarpTargetFromTransform(FName,FTransform); void AddOrUpdateWarpTargetFromLocation(FName,FVector); void AddOrUpdateWarpTargetFromLocationAndRotation(FName,FVector,FRotator); int32 RemoveWarpTarget(FName); int32 RemoveAllWarpTargets(); };
+//@file ContextualAnimSceneActorComponent.h
+#pragma once
+#include "Components/PrimitiveComponent.h"
+class UContextualAnimSceneActorComponent : public UPrimitiveComponent { public: static UClass* StaticClass(); };

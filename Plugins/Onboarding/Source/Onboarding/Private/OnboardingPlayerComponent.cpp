@@ -33,7 +33,7 @@ void UOnboardingPlayerComponent::BeginPlay()
 		return;
 	}
 	Onboarding->RegisterPlayer(this);
-	bRegistered = true;
+	bPlayerRegistered = true;
 	Onboarding->OnScreenHintChanged.AddDynamic(this, &UOnboardingPlayerComponent::HandleScreenHintChanged);
 	CreateHintWidget();
 
@@ -46,12 +46,12 @@ void UOnboardingPlayerComponent::BeginPlay()
 
 void UOnboardingPlayerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (UOnboardingSubsystem* Onboarding = UOnboardingSubsystem::Get(this); Onboarding && bRegistered)
+	if (UOnboardingSubsystem* Onboarding = UOnboardingSubsystem::Get(this); Onboarding && bPlayerRegistered)
 	{
 		Onboarding->OnScreenHintChanged.RemoveDynamic(this, &UOnboardingPlayerComponent::HandleScreenHintChanged);
 		Onboarding->UnregisterPlayer(this);
 	}
-	bRegistered = false;
+	bPlayerRegistered = false;
 	if (HintWidget)
 	{
 		HintWidget->RemoveFromParent();
@@ -107,7 +107,7 @@ void UOnboardingPlayerComponent::HandleScreenHintChanged(bool bVisible, const FO
 
 void UOnboardingPlayerComponent::HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent)
 {
-	if (!bRegistered || !Tag.IsValid())
+	if (!bPlayerRegistered || !Tag.IsValid())
 	{
 		return;
 	}

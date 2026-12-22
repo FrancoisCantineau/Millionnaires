@@ -12,6 +12,7 @@
 #include "Weapons/Interfaces/WeaponAmmoSourceInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 
 UAmmoWeaponComponent::UAmmoWeaponComponent()
 {

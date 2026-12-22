@@ -13,6 +13,8 @@
 #include "WeaponSystemModule.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Weapons/Components/Executor/AttackExecutorBase.h"
 
 void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 {

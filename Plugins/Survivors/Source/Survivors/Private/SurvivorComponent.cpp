@@ -13,6 +13,7 @@
 #include "SurvivorsSubsystem.h"
 #include "SurvivorsTags.h"
 #include "Text/GameTextSettings.h"
+#include "Sound/SoundBase.h"
 
 #define LOCTEXT_NAMESPACE "Survivor"
 

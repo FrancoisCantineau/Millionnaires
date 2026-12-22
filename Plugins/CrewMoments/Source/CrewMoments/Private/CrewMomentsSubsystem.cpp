@@ -13,6 +13,7 @@
 #include "Modules/ModuleManager.h"
 #include "StructUtils/InstancedStruct.h"
 #include "Time/GameClockSubsystem.h"
+#include "HAL/PlatformTime.h"
 
 UCrewMomentsSubsystem* UCrewMomentsSubsystem::Get(const UObject* WorldContextObject)
 {

@@ -4,6 +4,7 @@
 #include "StructUtils/InstancedStruct.h"
 #include "Event/GameplayEventBus.h"
 #include "NativeGameplayTags.h"
+#include "Engine/GameInstance.h"
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Shortcut_Unlocked, "Event.Shortcut.Unlocked", "A shortcut opened (its tag in AdditionalTags).");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Shortcut_UnlockRequested, "Event.Shortcut.UnlockRequested", "Asks the shortcuts plugin to open the shortcuts listed in AdditionalTags.");

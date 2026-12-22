@@ -12,6 +12,7 @@
 #include "UpgradeTags.h"
 #include "UpgradeWorkbenchWidget.h"
 #include "UpgradesLog.h"
+#include "Engine/GameViewportClient.h"
 
 #define LOCTEXT_NAMESPACE "UpgradeWorkbench"
 

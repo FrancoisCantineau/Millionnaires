@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "Core/GameplayEventContext.h"
+#include "Engine/Engine.h"
  
 void UGameplayAction_PlaySound::Execute_Implementation(const FEventContext& Context)
 {

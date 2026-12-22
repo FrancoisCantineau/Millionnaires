@@ -10,6 +10,8 @@
 #include "TimerManager.h"
 #include "Components/MeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Sound/SoundBase.h"
+#include "Materials/MaterialInterface.h"
 
 ULightBaseComponent::ULightBaseComponent()
 {

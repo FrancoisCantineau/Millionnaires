@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "FunctionLibrary/HealthLibrary.h"
+#include "HAL/IConsoleManager.h"
 
 #if !UE_BUILD_SHIPPING
 

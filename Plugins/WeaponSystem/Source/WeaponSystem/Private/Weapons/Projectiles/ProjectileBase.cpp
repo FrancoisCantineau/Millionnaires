@@ -17,6 +17,9 @@
 #include "Combat/Damages/DamageStatic.h"
 #include "Weapons/WeaponBase.h"
 #include "Weapons/WeaponHitEvents.h"
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/ProjectileMovementComponent.h"
 
 // Sets default values
 AProjectileBase::AProjectileBase()

@@ -3,6 +3,7 @@
 
 #include "Weapons/Components/Executor/HitBoxExecutor.h"
 #include "Weapons/WeaponBase.h"
+#include "Components/BoxComponent.h"
 
 void UHitBoxExecutor::Initialize(AWeaponBase* Weapon)
 {
@@ -36,7 +37,7 @@ void UHitBoxExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 void UHitBoxExecutor::OnOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (OtherActor != OwnerWeapon->Owner && OtherActor != OwnerWeapon && !AlreadyHitActors.Contains(OtherActor))
+	if (OtherActor != OwnerWeapon->GetOwner() && OtherActor != OwnerWeapon && !AlreadyHitActors.Contains(OtherActor))
 	{
 		AlreadyHitActors.Add(OtherActor);
 

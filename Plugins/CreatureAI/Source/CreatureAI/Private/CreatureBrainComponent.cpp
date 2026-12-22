@@ -103,7 +103,7 @@ void UCreatureBrainComponent::StartBrain(UCreatureArchetype* InArchetype)
 			continue;
 		}
 		UCreatureBehavior* Copy = DuplicateObject<UCreatureBehavior>(Template, this);
-		Copy->Brain = this;
+		Copy->OwningBrain = this;
 		Behaviors.Add(Copy);
 	}
 	RerollMoods();

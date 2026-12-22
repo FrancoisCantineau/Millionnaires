@@ -7,6 +7,8 @@
 #include "Engine/DataAsset.h"
 #include "ContextDataAsset.generated.h"
 
+class UAnimMontage;
+
 class UContextInputMappingDataAsset;
 class UContextCameraSetupDataAsset;
 /**

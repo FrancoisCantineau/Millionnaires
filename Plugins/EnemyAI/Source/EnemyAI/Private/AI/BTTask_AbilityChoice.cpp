@@ -6,6 +6,7 @@
 #include "Abilities/GameplayAbility.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "GameplayAbilitySystem/AbilityListOwner.h"
+#include "BehaviorTree/BehaviorTreeComponent.h"
 
 UBTTask_AbilityChoice::UBTTask_AbilityChoice()
 {

@@ -7,6 +7,7 @@
 #include "Core/GameplayEventContext.h"
 #include "Net/UnrealNetwork.h"
 #include "GameFramework/PlayerState.h"
+#include "Engine/GameInstance.h"
 
 UQuestComponent::UQuestComponent()
 {

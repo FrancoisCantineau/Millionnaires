@@ -6,6 +6,7 @@
 #include "Map/Data/RoomDataAsset.h"
 #include "Engine/LevelStreamingDynamic.h"
 #include "Map/BaseDoorSlot.h"
+#include "Engine/Level.h"
 
 
 // Sets default values

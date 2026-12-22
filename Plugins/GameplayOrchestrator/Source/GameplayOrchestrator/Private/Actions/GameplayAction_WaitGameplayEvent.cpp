@@ -4,6 +4,8 @@
 #include "Actions/GameplayAction_WaitGameplayEvent.h"
 #include "Actions/GameplayActionRuntime.h"
 #include "Event/GameplayEventBus.h"
+#include "Engine/GameInstance.h"
+#include "TimerManager.h"
 
 void UGameplayAction_WaitGameplayEvent::ExecuteLatent_Implementation(UGameplayActionRuntime* ActionRuntime, const FEventContext& Context)
 {

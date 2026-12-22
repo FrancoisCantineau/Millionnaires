@@ -281,7 +281,8 @@ float UServiceAutomatonComponent::Say(const FServiceLine& Line)
 		USceneComponent* Attach = Owner ? Owner->GetRootComponent() : nullptr;
 		VoiceAudio = Attach ? UGameplayStatics::SpawnSoundAttached(Line.Sound, Attach, NAME_None, FVector(0.f, 0.f, 60.f), EAttachLocation::KeepRelativeOffset, true, 1.f, Pitch) : nullptr;
 		const float SoundLength = Line.Sound->GetDuration();
-		if (SoundLength > 0.f && SoundLength < INDEFINITELY_LOOPING_DURATION)
+		// A looping sound reports a duration of 10000 s: treated as unknown.
+		if (SoundLength > 0.f && SoundLength < 1000.f)
 		{
 			Duration = SoundLength / Pitch;
 		}

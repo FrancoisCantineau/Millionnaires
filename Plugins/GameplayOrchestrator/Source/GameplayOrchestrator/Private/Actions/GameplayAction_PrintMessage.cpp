@@ -4,6 +4,7 @@
 #include "Actions/GameplayAction_PrintMessage.h"
 #include "GameplayOrchestratorLog.h"
 #include "Core/GameplayEventContext.h"
+#include "Engine/Engine.h"
 
 void UGameplayAction_PrintMessage::Execute_Implementation(const FEventContext& Context)
 {

@@ -19,6 +19,13 @@
 
 #include "WeaponData.generated.h"
 
+class UAnimInstance;
+class UAnimMontage;
+class UParticleSystem;
+class USkeletalMesh;
+class USoundBase;
+class UTexture2D;
+
 class UGameplayEffect;
 class UAttackExecutorBase;
 /** Data of a weapon: name, type, icon, damage, range, rate, ammo, reload, mesh, socket, sounds, montage, anim instance, AI noise, movement while held and executor. */

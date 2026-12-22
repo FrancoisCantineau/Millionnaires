@@ -94,7 +94,7 @@ public:
 	// --- Helpers ---
 
 	UFUNCTION(BlueprintPure, Category = "Creature Behavior")
-	UCreatureBrainComponent* GetBrain() const { return Brain.Get(); }
+	UCreatureBrainComponent* GetBrain() const { return OwningBrain.Get(); }
 
 	UFUNCTION(BlueprintPure, Category = "Creature Behavior")
 	APawn* GetPawn() const;
@@ -148,7 +148,7 @@ protected:
 	float Now() const;
 
 private:
-	TWeakObjectPtr<UCreatureBrainComponent> Brain;
+	TWeakObjectPtr<UCreatureBrainComponent> OwningBrain;
 	bool bActive = false;
 	bool bLocked = false;
 	bool bFinishRequested = false;

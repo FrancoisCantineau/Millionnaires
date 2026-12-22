@@ -3,6 +3,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Data/TraversalTypes.h"
+#include "TraversalActor.h"
 
 
 ALadderActor::ALadderActor()

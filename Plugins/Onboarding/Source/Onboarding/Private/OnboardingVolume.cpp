@@ -51,12 +51,12 @@ void AOnboardingVolume::Publish(bool bEntered, AActor* Player)
 {
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
 	{
-		FGameplayTagContainer Tags;
+		FGameplayTagContainer AreaTags;
 		if (AreaTag.IsValid())
 		{
-			Tags.AddTag(AreaTag);
+			AreaTags.AddTag(AreaTag);
 		}
 		Bus->PublishEventWithDetails(bEntered ? OnboardingTags::Event_Onboarding_Area_Entered : OnboardingTags::Event_Onboarding_Area_Left,
-			this, Tags, 0.f, AreaTag.GetTagName(), Player);
+			this, AreaTags, 0.f, AreaTag.GetTagName(), Player);
 	}
 }
