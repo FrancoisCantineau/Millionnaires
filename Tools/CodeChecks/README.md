@@ -20,6 +20,7 @@ when code is written without the editor (cloud sessions):
 - `check_tags.py`: every gameplay tag named in C++ (`RequestGameplayTag`), config (`TagName=`) or
   content scripts is registered somewhere (native, `Config/DefaultGameplayTags.ini`, `Config/Tags`,
   a plugin's `Config/Tags`). Script hits are warnings (a string may be a suffix or a name).
+- `check_markers.py`: merge conflict markers left in a text file.
 - `check_unity.py`: unity build clashes: the same file-scope name (anonymous or private namespace,
   `static`, `UE_DEFINE_GAMEPLAY_TAG_STATIC`, `DEFINE_LOG_CATEGORY_STATIC`) in two `.cpp` of one module,
   and `LOCTEXT_NAMESPACE` defined without `#undef`.
