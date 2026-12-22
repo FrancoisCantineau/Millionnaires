@@ -634,6 +634,18 @@
 		{
 			"Name": "OrganicGrowthShortcutsBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "SoundReactions",
+			"Enabled": true
+		},
+		{
+			"Name": "SoundReactionsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "AtmosphereZoneBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

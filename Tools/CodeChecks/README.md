@@ -30,6 +30,8 @@ when code is written without the editor (cloud sessions):
   the delegate declaration exactly.
 - `check_config.py`: `[/Script/Module.Class]` sections of `Config/*.ini` name a real class, and their
   keys are properties of it (a wrong key is silently ignored by Unreal).
+- `check_sounds.py`: the sound table (`Content/Python/ship_sounds/table.py`): files, loops, classes,
+  properties and functions it names, and the sound paths of `Config/DefaultGame.ini`.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -45,6 +47,7 @@ python3 Tools/CodeChecks/check_unity.py
 python3 Tools/CodeChecks/check_shadow.py
 python3 Tools/CodeChecks/check_delegates.py
 python3 Tools/CodeChecks/check_config.py
+python3 Tools/CodeChecks/check_sounds.py
 python3 Tools/CodeChecks/check_all.py
 ```
 
