@@ -40,10 +40,25 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Needs")
 	TArray<FNeedHealthEffect> Effects;
 
+	/**
+	 * Hours skipped at once (waking up in the infirmary after 6 hours, sleeping) weaken but never kill:
+	 * health stays above this percentage. Without it, starving players would die again as they wake up.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Needs", meta = (ClampMin = "0.0", ClampMax = "100.0"))
+	float MinHealthPercentAfterTimeJump = 30.f;
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	UFUNCTION()
+	void HandleClockRebased(double Delta);
+
+	UFUNCTION()
+	void HandleClockJumped(double SecondsSkipped);
+
 	double LastGameTime = -1.0;
+	bool bTimeJumped = false;
 };

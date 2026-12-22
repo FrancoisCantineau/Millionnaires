@@ -393,6 +393,7 @@ void UOrganicGrowthShipWorldBridge::HandleGrowthStepped(float GameHours)
 
 void UOrganicGrowthShipWorldBridge::HandleGrowthRestored()
 {
+	RepairedUntil.Reset(); // times of the game before the load
 	ImportZoneNeighbours();
 	RebuildOwnIncidents();
 	RefreshRateModifiers();

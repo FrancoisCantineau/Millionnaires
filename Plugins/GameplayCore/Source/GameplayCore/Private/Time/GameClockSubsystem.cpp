@@ -258,16 +258,19 @@ void UGameClockSubsystem::BroadcastCalendarChanges(int64 OldHourIndex, int64 New
 		return;
 	}
 
-	// A big jump only reports the last hour change, plus a day change per day crossed.
-	const int64 OldDayIndex = OldHourIndex / 24;
-	const int64 NewDayIndex = NewHourIndex / 24;
-	for (int64 DayIndex = OldDayIndex + 1; DayIndex <= NewDayIndex; ++DayIndex)
+	// Every hour and day crossed is reported, in order: hourly effects (nests eating stocks, fires...)
+	// count the hours of a jump too. The bus only hears the last hour.
+	for (int64 HourIndex = OldHourIndex + 1; HourIndex <= NewHourIndex; ++HourIndex)
 	{
-		OnDayChanged.Broadcast(static_cast<int32>(DayIndex) + 1);
-		PublishOnBus(TAG_Event_Clock_DayChanged);
+		const int32 HourOfDay = static_cast<int32>(HourIndex % 24);
+		const int32 Day = static_cast<int32>(HourIndex / 24) + 1;
+		if (HourOfDay == 0)
+		{
+			OnDayChanged.Broadcast(Day);
+			PublishOnBus(TAG_Event_Clock_DayChanged);
+		}
+		OnHourChanged.Broadcast(HourOfDay, Day);
 	}
-
-	OnHourChanged.Broadcast(static_cast<int32>(NewHourIndex % 24), static_cast<int32>(NewDayIndex) + 1);
 	PublishOnBus(TAG_Event_Clock_HourChanged);
 }
 
