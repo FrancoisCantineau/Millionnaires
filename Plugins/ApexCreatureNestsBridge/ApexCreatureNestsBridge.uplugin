@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Apex Creature ↔ Creature Nests (bridge)",
+	"Description": "The light of the apex creature burns the nests of its zone and stops them growing while it is there.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ApexCreatureNestsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ApexCreature", "Enabled": true },
+		{ "Name": "CreatureNests", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Apex Creature ↔ Metro (bridge)",
+	"Description": "The apex creature can travel along the open metro tracks; the stations of the line announce a surge when it does.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ApexCreatureMetroBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ApexCreature", "Enabled": true },
+		{ "Name": "Metro", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

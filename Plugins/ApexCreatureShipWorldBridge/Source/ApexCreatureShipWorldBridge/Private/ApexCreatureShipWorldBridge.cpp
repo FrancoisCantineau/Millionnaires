@@ -1,0 +1,114 @@
+#include "ApexCreatureShipWorldBridge.h"
+
+#include "ApexCreatureSubsystem.h"
+#include "ShipWorldTags.h"
+
+namespace ApexCreatureShipWorldBridgePrivate
+{
+	const FName DarkSource(TEXT("ShipWorld.Dark"));
+}
+
+void UApexCreatureShipWorldBridge::Initialize(FSubsystemCollectionBase& Collection)
+{
+	UApexCreatureSubsystem* Subsystem = Collection.InitializeDependency<UApexCreatureSubsystem>();
+	UIncidentManager* Manager = Collection.InitializeDependency<UIncidentManager>();
+	Super::Initialize(Collection);
+
+	Apex = Subsystem;
+	Incidents = Manager;
+	if (Subsystem)
+	{
+		DrainedHandle = Subsystem->OnZoneDrainedNative.AddUObject(this, &UApexCreatureShipWorldBridge::HandleZoneDrained);
+	}
+	if (Manager)
+	{
+		Manager->OnIncidentTriggered.AddDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentChanged);
+		Manager->OnIncidentResolved.AddDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentChanged);
+		Manager->OnIncidentsRestored.AddDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentsRestored);
+	}
+}
+
+void UApexCreatureShipWorldBridge::Deinitialize()
+{
+	if (UIncidentManager* Manager = Incidents.Get())
+	{
+		Manager->OnIncidentTriggered.RemoveDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentChanged);
+		Manager->OnIncidentResolved.RemoveDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentChanged);
+		Manager->OnIncidentsRestored.RemoveDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentsRestored);
+	}
+	if (UApexCreatureSubsystem* Subsystem = Apex.Get())
+	{
+		Subsystem->OnZoneDrainedNative.Remove(DrainedHandle);
+		for (const FGameplayTag& Zone : DarkZones)
+		{
+			Subsystem->SetZoneAttraction(Zone, ApexCreatureShipWorldBridgePrivate::DarkSource, 1.f);
+		}
+	}
+	DarkZones.Reset();
+	Apex.Reset();
+	Incidents.Reset();
+	Super::Deinitialize();
+}
+
+void UApexCreatureShipWorldBridge::HandleIncidentChanged(FShipIncident Incident)
+{
+	RefreshDarkZones();
+}
+
+void UApexCreatureShipWorldBridge::HandleIncidentsRestored()
+{
+	RefreshDarkZones();
+}
+
+void UApexCreatureShipWorldBridge::RefreshDarkZones()
+{
+	UApexCreatureSubsystem* Subsystem = Apex.Get();
+	const UIncidentManager* Manager = Incidents.Get();
+	if (!Subsystem || !Manager)
+	{
+		return;
+	}
+	TSet<FGameplayTag> Now;
+	for (const FShipIncident& Incident : Manager->GetActiveIncidents())
+	{
+		// Ship-wide incidents (no zone) are left out: they would leave it nowhere to go.
+		if (!Incident.bIsResolved && Incident.AffectedZone.IsValid()
+			&& UIncidentManager::DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Light, Incident.AffectedZone))
+		{
+			Now.Add(Incident.AffectedZone);
+		}
+	}
+	for (const FGameplayTag& Zone : Now)
+	{
+		Subsystem->SetZoneAttraction(Zone, ApexCreatureShipWorldBridgePrivate::DarkSource, 0.f);
+	}
+	for (const FGameplayTag& Zone : DarkZones)
+	{
+		if (!Now.Contains(Zone))
+		{
+			Subsystem->SetZoneAttraction(Zone, ApexCreatureShipWorldBridgePrivate::DarkSource, 1.f);
+		}
+	}
+	DarkZones = MoveTemp(Now);
+}
+
+void UApexCreatureShipWorldBridge::HandleZoneDrained(const FGameplayTag& Zone)
+{
+	const UApexCreatureSubsystem* Subsystem = Apex.Get();
+	UIncidentManager* Manager = Incidents.Get();
+	if (!Subsystem || !Manager || !Zone.IsValid() || Manager->IsPowerCut(Zone))
+	{
+		return;
+	}
+	if (BlackoutVisit != Subsystem->GetVisitCount())
+	{
+		BlackoutVisit = Subsystem->GetVisitCount();
+		BlackoutsThisVisit = 0;
+	}
+	const float Chance = Subsystem->GetSatiety() >= FedSatiety ? FedBlackoutChance : PassingBlackoutChance;
+	if (BlackoutsThisVisit < MaxBlackoutsPerVisit && FMath::FRand() < Chance)
+	{
+		++BlackoutsThisVisit;
+		Manager->CutPower(Zone);
+	}
+}
