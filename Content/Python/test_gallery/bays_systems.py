@@ -269,6 +269,62 @@ def drone(bay):
     ])
 
 
+def nests(bay):
+    """Creature nests (PR 91): two sites with a nest of their own, one free site to spread to."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    P.brush_volume(util.native_class("CreatureAI", "CreatureTerritoryVolume"), bay.L(0, 750, 300), (1400, 900, 600),
+                   "Territory", props={"ZoneTag": zone})
+    for label, dx, nest, growth in (("Spores", -450, "DA_Nest_Spores", 0.5), ("Brood", 450, "DA_Nest_Couvee", 1.0),
+                                    ("Free", 0, "", 0.0)):
+        site = P.native("CreatureNests", "CreatureNestSite", bay.L(dx, 1000, 40), bay.yaw_to_hub, "Site" + label,
+                        props={"SiteId": unreal.Name("TG_Nest_" + label), "ZoneTag": zone,
+                               "StartingGrowth": growth, "CreatureSpawnOffset": unreal.Vector(150, 0, 100)})
+        definition = util.asset(DATA + "/CreatureNests/" + nest) if nest else None
+        if site and definition:
+            util.setp(site, "StartingNest", definition)
+        elif site and nest:
+            util.note(bay.name, "warn", "%s missing: run py creature_nests_content.py first" % nest)
+    bay.sign([
+        "Gauche : spores (la lumiere et le feu les tuent). Droite : couvee mature, un Listener en sort dos tourne.",
+        "nests.debug 1 | nests.grow 12 (le site du milieu se remplit) | nests.damage Zone.Test.Nests 500 Nest.Damage.Fire",
+        "ship.powercut Zone.Test.Nests : x1,6 | growth.set Zone.Test.Nests 1 : x1,4 (nids et vegetation s'aident)",
+        "growth.scorch Zone.Test.Nests 0.5 : bruler la zone brule ses nids",
+    ], dy=30.0, z=420.0)
+
+
+def growth(bay):
+    """Organic growth (PR 92): a heart, a membrane in a doorway, a panel it eats, on the bay's own area."""
+    P = bay.P
+    bay.shell()
+    tags = (bay.zone,)   # the growth reads its area from the actor tag
+    folder = "/Game/20-Blueprints/Growth/"
+    if util.bp_class(folder + "BP_GrowthHeart") is None:
+        util.note(bay.name, "warn", "BP_Growth* missing: run py organic_growth_setup.py first (native actors have no mesh)")
+
+    def growth_actor(name, loc, yaw, label, props=None):
+        cls = util.bp_class(folder + "BP_" + name) or util.native_class("OrganicGrowth", name)
+        return P.spawn(cls, loc, yaw, label, props=props, extra_tags=tags)
+
+    growth_actor("GrowthHeart", bay.L(-450, 900, 0), bay.yaw_to_hub, "Heart",
+                 {"HeartId": unreal.Name("TG_Heart")})
+    # Two walls across the middle and right of the bay: a doorway for the membrane, a hole behind a panel.
+    room(bay, 50, 700, 500, 400, "MembraneRoom")
+    growth_actor("GrowthObstruction", bay.L(50, 690, 0), bay.yaw_to_hub, "Membrane")
+    P.box(bay.L(350, 700, 150), (100, 20, 300), "BreachWallL")
+    P.box(bay.L(610, 700, 150), (180, 20, 300), "BreachWallR")
+    P.box(bay.L(460, 700, 210), (120, 20, 180), "BreachWallTop")
+    growth_actor("GrowthBreach", bay.L(460, 690, 0), bay.yaw_to_hub, "Breach",
+                 {"BreachId": unreal.Name("TG_Breach")})
+    bay.sign([
+        "growth.set Zone.Test.Growth 0.1 (coeur) | 0.35 (la membrane pousse) | 0.55 (elle bloque, le panneau cede)",
+        "Rester dans la porte pendant qu'elle pousse : elle ne durcit qu'une fois la place libre.",
+        "Chalumeau (T) : brule. Couteau : coupe. Balles : presque rien. growth.advance 13 : ca repousse.",
+        "0.55 et plus : incident + offre Dispatch 'Bruler la vegetation'. growth.list | growth.scorch Zone.Test.Growth 0.5",
+    ], dy=30.0, z=420.0)
+
+
 def placeholder(bay):
     bay.shell()
     bay.sign(["Baie reservee : sera remplie quand la PR correspondante sera integree."])

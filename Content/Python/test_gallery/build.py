@@ -8,7 +8,7 @@ actor it places is tagged TestGallery and wiped first).
 Editor console:   py tg_build.py            (rebuild and save)
                   py tg_build.py --nosave   (rebuild only)
 Run the content scripts first (creatures, dispatch, service, sabotage, upgrades, onboarding, weather,
-zero gravity, crew moments, deck map): the bays use their assets and say so in the report when one is
+zero gravity, crew moments, deck map, metro, nests, organic growth, traversal moves): the bays use their assets and say so in the report when one is
 missing. Report: Saved/TestGallery/report.txt. Plan and checks: Docs/TestGallery/README.md.
 """
 import os
@@ -92,6 +92,7 @@ NORTH = [
     ("Mission", "MISSION ET RETOUR", bays_world.mission),
     ("Infirmary", "INFIRMERIE ET RELAIS D'EQUIPAGE", bays_world.infirmary),
     ("Terminals", "TERMINAUX RETRO", bays_world.terminals),
+    ("Nests", "NIDS DE CREATURES", bays_systems.nests),
 ]
 SOUTH = [
     ("Loot", "CASIERS ET LOOT", bays_systems.loot),
@@ -106,6 +107,7 @@ SOUTH = [
     ("Creatures", "CREATURES (ENCLOS)", bays_systems.creatures),
     ("Dispatch", "DISPATCH ET CARTE DU VAISSEAU", bays_systems.dispatch),
     ("Drone", "DRONE TELEPILOTE", bays_systems.drone),
+    ("Growth", "VAISSEAU ORGANIQUE", bays_systems.growth),
 ]
 
 
