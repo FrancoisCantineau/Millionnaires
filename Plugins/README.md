@@ -89,6 +89,7 @@ Rules:
 | Upgrades | Progression with scavenged materials: data-driven upgrade trees (material costs, stat modifiers, work hours on the game clock, prerequisites, schematics to find), crafting recipes, salvage, workbench with a built-in screen, saved. Applied to gear by extensions that bridges provide. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | Onboarding | Teach the game without help screens: lessons as data (right moment, proof, hint ladder from a voice line to a blinking console to a discreet text), learned alone = never taught, scenario of the opening hour, hint mode setting (full, diegetic, off). Saved. | GameplayCore, SaveFramework |
 | Terminals | Retro CRT control terminals, keyboard only: pages, mails and files, folders and files locked by passwords the player finds in the world (Tab types a learned code), accounts and badges with rights, lockout and alarm, live camera feeds, commands sent to handlers (lock, function, bus event, learn), signal loss and power, saved. Extension slot for future in-terminal steps. | GameplayCore, ContextFramework, InteractionContracts, SaveFramework |
+| CreatureNests | Nests that grow and spread through zones on the game clock (seed, growing, mature) and weigh on their zone (pressure). Abstract in zones, shown on sites placed by hand when the level is loaded; let creatures out; destroyed by fire, explosives, light or bullets with resistances per kind; hazard component; abstract purge; saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -177,6 +178,12 @@ Rules:
 | TraversalMovesZeroGravityBridge | Traversal moves and zero gravity: a floating body does no traversal move; losing gravity on a ladder or a ledge lets go. |
 | TraversalMovesCreatureBridge | Traversal moves and creatures: PreyClimbing / PreyProne brain states, Ambush Climber behaviour (waits where the climb ends). |
 | TraversalMovesCombatBridge | Traversal moves and health: hard landings hurt (softened by a roll). |
+| CreatureNestsZoneBridge | Nests and zone resources: pressure raises the zone's danger, nests eat the zone's stocks every game hour, sites take the zone volume they stand in. |
+| CreatureNestsDispatchBridge | Nests and the Dispatch: teams out near a growing nest lose odds, teams back report nests, purge offers for known infestations, a purge burns nests; log lines. |
+| CreatureNestsCreatureBridge | Nests and creatures: nest creatures live in the territory around their nest, creatures rush to a nest under attack, nests raise aggression. |
+| CreatureNestsLightSenseBridge | Nests and light: strong light (lamps, flashlight, flares) hurts nests and slows their growth. |
+| CreatureNestsCombatBridge | Nests and weapons: impacts hurt the nest hit, explosions hurt every nest in their radius (CombatCore's damage broadcast). |
+| CreatureNestsShipWorldBridge | Nests and incidents: nests grow faster in zones left dark, fire incidents burn their zone's nests. |
 
 ## The game module
 

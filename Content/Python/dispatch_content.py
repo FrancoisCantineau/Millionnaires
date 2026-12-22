@@ -538,6 +538,20 @@ def build_missions():
         save(asset)
         log("  + %s" % name)
 
+    # Purge (CreatureNestsDispatchBridge): offered in a zone whose known nests weigh enough; a
+    # success burns the biggest nests there. Never offered at random.
+    asset = make_asset(MISSION_DIR, "DA_DM_Purge_Nids", unreal.DispatchMissionDefinition)
+    if asset:
+        setup_mission_common(asset, "Purger les nids", "Des nids grossissent dans la zone. Lance-flammes, charges, et ne rien laisser.",
+                             "Dispatch.Mission.Repair", {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, (2, 3), 0.5)
+        setp(asset, "bScriptOnly", True)
+        setp(asset, "bRequestable", False)
+        setp(asset, "maxConcurrent", 3)
+        setp(asset, "workDurationRangeSec", v2(30.0, 60.0))
+        setp(asset, "events", common_events(asset))
+        save(asset)
+        log("  + DA_DM_Purge_Nids")
+
     # Survivors: the crew may come back with someone (one of the profiles not yet in the crew).
     asset = make_asset(MISSION_DIR, "DA_DM_Survivants", unreal.DispatchMissionDefinition)
     if asset:

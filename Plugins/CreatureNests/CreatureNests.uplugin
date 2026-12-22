@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature Nests",
+	"Description": "Nests that grow and spread through zones on the game clock (seed, growing, mature), raise a pressure per zone other systems read, can spawn creatures, and are destroyed by fire, explosives, light or plain damage (resistances per nest kind). Abstract nests live in zones even when no level is loaded; placed sites show them when their level is. Hazard component for flares, fires and charges. Saved. Talks to the rest of the game through the event bus and bridges.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureNests",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}
