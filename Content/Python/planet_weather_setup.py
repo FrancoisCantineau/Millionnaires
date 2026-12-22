@@ -346,6 +346,14 @@ def build_incidents():
             "affected_systems": tag_container("Incident.AffectsSystem.Power", "Incident.AffectsSystem.Light"),
             "announcement": "Surtension détectée. Coupure de courant dans une zone.",
         })
+        # A Dispatch team only repairs a Major power cut: left alone, this one becomes one.
+        surge_stage = unreal.IncidentEscalationStage()
+        set_props(surge_stage, {
+            "after_seconds": 300.0,
+            "severity": unreal.ShipIncidentSeverity.MAJOR,
+            "announcement": "La surtension a endommagé le circuit de la zone.",
+        })
+        set_props(surge, {"escalation": [surge_stage]})
         save(surge.get_path_name())
         log("+ DA_Incident_WeatherSurge")
     breach = make_data_asset("DA_Incident_HullImpact", cls)
