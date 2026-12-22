@@ -470,6 +470,9 @@ REPAIRS = [
      {"Engineering": 0.7, "Combat": 0.3}, (1, 2), 0.55),
     ("DA_DM_Repair_MetroTrack", "Dégager la voie", "Débris et rail tordu dans le tunnel : la ligne est coupée jusqu'à ce qu'on dégage.",
      {"Engineering": 0.6, "Combat": 0.2, "Security": 0.2}, (2, 3), 0.5),
+    # Organic growth (OrganicGrowthShipWorldBridge raises Incident.Growth; a repair burns it back a little)
+    ("DA_DM_Repair_Growth", "Brûler la végétation", "Ça pousse dans les gaines et ça étouffe les installations. Chalumeaux, gants, et on ne touche à rien.",
+     {"Engineering": 0.4, "Science": 0.3, "Combat": 0.3}, (2, 3), 0.5),
 ]
 
 

@@ -17,7 +17,9 @@ Quelque chose pousse dans le vaisseau. Ça part des gaines techniques et de la f
   - **Brûler** (chalumeau à main, touche T maintenue, 20 s de carburant ; armes Damage.Kind.Fire) : ça ne repousse qu'après 12 h de jeu et ça retire un peu de croissance à la zone.
   - Les balles et les coups de tuyau ne font presque rien.
   - **Tuer un cœur** (il brûle bien, se coupe mal) : la zone perd 30 % et se met à dépérir, sauf si elle est déjà assez envahie pour tenir seule ou si une voisine l'alimente. Il faut alors la brûler aussi.
-  - **Réparer** l'incident de la zone remet l'éclairage et les portes pour 3 h de jeu, puis la croissance étouffe tout à nouveau tant qu'elle est là.
+  - **Réparer** l'incident de la zone remet l'éclairage et les portes pour 3 h de jeu et brûle un peu de la zone (0,12), puis la croissance étouffe tout à nouveau tant qu'elle est là.
+- **Envoyer une équipe** : l'incident donne une offre Dispatch « Brûler la végétation » ; une réussite vaut une réparation.
+- **Avec les nids** (pont `CreatureNestsGrowthBridge`) : les nids poussent plus vite dans une zone envahie et y ramènent des spores ; une zone engloutie en fait éclore un.
 - **Sur la carte du vaisseau**, les salles envahies sont teintées selon le niveau, avec le stade et le nombre de cœurs vivants.
 
 ## Choix de conception
@@ -44,7 +46,5 @@ Réglages : Project Settings > Game > Organic Growth (zones, liens, vitesses, c�
 
 ## Plus tard (idées)
 
-- Créatures qui nichent dans la croissance (elle devient leur territoire), ou qui la répandent.
 - Améliorations du chalumeau à l'établi (réservoir, portée) et recharges de carburant en loot.
 - Leçon du tutoriel « brûler la croissance », ligne MERIDIAN quand une zone passe à « engloutie ».
-- Mission Dispatch « purger une zone » (Dispatch mis de côté pour l'instant).

@@ -604,6 +604,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "CreatureNestsGrowthBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "OrganicGrowth",
 			"Enabled": true
 		},

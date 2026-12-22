@@ -84,6 +84,11 @@ public:
 	/** Game hours a repaired zone stays working before the growth chokes it again. */
 	UPROPERTY(Config, EditAnywhere, Category = "Damage", meta = (ClampMin = "0.0"))
 	float RepairHoldHours = 3.f;
+
+	/** Level burnt off the zone by a repair (player or Dispatch team), which also stops its growth for
+	 *  RepairHoldHours. 0 = a repair only clears the equipment. */
+	UPROPERTY(Config, EditAnywhere, Category = "Damage", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float RepairLevelDrop = 0.12f;
 };
 
 /**
@@ -94,7 +99,7 @@ public:
  *    Incident.Growth that reaches the rule's systems (lights first, then doors and power). Its
  *    receivers react like to any incident (emergency lights, doors stuck, dashboard, deck map).
  *    The player can repair it (it is resolved like any incident): the zone works again for
- *    RepairHoldHours, then chokes again if the growth is still there. Burning the growth back
+ *    RepairHoldHours and loses RepairLevelDrop, then chokes again if the growth is still there. Burning the growth back
  *    under the stage resolves it for good.
  *  - Ship World's zone neighbours become growth links.
  * Disable this plugin and the growth and the ship ignore each other.

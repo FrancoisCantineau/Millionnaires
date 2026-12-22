@@ -25,6 +25,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
 			"Name": "GameplayAbilities",
 			"Enabled": true
 		}

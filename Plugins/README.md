@@ -183,8 +183,9 @@ Rules:
 | CreatureNestsDispatchBridge | Nests and the Dispatch: teams out near a growing nest lose odds, teams back report nests, purge offers for known infestations, a purge burns nests; log lines. |
 | CreatureNestsCreatureBridge | Nests and creatures: nest creatures live in the territory around their nest, creatures rush to a nest under attack, nests raise aggression. |
 | CreatureNestsLightSenseBridge | Nests and light: strong light (lamps, flashlight, flares) hurts nests and slows their growth. |
-| CreatureNestsCombatBridge | Nests and weapons: impacts hurt the nest hit, explosions hurt every nest in their radius (CombatCore's damage broadcast). |
+| CreatureNestsCombatBridge | Nests and weapons: impacts hurt the nest hit (weapons that burn also count as fire), explosions hurt every nest in their radius (CombatCore's damage broadcast). |
 | CreatureNestsShipWorldBridge | Nests and incidents: nests grow faster in zones left dark, fire incidents burn their zone's nests. |
+| CreatureNestsGrowthBridge | Nests and organic growth feed each other: nests thrive where it grows and bring its spores, a swallowed zone hatches a nest, burning a zone back burns its nests. |
 | OrganicGrowthShipWorldBridge | Organic growth and the ship: power cuts speed it up, fires burn it back, hull breaches chill it; an overgrown zone gets an Incident.Growth (lights, then doors and power) that a repair holds off for a few hours; zone neighbours become growth links. |
 | OrganicGrowthPassagesBridge | Organic growth and passages: bulkheads of consumed zones are sealed by it; a breach it eats open opens the passages with the same link tags. |
 | OrganicGrowthWeaponsBridge | Organic growth and weapons: blades cut it, fire burns it, clubs and bullets barely hurt it; cutting it wears blades. |

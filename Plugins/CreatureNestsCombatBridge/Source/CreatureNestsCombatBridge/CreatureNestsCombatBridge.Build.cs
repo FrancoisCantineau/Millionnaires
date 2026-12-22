@@ -13,6 +13,7 @@ public class CreatureNestsCombatBridge : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"GameplayCore",   // event bus (weapon hits)
 			"GameplayAbilities",   // damage spec (SetByCaller)
 			"CreatureNests",
 			"CombatCore"   // UDamageStatic::OnDamageApplied

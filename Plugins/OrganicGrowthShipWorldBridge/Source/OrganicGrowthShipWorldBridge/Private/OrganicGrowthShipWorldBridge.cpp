@@ -230,13 +230,16 @@ void UOrganicGrowthShipWorldBridge::HandleIncidentResolved(FShipIncident Inciden
 	RefreshRateModifiers();
 
 	// One of ours resolved by someone else = repaired by the player (or a mission, the console).
+	const UOrganicGrowthShipWorldSettings* Settings = GetDefault<UOrganicGrowthShipWorldSettings>();
+	const float HoldHours = Settings->RepairHoldHours;
+	FGameplayTag RepairedArea;
 	for (auto It = OwnIncidents.CreateIterator(); It; ++It)
 	{
 		if (It.Value().IncidentID == Incident.IncidentID)
 		{
 			if (!bResolvingOwn)
 			{
-				const float HoldHours = GetDefault<UOrganicGrowthShipWorldSettings>()->RepairHoldHours;
+				RepairedArea = It.Key();
 				const UGameClockSubsystem* Clock = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameClockSubsystem>() : nullptr;
 				const double HoldSeconds = Clock ? Clock->HoursToGameSeconds(HoldHours) : HoldHours * 3600.0;
 				RepairedUntil.Add(It.Key(), Now() + HoldSeconds);
@@ -244,6 +247,12 @@ void UOrganicGrowthShipWorldBridge::HandleIncidentResolved(FShipIncident Inciden
 			It.RemoveCurrent();
 			break;
 		}
+	}
+	// After the loop: burning may change the stage, which reads the incidents again.
+	UOrganicGrowthSubsystem* GrowthSubsystem = Growth.Get();
+	if (GrowthSubsystem && RepairedArea.IsValid() && Settings->RepairLevelDrop > 0.f)
+	{
+		GrowthSubsystem->Scorch(RepairedArea, Settings->RepairLevelDrop, HoldHours, nullptr);
 	}
 }
 

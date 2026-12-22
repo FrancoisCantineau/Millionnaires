@@ -4,19 +4,34 @@
 #include "CreatureNestActor.h"
 #include "CreatureNestLibrary.h"
 #include "CreatureNestsTags.h"
+#include "Event/GameplayEventBus.h"
 
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "GameplayEffect.h"
 
 void UCreatureNestsCombatBridge::Initialize(FSubsystemCollectionBase& Collection)
 {
+	UGameplayEventBus* Bus = Collection.InitializeDependency<UGameplayEventBus>();
 	Super::Initialize(Collection);
 	Handle = UDamageStatic::OnDamageApplied.AddUObject(this, &UCreatureNestsCombatBridge::HandleDamage);
+	WeaponHitTag = FGameplayTag::RequestGameplayTag(WeaponHitEvent, /*ErrorIfNotFound*/ false);
+	if (Bus && WeaponHitTag.IsValid())
+	{
+		WeaponHitHandle = Bus->SubscribeNative(WeaponHitTag, this,
+			[this](const FEventContext& Context) { HandleWeaponHit(Context); });
+	}
 }
 
 void UCreatureNestsCombatBridge::Deinitialize()
 {
 	UDamageStatic::OnDamageApplied.Remove(Handle);
 	Handle.Reset();
+	if (UGameplayEventBus* Bus = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameplayEventBus>() : nullptr; Bus && WeaponHitTag.IsValid())
+	{
+		Bus->Unsubscribe(WeaponHitTag, WeaponHitHandle);
+	}
+	WeaponHitHandle.Reset();
 	Super::Deinitialize();
 }
 
@@ -35,6 +50,30 @@ float UCreatureNestsCombatBridge::ReadDamage(const FDamageData& DamageData) cons
 		}
 	}
 	return FallbackDamage;
+}
+
+ACreatureNestActor* UCreatureNestsCombatBridge::FindNest(AActor* Target)
+{
+	ACreatureNestActor* Nest = Cast<ACreatureNestActor>(Target);
+	if (!Nest && Target)
+	{
+		Nest = Cast<ACreatureNestActor>(Target->GetOwner()); // hit a part attached to the nest
+	}
+	return Nest;
+}
+
+void UCreatureNestsCombatBridge::HandleWeaponHit(const FEventContext& Context)
+{
+	const FGameplayTag Kind = FGameplayTag::RequestGameplayTag(FireKind, /*ErrorIfNotFound*/ false);
+	if (!Kind.IsValid() || !Context.AdditionalTags.HasTag(Kind))
+	{
+		return;
+	}
+	// The blow itself already came as an impact (HandleDamage): this is what burns.
+	if (ACreatureNestActor* Nest = FindNest(Cast<AActor>(Context.Payload.Get())))
+	{
+		Nest->ApplyNestDamage(Context.Magnitude * FireMultiplier, CreatureNestsTags::Damage_Fire, Context.Instigator.Get());
+	}
 }
 
 void UCreatureNestsCombatBridge::HandleDamage(const FDamageData& DamageData, AActor* Target, const FVector& Point, bool bRadial)
@@ -57,12 +96,7 @@ void UCreatureNestsCombatBridge::HandleDamage(const FDamageData& DamageData, AAc
 		}
 		return;
 	}
-	ACreatureNestActor* Nest = Cast<ACreatureNestActor>(Target);
-	if (!Nest && Target)
-	{
-		Nest = Cast<ACreatureNestActor>(Target->GetOwner()); // hit a part attached to the nest
-	}
-	if (Nest)
+	if (ACreatureNestActor* Nest = FindNest(Target))
 	{
 		Nest->ApplyNestDamage(ReadDamage(DamageData) * ImpactMultiplier, CreatureNestsTags::Damage_Impact, Instigator);
 	}
