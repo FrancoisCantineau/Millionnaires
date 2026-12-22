@@ -70,6 +70,7 @@ Rules:
 | Metro | Spline metro lines (stations, head train with accel/brake/dwell, chained wagons, ETAs, hold/release) and a saved metro network above them: stations to restart, tracks cut / damaged / locked behind a branch, trains that break down and are repaired on site, routes, platform announcements. | GameplayCore, InteractionContracts, SaveFramework |
 | LightAwareness | Third-party (MIT) light detection. | none |
 | Atmosphere | Fear: tension with build-up / peak / relax pacing fed by bus events, threats and darkness; ambience zones with tension-driven layers; scares placed around the listener; screen feedback. | GameplayCore |
+| SoundReactions | Sounds from data, without touching the systems that make them: bus events (what, where, how loud, how late), voices of actors heard before being seen (loops, breaths, footsteps by floor, driven by a speed or a Blueprint function), empty sound slots of any actor filled at runtime, reverb by area. | GameplayCore |
 | LootSystem | Loot tables, searchable containers (noise, lock, saved contents), zone provider contract, searchable bodies. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShopSystem | Currency as items (wallet), catalogs, glass display kiosk with a robotic arm and a hatch, selling valuables. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
@@ -112,6 +113,8 @@ Rules:
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
+| AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
+| SoundReactionsZoneBridge | Sound reactions and zones: reverb and default floor follow the zone of the listener. |
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents; stations dark in power cuts; tracks cut by transit incidents, damaged by hull breaches and fires; broken trains and damaged tracks become dashboard incidents (Dispatch repair offers) and resolving them repairs the metro. |
 | DeckMapMetroBridge | Deck maps and the metro: a pin per station (in service, dark, to restart), broken trains, metro links blocked while their track is closed. |
