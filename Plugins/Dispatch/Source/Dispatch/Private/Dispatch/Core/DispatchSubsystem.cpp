@@ -18,6 +18,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Time/GameClockSubsystem.h"
 
 #define LOCTEXT_NAMESPACE "Dispatch"
 
@@ -28,6 +29,7 @@ void UDispatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	Collection.InitializeDependency<UGameplayEventBus>();
+	UGameClockSubsystem* Clock = Collection.InitializeDependency<UGameClockSubsystem>();
 	Super::Initialize(Collection);
 
 	ZoneService = NewObject<UDispatchZoneService>(this);
@@ -45,7 +47,19 @@ void UDispatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 	ListenToRecruitEvents();
 	ListenToMoraleEvents();
+	if (Clock)
+	{
+		Clock->OnTimeJumped.AddDynamic(this, &UDispatchSubsystem::HandleGameClockJumped);
+	}
 	bInitialized = true;
+}
+
+void UDispatchSubsystem::HandleGameClockJumped(double SecondsSkipped)
+{
+	if (bInitialized && GetDefault<UDispatchSettings>()->bFollowGameClockJumps)
+	{
+		AdvanceTime(static_cast<float>(SecondsSkipped));
+	}
 }
 
 void UDispatchSubsystem::ListenToRecruitEvents()
@@ -81,6 +95,11 @@ void UDispatchSubsystem::ListenToRecruitEvents()
 void UDispatchSubsystem::Deinitialize()
 {
 	bInitialized = false;
+	const UGameInstance* GameInstance = GetGameInstance();
+	if (UGameClockSubsystem* Clock = GameInstance ? GameInstance->GetSubsystem<UGameClockSubsystem>() : nullptr)
+	{
+		Clock->OnTimeJumped.RemoveDynamic(this, &UDispatchSubsystem::HandleGameClockJumped);
+	}
 	AgentPawns.Reset();
 	Super::Deinitialize();
 }

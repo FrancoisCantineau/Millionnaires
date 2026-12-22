@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
 #include "GameplayTagContainer.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Dispatch/Core/DispatchCoreTypes.h"
@@ -41,6 +42,10 @@ public:
 	/** Known pressure of a zone from which a purge is offered (a mature nest = 1). */
 	UPROPERTY(Config)
 	float PurgeOfferPressure = 0.9f;
+
+	/** Dispatch seconds before a purge is offered again (offer expired or declined, mission failed). */
+	UPROPERTY(Config)
+	float PurgeRetrySeconds = 90.f;
 
 	/** Abstract damage (Nest.Damage.Purge) dealt to each nest of the zone by a successful purge. */
 	UPROPERTY(Config)
@@ -87,5 +92,8 @@ private:
 	FDelegateHandle RestoredHandle;
 	/** Zone + log key -> real time of the last line (bursts of discoveries say it once). */
 	TMap<FString, double> LastLogTime;
+	/** Zone -> Dispatch time from which its purge can be offered again. */
+	TMap<FGameplayTag, double> NextOfferTime;
+	FTimerHandle RefreshTimer;
 	bool bRefreshing = false;
 };

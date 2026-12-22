@@ -28,6 +28,13 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Zones")
 	TArray<TSoftObjectPtr<UZoneDefinition>> ZoneDefinitions;
 
+	/**
+	 * Share of an event's danger (AddDangerModifier: creature sighted, ambush, agent lost) that is
+	 * forgotten every day. 0 = never. Dangers held by a system (SetDangerModifier) do not fade.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Danger", meta = (ClampMin = "0", ClampMax = "1"))
+	float DangerFadePerDay01 = 0.35f;
+
 	/** Logs every stock change (verbose, for balancing). */
 	UPROPERTY(Config, EditAnywhere, Category = "Debug")
 	bool bLogStockChanges = false;

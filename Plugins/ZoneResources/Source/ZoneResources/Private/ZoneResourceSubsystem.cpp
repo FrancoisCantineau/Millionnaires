@@ -231,6 +231,10 @@ void UZoneResourceSubsystem::AddDangerModifier(FGameplayTag Zone, FName Source, 
 	const float Lo = FMath::Min(MinValue, MaxValue);
 	const float Hi = FMath::Max(MinValue, MaxValue);
 	SetDangerModifier(Zone, Source, FMath::Clamp(GetDangerModifier(Zone, Source) + Delta, Lo, Hi));
+	if (FZoneDangerModifier* Mod = DangerModifiers.FindByPredicate([&](const FZoneDangerModifier& M) { return M.Zone == Zone && M.Source == Source; }))
+	{
+		Mod->bFades = true;
+	}
 }
 
 void UZoneResourceSubsystem::SetDangerModifier(FGameplayTag Zone, FName Source, float Value)
@@ -638,6 +642,27 @@ void UZoneResourceSubsystem::AdvanceDays(float Days)
 		{
 			ChangeLine(*Line, P.Delta);
 		}
+	}
+
+	FadeDangers(Days);
+}
+
+void UZoneResourceSubsystem::FadeDangers(float Days)
+{
+	const float Kept = FMath::Pow(1.f - FMath::Clamp(GetDefault<UZoneResourceSettings>()->DangerFadePerDay01, 0.f, 1.f), Days);
+	TArray<FGameplayTag> Changed;
+	for (FZoneDangerModifier& Mod : DangerModifiers)
+	{
+		if (Mod.bFades && Kept < 1.f)
+		{
+			Mod.Value *= Kept;
+			Changed.AddUnique(Mod.Zone);
+		}
+	}
+	DangerModifiers.RemoveAll([](const FZoneDangerModifier& Mod) { return Mod.bFades && FMath::Abs(Mod.Value) < 0.01f; });
+	for (const FGameplayTag& Zone : Changed)
+	{
+		OnDangerChanged.Broadcast(Zone, GetDanger(Zone));
 	}
 }
 

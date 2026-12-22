@@ -10,11 +10,15 @@
 #include "GameplayTagsManager.h"
 
 #include "Engine/GameInstance.h"
+#include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "DispatchShipWorldBridge"
 
 namespace DispatchShipWorldBridgePrivate
 {
+	/** Seconds between two checks of the repairs to offer again. */
+	constexpr float RefreshInterval = 5.f;
+
 	bool IsOut(EDispatchMissionState State)
 	{
 		return State == EDispatchMissionState::Accepted || State == EDispatchMissionState::Traveling
@@ -39,6 +43,12 @@ void UDispatchShipWorldBridge::Initialize(FSubsystemCollectionBase& Collection)
 	{
 		BoundDispatch = Dispatch;
 		Dispatch->OnMissionFinished.AddDynamic(this, &UDispatchShipWorldBridge::HandleMissionFinished);
+		Dispatch->OnRestored.AddDynamic(this, &UDispatchShipWorldBridge::HandleDispatchRestored);
+	}
+	if (Incidents && Dispatch && GetGameInstance())
+	{
+		GetGameInstance()->GetTimerManager().SetTimer(RefreshTimer, this, &UDispatchShipWorldBridge::RefreshRepairOffers,
+			DispatchShipWorldBridgePrivate::RefreshInterval, /*bLoop*/ true);
 	}
 }
 
@@ -53,11 +63,16 @@ void UDispatchShipWorldBridge::Deinitialize()
 	if (UDispatchSubsystem* Dispatch = BoundDispatch.Get())
 	{
 		Dispatch->OnMissionFinished.RemoveDynamic(this, &UDispatchShipWorldBridge::HandleMissionFinished);
+		Dispatch->OnRestored.RemoveDynamic(this, &UDispatchShipWorldBridge::HandleDispatchRestored);
+	}
+	if (GetGameInstance())
+	{
+		GetGameInstance()->GetTimerManager().ClearTimer(RefreshTimer);
 	}
 	BoundIncidents.Reset();
 	BoundDispatch.Reset();
 	HitStages.Reset();
-	Offered.Reset();
+	NextOfferTime.Reset();
 	Super::Deinitialize();
 }
 
@@ -194,7 +209,7 @@ void UDispatchShipWorldBridge::HitTeamsOut(UDispatchSubsystem& Dispatch, const F
 
 void UDispatchShipWorldBridge::TryOfferRepair(UDispatchSubsystem& Dispatch, const FShipIncident& Incident)
 {
-	if (Offered.Contains(Incident.IncidentID) || !Incident.AffectedZone.IsValid())
+	if (Incident.bIsResolved || !Incident.AffectedZone.IsValid())
 	{
 		return;
 	}
@@ -208,18 +223,47 @@ void UDispatchShipWorldBridge::TryOfferRepair(UDispatchSubsystem& Dispatch, cons
 	{
 		return;
 	}
-	Offered.Add(Incident.IncidentID);
 	if (IsAlreadyHandled(Dispatch, Definition, Incident.AffectedZone))
 	{
-		return; // one repair covers every incident of that kind in the zone
+		// One repair covers every incident of that kind in the zone. The wait starts when it ends.
+		NextOfferTime.Add(Incident.IncidentID, Dispatch.GetElapsedSeconds() + RepairRetrySeconds);
+		return;
 	}
-	Dispatch.CreateOfferInZone(Definition, Incident.AffectedZone);
+	const double* WaitUntil = NextOfferTime.Find(Incident.IncidentID);
+	if (WaitUntil && Dispatch.GetElapsedSeconds() < *WaitUntil)
+	{
+		return;
+	}
+	// Refused (the zone already has a team or another offer): the next check tries again.
+	if (Dispatch.CreateOfferInZone(Definition, Incident.AffectedZone).IsValid())
+	{
+		NextOfferTime.Add(Incident.IncidentID, Dispatch.GetElapsedSeconds() + RepairRetrySeconds);
+	}
+}
+
+void UDispatchShipWorldBridge::RefreshRepairOffers()
+{
+	UDispatchSubsystem* Dispatch = BoundDispatch.Get();
+	const UIncidentManager* Incidents = BoundIncidents.Get();
+	if (!Dispatch || !Incidents || RepairRules.Num() == 0 || Dispatch->IsPaused())
+	{
+		return;
+	}
+	for (const FShipIncident& Incident : Incidents->GetActiveIncidents())
+	{
+		TryOfferRepair(*Dispatch, Incident);
+	}
+}
+
+void UDispatchShipWorldBridge::HandleDispatchRestored()
+{
+	NextOfferTime.Reset();
 }
 
 void UDispatchShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 {
 	HitStages.Remove(Incident.IncidentID);
-	Offered.Remove(Incident.IncidentID);
+	NextOfferTime.Remove(Incident.IncidentID);
 
 	UDispatchSubsystem* Dispatch = BoundDispatch.Get();
 	const UIncidentManager* Incidents = BoundIncidents.Get();
@@ -249,7 +293,7 @@ void UDispatchShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 void UDispatchShipWorldBridge::HandleIncidentsRestored()
 {
 	HitStages.Reset();
-	Offered.Reset();
+	NextOfferTime.Reset();
 	UDispatchSubsystem* Dispatch = BoundDispatch.Get();
 	const UIncidentManager* Incidents = BoundIncidents.Get();
 	if (!Dispatch || !Incidents)

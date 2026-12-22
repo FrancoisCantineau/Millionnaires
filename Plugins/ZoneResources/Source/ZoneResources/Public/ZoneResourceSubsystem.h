@@ -73,7 +73,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Zone Resources", meta = (Categories = "Zone"))
 	float GetDangerModifier(FGameplayTag Zone, FName Source) const;
 
-	/** Adds Delta to the modifier Zone/Source (creates it). Handy for "a team saw a creature there". */
+	/**
+	 * Adds Delta to the modifier Zone/Source (creates it). Handy for "a team saw a creature there".
+	 * It fades day after day (settings, DangerFadePerDay01).
+	 */
 	UFUNCTION(BlueprintCallable, Category = "Zone Resources", meta = (Categories = "Zone"))
 	void AddDangerModifier(FGameplayTag Zone, FName Source, float Delta, float MinValue = -1.f, float MaxValue = 1.f);
 
@@ -189,6 +192,8 @@ private:
 	void InitStocksFor(const UZoneDefinition* Definition, bool bOverwrite);
 	FZoneResourceStockState* FindLine(FGameplayTag Zone, FGameplayTag Resource);
 	void ChangeLine(FZoneResourceStockState& Line, float Delta);
+	/** Danger left by past events is forgotten little by little. */
+	void FadeDangers(float Days);
 	/** Zone itself first, then registered descendants, by travel cost. */
 	TArray<FGameplayTag> GetZoneAndChildrenOrdered(FGameplayTag Zone, bool bIncludeChildZones) const;
 	static bool IsZoneUnder(const FGameplayTag& Candidate, const FGameplayTag& Root);

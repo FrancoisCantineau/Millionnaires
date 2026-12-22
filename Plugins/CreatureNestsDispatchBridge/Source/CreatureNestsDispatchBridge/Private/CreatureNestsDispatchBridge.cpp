@@ -10,6 +10,7 @@
 
 #include "Engine/GameInstance.h"
 #include "HAL/PlatformTime.h"
+#include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "CreatureNestsDispatchBridge"
 
@@ -23,6 +24,9 @@ namespace CreatureNestsDispatchBridgePrivate
 
 	/** Seconds during which the same line about the same zone is not written again. */
 	constexpr double LogCooldownSeconds = 8.0;
+
+	/** Seconds between two checks of the purges to offer again. */
+	constexpr float RefreshInterval = 5.f;
 }
 
 void UCreatureNestsDispatchBridge::Initialize(FSubsystemCollectionBase& Collection)
@@ -43,10 +47,19 @@ void UCreatureNestsDispatchBridge::Initialize(FSubsystemCollectionBase& Collecti
 		Dispatch->OnMissionFinished.AddDynamic(this, &UCreatureNestsDispatchBridge::HandleMissionFinished);
 		Dispatch->OnRestored.AddDynamic(this, &UCreatureNestsDispatchBridge::HandleDispatchRestored);
 	}
+	if (Nests && Dispatch && GetGameInstance())
+	{
+		GetGameInstance()->GetTimerManager().SetTimer(RefreshTimer, this, &UCreatureNestsDispatchBridge::RefreshPurgeOffers,
+			CreatureNestsDispatchBridgePrivate::RefreshInterval, /*bLoop*/ true);
+	}
 }
 
 void UCreatureNestsDispatchBridge::Deinitialize()
 {
+	if (GetGameInstance())
+	{
+		GetGameInstance()->GetTimerManager().ClearTimer(RefreshTimer);
+	}
 	if (UCreatureNestSubsystem* Nests = BoundNests.Get())
 	{
 		Nests->OnNestChangedNative.Remove(NestHandle);
@@ -197,6 +210,7 @@ void UCreatureNestsDispatchBridge::HandleMissionFinished(const FDispatchMissionR
 
 void UCreatureNestsDispatchBridge::HandleDispatchRestored()
 {
+	NextOfferTime.Reset(); // the Dispatch time restarted
 	RefreshPurgeOffers();
 }
 
@@ -204,7 +218,7 @@ void UCreatureNestsDispatchBridge::RefreshPurgeOffers()
 {
 	UCreatureNestSubsystem* Nests = BoundNests.Get();
 	UDispatchSubsystem* Dispatch = BoundDispatch.Get();
-	if (!Nests || !Dispatch || PurgeMission.IsNull() || bRefreshing)
+	if (!Nests || !Dispatch || PurgeMission.IsNull() || bRefreshing || Dispatch->IsPaused())
 	{
 		return;
 	}
@@ -242,7 +256,17 @@ void UCreatureNestsDispatchBridge::RefreshPurgeOffers()
 		}
 		if (!bHandled)
 		{
-			Dispatch->CreateOfferInZone(Definition, Pair.Key);
+			const double* WaitUntil = NextOfferTime.Find(Pair.Key);
+			if (WaitUntil && Dispatch->GetElapsedSeconds() < *WaitUntil)
+			{
+				continue;
+			}
+			bHandled = Dispatch->CreateOfferInZone(Definition, Pair.Key).IsValid();
+		}
+		if (bHandled)
+		{
+			// The wait starts when the offer or the mission ends.
+			NextOfferTime.Add(Pair.Key, Dispatch->GetElapsedSeconds() + PurgeRetrySeconds);
 		}
 	}
 }

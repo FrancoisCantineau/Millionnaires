@@ -203,6 +203,13 @@ public:
 
 	// ---------- Misc ----------
 
+	/**
+	 * When the game clock jumps forward (hours lost waking up in the infirmary, a crew member lost in
+	 * FPS), the Dispatch lives the same time: teams walk on, wounds heal, food is eaten.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Misc")
+	bool bFollowGameClockJumps = true;
+
 	/** Also publish Event.Dispatch.* on the gameplay event bus (quests, orchestrator, ambiance). */
 	UPROPERTY(Config, EditAnywhere, Category = "Misc")
 	bool bPublishGameplayEvents = true;
