@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Organic Growth ↔ Deck Map (bridge)",
+	"Description": "The ship map shows the growth: infested rooms are tinted by their level, with their stage and living hearts in their info.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrganicGrowthDeckMapBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "OrganicGrowth", "Enabled": true },
+		{ "Name": "DeckMap", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

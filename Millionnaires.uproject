@@ -602,6 +602,34 @@
 		{
 			"Name": "CreatureNestsShipWorldBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowth",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthShortcutsBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

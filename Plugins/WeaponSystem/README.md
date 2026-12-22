@@ -60,7 +60,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Data.Weapon.AttackRange`, `Data.Weapon.AttackRate`, `Data.Weapon.CurrentAmmo`, `Data.Weapon.Damage`, `Data.Weapon.MaxAmmo`, `Data.Weapon.ProjectilesCount`, `Event.Weapon.Attack.End`, `Weapon.Fire`
+`Damage.Kind.Blade`, `Damage.Kind.Blunt`, `Damage.Kind.Explosive`, `Damage.Kind.Fire`, `Damage.Kind.Pierce`, `Data.Weapon.AttackRange`, `Data.Weapon.AttackRate`, `Data.Weapon.CurrentAmmo`, `Data.Weapon.Damage`, `Data.Weapon.MaxAmmo`, `Data.Weapon.ProjectilesCount`, `Event.Weapon.Attack.End`, `Event.Weapon.Hit`, `Weapon.Fire`, `Weapon.Type.Melee`, `Weapon.Type.Ranged`
 
 ### Event bus tags it reacts to or sends by name
 
