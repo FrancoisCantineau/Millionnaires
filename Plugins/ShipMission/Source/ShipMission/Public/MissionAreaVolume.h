@@ -15,6 +15,8 @@ class UPrimitiveComponent;
  * - Any other tag (Area.Technical.Corridor...) for "OnEnterArea" cues: a crew member
  *   speaks when the player reaches a place.
  * Several volumes can share a tag (an L-shaped room = two boxes).
+ * Follows the player from one body to the next (a crewmate takes over): the new pawn may already
+ * stand inside, the old one no longer counts.
  */
 UCLASS(Blueprintable)
 class SHIPMISSION_API AMissionAreaVolume : public AActor
@@ -46,8 +48,17 @@ private:
 	void OnBoxEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex);
 
+	UFUNCTION()
+	void OnPossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
+
+	/** Asks the box who is in it now, instead of waiting for an overlap event. */
+	void RefreshPlayerInside();
+
 	static bool IsLocalPlayerPawn(const AActor* Actor);
 	void SetPlayerInside(bool bInside);
 
 	bool bPlayerInside = false;
+	TWeakObjectPtr<class APlayerController> BoundController;
+	FTimerHandle BindTimer;
+	void BindController();
 };

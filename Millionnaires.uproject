@@ -634,6 +634,50 @@
 		{
 			"Name": "OrganicGrowthShortcutsBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "RepairPoints",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionShopBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "IntercomDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingShipBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingDispatchBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

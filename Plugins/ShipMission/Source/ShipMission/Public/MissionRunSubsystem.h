@@ -23,6 +23,74 @@ enum class EMissionRunState : uint8
 	Aborted
 };
 
+/** How far one mission is: kept while it waits on the dashboard, runs, or is put back there. */
+USTRUCT()
+struct SHIPMISSION_API FMissionProgress
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<UMissionDefinition> Mission = nullptr;
+
+	/** Clock time when the problem appeared. */
+	double StartTime = 0.0;
+
+	/** Indexes of the cues already fired: they never fire twice for one problem. */
+	TSet<int32> FiredCues;
+
+	int32 PressureLevel = 0;
+	FGameplayTagContainer CompletedObjectives;
+
+	/** Events counted per event objective (index in EventObjectives). */
+	TMap<int32, int32> EventCounts;
+};
+
+/** What a save keeps of one mission. */
+USTRUCT()
+struct SHIPMISSION_API FMissionProgressSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	TSoftObjectPtr<UMissionDefinition> Mission;
+
+	/** Seconds since the problem appeared, at save time. */
+	UPROPERTY(SaveGame)
+	double ElapsedSeconds = 0.0;
+
+	UPROPERTY(SaveGame)
+	TArray<int32> FiredCues;
+
+	UPROPERTY(SaveGame)
+	int32 PressureLevel = 0;
+
+	UPROPERTY(SaveGame)
+	FGameplayTagContainer CompletedObjectives;
+
+	UPROPERTY(SaveGame)
+	TMap<int32, int32> EventCounts;
+};
+
+/** The dashboard and the running mission, for a save (see MissionSaveBridge). */
+USTRUCT()
+struct SHIPMISSION_API FMissionRunSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	TArray<FMissionProgressSaveData> Offers;
+
+	/** Ready, Outbound or Returning; None when no mission ran. */
+	UPROPERTY(SaveGame)
+	EMissionRunState State = EMissionRunState::None;
+
+	UPROPERTY(SaveGame)
+	FMissionProgressSaveData Running;
+
+	UPROPERTY(SaveGame)
+	bool bLeftStartArea = false;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionStateChanged, UMissionDefinition*, Mission, EMissionRunState, NewState);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionObjectiveCompleted, UMissionDefinition*, Mission, FGameplayTag, ObjectiveTag);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionCueFired, UMissionDefinition*, Mission, const FMissionCue&, Cue);
@@ -41,7 +109,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnMissionObjectiveProgress, UMiss
  * - Failure only if the game calls FailMission (what it costs is the game's rule).
  * - Cues (voice lines, power cuts...) are fired through OnMissionCue and Event.Mission.Cue.
  *
- * - Offers: problems waiting on the dashboard (OfferMission). The player picks one, StartMission takes it.
+ * - Offers: problems waiting on the dashboard (OfferMission). Their clock runs too: the player picks one
+ *   (TakeMission) and it starts with the time already lost. Escalation steps missed meanwhile apply at
+ *   once, without their voice line (nobody announces an old piece of news).
  * - Event objectives (UMissionDefinition::EventObjectives) count events of the gameplay event bus.
  * - Success publishes Event.Mission.Reward (money in Magnitude, reward tags) and asks the shortcuts
  *   plugin to open UnlockShortcuts (Event.Shortcut.UnlockRequested).
@@ -55,9 +125,25 @@ class SHIPMISSION_API UMissionRunSubsystem : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
-	/** The problem appears: the clock starts now. Returns false if one is already running or Mission is null. */
+	/** Starts a mission. The clock starts now, or when it was offered if it was waiting on the dashboard.
+	 *  Returns false if one is already running or Mission is null. */
 	UFUNCTION(BlueprintCallable, Category = "Mission")
 	bool StartMission(UMissionDefinition* Mission);
+
+	/** The player picks a mission of the dashboard. Same as StartMission, but if another one is running
+	 *  and the player has not left yet, that one goes back on the dashboard (its clock keeps running).
+	 *  False once the player is out with another mission. */
+	UFUNCTION(BlueprintCallable, Category = "Mission")
+	bool TakeMission(UMissionDefinition* Mission);
+
+	/** True if TakeMission would work now. */
+	UFUNCTION(BlueprintPure, Category = "Mission")
+	bool CanTakeMission(const UMissionDefinition* Mission) const;
+
+	/** The problem was fixed another way: out = the objectives left count as done (come back);
+	 *  still in the start area = the mission is aborted. */
+	UFUNCTION(BlueprintCallable, Category = "Mission")
+	void ResolveMissionExternally();
 
 	/** Cancels the running mission (no success, no failure). */
 	UFUNCTION(BlueprintCallable, Category = "Mission")
@@ -103,6 +189,15 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Mission")
 	FOnMissionObjectiveProgress OnObjectiveProgress;
+
+	/** Seconds since the problem of an offered or running mission appeared. 0 for the others. */
+	UFUNCTION(BlueprintPure, Category = "Mission")
+	float GetTimeSinceProblem(const UMissionDefinition* Mission) const;
+
+	FMissionRunSaveData GetSaveData() const;
+
+	/** Puts the dashboard and the running mission back. No cue fires again. */
+	void RestoreSaveData(const FMissionRunSaveData& Data);
 
 	/** Moves the ship clock forward (debug, or an event that costs time). */
 	UFUNCTION(BlueprintCallable, Category = "Mission")
@@ -162,7 +257,17 @@ private:
 
 	/** Fires every cue of this trigger not fired yet. Filter = AreaTag / ObjectiveTag when relevant. */
 	void FireCues(EMissionCueTrigger Trigger, FGameplayTag Filter = FGameplayTag());
-	void FireCue(int32 CueIndex);
+	/** bSilent: the effects only (power, pressure), not the voice line and its subtitle. */
+	void FireCue(int32 CueIndex, bool bSilent = false);
+	/** Applies the escalation steps whose time passed while the mission waited on the dashboard. */
+	void CatchUpEscalation();
+
+	int32 FindOffer(const UMissionDefinition* Mission) const;
+	/** The running mission as an offer. */
+	FMissionProgress MakeProgress() const;
+	static FMissionProgressSaveData ToSaveData(const FMissionProgress& Progress, double Now);
+	/** False if the mission asset no longer exists. */
+	static bool FromSaveData(const FMissionProgressSaveData& Data, double Now, FMissionProgress& OutProgress);
 
 	void Publish(const FGameplayTag& EventTag, const FGameplayTag& ExtraTag = FGameplayTag()) const;
 
@@ -198,7 +303,7 @@ private:
 	FTimerHandle TickHandle;
 
 	UPROPERTY()
-	TArray<TObjectPtr<UMissionDefinition>> Offers;
+	TArray<FMissionProgress> Offers;
 
 	/** Events counted per event objective (index in EventObjectives). */
 	TMap<int32, int32> EventObjectiveCounts;

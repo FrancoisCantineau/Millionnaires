@@ -15,10 +15,15 @@
  * - PowerCutZone: triggers an Incident.Power on that zone (lights to emergency, speakers off,
  *   metro held) through UIncidentManager.
  * - PowerRestoreZone: resolves the power incidents of that zone.
- * - Incident -> mission (Project Settings > Game > Missions and Incidents): when an incident starts,
- *   the missions whose LinkedIncidentTag / LinkedZone match it are started (none running) or offered
- *   on the dashboard; when the incident is resolved another way, the offer is withdrawn.
+ * - Incident -> mission (Project Settings > Game > Missions and Incidents): while an incident lasts,
+ *   the missions whose LinkedIncidentTag / LinkedZone match it are on the dashboard, or started at
+ *   once when none runs (bStartWhenIdle). A mission failed or dropped goes back on the dashboard as
+ *   long as its problem lasts. When the incident is resolved another way (a Dispatch team, a power
+ *   panel), the offer is withdrawn and a running mission ends (UMissionDefinition::bEndsWithIncident).
  * - Mission success -> the incidents it is linked to are resolved.
+ *
+ * All of this is decided once per frame at most, after the incidents settled: loading a save
+ * (which clears and re-adds every incident) or a chain of incidents changes nothing by itself.
  * Disable this plugin and missions still run, silently, and incidents never offer missions.
  */
 UCLASS()
@@ -54,10 +59,25 @@ private:
 	void HandleMissionStateChanged(UMissionDefinition* Mission, EMissionRunState NewState);
 
 	static bool MissionFixes(const UMissionDefinition* Mission, const FShipIncident& Incident);
-	void OfferOrStartFor(const FShipIncident& Incident);
 
-	/** Incidents already seen (escalations broadcast OnIncidentTriggered again). */
-	TSet<FGuid> KnownIncidents;
+	/** Asks for one Reconcile next frame. */
+	void RequestReconcile();
+	/** Puts the dashboard in line with the incidents that are active now. */
+	void Reconcile();
+
+	/** Missions whose incident is active (as of the last Reconcile). */
+	UPROPERTY()
+	TSet<TObjectPtr<UMissionDefinition>> NeededMissions;
+
+	/** Needed missions that already ran and ended: offered again, never started by themselves. */
+	UPROPERTY()
+	TSet<TObjectPtr<UMissionDefinition>> EndedMissions;
+
+	/** Needed missions that succeeded without resolving their incident: not offered again for it. */
+	UPROPERTY()
+	TSet<TObjectPtr<UMissionDefinition>> DoneMissions;
+
+	bool bReconcileRequested = false;
 
 	UPROPERTY()
 	TArray<TObjectPtr<UMissionDefinition>> LoadedIncidentMissions;

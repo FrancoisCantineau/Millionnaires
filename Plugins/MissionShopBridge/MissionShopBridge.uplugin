@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Missions ↔ Shop (bridge)",
+	"Description": "Pays the money of a successful mission into the player's pockets (currency item of ShopSystem). What does not fit is kept and paid as soon as there is room.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MissionShopBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "ShopSystem", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

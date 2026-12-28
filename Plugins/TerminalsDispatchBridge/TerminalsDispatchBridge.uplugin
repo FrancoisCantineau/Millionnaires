@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Terminals ↔ Dispatch (bridge)",
+	"Description": "Dispatch on a terminal: offers with the best team and its chances, send it, call a team back, ask for a resource, read the crew and the stores.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TerminalsDispatchBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Terminals", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

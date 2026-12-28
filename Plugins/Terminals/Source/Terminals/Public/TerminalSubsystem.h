@@ -93,6 +93,9 @@ public:
 	/** Live state of a command (empty if no handler or none to show). */
 	FTerminalCommandStatus GetCommandStatus(const FTerminalCommandContext& Context) const;
 
+	/** Lines of a List entry (none if no handler). */
+	TArray<FTerminalEntry> GetListEntries(const FTerminalCommandContext& Context) const;
+
 	/** True if a credential provider says User carries Badge. */
 	bool HoldsBadge(AActor* User, const FGameplayTag& Badge) const;
 

@@ -13,6 +13,7 @@ public class DialogueSystem : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"UMG",
+			"DeveloperSettings",
 			"GameplayCore" // event bus (comms events)
 		});
 
