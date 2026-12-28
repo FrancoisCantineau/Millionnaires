@@ -1,0 +1,2006 @@
+{
+ "bed_crew": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_crew",
+    "seconds": 19.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_dead": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_dead",
+    "seconds": 19.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_duct": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_duct",
+    "seconds": 17.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_garden": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_garden",
+    "seconds": 19.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_hold": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_hold",
+    "seconds": 19.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_industrial": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_industrial",
+    "seconds": 20.0
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_medbay": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_medbay",
+    "seconds": 15.8
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_metro": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_metro",
+    "seconds": 19.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "bed_passenger": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "bed_passenger",
+    "seconds": 19.5
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "blackout": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "blackout",
+    "seconds": 5.21
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "bulkhead_move_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "bulkhead_move_loop",
+    "seconds": 5.2
+   }
+  ],
+  "group": "Doors",
+  "loop": true
+ },
+ "bulkhead_slam": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "bulkhead_slam",
+    "seconds": 4.41
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "bulkhead_warning_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "bulkhead_warning_loop",
+    "seconds": 2.4
+   }
+  ],
+  "group": "Doors",
+  "loop": true
+ },
+ "button_press": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "button_press",
+    "seconds": 0.16
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "chute_landing": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "chute_landing",
+    "seconds": 1.71
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "chute_slide_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "chute_slide_loop",
+    "seconds": 3.4
+   }
+  ],
+  "group": "Doors",
+  "loop": true
+ },
+ "clue": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "clue",
+    "seconds": 3.41
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "crank_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "crank_loop",
+    "seconds": 3.0
+   }
+  ],
+  "group": "Doors",
+  "loop": true
+ },
+ "creature_attack": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_attack_01",
+    "seconds": 1.56
+   },
+   {
+    "name": "creature_attack_02",
+    "seconds": 1.56
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_breath": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "creature_breath_01",
+    "seconds": 2.91
+   },
+   {
+    "name": "creature_breath_02",
+    "seconds": 2.91
+   },
+   {
+    "name": "creature_breath_03",
+    "seconds": 2.91
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_click": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "creature_click_01",
+    "seconds": 1.71
+   },
+   {
+    "name": "creature_click_02",
+    "seconds": 1.71
+   },
+   {
+    "name": "creature_click_03",
+    "seconds": 1.71
+   },
+   {
+    "name": "creature_click_04",
+    "seconds": 1.71
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_freeze": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_freeze",
+    "seconds": 1.81
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_hunt": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "creature_hunt_01",
+    "seconds": 3.71
+   },
+   {
+    "name": "creature_hunt_02",
+    "seconds": 3.91
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_lure": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_lure_01",
+    "seconds": 3.51
+   },
+   {
+    "name": "creature_lure_02",
+    "seconds": 3.71
+   },
+   {
+    "name": "creature_lure_03",
+    "seconds": 3.11
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_notice": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_notice",
+    "seconds": 2.11
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_retreat": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_retreat",
+    "seconds": 2.51
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_reveal": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "creature_reveal",
+    "seconds": 1.4
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_shadowstep": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_shadowstep",
+    "seconds": 3.21
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_step": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "creature_step_01",
+    "seconds": 0.45
+   },
+   {
+    "name": "creature_step_02",
+    "seconds": 0.45
+   },
+   {
+    "name": "creature_step_03",
+    "seconds": 0.45
+   },
+   {
+    "name": "creature_step_04",
+    "seconds": 0.45
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "creature_unfreeze": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "creature_unfreeze",
+    "seconds": 1.61
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "door_close": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "door_close",
+    "seconds": 1.86
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "door_denied": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "door_denied",
+    "seconds": 0.6
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "door_open": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "door_open",
+    "seconds": 1.91
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "drone_scan": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "drone_scan",
+    "seconds": 1.91
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "drone_step": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "drone_step_01",
+    "seconds": 0.12
+   },
+   {
+    "name": "drone_step_02",
+    "seconds": 0.12
+   },
+   {
+    "name": "drone_step_03",
+    "seconds": 0.12
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "elevator_arrive": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "elevator_arrive",
+    "seconds": 2.61
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "elevator_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "elevator_loop",
+    "seconds": 7.2
+   }
+  ],
+  "group": "Doors",
+  "loop": true
+ },
+ "elevator_stuck": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "elevator_stuck",
+    "seconds": 4.01
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "flashlight_dying": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "flashlight_dying",
+    "seconds": 0.8
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "flashlight_off": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "flashlight_off",
+    "seconds": 0.14
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "flashlight_on": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "flashlight_on",
+    "seconds": 0.14
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "gravity_impact": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "gravity_impact_01",
+    "seconds": 1.11
+   },
+   {
+    "name": "gravity_impact_02",
+    "seconds": 1.11
+   },
+   {
+    "name": "gravity_impact_03",
+    "seconds": 1.11
+   }
+  ],
+  "group": "Gravity",
+  "loop": false
+ },
+ "gravity_lost": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "gravity_lost",
+    "seconds": 5.41
+   }
+  ],
+  "group": "Gravity",
+  "loop": false
+ },
+ "gravity_restored": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "gravity_restored",
+    "seconds": 4.21
+   }
+  ],
+  "group": "Gravity",
+  "loop": false
+ },
+ "gravity_void_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "gravity_void_loop",
+    "seconds": 11.5
+   }
+  ],
+  "group": "Gravity",
+  "loop": true
+ },
+ "gravity_warning": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "gravity_warning",
+    "seconds": 3.41
+   }
+  ],
+  "group": "Gravity",
+  "loop": false
+ },
+ "grip_slip": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "grip_slip",
+    "seconds": 0.7
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "growth_breach": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "growth_breach",
+    "seconds": 4.01
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "growth_cleared": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "growth_cleared_01",
+    "seconds": 1.41
+   },
+   {
+    "name": "growth_cleared_02",
+    "seconds": 1.41
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "growth_creep_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "growth_creep_loop",
+    "seconds": 12.0
+   }
+  ],
+  "group": "Growth",
+  "loop": true
+ },
+ "growth_heart_death": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "growth_heart_death",
+    "seconds": 5.61
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "growth_heart_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "growth_heart_loop",
+    "seconds": 5.2
+   }
+  ],
+  "group": "Growth",
+  "loop": true
+ },
+ "growth_regrow": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "growth_regrow",
+    "seconds": 2.6
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "gun_empty": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "gun_empty",
+    "seconds": 0.18
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "gun_jam": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "gun_jam",
+    "seconds": 0.6
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "gun_reload": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "gun_reload",
+    "seconds": 1.5
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "gun_shot": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "gun_shot_01",
+    "seconds": 2.51
+   },
+   {
+    "name": "gun_shot_02",
+    "seconds": 2.51
+   },
+   {
+    "name": "gun_shot_03",
+    "seconds": 2.51
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "hatch_close": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "hatch_close",
+    "seconds": 1.51
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "hatch_kick": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "hatch_kick",
+    "seconds": 2.61
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "hatch_open": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "hatch_open",
+    "seconds": 1.81
+   }
+  ],
+  "group": "Doors",
+  "loop": false
+ },
+ "incident_solved": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "incident_solved",
+    "seconds": 3.31
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "incident_start": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "incident_start",
+    "seconds": 4.61
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "incident_worse": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "incident_worse",
+    "seconds": 3.0
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "intercom_buzzer": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "intercom_buzzer",
+    "seconds": 1.0
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "intercom_hangup": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "intercom_hangup",
+    "seconds": 0.45
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "intercom_line_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "intercom_line_loop",
+    "seconds": 8.0
+   }
+  ],
+  "group": "Machines",
+  "loop": true
+ },
+ "intercom_pickup": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "intercom_pickup",
+    "seconds": 0.5
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "intercom_ring_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "intercom_ring_loop",
+    "seconds": 3.6
+   }
+  ],
+  "group": "Machines",
+  "loop": true
+ },
+ "item_take": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "item_take",
+    "seconds": 0.4
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "klaxon_critical_loop": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "klaxon_critical_loop",
+    "seconds": 1.6
+   }
+  ],
+  "group": "Alerts",
+  "loop": true
+ },
+ "klaxon_major_loop": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "klaxon_major_loop",
+    "seconds": 2.4
+   }
+  ],
+  "group": "Alerts",
+  "loop": true
+ },
+ "klaxon_minor_loop": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "klaxon_minor_loop",
+    "seconds": 3.0
+   }
+  ],
+  "group": "Alerts",
+  "loop": true
+ },
+ "knocked_out": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "knocked_out",
+    "seconds": 3.0
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "ladder_rung": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "ladder_rung_01",
+    "seconds": 1.11
+   },
+   {
+    "name": "ladder_rung_02",
+    "seconds": 1.11
+   },
+   {
+    "name": "ladder_rung_03",
+    "seconds": 1.11
+   },
+   {
+    "name": "ladder_rung_04",
+    "seconds": 1.11
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "land": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "land_01",
+    "seconds": 0.5
+   },
+   {
+    "name": "land_02",
+    "seconds": 0.5
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "land_hard": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "land_hard",
+    "seconds": 0.9
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "layer_breath": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "layer_breath",
+    "seconds": 9.0
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "layer_dread": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "layer_dread",
+    "seconds": 19.0
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "layer_heartbeat": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "layer_heartbeat",
+    "seconds": 4.0
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "layer_whispers": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "layer_whispers",
+    "seconds": 15.0
+   }
+  ],
+  "group": "Ambience",
+  "loop": true
+ },
+ "link_lost": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "link_lost",
+    "seconds": 0.9
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "link_on": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "link_on",
+    "seconds": 0.7
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "lock_force": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "lock_force_01",
+    "seconds": 1.91
+   },
+   {
+    "name": "lock_force_02",
+    "seconds": 1.91
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "lock_open": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "lock_open",
+    "seconds": 0.8
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "lock_rattle": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "lock_rattle",
+    "seconds": 0.6
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "locker_close": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "locker_close",
+    "seconds": 1.11
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "locker_open": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "locker_open_01",
+    "seconds": 1.41
+   },
+   {
+    "name": "locker_open_02",
+    "seconds": 1.41
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "machine_drop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "machine_drop",
+    "seconds": 1.0
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "machine_grab": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "machine_grab",
+    "seconds": 0.5
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "malfunction": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "malfunction_01",
+    "seconds": 2.11
+   },
+   {
+    "name": "malfunction_02",
+    "seconds": 2.11
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "melee_swing": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "melee_swing_01",
+    "seconds": 0.36
+   },
+   {
+    "name": "melee_swing_02",
+    "seconds": 0.36
+   },
+   {
+    "name": "melee_swing_03",
+    "seconds": 0.36
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "metro_chime": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "metro_chime",
+    "seconds": 4.21
+   }
+  ],
+  "group": "Metro",
+  "loop": false
+ },
+ "move_grab": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "move_grab",
+    "seconds": 0.6
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "move_mantle": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "move_mantle",
+    "seconds": 0.95
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "move_prone": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "move_prone",
+    "seconds": 0.8
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "move_roll": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "move_roll",
+    "seconds": 0.9
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "move_slide": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "move_slide",
+    "seconds": 1.0
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "move_vault": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "move_vault",
+    "seconds": 0.7
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "nest_death": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "nest_death",
+    "seconds": 4.81
+   }
+  ],
+  "group": "Nests",
+  "loop": false
+ },
+ "nest_hurt": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "nest_hurt_01",
+    "seconds": 1.51
+   },
+   {
+    "name": "nest_hurt_02",
+    "seconds": 1.51
+   }
+  ],
+  "group": "Nests",
+  "loop": false
+ },
+ "nest_pulse": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "nest_pulse_01",
+    "seconds": 1.5
+   },
+   {
+    "name": "nest_pulse_02",
+    "seconds": 1.5
+   },
+   {
+    "name": "nest_pulse_03",
+    "seconds": 1.5
+   }
+  ],
+  "group": "Nests",
+  "loop": false
+ },
+ "nest_spawn": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "nest_spawn",
+    "seconds": 2.51
+   }
+  ],
+  "group": "Nests",
+  "loop": false
+ },
+ "nest_spread": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "nest_spread",
+    "seconds": 6.01
+   }
+  ],
+  "group": "Nests",
+  "loop": false
+ },
+ "nest_wet": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "nest_wet_01",
+    "seconds": 1.2
+   },
+   {
+    "name": "nest_wet_02",
+    "seconds": 1.2
+   },
+   {
+    "name": "nest_wet_03",
+    "seconds": 1.2
+   }
+  ],
+  "group": "Nests",
+  "loop": false
+ },
+ "power_back": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "power_back",
+    "seconds": 5.41
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "power_down": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "power_down",
+    "seconds": 1.7
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "power_up": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "power_up",
+    "seconds": 1.8
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "repair_done": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "repair_done",
+    "seconds": 1.5
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "repair_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "repair_loop",
+    "seconds": 4.0
+   }
+  ],
+  "group": "Machines",
+  "loop": true
+ },
+ "rummage": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "rummage_01",
+    "seconds": 1.25
+   },
+   {
+    "name": "rummage_02",
+    "seconds": 1.25
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "sabotage_act": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "sabotage_act",
+    "seconds": 4.01
+   }
+  ],
+  "group": "Alerts",
+  "loop": false
+ },
+ "salvage": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "salvage",
+    "seconds": 1.3
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "scare_chair_drag": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "scare_chair_drag_01",
+    "seconds": 2.01
+   },
+   {
+    "name": "scare_chair_drag_02",
+    "seconds": 2.41
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_distant_door": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "scare_distant_door_01",
+    "seconds": 4.61
+   },
+   {
+    "name": "scare_distant_door_02",
+    "seconds": 4.61
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_glass": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "scare_glass_01",
+    "seconds": 2.81
+   },
+   {
+    "name": "scare_glass_02",
+    "seconds": 2.81
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_hull_groan": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "scare_hull_groan_01",
+    "seconds": 6.16
+   },
+   {
+    "name": "scare_hull_groan_02",
+    "seconds": 6.32
+   },
+   {
+    "name": "scare_hull_groan_03",
+    "seconds": 6.72
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_metal_knock": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "scare_metal_knock_01",
+    "seconds": 3.51
+   },
+   {
+    "name": "scare_metal_knock_02",
+    "seconds": 3.51
+   },
+   {
+    "name": "scare_metal_knock_03",
+    "seconds": 3.51
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_music_box": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "scare_music_box",
+    "seconds": 8.31
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_pipe_ping": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "scare_pipe_ping_01",
+    "seconds": 3.01
+   },
+   {
+    "name": "scare_pipe_ping_02",
+    "seconds": 3.01
+   },
+   {
+    "name": "scare_pipe_ping_03",
+    "seconds": 3.01
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_steps_above": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "scare_steps_above_01",
+    "seconds": 4.21
+   },
+   {
+    "name": "scare_steps_above_02",
+    "seconds": 4.21
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_vent_skitter": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "scare_vent_skitter_01",
+    "seconds": 2.51
+   },
+   {
+    "name": "scare_vent_skitter_02",
+    "seconds": 2.51
+   },
+   {
+    "name": "scare_vent_skitter_03",
+    "seconds": 2.51
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scare_whisper": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "scare_whisper_01",
+    "seconds": 2.41
+   },
+   {
+    "name": "scare_whisper_02",
+    "seconds": 2.41
+   },
+   {
+    "name": "scare_whisper_03",
+    "seconds": 2.41
+   }
+  ],
+  "group": "Scares",
+  "loop": false
+ },
+ "scrub_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "scrub_loop",
+    "seconds": 3.0
+   }
+  ],
+  "group": "Machines",
+  "loop": true
+ },
+ "servo_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "servo_loop",
+    "seconds": 4.4
+   }
+  ],
+  "group": "Machines",
+  "loop": true
+ },
+ "static_glitch": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "static_glitch_01",
+    "seconds": 0.7
+   },
+   {
+    "name": "static_glitch_02",
+    "seconds": 0.7
+   },
+   {
+    "name": "static_glitch_03",
+    "seconds": 0.7
+   }
+  ],
+  "group": "Weather",
+  "loop": false
+ },
+ "static_loop": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "static_loop",
+    "seconds": 5.4
+   }
+  ],
+  "group": "Weather",
+  "loop": true
+ },
+ "station_restored": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "station_restored",
+    "seconds": 5.41
+   }
+  ],
+  "group": "Metro",
+  "loop": false
+ },
+ "step_carpet": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "step_carpet_01",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_carpet_02",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_carpet_03",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_carpet_04",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_carpet_05",
+    "seconds": 0.3
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "step_hard": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "step_hard_01",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_hard_02",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_hard_03",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_hard_04",
+    "seconds": 0.3
+   },
+   {
+    "name": "step_hard_05",
+    "seconds": 0.3
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "step_metal": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "step_metal_01",
+    "seconds": 0.4
+   },
+   {
+    "name": "step_metal_02",
+    "seconds": 0.4
+   },
+   {
+    "name": "step_metal_03",
+    "seconds": 0.4
+   },
+   {
+    "name": "step_metal_04",
+    "seconds": 0.4
+   },
+   {
+    "name": "step_metal_05",
+    "seconds": 0.4
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "step_organic": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "step_organic_01",
+    "seconds": 0.35
+   },
+   {
+    "name": "step_organic_02",
+    "seconds": 0.35
+   },
+   {
+    "name": "step_organic_03",
+    "seconds": 0.35
+   },
+   {
+    "name": "step_organic_04",
+    "seconds": 0.35
+   },
+   {
+    "name": "step_organic_05",
+    "seconds": 0.35
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "terminal_accept": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "terminal_accept",
+    "seconds": 0.36
+   }
+  ],
+  "group": "Terminals",
+  "loop": false
+ },
+ "terminal_alarm": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "terminal_alarm",
+    "seconds": 4.01
+   }
+  ],
+  "group": "Terminals",
+  "loop": false
+ },
+ "terminal_boot": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "terminal_boot",
+    "seconds": 2.0
+   }
+  ],
+  "group": "Terminals",
+  "loop": false
+ },
+ "terminal_deny": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "terminal_deny",
+    "seconds": 0.5
+   }
+  ],
+  "group": "Terminals",
+  "loop": false
+ },
+ "terminal_hum": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "terminal_hum",
+    "seconds": 6.2
+   }
+  ],
+  "group": "Terminals",
+  "loop": true
+ },
+ "terminal_key": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "terminal_key",
+    "seconds": 0.12
+   }
+  ],
+  "group": "Terminals",
+  "loop": false
+ },
+ "torch_empty": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "torch_empty",
+    "seconds": 0.8
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "torch_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "torch_loop",
+    "seconds": 4.2
+   }
+  ],
+  "group": "Growth",
+  "loop": true
+ },
+ "torch_start": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "torch_start",
+    "seconds": 0.7
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "torch_stop": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "torch_stop",
+    "seconds": 0.35
+   }
+  ],
+  "group": "Growth",
+  "loop": false
+ },
+ "train_arrive": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "train_arrive",
+    "seconds": 4.41
+   }
+  ],
+  "group": "Metro",
+  "loop": false
+ },
+ "train_breakdown": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "train_breakdown",
+    "seconds": 4.91
+   }
+  ],
+  "group": "Metro",
+  "loop": false
+ },
+ "train_emergency": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "train_emergency",
+    "seconds": 5.21
+   }
+  ],
+  "group": "Metro",
+  "loop": false
+ },
+ "train_loop": {
+  "attenuation": "far",
+  "files": [
+   {
+    "name": "train_loop",
+    "seconds": 8.0
+   }
+  ],
+  "group": "Metro",
+  "loop": true
+ },
+ "train_start": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "train_start",
+    "seconds": 3.81
+   }
+  ],
+  "group": "Metro",
+  "loop": false
+ },
+ "vent_exit": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "vent_exit",
+    "seconds": 3.11
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "vent_knock": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "vent_knock_01",
+    "seconds": 2.21
+   },
+   {
+    "name": "vent_knock_02",
+    "seconds": 2.21
+   },
+   {
+    "name": "vent_knock_03",
+    "seconds": 2.21
+   },
+   {
+    "name": "vent_knock_04",
+    "seconds": 2.21
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "wake_up": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "wake_up",
+    "seconds": 2.2
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "weapon_break": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "weapon_break",
+    "seconds": 1.41
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "weapon_hit": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "weapon_hit_01",
+    "seconds": 0.4
+   },
+   {
+    "name": "weapon_hit_02",
+    "seconds": 0.4
+   },
+   {
+    "name": "weapon_hit_03",
+    "seconds": 0.4
+   }
+  ],
+  "group": "Weapons",
+  "loop": false
+ },
+ "weather_alert": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "weather_alert",
+    "seconds": 3.21
+   }
+  ],
+  "group": "Weather",
+  "loop": false
+ },
+ "weather_strike": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "weather_strike_01",
+    "seconds": 5.91
+   },
+   {
+    "name": "weather_strike_02",
+    "seconds": 5.91
+   }
+  ],
+  "group": "Weather",
+  "loop": false
+ },
+ "workbench_done": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "workbench_done",
+    "seconds": 1.3
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "workbench_open": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "workbench_open",
+    "seconds": 0.9
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ },
+ "workbench_work": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "workbench_work",
+    "seconds": 2.4
+   }
+  ],
+  "group": "Machines",
+  "loop": false
+ }
+}
