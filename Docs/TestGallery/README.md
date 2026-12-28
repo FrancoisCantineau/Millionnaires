@@ -10,7 +10,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
    `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
    `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
-   `organic_growth_setup.py`, `traversal_moves_setup.py`.
+   `organic_growth_setup.py`, `traversal_moves_setup.py`, `apex_creature_setup.py`.
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
    et est supprimé au passage suivant : ne rien construire à la main dans la map, ou sans ce tag.
@@ -21,7 +21,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 
 ## Plan
 
-Un couloir central (10 m de large) avec 13 baies au nord (le vaisseau) et 13 au sud (les systèmes).
+Un couloir central (10 m de large) avec 13 baies au nord (le vaisseau) et 14 au sud (les systèmes).
 Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<Baie>` : n'importe quel
 `ship.powercut Zone.Test.<Baie>` ou incident peut la viser sans toucher au reste.
 
@@ -40,6 +40,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Infirmerie et relais d'équipage | Dispatch et carte du vaisseau |
 | Terminaux rétro | Drone télépiloté |
 | Nids de créatures | Vaisseau organique |
+| | La Veilleuse (créature signature) |
 
 ## Quoi vérifier, baie par baie
 
@@ -74,7 +75,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - **Équipier perdu** : salle verrouillée, clé dans le casier `Crew.KeyHolder`, `rescue.list`.
 - **Établi** : matériaux au sol, améliorations lampe / armes / combinaison, `upgrade.list`.
 - **Moments** : repas, musique, souvenir, repos ; `moments.list`.
-- **Créatures** : enclos fermés ; lampe sur le Lightbound ; `creature.Aggression 1`, `creature.Signature`.
+- **Créatures** : enclos fermés ; lampe sur le Lightbound ; `creature.Aggression 1`. « La Chose » ne vient plus
+  seule : `creature.Signature` la fait venir.
 - **Dispatch** : écran de la carte ; `dispatch.status`, `dispatch.offer Resource.Food`, `dispatch.send`,
   `dispatch.skip 120`. Pont incidents : `ship.gravityfail Zone.Test.Gravity major` crée l'offre
   « Relancer la gravité » ; une réussite résout l'incident.
@@ -95,6 +97,10 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   pousse puis bloque, le panneau qui cède. Le trou doit laisser passer le joueur (accroupi). Rester dans la
   porte pendant la pousse : la membrane ne durcit qu'une fois la place libre. À 0,55, incident et offre
   Dispatch « Brûler la végétation ».
+- **La Veilleuse** : `apex.debug 1`, puis `apex.near` : les lampes et la lampe torche montent pendant 25 à
+  45 s, puis elle arrive par le couloir. Lampe allumée, elle vient ; éteinte dans la pièce noire, elle
+  tâtonne puis s'éloigne. La baladeuse (interagir) l'attire et l'occupe. `ship.powercut Zone.Test.Apex` :
+  affamée, elle part en 30 s. Détails : `Docs/Veilleuse/README.md`.
 
 ## Retouches à la main après construction (aussi dans le rapport)
 

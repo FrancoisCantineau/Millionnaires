@@ -576,6 +576,46 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ApexCreature",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureAIBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureFlashlightBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureNestsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureGrowthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureMetroBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureDeckMapBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CreatureNests",
 			"Enabled": true
 		},

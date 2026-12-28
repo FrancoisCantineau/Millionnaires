@@ -17,7 +17,7 @@ Le **directeur** (`CreatureDirectorSubsystem`) rationne la peur :
 - jeton *Attack* : une seule créature attaque à la fois ;
 - jeton *ShadowStep* : téléportation hors de vue espacée de 8 s ;
 - agressivité = base 0,25 + 0,2 par palier de pression de mission + bonus de pic + bonus des ponts, ×0,6 pendant une accalmie ;
-- créature **signature** rare : peut apparaître n'importe où derrière le joueur, dans le noir, puis disparaît si on ne la voit pas.
+- créature **signature** rare du directeur (« La Chose ») : ne vient plus d'elle-même. La créature signature du vaisseau est maintenant **La Veilleuse** (plugin ApexCreature, `Docs/Veilleuse/README.md`).
 
 ## Les archétypes (créés par `Content/Python/creature_setup.py`)
 
@@ -27,7 +27,7 @@ Le **directeur** (`CreatureDirectorSubsystem`) rationne la peur :
 | **Rôdeur** (Stalker, élite) | Vu : il fixe le joueur 0,4 à 1,8 s, puis recule à reculons vers l'ombre. Hors de vue, il contourne (marche ou pas d'ombre) et se poste derrière le joueur, dans le noir, à couvert. Il réapparaît quand le directeur l'autorise. Après 4 apparitions (moins si l'agressivité monte), ou acculé à 2,5 m, il s'enhardit et attaque. Il fait aussi grésiller les lampes autour de lui. | On ne sait jamais où il est. Fuir ne protège pas pour toujours. |
 | **Écouteur** (Listener) | Aveugle. Entend les pas (selon la vitesse, accroupi = ×0,25), les atterrissages et les armes. Va voir le bruit, regarde autour, attaque au contact. | Oblige à marcher accroupi. |
 | **Mimique** (Mimic) | Rôdeur rapide qui imite des sons (appel, pas) pour attirer le joueur, puis contourne. | Les sons ne sont plus fiables. Ses sons sont à remplir à la main. |
-| **Signature** | Omnisciente, se fige seulement quand on la regarde (façon statue). Rare, apparaît derrière le joueur. | Ne jamais tourner le dos. |
+| **Signature** (« La Chose ») | Omnisciente, se fige seulement quand on la regarde (façon statue). Ne vient plus seule : `creature.Signature`. | Ne jamais tourner le dos. |
 
 ## Critique des idées de départ
 
@@ -42,7 +42,7 @@ Le **directeur** (`CreatureDirectorSubsystem`) rationne la peur :
    - les archétypes `DA_Creature_*` dans `/Game/20-Blueprints/Ennemy/Creatures` ;
    - les pions `BP_Creature_*` (copies de `BP_MainEnemy` avec `CreatureComponent`, contrôleur `CreatureAIController`, sans arbre) ;
    - un `NoiseEmitterComponent` sur `BP_MillionnairePlayerBase`.
-   La créature signature est déjà réglée dans `DefaultGame.ini` (`BP_Creature_Signature`).
+   « La Chose » (`BP_Creature_Signature`) reste réglée dans `DefaultGame.ini`, avec une chance d'apparition à zéro (`SignatureChanceRange`). Pour la réveiller, enlever cette ligne.
 3. Poser des `CreatureTerritoryVolume` (avec un `ZoneTag`, par ex. `Zone.Quarter.Deck2`) et les assigner au champ *Territory* des créatures posées.
 4. NavMesh dans toute la zone (les créatures se déplacent et se téléportent sur le navmesh).
 5. Assigner les sons dans les data assets.
@@ -53,7 +53,7 @@ Le **directeur** (`CreatureDirectorSubsystem`) rationne la peur :
 - `lightsense.Debug 1` : lux mesurés sur les acteurs qui ont un `LightSenseComponent`.
 - `enemyai.DebugVisibility 1` : lignes de vue du test « caché du joueur ».
 - `creature.Aggression <0..1>` force l'agressivité (`-1` rend la main au directeur).
-- `creature.Signature` fait apparaître la créature signature.
+- `creature.Signature` fait apparaître « La Chose ». La Veilleuse a ses propres commandes (`apex.*`).
 - `creature.Pressure [reset]` monte d'un palier la pression (ou la remet à zéro).
 
 ## Calibrer la lumière
