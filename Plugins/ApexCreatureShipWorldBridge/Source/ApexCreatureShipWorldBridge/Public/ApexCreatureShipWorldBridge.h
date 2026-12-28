@@ -13,7 +13,7 @@ class UApexCreatureSubsystem;
  *  - while an incident cuts the lights of a zone, that zone is closed to it: it does not enter, and
  *    starves if it is there. Cutting the power of a zone drives it out;
  *  - where it fed it may leave a power cut behind (PassingBlackoutChance when it only went through,
- *    FedBlackoutChance after a real meal), MaxBlackoutsPerVisit at most.
+ *    FedBlackoutChance after a real meal; rolled for each zone it leaves), MaxBlackoutsPerVisit at most.
  * Its effect on placed lamps: UApexCreatureLampBridge.
  * Tuning in DefaultGame.ini, section [/Script/ApexCreatureShipWorldBridge.ApexCreatureShipWorldBridge].
  */

@@ -69,6 +69,10 @@ struct SOUNDREACTIONS_API FSoundEventReaction
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Event")
 	FGameplayTagContainer RequiredTags;
 
+	/** Not when the Sender is of this class, or has a component of this class: it makes its own sounds. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Event", meta = (AllowAbstract = "true"))
+	TSoftClassPtr<UObject> ExceptClass;
+
 	/** The event must carry this Name. None = any. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Event")
 	FName RequiredName;
@@ -183,6 +187,10 @@ struct SOUNDREACTIONS_API FSoundActorVoice
 	/** Actor class, or component class (every actor that has one). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Voice", meta = (AllowAbstract = "true"))
 	TSoftClassPtr<UObject> TargetClass;
+
+	/** Not the actors of this class, or that have a component of this class: they have their own voice. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Voice", meta = (AllowAbstract = "true"))
+	TSoftClassPtr<UObject> ExceptClass;
 
 	/** Only the pawn of the local player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Voice")

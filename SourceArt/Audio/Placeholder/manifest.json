@@ -1,4 +1,63 @@
 {
+ "apex_drink": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "apex_drink_01",
+    "seconds": 3.71
+   },
+   {
+    "name": "apex_drink_02",
+    "seconds": 3.71
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "apex_hum_loop": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "apex_hum_loop",
+    "seconds": 8.0
+   }
+  ],
+  "group": "Creatures",
+  "loop": true
+ },
+ "apex_reach": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "apex_reach",
+    "seconds": 1.31
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "apex_surge": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "apex_surge",
+    "seconds": 8.81
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
+ "apex_touch": {
+  "attenuation": "2d",
+  "files": [
+   {
+    "name": "apex_touch",
+    "seconds": 4.21
+   }
+  ],
+  "group": "Creatures",
+  "loop": false
+ },
  "bed_crew": {
   "attenuation": "2d",
   "files": [

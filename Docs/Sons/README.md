@@ -4,7 +4,7 @@ Le vaisseau s'entend : les menaces avant qu'on les voie, les trois mondes chacun
 silence quand le courant tombe. Tout ce qui existait déjà envoyait des événements ou laissait des
 emplacements de son vides ; ce chantier branche des sons dessus, presque sans toucher aux autres plugins.
 
-**Les 156 sons (228 fichiers) sont provisoires.** Ils sont fabriqués par calcul (`Tools/Sounds`), donc
+**Les 161 sons (234 fichiers) sont provisoires.** Ils sont fabriqués par calcul (`Tools/Sounds`), donc
 sans licence ni droits. Claude ne peut pas les écouter : niveaux, boucles et silences ont été mesurés,
 mais leur qualité et leur effet restent à juger à l'oreille. Rien n'est encore compilé.
 
@@ -21,6 +21,7 @@ Tout se retire en désactivant un plugin : `SoundReactions` (le cœur), `SoundRe
 | Sans courant | La ventilation s'arrête (`DA_Ambience_Dead`) et les petits bruits reviennent plus souvent. |
 | La peur | Un grondement, puis un cœur, puis un souffle s'ajoutent partout selon la tension du plugin Atmosphere. |
 | Créatures | Pas à 25 m, claquements à 18 m, souffle à 11 m. Une créature figée ne fait plus de pas : le silence dit qu'elle s'est arrêtée, le souffle dit où. |
+| La Veilleuse | Rien d'une créature : le bourdonnement d'une lampe trop forte, à 30 m (`Docs/Veilleuse/README.md`). |
 | Nids | Un battement qui devient plus grave, plus fort et plus rapide à mesure que le nid grandit. |
 | Végétation | Rampement selon la pousse, cœur qui bat à 22 m, chalumeau. |
 | Joueur | Pas selon le sol (tapis, métal, dur, organique) et la vitesse : accroupi, environ trois fois moins fort qu'en courant. Atterrissages, escalade, échelles, lampe. |
@@ -45,9 +46,14 @@ Modifier, puis `py sounds_setup.py --overwrite`. On peut aussi éditer directeme
 `DA_Ambience_*`, mais `--overwrite` les réécrira.
 `python3 Tools/CodeChecks/check_sounds.py` vérifie que tout ce que la table nomme existe.
 
+## Une créature qui ne sonne pas comme les autres
+
+`except_class` sur une voix ou un événement écarte les acteurs qui portent une classe donnée (la Veilleuse : `APEX`).
+`CREATURE_OWN_SOUNDS` remplace les cris communs d'un archétype. Ses propres sons s'ajoutent ensuite comme les autres.
+
 ## Mise en place
 
-1. Compiler, puis `py creature_setup.py` et `py service_setup.py` si ce n'est pas déjà fait.
+1. Compiler, puis `py creature_setup.py`, `py apex_creature_setup.py` et `py service_setup.py` si ce n'est pas déjà fait.
 2. `py sounds_setup.py` : importe les sons, crée les atténuations, réverbérations, ambiances et
    `DA_Sounds_Ship`, et remplit les sons vides des créatures, automates et armes. Lire les lignes `[sounds] !`.
 3. Les zones viennent des Zone Volumes déjà posés. Rien à placer.

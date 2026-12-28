@@ -191,6 +191,7 @@ class GameData:
         self._load_growth()
         self._load_incidents()
         self._load_weather()
+        self._load_apex()
 
     def _settings(self, section, header):
         return Settings(self.ini, "/Script/" + section, header)
@@ -273,6 +274,7 @@ class GameData:
                            "DA_Nest_Couvee": script_asset(script, "DA_Nest_Couvee", "make_definition")}
         for kind in self.nest_kinds.values():
             kind["fire"] = dict(kind["resistances"])["Nest.Damage.Fire"]
+            kind["light"] = dict(kind["resistances"])["Nest.Damage.Light"]
         self.starting_nests = []
         for line in self.ini.list(section, "StartingNests"):
             self.starting_nests.append((field(line, "Definition").strip('"').rsplit(".", 1)[1], tags_in(line)[0], float(field(line, "Growth"))))
@@ -343,6 +345,24 @@ class GameData:
             tags = tags_in(line)
             self.weather_incidents.append({"weather": tags[0].rsplit(".", 1)[1], "zones": tags[1:], "chance": float(field(line, "Chance")),
                                            "kind": field(line, "Incident").strip('"').rsplit(".", 1)[1]})
+
+    def _load_apex(self):
+        """La Veilleuse: her definition asset keeps the C++ defaults (apex_creature_setup.py)."""
+        s, section = self._settings, "ApexCreature.ApexCreatureSettings"
+        self.apex_settings = s(section, "ApexCreature/Source/ApexCreature/Public/ApexCreatureSettings.h")
+        self.apex = s("ApexCreature.ApexCreatureDefinition", "ApexCreature/Source/ApexCreature/Public/ApexCreatureDefinition.h")
+
+        def bridge(name):
+            return s("%s.%s" % (name, name), "{0}/Source/{0}/Public/{0}.h".format(name))
+        self.apex_ship, self.apex_zone = bridge("ApexCreatureShipWorldBridge"), bridge("ApexCreatureZoneBridge")
+        self.apex_dispatch, self.apex_nests = bridge("ApexCreatureDispatchBridge"), bridge("ApexCreatureNestsBridge")
+        self.apex_growth = bridge("ApexCreatureGrowthBridge")
+        self.apex_safe = tags_in(self.ini.get("/Script/" + section, "SafeZones", ""))
+        self.apex_links = {}
+        for line in self.ini.list("/Script/" + section, "ZoneLinks"):
+            a, b = tags_in(line)
+            self.apex_links.setdefault(a, []).append(b)
+            self.apex_links.setdefault(b, []).append(a)
 
 
 SEVERITY = {"Minor": 0, "Major": 1, "Critical": 2}

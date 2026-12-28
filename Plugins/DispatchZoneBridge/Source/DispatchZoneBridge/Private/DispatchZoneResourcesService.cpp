@@ -4,6 +4,7 @@
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
 #include "DispatchZoneBridgeLog.h"
 #include "Engine/GameInstance.h"
+#include "Text/GameTextSettings.h"
 #include "ZoneDefinition.h"
 #include "ZoneResourceSubsystem.h"
 #include "ZoneVolume.h"
@@ -52,7 +53,8 @@ void UDispatchZoneResourcesService::FillTargetFromZone(FGameplayTag Zone, FDispa
 		{
 			Name.RightChopInline(Dot + 1);
 		}
-		OutTarget.ZoneName = FText::FromString(Name);
+		// A repair can be needed where there is nothing to bring back, so without a Zone Definition.
+		OutTarget.ZoneName = GameText::Get(FName(*(TEXT("DispatchZone.Name.") + Zone.ToString())), FText::FromString(Name));
 	}
 	if (Zones)
 	{

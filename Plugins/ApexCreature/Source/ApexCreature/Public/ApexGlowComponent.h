@@ -50,6 +50,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Glow")
 	void FadeOut(float Seconds);
 
+	/** 0..1, what the light is doing now: breathing, stronger when fed, 0 once gone out (its hum follows it). */
+	UFUNCTION(BlueprintPure, Category = "Glow")
+	float GetGlow01() const { return Glow01; }
+
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 protected:
@@ -66,4 +70,5 @@ private:
 	float Alpha = 0.f;
 	float AlphaPerSecond = 0.5f;
 	float BreathTime = 0.f;
+	float Glow01 = 0.f;
 };

@@ -109,6 +109,9 @@ AMBIENCES = {
              "scares": [HULL, KNOCK, STEPS, SKITTER, DOOR, WHISPER], "pace": ((25.0, 55.0), (9.0, 18.0))},
 }
 
+# Her body: whatever carries it does not breathe, click, step nor scream like the other creatures.
+APEX = "/Script/ApexCreature.ApexGlowComponent"
+
 # ---- Events ------------------------------------------------------------------------------------
 
 def event(id, tag, sound, place="AT_EVENT", **more):
@@ -118,7 +121,14 @@ def event(id, tag, sound, place="AT_EVENT", **more):
 
 EVENTS = [
     # Threats: the archetypes carry their own cries; this one is for everybody around.
-    event("creature_hunt", "Event.Threat.Hunting", "creature_hunt", cooldown=8.0, max_distance=9000.0),
+    event("creature_hunt", "Event.Threat.Hunting", "creature_hunt", cooldown=8.0, max_distance=9000.0,
+          except_class=APEX),
+
+    # La Veilleuse has no throat: only what she does to the current is heard. Near = the omens, no body yet.
+    event("apex_near", "Event.Apex.Near", "apex_surge", place="LISTENER", cooldown=60.0, volume=(0.5, 0.6),
+          pitch=(1.0, 1.0)),
+    event("apex_drink", "Event.Apex.Drank", "apex_drink", cooldown=3.0, max_distance=6000.0),
+    event("apex_touch", "Event.Apex.Touched", "apex_touch", place="LISTENER", cooldown=1.0),
 
     event("nest_hurt", "Event.Nest.Damaged", "nest_hurt", cooldown=0.4),
     event("nest_death", "Event.Nest.Destroyed", "nest_death", max_distance=0.0),
@@ -159,6 +169,9 @@ EVENTS = [
           volume=(0.4, 0.45), pitch=(1.0, 1.0)),
     event("blackout", "Event.Incident.Triggered", "blackout", place="LISTENER", cooldown=4.0,
           required_tags=["Incident.AffectsSystem.Power"]),
+    # A short circuit that ends up taking the whole zone. Major only: a cut that gets worse was dark already.
+    event("blackout_late", "Event.Incident.Escalated", "blackout", place="LISTENER", cooldown=4.0,
+          required_tags=["Incident.AffectsSystem.Power"], required_magnitude=(0.5, 1.5)),
     event("power_back", "Event.Incident.Resolved", "power_back", place="LISTENER", cooldown=4.0,
           required_tags=["Incident.AffectsSystem.Power"]),
     event("sabotage_act", "Event.Sabotage.Committed", "sabotage_act", place="DISTANT", cooldown=10.0,
@@ -210,11 +223,16 @@ VOICES = [
     # A frozen creature makes no step: the silence says it stopped, the breath says where.
     voice("creature_steps", "/Script/CreatureAI.CreatureComponent", "STRIDE", "creature_step",
           value="speed", range=(80.0, 550.0), silent_below=-1.0, volume_by_value=(0.35, 1.0),
-          stride_length=(110.0, 190.0), audible_distance=2500.0),
+          stride_length=(110.0, 190.0), audible_distance=2500.0, except_class=APEX),
     voice("creature_breath", "/Script/CreatureAI.CreatureComponent", "INTERVAL", "creature_breath",
-          interval=(3.0, 7.0), audible_distance=1100.0, max_at_once=2),
+          interval=(3.0, 7.0), audible_distance=1100.0, max_at_once=2, except_class=APEX),
     voice("creature_click", "/Script/CreatureAI.CreatureComponent", "INTERVAL", "creature_click",
-          interval=(9.0, 22.0), audible_distance=1800.0, max_at_once=2),
+          interval=(9.0, 22.0), audible_distance=1800.0, max_at_once=2, except_class=APEX),
+    # The hum of a lamp too bright, breathing with her light. Heard around the corner, before her glow is seen.
+    voice("apex_hum", APEX, "LOOP", "apex_hum_loop", value="GetGlow01", volume_by_value=(0.15, 1.0),
+          pitch_by_value=(0.97, 1.03), audible_distance=3000.0, max_at_once=1),
+    voice("apex_lure", "/Script/ApexCreature.ApexLureComponent", "LOOP", "terminal_hum", value="IsTempting",
+          audible_distance=900.0, max_at_once=2),
 
     # Nests: heard from a room away. The design question (should one be heard from further?) stays
     # open: the distances are VoiceDistances in DefaultGame.ini, and "sounds.distance nest_pulse 4000" in game.
@@ -307,6 +325,8 @@ CREATURE_SOUNDS = {
     "notice": "creature_notice", "freeze": "creature_freeze", "unfreeze": "creature_unfreeze",
     "reveal": "creature_reveal", "retreat": "creature_retreat", "attack": "creature_attack",
     "shadow_step": "creature_shadowstep"}
+# Archetypes that do not take the cries above: only these.
+CREATURE_OWN_SOUNDS = {"DA_Creature_Veilleuse": {"attack": "apex_reach"}}
 # Behaviour class: {property: sound}
 CREATURE_BEHAVIORS = {
     "CreatureBehavior_Lure": {"sounds": "creature_lure"},

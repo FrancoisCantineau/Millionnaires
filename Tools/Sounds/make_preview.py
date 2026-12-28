@@ -81,6 +81,11 @@ def scenes(m):
         .bed("gravity_void_loop", 2.5, 7, 15).add("gravity_restored", 14, 0.7).add("weather_strike", 19, 0.8, -0.3) \
         .bed("train_loop", 0.7, 23, 30, 3.0).add("train_arrive", 29, 0.5, 0.2)
 
+    apex = Mix(m, 36).bed("bed_crew", 1.6, 0, 27).add("apex_surge", 3, 0.7)    # omens, her hum, the lamp off, too late
+    apex.bed("apex_hum_loop", 0.10, 9, 15, 2.0).bed("apex_hum_loop", 0.28, 13, 28, 3.0).add("apex_drink", 14, 0.5, -0.4)
+    apex.steps("step_metal", 5, 11, 0.7, 0.25).add("flashlight_off", 17, 0.5).add("apex_drink", 19, 0.6, 0.3, 1)
+    yield "7-la-veilleuse", apex.add("apex_reach", 24.2, 0.6).add("apex_touch", 25, 0.8).add("blackout", 28, 0.7)
+
 
 def main():
     if len(sys.argv) != 2:

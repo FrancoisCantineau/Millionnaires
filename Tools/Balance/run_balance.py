@@ -22,7 +22,7 @@ from ship_sim import STEP, Ship
 # What the player notices. A stretch without any of them, longer than QUIET, is "empty".
 QUIET = 300.0
 NOTICED = {"incident", "escalated", "resolved", "agent_missing", "agent_dead", "agent_found", "zone_found", "nest_found",
-           "nest_destroyed", "heart_killed", "weather", "hunger", "fight", "player_down", "growth_stage",
+           "nest_destroyed", "heart_killed", "weather", "hunger", "fight", "player_down", "growth_stage", "apex", "apex_met",
            "mission_success", "mission_partial", "mission_failure", "mission_wipeout"}
 # Problems of the ship itself, whatever the player does.
 PROBLEMS = {"incident", "escalated", "weather", "agent_missing", "agent_dead", "nest_found", "hunger", "growth_stage"}
@@ -52,6 +52,7 @@ SYSTEMS = {
     "meteo": lambda data: data.weather_events.clear(),
     "nids": _no_nests,
     "vegetation": _no_growth,
+    "veilleuse": lambda data: data.apex_links.clear(),
     "hasard": lambda data: data.random_incidents.clear(),
 }
 
@@ -103,6 +104,9 @@ def play(job):
         "combats": ship.stats["fight"], "combats_sans_balles": ship.stats["fights_unarmed"], "balles": ship.stats["rounds_fired"],
         "nids_fin": len(ship.nests), "engloutis_fin": sum(v >= 0.8 for v in ship.level.values()),
         "envahis_fin": sum(v >= 0.5 for v in ship.level.values()), "meteo": ship.stats["weather"],
+        "veilleuse_visites": sum(k == "apex" and x.startswith("awake") for _t, k, x in ship.log), "veilleuse_rencontres": ship.stats["apex_met"],
+        "veilleuse_touche": ship.stats["apex_caught"], "veilleuse_coupures": ship.stats["apex_blackouts"],
+        "veilleuse_nids": ship.stats["apex_nests"], "veilleuse_equipes": ship.stats["apex_teams"],
         "medicaments": ship.stats["medical_used"], "paniques": ship.stats["panics"], "fuites": ship.stats["fled"],
         "materiel_casse": ship.stats["gear_broken"], "repos": ship.stats["rests"], "repas": ship.stats["meals"],
     }

@@ -1,11 +1,15 @@
 #include "ApexCreatureShipWorldBridge.h"
 
 #include "ApexCreatureSubsystem.h"
+#include "ShipWorldSettings.h"
 #include "ShipWorldTags.h"
 
 namespace ApexCreatureShipWorldBridgePrivate
 {
 	const FName DarkSource(TEXT("ShipWorld.Dark"));
+	const FName NameSource(TEXT("ShipWorld.Names"));
+	/** The zones of the Dispatch answer first: the dashboard names the ones they do not know. */
+	constexpr int32 NamePriority = 0;
 }
 
 void UApexCreatureShipWorldBridge::Initialize(FSubsystemCollectionBase& Collection)
@@ -19,6 +23,12 @@ void UApexCreatureShipWorldBridge::Initialize(FSubsystemCollectionBase& Collecti
 	if (Subsystem)
 	{
 		DrainedHandle = Subsystem->OnZoneDrainedNative.AddUObject(this, &UApexCreatureShipWorldBridge::HandleZoneDrained);
+		Subsystem->AddZoneNameResolver(ApexCreatureShipWorldBridgePrivate::NameSource, ApexCreatureShipWorldBridgePrivate::NamePriority,
+			[](const FGameplayTag& Zone)
+			{
+				const FShipZoneInfo* Info = GetDefault<UShipWorldSettings>()->FindZone(Zone);
+				return Info ? Info->DisplayName : FText::GetEmpty();
+			});
 	}
 	if (Manager)
 	{
@@ -39,6 +49,7 @@ void UApexCreatureShipWorldBridge::Deinitialize()
 	if (UApexCreatureSubsystem* Subsystem = Apex.Get())
 	{
 		Subsystem->OnZoneDrainedNative.Remove(DrainedHandle);
+		Subsystem->AddZoneNameResolver(ApexCreatureShipWorldBridgePrivate::NameSource, ApexCreatureShipWorldBridgePrivate::NamePriority, nullptr);
 		for (const FGameplayTag& Zone : DarkZones)
 		{
 			Subsystem->SetZoneAttraction(Zone, ApexCreatureShipWorldBridgePrivate::DarkSource, 1.f);

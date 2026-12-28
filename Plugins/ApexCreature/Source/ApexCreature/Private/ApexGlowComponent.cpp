@@ -63,6 +63,7 @@ void UApexGlowComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	const UApexCreatureSubsystem* Apex = UApexCreatureSubsystem::Get(this);
 	const float Fed = Apex ? FMath::Clamp(Apex->GetSatiety(), 0.f, 1.f) : 0.f;
 	const float Glow = Alpha * Breath;
+	Glow01 = Glow * FMath::Lerp(0.6f, 1.f, Fed);
 
 	if (Light)
 	{

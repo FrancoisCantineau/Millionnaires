@@ -100,7 +100,7 @@ void UApexCreatureSubsystem::Deinitialize()
 		bClockBound = false;
 	}
 	ZoneResolvers.Reset();
-	ZoneNameResolver = nullptr;
+	ZoneNameResolvers.Reset();
 	AppearResolver = nullptr;
 	Lures.Reset();
 	Pawn.Reset();
@@ -506,9 +506,9 @@ float UApexCreatureSubsystem::GetZoneAttraction(FGameplayTag InZone) const
 
 FText UApexCreatureSubsystem::GetZoneDisplayName(const FGameplayTag& InZone) const
 {
-	if (ZoneNameResolver)
+	for (const FZoneNameResolver& Resolver : ZoneNameResolvers)
 	{
-		const FText Name = ZoneNameResolver(InZone);
+		const FText Name = Resolver.Resolve(InZone);
 		if (!Name.IsEmpty())
 		{
 			return Name;
@@ -1019,6 +1019,20 @@ void UApexCreatureSubsystem::AddZoneResolver(FName Source, int32 Priority, TFunc
 		Entry.Resolve = MoveTemp(Resolver);
 		ZoneResolvers.Add(MoveTemp(Entry));
 		ZoneResolvers.StableSort([](const FZoneResolver& A, const FZoneResolver& B) { return A.Priority > B.Priority; });
+	}
+}
+
+void UApexCreatureSubsystem::AddZoneNameResolver(FName Source, int32 Priority, TFunction<FText(const FGameplayTag&)> Resolver)
+{
+	ZoneNameResolvers.RemoveAll([Source](const FZoneNameResolver& Known) { return Known.Source == Source; });
+	if (Resolver)
+	{
+		FZoneNameResolver Entry;
+		Entry.Source = Source;
+		Entry.Priority = Priority;
+		Entry.Resolve = MoveTemp(Resolver);
+		ZoneNameResolvers.Add(MoveTemp(Entry));
+		ZoneNameResolvers.StableSort([](const FZoneNameResolver& A, const FZoneNameResolver& B) { return A.Priority > B.Priority; });
 	}
 }
 

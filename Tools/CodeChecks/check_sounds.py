@@ -106,6 +106,9 @@ for entry in table.EVENTS + table.VOICES:
     if entry['id'] in ids:
         error(f"{entry['id']}: used twice")
     ids.add(entry['id'])
+for entry in table.EVENTS + table.VOICES:
+    if 'except_class' in entry:
+        find_class(entry['except_class'])
 for entry in table.EVENTS:
     where = 'event ' + entry['id']
     sound(entry['sound'], False, where)
@@ -141,10 +144,15 @@ for zone, reverb, volume, floor in table.AREAS:
         error(f'area {zone}: no footsteps on {floor}')
 
 creature_fields = fields('FCreatureSounds')
-for prop, name in table.CREATURE_SOUNDS.items():
-    sound(name, False, 'creatures')
-    if prop not in creature_fields:
-        error(f'FCreatureSounds has no field {prop}')
+for cries in [table.CREATURE_SOUNDS, *table.CREATURE_OWN_SOUNDS.values()]:
+    for prop, name in cries.items():
+        sound(name, False, 'creatures')
+        if prop not in creature_fields:
+            error(f'FCreatureSounds has no field {prop}')
+scripts = ''.join(read(os.path.join(ROOT, 'Content', 'Python', f)) for f in os.listdir(os.path.join(ROOT, 'Content', 'Python')) if f.endswith('_setup.py'))
+for asset in table.CREATURE_OWN_SOUNDS:
+    if f'"{asset}"' not in scripts:
+        error(f'CREATURE_OWN_SOUNDS names {asset}, which no setup script makes')
 for owner, props in list(table.CREATURE_BEHAVIORS.items()) + list(table.SERVICE_TASKS.items()) + [('ServiceAutomatonProfile', table.SERVICE_SOUNDS)]:
     body = CLASSES.get('U' + owner, (None, ''))[1]
     known = {snake(n) for n in re.findall(r'USoundBase>+\s+(\w+)', body)}

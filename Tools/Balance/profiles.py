@@ -3,7 +3,7 @@
 A profile looks at the Dispatch board every so often, picks teams its own way, and goes out in first
 person for the rest of the time. Replace the numbers with measured ones after the first play tests.
 """
-from ship_sim import poisson
+from ship_sim import poisson, under
 
 # First person, all assumptions: seconds, rounds and chances per outing.
 WALK_SECONDS_PER_COST = 9.0    # one way, on foot, per point of a zone's travel cost
@@ -18,6 +18,10 @@ RATIONS_FOUND = (0, 3)         # per looted zone
 RATION_FOOD = 30.0             # hunger given back by one ration (UHungerEffect)
 STARTING_AMMO = 40
 STARTING_RATIONS = 2
+APEX_SECONDS = (60.0, 180.0)   # an outing that meets La Veilleuse: waiting in the dark, going round her
+APEX_CAUGHT = 0.5              # chance that she touches the player, for a skill of 0.5
+APEX_DAMAGE = 45.0             # attack of DA_Creature_Veilleuse
+APEX_DRIVEN_OFF = 0.35         # power cut or enough bullets, when she did not touch anyone
 WEAPON_WEAR_PER_ROUND = 0.01   # 1 point of 100 per attack
 
 
@@ -28,6 +32,7 @@ class Player:
         self.hunger, self.rations, self.ammo, self.weapon = 100.0, STARTING_RATIONS, STARTING_AMMO, 1.0
         self.next_meal, self.torch = 0.0, 20.0
         self.health = 100.0
+        self.met_apex = False
 
 
 class Profile:
@@ -43,8 +48,32 @@ class Profile:
     def start(self, _ship):
         return Player()
 
+    def zone_of(self, ship, p):
+        """Where the player is, for the systems that look for them. None on the control deck."""
+        return p.task[1] if p.task and ship.elapsed < p.busy_until else None
+
+    def meet_apex(self, ship, p):
+        zone, apex = self.zone_of(ship, p), ship.apex
+        if not zone or p.met_apex or not apex.zone or not (under(zone, apex.zone) or under(apex.zone, zone)):
+            return
+        p.met_apex = True
+        rng = ship.rng
+        ship.note("apex_met", zone)
+        p.busy_until += rng.uniform(*APEX_SECONDS)
+        if rng.random() < APEX_CAUGHT * (1.5 - self.skill):
+            ship.stats["apex_caught"] += 1
+            p.health -= APEX_DAMAGE
+            ship.apex_leaves("fed")
+            if p.health <= 0:
+                self.die(ship, p, "apex")
+        elif rng.random() < APEX_DRIVEN_OFF:
+            ship.apex_leaves(rng.choice(("starved", "repelled")))
+        else:
+            ship.apex_leaves("fed")   # on the lamps around
+
     def play(self, ship, p):
         self.live_body(ship, p)
+        self.meet_apex(ship, p)
         if ship.elapsed < p.busy_until:
             return
         if p.task:
@@ -162,14 +191,14 @@ class Profile:
     def leave(self, ship, p, what, zone):
         cost = ship.d.zones.get(zone, {}).get("travel", QUARTER_COST)
         work = ship.rng.uniform(*(LOOT_SECONDS if what in ("loot", "eat") else REPAIR_SECONDS))
-        p.task = (what, zone)
+        p.task, p.met_apex = (what, zone), False
         p.busy_until = ship.elapsed + 2 * cost * WALK_SECONDS_PER_COST + work
         ship.stats["outings"] += 1
         ship.stats["outing_" + what] += 1
 
     def come_back(self, ship, p, what, zone):
         rng = ship.rng
-        danger = ship.danger(zone)
+        danger = ship.danger(zone, apex=False)
         for _ in range(poisson(rng, danger * FIGHTS_PER_DANGER)):
             ship.note("fight", zone)
             rounds = rng.randint(*ROUNDS_PER_FIGHT)

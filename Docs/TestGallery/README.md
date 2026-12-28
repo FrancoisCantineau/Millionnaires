@@ -7,10 +7,11 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 ## Construire
 
 1. Lancer d'abord les scripts de contenu (dans l'éditeur, console `py <script>`), dans cet ordre :
-   `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
+   `incidents_content.py`, `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
    `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
-   `organic_growth_setup.py`, `traversal_moves_setup.py`, `apex_creature_setup.py`.
+   `organic_growth_setup.py`, `traversal_moves_setup.py`, `apex_creature_setup.py`,
+   `sounds_setup.py` (en dernier : il remplit les sons vides de ce que les autres ont créé).
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
    et est supprimé au passage suivant : ne rien construire à la main dans la map, ou sans ce tag.

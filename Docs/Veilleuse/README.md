@@ -61,8 +61,10 @@ mission, infirmerie sinon). Pas de game over.
 
 ## Ce qu'elle laisse
 
-Repue, elle laisse le plus souvent la zone sans courant (80 %, 15 % si elle ne fait que passer, une seule fois par
-visite) : c'est un incident normal, réparable, avec son offre au Dispatch. Affamée ou chassée, elle ne coupe rien.
+Repue, elle laisse le plus souvent la zone sans courant (80 %). Si elle ne fait que passer, 3 % par zone quittée,
+soit environ une visite sur cinq ; jamais plus d'une coupure par visite. C'est la coupure ordinaire
+(`DA_Incident_PowerFailure`) : réparable, avec son offre au Dispatch, et elle gagne les zones voisines après 16 heures
+de jeu (20 minutes) si personne ne s'en occupe. Celle que le joueur provoque pour l'affamer aussi. Affamée ou chassée, elle ne coupe rien.
 
 En échange, sa lumière nettoie : elle fige les Figés proches, brûle les nids des zones où elle entre et assèche un
 peu la végétation. La laisser traverser une zone infestée peut être un choix.
@@ -93,7 +95,21 @@ Désactiver `ApexCreature` et ses neuf ponts retire tout. Désactiver un seul po
    lumineuse, archétype, pion (copie de `BP_MainEnemy`) et `DA_Apex_Veilleuse`.
 2. NavMesh dans les zones. Pour la zone du joueur : des Zone Volumes, ou à défaut des lampes avec leur `ZoneType`.
 3. Rien à poser, sauf des baladeuses là où un leurre a du sens.
-4. Plus tard : son modèle, ses animations et ses sons (dans `DA_Creature_Veilleuse`).
+4. `py sounds_setup.py` après ce script : ses sons provisoires.
+5. Plus tard : son modèle, ses animations et de vrais sons.
+
+## Ses sons
+
+Elle n'a pas de gorge : ni souffle, ni claquements, ni pas, ni cri. On n'entend que ce qu'elle fait au courant.
+
+| Moment | Son |
+|---|---|
+| Présages | `apex_surge` : toutes les lampes enflent, sans direction |
+| Son corps | `apex_hum_loop` : un bourdonnement de lampe trop forte, à 30 m, qui respire avec sa lumière et s'éteint avec elle |
+| Elle boit | `apex_drink` : le courant monte, s'amincit, le filament claque en refroidissant |
+| Sa main se lève | `apex_reach`, pendant les 0,7 s où l'on peut encore reculer |
+| Contact | `apex_touch` |
+| Baladeuse allumée | un ronronnement léger, à 9 m |
 
 ## Régler
 
@@ -108,6 +124,9 @@ Avec `creature.Debug 1` et `lightsense.Debug 1` pour voir ce qu'elle poursuit.
 
 ## Critique
 
+- **On risque de la croiser trop rarement.** Dans la simulation d'une partie de 5 heures elle fait 5 visites, mais ne
+  rencontre le joueur que dans moins d'une partie sur deux. La simulation ne compte que la zone où il se rend, pas
+  celles qu'il traverse : à vérifier en jeu. Pour la voir plus : `PlayerPull` et `VisitHours` dans `DA_Apex_Veilleuse`.
 - Éteindre et attendre peut devenir ennuyeux. C'est supportable parce qu'elle est rare et que le noir reste
   dangereux dès qu'elle s'éloigne. Si elle devient routine, baisser `AppetiteMultiplier`.
 - Les mesures de lumière sont des estimations. Le seuil « éclairé » (0,3 lux) est à régler en jeu, sinon elle verra

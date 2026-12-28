@@ -9,7 +9,7 @@ Makes the ship audible (compile the C++ first). No level is touched.
   /Game/30-Game_Settings/Data/Sound/DA_Ambience_*      beds and distant noises of each kind of place
 
 It also fills the EMPTY sounds of the creature archetypes, service profiles and weapons: run
-creature_setup.py and service_setup.py before, or this one again after. A sound already chosen stays.
+creature_setup.py, apex_creature_setup.py and service_setup.py before, or this one again after. A sound already chosen stays.
 What makes which sound is in ship_sounds/table.py. Config/DefaultGame.ini already points at these paths.
 
 --overwrite  rebuilds DA_Sounds_Ship, the ambiences, the attenuations and the reverbs from the table.
@@ -250,7 +250,16 @@ def make_event(sounds, entry):
              "placement": getattr(unreal.SoundReactionPlacement, place)}
     if tags:
         props["required_tags"] = make_tags(tags)
+    set_exception(props, entry)
     return make_struct(unreal.SoundEventReaction(), entry, props)
+
+
+def set_exception(props, entry):
+    """except_class: whoever is or carries that class. Its plugin disabled = nobody to except."""
+    path = entry.pop("except_class", None)
+    found = unreal.load_class(None, path) if path else None
+    if found:
+        props["except_class"] = found
 
 
 def native_class(path):
@@ -276,6 +285,7 @@ def make_voice(sounds, entry):
         set_props(source, {"range": vec2(value_range)})
     props = {"id": id_, "target_class": target_class, "mode": getattr(unreal.SoundVoiceMode, mode),
              "sound": sounds.variations(sound, volume, pitch), "value": source}
+    set_exception(props, entry)
     if landing:
         props["landing"] = sounds.variations(landing)
     if surfaces:
@@ -398,7 +408,8 @@ def report_filled(path, count):
 def fill_creatures(sounds):
     for path, asset in assets_in(table.CREATURE_DIR, "CreatureArchetype"):
         cries = asset.get_editor_property("sounds")     # a copy of the struct: written back below
-        count = sum(fill(cries, key, sounds.one(name)) for key, name in table.CREATURE_SOUNDS.items())
+        wanted_cries = table.CREATURE_OWN_SOUNDS.get(path.rsplit("/", 1)[1], table.CREATURE_SOUNDS)
+        count = sum(fill(cries, key, sounds.one(name)) for key, name in wanted_cries.items())
         if count and not DRY:
             set_props(asset, {"sounds": cries})
         for behavior in asset.get_editor_property("behaviors"):

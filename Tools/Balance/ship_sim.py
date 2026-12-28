@@ -1,7 +1,7 @@
 """A whole game of Millionnaires, without Unreal: every system that runs on time, together.
 
-It mirrors the C++ rules (Dispatch, ShipWorld, CreatureNests, OrganicGrowth, PlanetWeather and their
-bridges) with the values read by game_data.py. What the code cannot tell, how a person plays in
+It mirrors the C++ rules (Dispatch, ShipWorld, CreatureNests, OrganicGrowth, PlanetWeather,
+ApexCreature and their bridges) with the values read by game_data.py. What the code cannot tell, how a person plays in
 first person, is an assumption: see profiles.py. One step is 5 real seconds.
 """
 import math
@@ -58,6 +58,14 @@ class Nest:
         return self.props["max_health_seed"] + self.growth * (self.props["max_health_mature"] - self.props["max_health_seed"])
 
 
+class Apex:
+    """La Veilleuse. All her times are game seconds; an encounter runs on the player's outing."""
+    def __init__(self, rest):
+        self.zone, self.previous = None, None
+        self.rest, self.appetite, self.satiety = rest, 0.0, 0.0
+        self.visit, self.stay, self.blackouts = 0.0, 0.0, 0
+
+
 class Ship:
     def __init__(self, data, profile, seed):
         self.d, self.profile, self.rng = data, profile, random.Random(seed)
@@ -92,6 +100,7 @@ class Ship:
         self.weather, self.weather_cooldown = None, {}
         self.next_weather = data.weather.FirstEventAfterHours * self.hour
         self.growth_timer = 0.0
+        self.apex = Apex(data.apex.GraceHours * self.hour)
         self.player = profile.start(self)
 
     # ---- helpers ---------------------------------------------------------------------------
@@ -109,13 +118,15 @@ class Ship:
         hours = max(s.MinGameHoursBetweenRandomIncidents, self.rng.expovariate(1.0 / s.MeanGameHoursBetweenRandomIncidents))
         return self.clock + hours * self.hour
 
-    def danger(self, zone):
+    def danger(self, zone, apex=True):
+        """apex: counts La Veilleuse. For the player she is not one more fight: she quiets the others."""
         base = self.d.zones[zone]["danger"] if zone in self.d.zones else 0.0
         mods = sum(v for (z, _s), v in self.danger_mods.items() if z == zone)
         nests = min(self.d.nest_zone.MaxDanger, self.d.nest_zone.DangerPerPressure * self.pressure(zone))
         level = self.level.get(zone, 0.0)
         growth = self.d.growth_zone.DangerAtFull * level if level >= 0.2 else 0.0
-        return min(1.0, max(0.0, base + mods + nests + growth))
+        visitor = self.d.apex_zone.Danger if apex and self.apex.zone and under(zone, self.apex.zone) else 0.0
+        return min(1.0, max(0.0, base + mods + nests + growth + visitor))
 
     def pressure(self, zone):
         return sum(n.pressure for n in self.nests if n.zone == zone)
@@ -627,6 +638,8 @@ class Ship:
             p = n.props
             speed = s.GlobalGrowthMultiplier * (self.d.nest_ship.DarkGrowthMultiplier if self.dark(n.zone) else 1.0)
             speed *= 1 + (self.d.nest_growth.NestGrowthAtFull - 1) * self.level.get(n.zone, 0.0)
+            if self.apex.zone and under(n.zone, self.apex.zone):
+                speed *= self.d.apex_nests.GrowthMultiplier
             before = n.pressure
             n.growth = min(1.0, n.growth + hours * speed / p["growth_hours"])
             n.health01 = min(1.0, n.health01 + p["heal_per_hour"] * hours)
@@ -790,6 +803,95 @@ class Ship:
         for a in mission["team"]:
             self.add_stress(a, 0.1 * self.weather["radio"])
 
+    # ---- La Veilleuse ------------------------------------------------------------------------
+    def apex_open(self, zone):
+        """She cannot enter a zone whose lights are cut."""
+        return not any("Light" in i.systems and under(zone, i.zone) for i in self.incidents)
+
+    def tick_apex(self, dt):
+        a, s = self.apex, self.d.apex
+        if not self.d.apex_links or not self.d.apex_settings.bEnabled:
+            return
+        if a.zone is None:
+            if a.rest > 0:
+                a.rest -= dt
+                return
+            a.appetite += self.d.apex_settings.AppetiteMultiplier * dt / self.hour / s.HoursToHunger
+            if a.appetite >= 1.0:
+                here = self.profile.zone_of(self, self.player)
+                near = self.d.apex_links.get(here, ())
+                zones = [z for z in self.d.apex_links if z not in self.d.apex_safe and z != here and self.apex_open(z)]
+                if not zones:
+                    a.rest = self.hour
+                    return
+                a.zone, a.previous = self.rng.choices(zones, [0.1 if z in near else 1.0 for z in zones])[0], None
+                a.appetite, a.satiety, a.blackouts = 0.0, 0.0, 0
+                a.visit, a.stay = s.VisitHours * self.hour, self.rng.uniform(*s.HoursPerZone) * self.hour
+                self.note("apex", "awake in " + a.zone)
+                self.apex_hits_teams()
+            return
+        a.visit -= dt
+        a.stay -= dt
+        here = self.profile.zone_of(self, self.player)
+        if here and (under(here, a.zone) or under(a.zone, here)):
+            return    # with the player: Profile.meet_apex ends it
+        if a.visit <= 0:
+            self.apex_leaves("bored")
+            return
+        shut = not self.apex_open(a.zone)
+        if a.stay > 0 and not shut:
+            return
+        if not shut:
+            self.apex_drains()
+        options = [z for z in self.d.apex_links[a.zone] if z not in self.d.apex_safe and self.apex_open(z)]
+        if not options:
+            if shut:
+                self.apex_leaves("starved")
+            else:
+                a.stay = self.rng.uniform(*s.HoursPerZone) * self.hour
+            return
+        weights = [(1 + s.PlayerPull if z == here else 1.0) * (0.25 if z == a.previous else 1.0) for z in options]
+        a.previous, a.zone = a.zone, self.rng.choices(options, weights)[0]
+        a.stay = self.rng.uniform(*s.HoursPerZone) * self.hour
+        self.stats["apex_moves"] += 1
+        self.apex_hits_teams()
+        for n in [n for n in self.nests if under(n.zone, a.zone)]:
+            before = len(self.nests)
+            self.hurt_nest(n, self.d.apex_nests.ArrivalDamage * n.props["light"])
+            self.stats["apex_nests"] += before - len(self.nests)
+
+    def apex_hits_teams(self):
+        for m in self.missions:
+            if under(m["zone"], self.apex.zone) or under(self.apex.zone, m["zone"]):
+                m["modifier"] -= self.d.apex_dispatch.SuccessPenalty
+                self.stats["apex_teams"] += 1
+                for a in m["team"]:
+                    self.add_stress(a, self.d.apex_dispatch.Stress)
+
+    def apex_drains(self):
+        a, s = self.apex, self.d.apex_ship
+        if self.level.get(a.zone, 0.0) > 0:
+            self.scorch(a.zone, self.d.apex_growth.ScorchAmount, self.d.apex_growth.ScorchHours)
+        if any("Power" in i.systems and under(a.zone, i.zone) for i in self.incidents):
+            return
+        chance = s.FedBlackoutChance if a.satiety >= s.FedSatiety else s.PassingBlackoutChance
+        if a.blackouts < s.MaxBlackoutsPerVisit and self.rng.random() < chance:
+            a.blackouts += 1
+            self.stats["apex_blackouts"] += 1
+            self.trigger_kind(self.d.power_cut, a.zone)
+
+    def apex_leaves(self, how):
+        a = self.apex
+        if how == "fed":
+            a.satiety = 1.0
+            self.apex_drains()
+        self.note("apex", "gone: " + how)
+        self.stats["apex_" + how] += 1
+        a.rest = self.rng.uniform(*self.d.apex.RestHours) * self.hour
+        if how in ("starved", "repelled"):
+            a.rest *= self.d.apex.DrivenOffRestMultiplier
+        a.zone = None
+
     # ---- time ------------------------------------------------------------------------------
     def new_dispatch_day(self):
         self.dispatch_day += 1
@@ -820,6 +922,7 @@ class Ship:
             self.tick_growth(self.growth_timer / self.hour)
             self.growth_timer = 0.0
         self.tick_weather()
+        self.tick_apex(dt)
 
     def live(self, dt):
         """Everything but the player."""

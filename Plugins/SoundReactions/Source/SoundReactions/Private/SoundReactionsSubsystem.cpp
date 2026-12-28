@@ -58,6 +58,17 @@ namespace SoundReactionsPrivate
 		return Soft.ToString().StartsWith(TEXT("/Script/")) ? nullptr : Soft.LoadSynchronous();
 	}
 
+	/** Actor is a Class, or carries a component of that class. */
+	bool IsOrHas(const AActor* Actor, const UClass* Class)
+	{
+		if (!Actor || !Class)
+		{
+			return false;
+		}
+		return Actor->IsA(Class) || (Class->IsChildOf(UActorComponent::StaticClass())
+			&& Actor->FindComponentByClass(const_cast<UClass*>(Class)) != nullptr);
+	}
+
 	/** Result of a function without parameter returning a number, a bool or an enum. */
 	float CallNumberFunction(UObject* Object, FName Name)
 	{
@@ -271,6 +282,11 @@ void USoundReactionsSubsystem::LoadSets()
 	for (const FSoundActorVoice& Voice : Voices)
 	{
 		VoiceClasses.Add(SoundReactionsPrivate::ResolveClass(Voice.TargetClass));
+		VoiceExceptClasses.Add(SoundReactionsPrivate::ResolveClass(Voice.ExceptClass));
+	}
+	for (const FSoundEventReaction& Reaction : Events)
+	{
+		EventExceptClasses.Add(SoundReactionsPrivate::ResolveClass(Reaction.ExceptClass));
 	}
 	for (const FSoundSlotDefault& Slot : Slots)
 	{
@@ -392,6 +408,10 @@ void USoundReactionsSubsystem::ConsiderObject(UObject* Object, AActor* Actor)
 	}
 	for (const int32 VoiceIndex : Match.Voices)
 	{
+		if (SoundReactionsPrivate::IsOrHas(Actor, VoiceExceptClasses[VoiceIndex].Get()))
+		{
+			continue;
+		}
 		const bool bKnown = Speakers.ContainsByPredicate([Object, VoiceIndex](const FSpeaker& Speaker)
 		{
 			return Speaker.VoiceIndex == VoiceIndex && Speaker.Object.Get() == Object;
@@ -464,7 +484,8 @@ void USoundReactionsSubsystem::HandleEvent(const TArray<int32>& Indices, const F
 		if (Muted.Contains(Reaction.Id)
 			|| Now - LastPlayedByEvent[Index] < Reaction.Cooldown
 			|| !Context.AdditionalTags.HasAll(Reaction.RequiredTags)
-			|| (!Reaction.RequiredName.IsNone() && Reaction.RequiredName != Context.Name))
+			|| (!Reaction.RequiredName.IsNone() && Reaction.RequiredName != Context.Name)
+			|| SoundReactionsPrivate::IsOrHas(Context.Sender.Get(), EventExceptClasses[Index].Get()))
 		{
 			continue;
 		}

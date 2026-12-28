@@ -111,6 +111,9 @@ private:
 
 	TArray<TWeakObjectPtr<UClass>> VoiceClasses;
 	TArray<TWeakObjectPtr<UClass>> SlotClasses;
+	/** Exceptions, by voice and by event (null = none). */
+	TArray<TWeakObjectPtr<UClass>> VoiceExceptClasses;
+	TArray<TWeakObjectPtr<UClass>> EventExceptClasses;
 	TMap<TObjectKey<UClass>, FClassMatch> ClassMatches;
 
 	TArray<FSpeaker> Speakers;

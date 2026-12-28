@@ -13,6 +13,7 @@ public class DispatchZoneBridge : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"GameplayCore",	// GameText
 			"Dispatch",
 			"ZoneResources"
 		});

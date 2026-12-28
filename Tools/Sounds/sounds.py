@@ -492,6 +492,65 @@ def vent_exit(s, v):
     return s.room(x, 1.3, 0.5, 3200)
 
 
+# ---- La Veilleuse: no throat, only current ------------------------------------------------------
+
+@sound("Creatures", "room", loop=True, rms=-22)
+def apex_hum_loop(s, v):
+    """A lamp far too bright: mains hum, a filament that sings, slow beats between close tones."""
+    d = 9
+    body = hum(s, d, 100, [(1, 0.6), (1.006, 0.45), (2, 0.4), (3, 0.22), (4.01, 0.16), (6, 0.08)], 0.002)
+    filament = (s.tone(2137, d) + 0.7 * s.tone(2143.5, d) + 0.4 * s.tone(3391, d)) * 0.05 * s.wander(d, 1.5, 0.2, 1)
+    return s.loop(body + filament + s.bp(s.noise(d, 0.6), 1800, 6000) * 0.03, 1.0)
+
+
+@sound("Creatures", "2d", 1)
+def apex_surge(s, v):
+    """The omens: every lamp around swells, and the room holds its breath. No attack, no end."""
+    d = 7.0
+    u = np.linspace(0, 1, s.n(d))
+    swell = np.sin(np.pi * u ** 1.4) ** 1.5
+    x = hum(s, d, 100, [(1, 0.5), (1.01, 0.5), (2, 0.4), (3, 0.25), (5, 0.12)], 0.002)
+    x = x * (0.75 + 0.25 * np.sin(2 * np.pi * 0.6 * s.t(d))) + 0.12 * s.tone(1900 + 500 * u ** 2, d) * u
+    return s.room(s.sweep_lp(x, 250 + 3500 * swell) * swell, 1.8, 0.5, 2200)
+
+
+@sound("Creatures", "loud", 2)
+def apex_drink(s, v):
+    """A lamp drunk to the last drop: the hum climbs, thins out, and the filament ticks as it cools."""
+    x = s.silence(2.8)
+    d = 1.5
+    u = np.linspace(0, 1, s.n(d))
+    s.put(x, s.lp(s.tone(100 + (520 + 90 * v) * u ** 2.5, d, "saw"), 2600) * np.sin(np.pi * u ** 2) ** 0.8, 0, 0.7)
+    s.put(x, s.modal(0.5, 2350 + 200 * v, GLASS, 0.05), 1.42, 0.5)
+    at = 1.6
+    for i in range(6):
+        s.put(x, click(s, 2500, 8000, 2), at, 0.35 / (1 + 0.4 * i))
+        at += 0.08 * 1.45 ** i * s.rng.uniform(0.8, 1.2)
+    return s.room(x, 0.9, 0.3, 3000)
+
+
+@sound("Creatures", "loud", 1)
+def apex_reach(s, v):
+    """Her hand coming up: the hum tightens for as long as the gesture lasts."""
+    d = 0.8
+    u = np.linspace(0, 1, s.n(d))
+    x = s.tone(100 + 140 * u ** 2, d, "saw") * u ** 1.5 + s.bp(s.white(d), 3000, 9000) * u ** 4 * 0.35
+    return s.room(s.sweep_lp(x, 300 + 5000 * u ** 2) * np.minimum(1, (d - s.t(d)) / 0.04), 0.5, 0.25, 3000)
+
+
+@sound("Creatures", "2d", 1)
+def apex_touch(s, v):
+    """The current goes through you, then the ears ring."""
+    x = s.silence(3.2)
+    d = 0.55
+    grip = np.clip(s.lp(s.white(d), 60) * 16, 0, 2.5)
+    zap = s.drive(s.tone(100, d, "square") * 0.6 + s.bp(s.white(d), 800, 7000) * grip * 1.5, 2.5) * s.env(d, 0.002, 0.25)
+    s.put(x, zap, 0)
+    s.put(x, thud(s, 0.6, 58, 0.5, 0.18), 0, 1.4)
+    s.put(x, s.tone(3150, 2.6) * s.env(2.6, 0.15, 0.7), 0.4, 0.16)
+    return s.lp(s.room(x, 1.0, 0.35, 2000), 6500)
+
+
 # ---- nests -------------------------------------------------------------------------------------
 
 @sound("Nests", "room", 3)

@@ -457,7 +457,9 @@ FGuid UIncidentManager::CutPower(FGameplayTag Zone, int32 Floor)
 {
 	for (const FShipIncident& Existing : ActiveIncidents)
 	{
-		if (ShipIncidents::IsPowerIncident(Existing) && Existing.AffectedZone == Zone && Existing.AffectedFloor == Floor)
+		// By system and not by tag: a short circuit is an electrical fault that leaves the current on.
+		if (Existing.AffectedSystems.HasTagExact(ShipWorldTags::Incident_AffectsSystem_Power)
+			&& Existing.AffectedZone == Zone && Existing.AffectedFloor == Floor)
 		{
 			return Existing.IncidentID; // already dark: don't stack a second cut
 		}

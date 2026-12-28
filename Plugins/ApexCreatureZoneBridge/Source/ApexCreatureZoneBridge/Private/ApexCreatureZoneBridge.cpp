@@ -32,12 +32,13 @@ void UApexCreatureZoneBridge::Initialize(FSubsystemCollectionBase& Collection)
 			const UZoneResourceSubsystem* Known = WeakZones.Get();
 			return Known ? Known->FindZoneAtLocation(Location) : FGameplayTag();
 		});
-	Subsystem->SetZoneNameResolver([WeakZones](const FGameplayTag& Zone)
-	{
-		const UZoneResourceSubsystem* Known = WeakZones.Get();
-		const UZoneDefinition* Definition = Known ? Known->GetZoneDefinition(Zone) : nullptr;
-		return Definition ? Definition->DisplayName : FText::GetEmpty();
-	});
+	Subsystem->AddZoneNameResolver(ApexCreatureZoneBridgePrivate::Source, ApexCreatureZoneBridgePrivate::ResolverPriority,
+		[WeakZones](const FGameplayTag& Zone)
+		{
+			const UZoneResourceSubsystem* Known = WeakZones.Get();
+			const UZoneDefinition* Definition = Known ? Known->GetZoneDefinition(Zone) : nullptr;
+			return Definition ? Definition->DisplayName : FText::GetEmpty();
+		});
 }
 
 void UApexCreatureZoneBridge::Deinitialize()
@@ -47,7 +48,7 @@ void UApexCreatureZoneBridge::Deinitialize()
 		Subsystem->OnMovedNative.Remove(MovedHandle);
 		Subsystem->OnPhaseChangedNative.Remove(PhaseHandle);
 		Subsystem->AddZoneResolver(ApexCreatureZoneBridgePrivate::Source, ApexCreatureZoneBridgePrivate::ResolverPriority, nullptr);
-		Subsystem->SetZoneNameResolver(nullptr);
+		Subsystem->AddZoneNameResolver(ApexCreatureZoneBridgePrivate::Source, ApexCreatureZoneBridgePrivate::ResolverPriority, nullptr);
 	}
 	if (UZoneResourceSubsystem* ZoneSubsystem = Zones.Get())
 	{

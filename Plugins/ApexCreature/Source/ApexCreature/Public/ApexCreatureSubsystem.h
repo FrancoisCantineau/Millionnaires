@@ -156,7 +156,7 @@ public:
 	/** True if one zone is the other, or inside it. */
 	static bool ZonesOverlap(const FGameplayTag& A, const FGameplayTag& B);
 
-	/** Player-facing name of a zone: from the name resolver, else the last part of its tag. */
+	/** Player-facing name of a zone: from the name resolvers, else the last part of its tag. */
 	FText GetZoneDisplayName(const FGameplayTag& InZone) const;
 
 	const TArray<TWeakObjectPtr<UApexLureComponent>>& GetLures() const { return Lures; }
@@ -218,7 +218,8 @@ public:
 	/** Tells which zone a place is in. The highest priority that answers wins. Null removes it. */
 	void AddZoneResolver(FName Source, int32 Priority, TFunction<FGameplayTag(const FVector&)> Resolver);
 
-	void SetZoneNameResolver(TFunction<FText(const FGameplayTag&)> Resolver) { ZoneNameResolver = MoveTemp(Resolver); }
+	/** Gives the player-facing name of a zone (empty = unknown). The highest priority that answers wins. Null removes it. */
+	void AddZoneNameResolver(FName Source, int32 Priority, TFunction<FText(const FGameplayTag&)> Resolver);
 
 	/** Finds where it takes a body around the player (feet, on the floor). Null = random reachable point out of sight. */
 	void SetAppearResolver(TFunction<bool(UWorld&, APawn& /*Player*/, FVector& /*OutFeet*/)> Resolver) { AppearResolver = MoveTemp(Resolver); }
@@ -249,6 +250,13 @@ private:
 		FName Source;
 		int32 Priority = 0;
 		TFunction<FGameplayTag(const FVector&)> Resolve;
+	};
+
+	struct FZoneNameResolver
+	{
+		FName Source;
+		int32 Priority = 0;
+		TFunction<FText(const FGameplayTag&)> Resolve;
 	};
 
 	struct FNeighbour
@@ -331,7 +339,7 @@ private:
 	TMap<FName, TArray<FApexZoneLink>> ExtraLinks;
 	TSet<FName> PauseReasons;
 	TArray<FZoneResolver> ZoneResolvers;
-	TFunction<FText(const FGameplayTag&)> ZoneNameResolver;
+	TArray<FZoneNameResolver> ZoneNameResolvers;
 	TFunction<bool(UWorld&, APawn&, FVector&)> AppearResolver;
 	TArray<TWeakObjectPtr<UApexLureComponent>> Lures;
 	bool bClockBound = false;

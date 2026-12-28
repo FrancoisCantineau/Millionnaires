@@ -1,6 +1,6 @@
 # Équilibrage d'une partie entière
 
-`Tools/Balance` joue des parties entières sans Unreal : horloge, incidents, équipage du Dispatch, réserves des zones, nids, végétation, météo, faim, armes et munitions, tout en même temps. **Ce sont des parties simulées, pas le jeu.** Les règles et les chiffres viennent du code et des configs. La façon de jouer est supposée (`Tools/Balance/profiles.py`) et reste à recaler sur de vraies parties.
+`Tools/Balance` joue des parties entières sans Unreal : horloge, incidents, équipage du Dispatch, réserves des zones, nids, végétation, météo, la Veilleuse, faim, armes et munitions, tout en même temps. **Ce sont des parties simulées, pas le jeu.** Les règles et les chiffres viennent du code et des configs. La façon de jouer est supposée (`Tools/Balance/profiles.py`) et reste à recaler sur de vraies parties.
 
 ## Lancer
 
@@ -76,6 +76,18 @@ Pour tout retirer : vider `RandomIncidents` dans Project Settings > Ship World s
 - **La réussite des missions tourne autour de 40 %** pour les profils actifs (20 % de réussites partielles en plus), un peu sous l'objectif de 45 %.
 - **Le feu ne brûle pas les réserves** : aucun code ne relie `Incident.Fire` aux stocks des zones. Il ne laisse donc pas encore de trace durable.
 - **Faim et munitions du joueur** : à 4 points par heure et 30 points par ration supposés, il mange toutes les 9 minutes environ. À vérifier en jeu avant de toucher à quoi que ce soit.
+
+## Avec la Veilleuse
+
+Mêmes parties, avec puis sans elle (`--without veilleuse`). Elle ne change pas l'équilibre : les 4 objectifs manqués sont
+les mêmes, et les parties sans issue restent à 2,5 % au plus.
+
+- 5 visites par partie de 5 heures, un peu plus d'une coupure de courant laissée derrière elle, un nid brûlé dans une
+  partie sur deux.
+- Avec le réglage d'origine (15 % à chaque zone quittée), elle coupait le courant dans deux visites sur trois. Ramené à 3 %.
+- Elle croise le joueur dans moins d'une partie sur deux. C'est peu pour une créature signature, mais les zones
+  traversées à pied ne sont pas simulées : à mesurer en jeu.
+- Ce qui se passe pendant la rencontre est supposé (`APEX_*` dans `profiles.py`). Ses trajets en métro ne sont pas simulés.
 
 ## Limites
 
