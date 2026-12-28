@@ -35,7 +35,7 @@ enum class EMissionCueTrigger : uint8
  * Something that happens during a mission: a crew member speaking over the PA, a power cut,
  * power coming back... The mission plugin only fires it (delegate + event bus); what it does in the
  * world is done by whoever listens (MissionShipWorldBridge plays the voice on the ship speakers and
- * triggers/resolves power incidents; a HUD can show the subtitle).
+ * triggers/resolves power incidents, MissionDialogueBridge says the subtitle on the radio).
  */
 USTRUCT(BlueprintType)
 struct SHIPMISSION_API FMissionCue
@@ -73,6 +73,10 @@ struct SHIPMISSION_API FMissionCue
 	/** Subtitle for the voice line (shown by the HUD if it listens to OnMissionCue). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue|Voice", meta = (MultiLine = true))
 	FText Subtitle;
+
+	/** Who talks ("Meridian", "Mara"...): an id the radio bridge knows. None = ship announcement. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue|Voice")
+	FName SpeakerId;
 
 	/** Speakers of this zone play the voice (Zone.Command...). Empty = every speaker of the ship. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue|Voice")
@@ -114,6 +118,20 @@ struct SHIPMISSION_API FMissionEventObjective
 	int32 Count = 1;
 
 	/** Dashboard / HUD text ("Rearmer le relais de la sous-station B"). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FText Description;
+};
+
+/** Readable name of an objective of ObjectiveTags (event objectives have their own Description). */
+USTRUCT(BlueprintType)
+struct SHIPMISSION_API FMissionObjectiveText
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FGameplayTag ObjectiveTag;
+
+	/** "Repair the substation B relay". */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
 	FText Description;
 };
@@ -175,6 +193,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives", meta = (TitleProperty = "ObjectiveTag"))
 	TArray<FMissionEventObjective> EventObjectives;
 
+	/** What the dashboard and the map call the objectives of Objective Tags. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives", meta = (TitleProperty = "ObjectiveTag"))
+	TArray<FMissionObjectiveText> ObjectiveTexts;
+
+	/** Text of an objective; without one, the end of its tag (Objective.SubstationB.Relay -> Relay). */
+	UFUNCTION(BlueprintPure, Category = "Mission")
+	FText GetObjectiveText(FGameplayTag ObjectiveTag) const;
+
 	/** Published on success (Event.Mission.Reward). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Reward")
 	FMissionReward Reward;
@@ -187,6 +213,12 @@ public:
 	/** Zone of that problem (hierarchical). Empty = any zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
 	FGameplayTag LinkedZone;
+
+	/** The problem was fixed another way (a Dispatch team, a power panel) while this mission runs:
+	 *  still in the start area = the mission is dropped; already out = its objectives count as done,
+	 *  come back. Off = the mission goes on without its problem. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	bool bEndsWithIncident = true;
 
 	/** Every objective tag: ObjectiveTags plus the event objectives. */
 	FGameplayTagContainer GetRequiredObjectives() const

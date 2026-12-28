@@ -6,6 +6,7 @@
 #include "Map/Music/MusicBroadcastSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "TimerManager.h"
 
 bool UMissionShipWorldBridge::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -36,12 +37,11 @@ void UMissionShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 		Incidents->OnIncidentTriggered.AddDynamic(this, &UMissionShipWorldBridge::HandleIncidentTriggered);
 		Incidents->OnIncidentResolved.AddDynamic(this, &UMissionShipWorldBridge::HandleIncidentResolved);
 
-		// Incidents that started before this level (they live on the game instance).
-		for (const FShipIncident& Incident : Incidents->GetActiveIncidents())
-		{
-			HandleIncidentTriggered(Incident);
-		}
 	}
+
+	// Incidents that started before this level (they live on the game instance). Next frame: the
+	// mission areas of the level must know where the player is first.
+	RequestReconcile();
 }
 
 void UMissionShipWorldBridge::Deinitialize()
@@ -72,49 +72,32 @@ bool UMissionShipWorldBridge::MissionFixes(const UMissionDefinition* Mission, co
 	return !Mission->LinkedZone.IsValid() || Incident.AffectedZone.MatchesTag(Mission->LinkedZone);
 }
 
-void UMissionShipWorldBridge::HandleIncidentTriggered(FShipIncident Incident)
+void UMissionShipWorldBridge::HandleIncidentTriggered(FShipIncident /*Incident*/)
 {
-	if (KnownIncidents.Contains(Incident.IncidentID))
-	{
-		return; // an escalation, not a new problem
-	}
-	KnownIncidents.Add(Incident.IncidentID);
-	OfferOrStartFor(Incident);
+	RequestReconcile();
 }
 
-void UMissionShipWorldBridge::OfferOrStartFor(const FShipIncident& Incident)
+void UMissionShipWorldBridge::HandleIncidentResolved(FShipIncident /*Incident*/)
 {
-	UMissionRunSubsystem* Missions = GetWorld() ? GetWorld()->GetSubsystem<UMissionRunSubsystem>() : nullptr;
-	if (!Missions)
-	{
-		return;
-	}
+	RequestReconcile();
+}
 
-	for (UMissionDefinition* Mission : LoadedIncidentMissions)
+void UMissionShipWorldBridge::RequestReconcile()
+{
+	UWorld* World = GetWorld();
+	if (World && !bReconcileRequested)
 	{
-		if (!MissionFixes(Mission, Incident))
+		bReconcileRequested = true;
+		World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 		{
-			continue;
-		}
-		if (Missions->IsMissionRunning() && Missions->GetActiveMission() == Mission)
-		{
-			continue; // already on it
-		}
-		if (!Missions->IsMissionRunning() && GetDefault<UMissionShipWorldBridgeSettings>()->bStartWhenIdle)
-		{
-			Missions->StartMission(Mission);
-		}
-		else
-		{
-			Missions->OfferMission(Mission);
-		}
+			bReconcileRequested = false;
+			Reconcile();
+		}));
 	}
 }
 
-void UMissionShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
+void UMissionShipWorldBridge::Reconcile()
 {
-	KnownIncidents.Remove(Incident.IncidentID);
-
 	UMissionRunSubsystem* Missions = GetWorld() ? GetWorld()->GetSubsystem<UMissionRunSubsystem>() : nullptr;
 	UGameInstance* GameInstance = GetGameInstance();
 	UIncidentManager* Incidents = GameInstance ? GameInstance->GetSubsystem<UIncidentManager>() : nullptr;
@@ -123,33 +106,63 @@ void UMissionShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 		return;
 	}
 
-	// An offer whose problem is gone everywhere leaves the dashboard.
-	for (UMissionDefinition* Mission : Missions->GetOfferedMissions())
+	const TArray<FShipIncident> Active = Incidents->GetActiveIncidents();
+	const bool bStartWhenIdle = GetDefault<UMissionShipWorldBridgeSettings>()->bStartWhenIdle;
+
+	for (UMissionDefinition* Mission : LoadedIncidentMissions)
 	{
-		if (!MissionFixes(Mission, Incident))
+		const bool bNeeded = Active.ContainsByPredicate([Mission](const FShipIncident& Incident) { return MissionFixes(Mission, Incident); });
+		const bool bRunning = Missions->IsMissionRunning() && Missions->GetActiveMission() == Mission;
+
+		if (bNeeded)
+		{
+			NeededMissions.Add(Mission);
+			if (bRunning || Missions->IsMissionOffered(Mission) || DoneMissions.Contains(Mission))
+			{
+				continue;
+			}
+			if (bStartWhenIdle && !Missions->IsMissionRunning() && !EndedMissions.Contains(Mission))
+			{
+				Missions->StartMission(Mission);
+			}
+			else
+			{
+				Missions->OfferMission(Mission);
+			}
+			continue;
+		}
+
+		// The problem is gone (or never was: a mission started by hand is left alone).
+		EndedMissions.Remove(Mission);
+		DoneMissions.Remove(Mission);
+		if (NeededMissions.Remove(Mission) == 0)
 		{
 			continue;
 		}
-		bool bStillNeeded = false;
-		for (const FShipIncident& Other : Incidents->GetActiveIncidents())
+		Missions->WithdrawOffer(Mission);
+		if (bRunning && Mission->bEndsWithIncident)
 		{
-			if (MissionFixes(Mission, Other))
-			{
-				bStillNeeded = true;
-				break;
-			}
-		}
-		if (!bStillNeeded)
-		{
-			Missions->WithdrawOffer(Mission);
+			Missions->ResolveMissionExternally();
 		}
 	}
 }
 
 void UMissionShipWorldBridge::HandleMissionStateChanged(UMissionDefinition* Mission, EMissionRunState NewState)
 {
-	if (NewState != EMissionRunState::Succeeded || !Mission || !Mission->LinkedIncidentTag.IsValid()
-		|| !GetDefault<UMissionShipWorldBridgeSettings>()->bSuccessResolvesIncident)
+	const bool bSucceeded = NewState == EMissionRunState::Succeeded;
+	if (!Mission || !(bSucceeded || NewState == EMissionRunState::Failed || NewState == EMissionRunState::Aborted))
+	{
+		return;
+	}
+	const bool bResolves = bSucceeded && Mission->LinkedIncidentTag.IsValid() && GetDefault<UMissionShipWorldBridgeSettings>()->bSuccessResolvesIncident;
+	if (!bResolves && LoadedIncidentMissions.Contains(Mission))
+	{
+		(bSucceeded ? DoneMissions : EndedMissions).Add(Mission);
+	}
+	// Failed or dropped: back on the dashboard while the problem lasts.
+	RequestReconcile();
+
+	if (!bResolves)
 	{
 		return;
 	}

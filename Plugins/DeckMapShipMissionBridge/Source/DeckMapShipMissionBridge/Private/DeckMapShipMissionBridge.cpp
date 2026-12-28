@@ -18,18 +18,6 @@
 namespace
 {
 	const FName SourceName(TEXT("Mission"));
-
-	/** "Mission.Objective.RepairSubstation" -> "RepairSubstation". */
-	FText ObjectiveName(const FGameplayTag& Tag)
-	{
-		FString Name = Tag.ToString();
-		int32 Dot = INDEX_NONE;
-		if (Name.FindLastChar(TEXT('.'), Dot))
-		{
-			Name.RightChopInline(Dot + 1);
-		}
-		return FText::FromString(Name);
-	}
 }
 
 bool UDeckMapShipMissionBridge::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -91,7 +79,7 @@ void UDeckMapShipMissionBridge::Refresh()
 		Marker.Id = Owner->GetFName();
 		Marker.Kind = TEXT("Objective");
 		Marker.Glyph = TEXT("!");
-		Marker.Label = ObjectiveName(Objective->ObjectiveTag);
+		Marker.Label = Mission->GetObjectiveText(Objective->ObjectiveTag);
 		Marker.Detail = Mission->Title;
 		Marker.Anchor.bUseWorldLocation = true;
 		Marker.Anchor.WorldLocation = Owner->GetActorLocation();
@@ -115,7 +103,7 @@ void UDeckMapShipMissionBridge::Refresh()
 	{
 		Target.Anchor.bUseWorldLocation = true;
 		Target.Anchor.WorldLocation = Nearest->GetActorLocation();
-		Target.Label = FText::Format(LOCTEXT("GoObjective", "{0} : {1}"), Mission->Title, ObjectiveName(NearestTag));
+		Target.Label = FText::Format(LOCTEXT("GoObjective", "{0} : {1}"), Mission->Title, Mission->GetObjectiveText(NearestTag));
 		bHasTarget = true;
 	}
 	else if (Missions->GetState() == EMissionRunState::Returning && Mission->ReturnAreaTag.IsValid())

@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Missions ↔ Save (bridge)",
+	"Description": "Saves the mission dashboard and the running mission (ShipMission) through SaveFramework (global record \"Missions\").",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MissionSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

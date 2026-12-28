@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Repair Points",
+	"Description": "Things to repair on site, by hand: hold the place for a while, the work makes noise, walking away pauses it and keeps the progress. Whoever needs the repair (a mission, a ship incident...) says so through a bridge; the plugin publishes Event.Repair.* on the gameplay event bus.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RepairPoints",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true }
+	]
+}

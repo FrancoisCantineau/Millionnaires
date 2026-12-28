@@ -12,6 +12,11 @@ FTerminalCommandStatus UTerminalCommandHandler::GetStatus_Implementation(const F
 	return FTerminalCommandStatus();
 }
 
+TArray<FTerminalEntry> UTerminalCommandHandler::GetListEntries_Implementation(const FTerminalCommandContext& Context) const
+{
+	return TArray<FTerminalEntry>();
+}
+
 int32 UTerminalCommandHandler::GetMatchDepth(const FGameplayTag& Tag) const
 {
 	int32 Best = -1;

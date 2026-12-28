@@ -3,7 +3,9 @@
 #include "MissionRunSubsystem.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
+#include "TimerManager.h"
 
 AMissionAreaVolume::AMissionAreaVolume()
 {
@@ -28,20 +30,58 @@ void AMissionAreaVolume::BeginPlay()
 	Box->OnComponentEndOverlap.AddDynamic(this, &AMissionAreaVolume::OnBoxEndOverlap);
 
 	// The player may have spawned inside (control room): don't rely on a begin overlap that already happened.
+	RefreshPlayerInside();
+	BindController();
+}
+
+void AMissionAreaVolume::BindController()
+{
+	UWorld* World = GetWorld();
+	APlayerController* Controller = World ? World->GetFirstPlayerController() : nullptr;
+	if (!Controller)
+	{
+		// The level starts before its player: look again soon.
+		GetWorldTimerManager().SetTimer(BindTimer, this, &AMissionAreaVolume::BindController, 0.5f, false);
+		return;
+	}
+	Controller->OnPossessedPawnChanged.AddUniqueDynamic(this, &AMissionAreaVolume::OnPossessedPawnChanged);
+	BoundController = Controller;
+	RefreshPlayerInside();
+}
+
+void AMissionAreaVolume::OnPossessedPawnChanged(APawn* /*OldPawn*/, APawn* NewPawn)
+{
+	// Between two bodies (OldPawn left, the next one not taken yet) nothing changes: a relay must not
+	// read as "the player left the control room" for one frame.
+	if (NewPawn)
+	{
+		RefreshPlayerInside();
+	}
+}
+
+void AMissionAreaVolume::RefreshPlayerInside()
+{
 	TArray<AActor*> Overlapping;
 	Box->GetOverlappingActors(Overlapping, APawn::StaticClass());
+	bool bInside = false;
 	for (const AActor* Actor : Overlapping)
 	{
 		if (IsLocalPlayerPawn(Actor))
 		{
-			SetPlayerInside(true);
+			bInside = true;
 			break;
 		}
 	}
+	SetPlayerInside(bInside);
 }
 
 void AMissionAreaVolume::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	GetWorldTimerManager().ClearTimer(BindTimer);
+	if (APlayerController* Controller = BoundController.Get())
+	{
+		Controller->OnPossessedPawnChanged.RemoveDynamic(this, &AMissionAreaVolume::OnPossessedPawnChanged);
+	}
 	// A streamed-out volume must not leave the player "inside" forever.
 	if (bPlayerInside && EndPlayReason == EEndPlayReason::RemovedFromWorld)
 	{

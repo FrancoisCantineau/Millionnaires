@@ -85,9 +85,11 @@ corriger avant de générer les assets).
      console d'interphone (`…Console.Intercom`), la table de répartition (`…Console.Dispatch`), l'écran de
      la carte (`…Screen.Map`) et la table du mess (`…Mess`). Sur chacun, une petite lampe ou un mesh
      émissif avec le **Component Tag** `OnboardingHighlight` : c'est lui qui clignote ;
-   - un orchestrateur (ou le Level Blueprint) qui écoute `Event.Onboarding.Cue` : Name
-     `CoupureSalleDeCommandes` → coupe la lumière de la zone de commandement ; `PremiereMission` → lance
-     la mission Sous-station B ; `PremieresOffres` → facultatif.
+   - rien à écrire pour les signaux du scénario : `OnboardingShipBridge` coupe la salle de commandes 45 s
+     (`CoupureSalleDeCommandes`) et met la sous-station B en panne, ce qui lance la mission
+     (`PremiereMission`) ; `OnboardingDispatchBridge` met une expédition de nourriture au tableau
+     (`PremieresOffres`). Réglages dans `Config/DefaultGame.ini`. Le reste de la boucle :
+     `Docs/BoucleJouable/README.md`.
 4. Sur le chemin de la première mission : un **Onboarding Volume** devant le premier casier
    (`Onboarding.Area.Locker.First`, avec une ancre `Onboarding.Anchor.Locker.First` sur le casier) et
    un avant le premier passage bas (`Onboarding.Area.LowPassage`).
