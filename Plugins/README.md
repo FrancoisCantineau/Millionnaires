@@ -93,6 +93,7 @@ Rules:
 | CreatureNests | Nests that grow and spread through zones on the game clock (seed, growing, mature) and weigh on their zone (pressure). Abstract in zones, shown on sites placed by hand when the level is loaded; let creatures out; destroyed by fire, explosives, light or bullets with resistances per kind; hazard component; abstract purge; saved. | GameplayCore, SaveFramework |
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
 | ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
+| RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
 
 ## Features specific to this game
 
@@ -113,6 +114,11 @@ Rules:
 | FlashlightConsumables | Flashlight and consumables: a battery recharges the flashlight. |
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
+| MissionSaveBridge | Saves the mission dashboard and the running mission. |
+| MissionDialogueBridge | Missions and dialogue: the lines of the mission cues on the radio, with who speaks. |
+| MissionShopBridge | Missions and money: the reward of a mission goes into the player's wallet. |
+| RepairPointsMissionBridge | Repairs and missions: a repair point with a Mission Objective breaks for the mission and completes it. |
+| RepairPointsShipWorldBridge | Repairs and the ship: a repair point breaks with the incidents of its zone and ends them once repaired. |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
 | SoundReactionsZoneBridge | Sound reactions and zones: reverb and default floor follow the zone of the listener. |
@@ -167,10 +173,15 @@ Rules:
 | ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
 | DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |
 | OnboardingDialogueBridge | Onboarding and dialogue: onboarding lines on the radio (Comms), speakers mapped by id (MERIDIAN the ship AI, Mara). |
+| OnboardingShipBridge | Onboarding and the ship: scenario cues cut power or offer missions. |
+| OnboardingDispatchBridge | Onboarding and Dispatch: a scenario cue puts a crew mission on the board. |
+| IntercomDialogueBridge | Intercom and dialogue: what is said on the consoles as subtitles. |
 | OnboardingIntercomBridge | Onboarding and intercom: action Intercom Call (a crewmate calls the control room, answering it is the lesson). |
 | OnboardingDeckMapBridge | Onboarding and deck maps: actions Map Route / Map Marker; map clicks published on the bus (Event.DeckMap.*). |
 | OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |
 | TerminalsShipWorldBridge | Terminals and the ship: cut, restore, toggle or reroute power per zone (a reroute takes it from another zone), open and close ship doors, incident dashboard; terminals go dark in a power cut and blur during chosen incidents. |
+| TerminalsMissionBridge | Terminals and missions: the control room dashboard (missions waiting, take one, objectives). |
+| TerminalsDispatchBridge | Terminals and Dispatch: send the best team, call it back, ask for a resource, crew and stores. |
 | TerminalsAccessBridge | Terminals and access control: release or engage access locks remotely, key badges in the inventory log in, codes learned by Access count on terminals. |
 | TerminalsZeroGravityBridge | Terminals and zero gravity: switch an area's gravity off, unstable or back (saved); a failing generator still wins. |
 | TerminalsPassagesBridge | Terminals and passages: call elevators, seal or unseal a zone's bulkheads, override a bulkhead, open a passage. |

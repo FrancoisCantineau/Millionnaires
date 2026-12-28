@@ -34,6 +34,11 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Terminal")
 	FTerminalCommandStatus GetStatus(const FTerminalCommandContext& Context) const;
 
+	/** The menu lines a List entry of this command becomes: usually Command entries, with a Confirm
+	 *  question. Called twice a second while visible: keep it cheap. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Terminal")
+	TArray<FTerminalEntry> GetListEntries(const FTerminalCommandContext& Context) const;
+
 	/** How specific this handler is for Tag (depth of its best matching tag), -1 if it does not handle it. */
 	int32 GetMatchDepth(const FGameplayTag& Tag) const;
 

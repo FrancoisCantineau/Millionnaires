@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Missions ↔ Dialogue (bridge)",
+	"Description": "Says the subtitles of the mission cues on the radio (DialogueSystem Comms), with speakers mapped by id (Mara, the ship AI...).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MissionDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "DialogueSystem", "Enabled": true }
+	]
+}

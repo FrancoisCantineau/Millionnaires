@@ -17,8 +17,8 @@ What the level must have (see Docs/Onboarding/README.md and retouches-blueprint.
   - anchors (Onboarding Anchor component, a lamp tagged OnboardingHighlight) on the main console,
     the intercom console, the Dispatch table, the map screen, the first locker, the mess table;
   - Onboarding Volumes: in front of the first locker, before the first low passage;
-  - an orchestrator event (or level Blueprint) on Event.Onboarding.Cue: "CoupureSalleDeCommandes"
-    cuts the control room lights, "PremiereMission" starts the Sous-station B mission.
+The cues ("CoupureSalleDeCommandes", "PremieresOffres", "PremiereMission") act on the ship by
+themselves: OnboardingShipBridge and OnboardingDispatchBridge (Config/DefaultGame.ini).
 """
 import sys
 

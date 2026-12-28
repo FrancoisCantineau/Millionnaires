@@ -23,6 +23,7 @@ Les mini-jeux ne sont pas prévus. Une entrée peut porter une « étape » (`UT
 - **Documents** : titre, expéditeur, date, texte, `Teaches` (savoirs appris en le lisant).
 - **Comptes** : utilisateur, mot de passe (un verrou, donc avec son savoir), badge, droits, page d'accueil.
 - **Commandes** : un tag de commande + cible (`Target`, `Target B`), lien vers un acteur (`Link`, rempli sur l'acteur placé dans `Linked Actors`), étage, valeur, délai.
+- **Liste** (`Kind` = List) : l'entrée est remplacée par des lignes vivantes données par la commande (missions en attente...). Son libellé ne s'affiche que quand il n'y a rien.
 
 Commandes disponibles :
 
@@ -35,6 +36,9 @@ Commandes disponibles :
 | `Terminal.Command.Ship.Power.Reroute` | Alimente `Target` en coupant `Target B` |
 | `Terminal.Command.Ship.Door.Open` / `Close` | Porte du vaisseau liée |
 | `Terminal.Command.Ship.Incidents` | Liste des incidents |
+| `Terminal.Command.Mission.List` (entrée **List**) / `Take` / `Report` | Missions en attente et en cours, en prendre une, lire ses objectifs |
+| `Terminal.Command.Dispatch.Offers` / `Teams` / `Request` (entrées **List**) | Expéditions proposées avec la meilleure équipe, équipes dehors, ressources à chercher |
+| `Terminal.Command.Dispatch.Crew` / `Stores` | État de l'équipage, réserves |
 | `Terminal.Command.Access.Unlock` / `Lock` | Serrure d'accès liée (`UAccessLockComponent`) |
 | `Terminal.Command.Gravity.Off` / `Unstable` / `Normal` / `Toggle` | Gravité de la zone `Target` (vide = tout le vaisseau) |
 | `Terminal.Command.Passages.Elevator.Call` / `Seal` / `Unseal` / `Bulkhead.Open` / `Open` | Ascenseurs, cloisons, passages |

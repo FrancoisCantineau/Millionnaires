@@ -10,7 +10,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
    `incidents_content.py`, `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
    `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
-   `organic_growth_setup.py`, `traversal_moves_setup.py`, `apex_creature_setup.py`,
+   `organic_growth_setup.py`, `traversal_moves_setup.py`, `missions_content.py`, `apex_creature_setup.py`,
    `sounds_setup.py` (en dernier : il remplit les sons vides de ce que les autres ont créé).
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
@@ -62,7 +62,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   puis réparer au générateur ; caisses qui flottent puis retombent ; recul des armes ; chocs.
   Leçon « Sans gravité ». Combinaison : `upgrade.give Upgrade.Suit.Thrusters`.
 - **Météo** : `weather.force DA_Weather_LightningStorm 0`, `weather.strike 1`, `weather.list`.
-- **Mission** : `mission.start <DA_Mission_Test>`, `mission.advance 600`, `mission.complete`, retour.
+- **Mission** : `ship.powercut Zone.Test.Mission` fait arriver la mission au terminal `TG_Dashboard` ; sortir de
+  la zone de départ, réparer le relais, revenir. `mission.advance 600` (escalade), `mission.take 1`, `repair.list`.
 - **Infirmerie** : `crew.allow 1`, `crew.down` (un autre équipier reprend), `crew.carry`, `crew.drop`
   près du lit (l'équipier est sauvé), `crew.wakeup`.
 - **Loot** : casier fixe, casier tiré des stocks de zone, casier verrouillé ; leçon « Fouiller ».
@@ -112,7 +113,6 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - Vide-ordures : tirer la fin de sa spline jusqu'au sol de la baie.
 - Conduit et rebord (traversal) : poser les versions Blueprint (il leur faut leur Context Data).
 - Météo : ouvrir une fenêtre dans le mur du fond pour voir Saturne, matériau de coque du rig.
-- Mission : créer `DA_Mission_Test` (zones `Area.Test.Start` / `Area.Test.Return`, un objectif).
 - Survivants : un PNJ avec un composant *Survivor* (`DA_Survivor_Lenoir`) dans la planque.
 - Équipier perdu : *Roster* du directeur, *Key Item* du site.
 - Magasin : un *Catalog* sur la vitrine, des crédits au joueur.

@@ -246,11 +246,30 @@ def mission(bay):
              props={"AreaTag": util.tag("Area.Test.Start")})
     P.native("ShipMission", "MissionAreaVolume", bay.L(350, 900, 150), label="ReturnArea", scale=(4, 4, 3),
              props={"AreaTag": util.tag("Area.Test.Return")})
-    util.note(bay.name, "todo", "Mission: create DA_Mission_Test (start Area.Test.Start, return Area.Test.Return, "
-                                "one objective tag) and an actor with a Mission Objective component")
+    zone = util.tag(bay.zone)
+    relay = P.native("RepairPoints", "RepairPoint", bay.L(0, 1200, 50), bay.yaw_to_hub, "Relay")
+    if relay:
+        mesh = relay.get_editor_property("mesh")
+        util.setp(mesh, "StaticMesh", util.asset(util.CUBE))
+        point = relay.get_editor_property("repair")
+        util.setp(point, "RepairTag", util.tag("Objective.Test.Relay"))
+        util.setp(point, "ProblemTag", util.tag("Incident.Power"))
+        util.setp(point, "Zone", zone)
+        util.setp(point, "RepairSeconds", 8.0)
+        objective = util.add_component(relay, "MissionObjectiveComponent", "Objective", bay.name)
+        if objective:
+            util.setp(objective, "ObjectiveTag", util.tag("Objective.Test.Relay"))
+    terminal = P.native("Terminals", "TerminalActor", bay.L(-350, 550, 0), bay.yaw_to_hub, "Dashboard",
+                        props={"TerminalId": unreal.Name("TG_Dashboard"), "bNeedsPower": False})
+    dashboard = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_ControlRoom")
+    if terminal and dashboard:
+        util.setp(terminal, "Definition", dashboard)
+    elif not dashboard:
+        util.note(bay.name, "warn", "DA_Terminal_ControlRoom missing: run py missions_content.py first, then rebuild")
     bay.sign([
-        "mission.start /Game/30-Game_Settings/Data/Missions/DA_Mission_Test | mission.status",
-        "mission.complete <Objectif> | mission.advance 600 (escalade) | mission.fail | mission.abort",
+        "ship.powercut Zone.Test.Mission : la mission arrive au tableau de bord (terminal TG_Dashboard).",
+        "Sortir de la zone de depart, reparer le relais (8 s, bruyant), revenir : courant et prime.",
+        "mission.status | mission.take 1 | mission.advance 600 (escalade) | mission.fail | repair.list",
     ])
 
 

@@ -811,6 +811,28 @@ TArray<UTerminalSession::FVisibleEntry> UTerminalSession::GetVisibleEntries() co
 		{
 			continue;
 		}
+		if (Entry.Kind == ETerminalEntryKind::List)
+		{
+			// The lock of the List line protects every line it gives.
+			TArray<FTerminalEntry> Lines;
+			if (Subsystem && IsLockOpen(Entry.Lock, MakeLockKey(Entry.Lock, FString::Printf(TEXT("%s.e%d"), *GetCurrentPageId().ToString(), i))))
+			{
+				Lines = Subsystem->GetListEntries(MakeCommandContext(Entry.Command));
+			}
+			for (const FTerminalEntry& Line : Lines)
+			{
+				if (Line.Kind != ETerminalEntryKind::List)
+				{
+					FVisibleEntry& Dynamic = Out.AddDefaulted_GetRef();
+					Dynamic.Index = i;
+					Dynamic.Entry = Line;
+				}
+			}
+			if (Lines.Num() > 0 || Entry.Label.IsEmpty())
+			{
+				continue;
+			}
+		}
 		FVisibleEntry Visible;
 		Visible.Index = i;
 		Visible.Entry = Entry;
@@ -991,6 +1013,9 @@ void UTerminalSession::DoEntryAction()
 		break;
 	case ETerminalEntryKind::Exit:
 		OnExitRequested.Broadcast();
+		break;
+	case ETerminalEntryKind::List:
+		ReturnToMenu(); // the "nothing here" line
 		break;
 	}
 }

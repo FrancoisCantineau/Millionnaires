@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Onboarding ↔ Ship and missions (bridge)",
+	"Description": "Plays the scenario cues of the tutorial in the ship: a cue cuts or restores the power of a zone, starts an incident or a mission. No level script needed.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OnboardingShipBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Onboarding", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

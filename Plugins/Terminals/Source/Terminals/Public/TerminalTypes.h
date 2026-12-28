@@ -195,7 +195,10 @@ enum class ETerminalEntryKind : uint8
 	/** Previous page. */
 	Back,
 	/** Leaves the terminal. */
-	Exit
+	Exit,
+	/** Replaced by the live lines the handler of Command gives (missions waiting, teams out...).
+	 *  Label is shown when there are none, or no handler (empty = nothing). */
+	List
 };
 
 /** A line of a menu the player can select. */
@@ -214,7 +217,7 @@ struct TERMINALS_API FTerminalEntry
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Entry")
 	FName Target;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Entry", meta = (EditCondition = "Kind == ETerminalEntryKind::Command"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Entry", meta = (EditCondition = "Kind == ETerminalEntryKind::Command || Kind == ETerminalEntryKind::List"))
 	FTerminalCommand Command;
 
 	/** Password or rights needed to use this entry (on top of the page's or document's own lock). */

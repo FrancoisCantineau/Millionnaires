@@ -47,6 +47,6 @@ Soft links: looked up at runtime, harmless if the other plugin is absent. Most a
 
 ### Console commands
 
-`mission.abort`, `mission.advance`, `mission.complete`, `mission.fail`, `mission.start`, `mission.status`
+`mission.abort`, `mission.advance`, `mission.complete`, `mission.fail`, `mission.start`, `mission.status`, `mission.take`
 
 <!-- END GENERATED -->

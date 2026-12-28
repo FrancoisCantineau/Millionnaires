@@ -95,7 +95,7 @@ EDataValidationResult UTerminalDefinition::IsDataValid(FDataValidationContext& C
 				Error(FText::Format(LOCTEXT("MissingDoc", "Page '{0}': entry '{1}' opens document '{2}', which does not exist."),
 					FText::FromName(Page.Id), Entry.Label, FText::FromName(Entry.Target)));
 			}
-			if (Entry.Kind == ETerminalEntryKind::Command && !Entry.Command.Command.IsValid())
+			if ((Entry.Kind == ETerminalEntryKind::Command || Entry.Kind == ETerminalEntryKind::List) && !Entry.Command.Command.IsValid())
 			{
 				Error(FText::Format(LOCTEXT("NoCommand", "Page '{0}': command entry '{1}' has no command tag."),
 					FText::FromName(Page.Id), Entry.Label));
