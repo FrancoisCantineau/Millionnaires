@@ -47,8 +47,8 @@ il court-circuiterait la réparation.
 
 ## Ajouter une mission
 
-1. Dupliquer `DA_Mission_SubstationB`. Changer le titre, le texte, l'objectif, `Linked Incident Tag` et
-   `Linked Zone` (la panne qui la déclenche), les répliques (`Cues`) et la prime.
+1. Dupliquer `DA_Mission_SubstationB`. Changer le titre, le texte, l'objectif, `Linked Incident Tag`,
+   `Linked Zone` et `Linked System` (la panne qui la déclenche ; un court-circuit qui laisse le courant ne compte pas encore), les répliques (`Cues`) et la prime.
 2. L'ajouter dans Project Settings > Missions and Incidents > Incident Missions.
 3. Poser le Repair Point et son composant Mission Objective.
 

@@ -16,7 +16,7 @@
  *   metro held) through UIncidentManager.
  * - PowerRestoreZone: resolves the power incidents of that zone.
  * - Incident -> mission (Project Settings > Game > Missions and Incidents): while an incident lasts,
- *   the missions whose LinkedIncidentTag / LinkedZone match it are on the dashboard, or started at
+ *   the missions whose LinkedIncidentTag / LinkedZone / LinkedSystem match it are on the dashboard, or started at
  *   once when none runs (bStartWhenIdle). A mission failed or dropped goes back on the dashboard as
  *   long as its problem lasts. When the incident is resolved another way (a Dispatch team, a power
  *   panel), the offer is withdrawn and a running mission ends (UMissionDefinition::bEndsWithIncident).

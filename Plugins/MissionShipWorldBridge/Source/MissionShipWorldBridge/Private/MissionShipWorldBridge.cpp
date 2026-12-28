@@ -69,6 +69,10 @@ bool UMissionShipWorldBridge::MissionFixes(const UMissionDefinition* Mission, co
 	{
 		return false;
 	}
+	if (Mission->LinkedSystem.IsValid() && !Incident.AffectedSystems.HasTag(Mission->LinkedSystem))
+	{
+		return false; // not that bad yet: an escalation is announced again, and looked at again
+	}
 	return !Mission->LinkedZone.IsValid() || Incident.AffectedZone.MatchesTag(Mission->LinkedZone);
 }
 

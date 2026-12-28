@@ -90,7 +90,7 @@ for name, entry in MANIFEST.items():
 
 # Slots the C++ starts and stops itself: a one-shot there would fall silent, a loop elsewhere would never end.
 LOOP_SLOTS = {'ServoLoopSound', 'WarningSound', 'MoveSound', 'CrankSound', 'SlideLoop', 'TravelLoop', 'MinorKlaxon',
-              'MajorKlaxon', 'CriticalKlaxon', 'StaticLoop', 'HumSound', 'RingSound', 'LineBedSound', 'RepairLoopSound'}
+              'MajorKlaxon', 'CriticalKlaxon', 'StaticLoop', 'HumSound', 'RingSound', 'LineBedSound', 'RepairLoopSound', 'WorkLoopSound'}
 
 for path, properties in table.SLOTS.items():
     body = find_class(path)

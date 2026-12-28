@@ -214,6 +214,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
 	FGameplayTag LinkedZone;
 
+	/** The problem only counts once it hits this system (Incident.AffectsSystem.Power...): a short circuit
+	 *  that leaves the current on does not bring a blackout mission yet. Empty = any problem of the kind. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	FGameplayTag LinkedSystem;
+
 	/** The problem was fixed another way (a Dispatch team, a power panel) while this mission runs:
 	 *  still in the start area = the mission is dropped; already out = its objectives count as done,
 	 *  come back. Off = the mission goes on without its problem. */

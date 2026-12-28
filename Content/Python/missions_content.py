@@ -181,6 +181,8 @@ def build_mission(name, mission_tag, title, briefing, start, back, objective, ob
     setp(asset, "ObjectiveTexts", [label])
     setp(asset, "LinkedIncidentTag", tag("Incident.Power"))
     setp(asset, "LinkedZone", tag(zone))
+    # A short circuit is an Incident.Power too, but the lights are still on: no mission before the current goes.
+    setp(asset, "LinkedSystem", tag("Incident.AffectsSystem.Power"))
     reward = unreal.MissionReward()
     setp(reward, "Money", money)
     setp(asset, "Reward", reward)
