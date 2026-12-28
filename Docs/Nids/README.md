@@ -11,10 +11,10 @@ Tout se retire en désactivant un plugin : `CreatureNests` (le cœur) et sept po
 | Quoi | Où | Comment |
 |---|---|---|
 | Croissance | `CreatureNests` | Graine → en croissance → mature, sur l'horloge du vaisseau (heures fictives). Un nid soigne ses blessures s'il est tranquille. |
-| Propagation | `CreatureNests` | Un nid mature essaie toutes les quelques heures de pondre un nouveau nid, dans sa zone ou une zone reliée (`ZoneLinks`, dans `DefaultGame.ini`). 3 nids par zone et 20 en tout au maximum. |
+| Propagation | `CreatureNests` | Un nid mature essaie toutes les quelques heures de pondre un nouveau nid, dans sa zone ou une zone reliée (`ZoneLinks`, dans `DefaultGame.ini`). 2 nids par zone et 14 en tout au maximum. |
 | Nids abstraits | `CreatureNests` | Un nid vit dans sa zone même si aucun niveau n'est chargé. Quand un niveau contenant des **sites** de sa zone se charge, il prend un site libre et devient visible. |
 | Pression | `CreatureNests` | Chaque nid pèse sur sa zone selon son stade (couvée mature = 1,2 ; spores matures = 0,7). Les ponts lisent cette pression. |
-| Danger et réserves | `CreatureNestsZoneBridge` | Danger de la zone +0,12 par point de pression (max 0,4). Chaque heure, les nids mangent le frais, les conserves et l'eau de leur zone : la chambre froide infestée se vide, l'équipage doit aller plus loin. |
+| Danger et réserves | `CreatureNestsZoneBridge` | Danger de la zone +0,1 par point de pression (max 0,25). Chaque heure, les nids mangent le frais, les conserves et l'eau de leur zone : la chambre froide infestée se vide, l'équipage doit aller plus loin. |
 | Dispatch | `CreatureNestsDispatchBridge` | Une équipe dehors là où un nid grossit perd des chances et prend du stress (ligne radio). Une équipe qui revient d'une zone signale ses nids. Une infestation connue assez lourde devient une offre « Purger les nids » ; une purge réussie brûle jusqu'à 2 nids. |
 | Créatures | `CreatureNestsCreatureBridge` | Les créatures qui sortent d'un nid vivent dans le territoire autour. Un nid attaqué crie : les créatures à 35 m accourent. Les nids du territoire où se trouve le joueur augmentent l'agressivité. |
 | Lumière | `CreatureNestsLightSenseBridge` | Un nid trop éclairé (lampes, torche, fusée) perd de la vie et pousse moins vite. Rallumer une salle ou tenir la torche dessus est une arme. |

@@ -9,7 +9,7 @@ Quelque chose pousse dans le vaisseau. Ça part des gaines techniques et de la f
   - *Rampante* : veines sur les murs et le sol, premiers filaments dans les angles. Les réserves commencent à se gâter.
   - *Envahissante* : les membranes ferment les portes, l'éclairage de la zone étouffe (incident « Végétation dans les installations »), les panneaux faibles cèdent et ouvrent des passages.
   - *Engloutie* : portes, courant et éclairage de la zone touchés, cloisons étanches soudées par la croissance.
-- **Elle avance toujours**, comme le reste des problèmes du vaisseau, sans game over. Réglages actuels (temps réel, jeu non accéléré) : les gaines sont envahies en ~18 min et englouties en ~32 min ; le pont technique des quartiers devient rampant vers 45 min ; le hall des quartiers vers 2 h 45.
+- **Elle avance toujours**, comme le reste des problèmes du vaisseau, sans game over. Réglages actuels (temps réel, jeu non accéléré) : si personne ne fait rien, les gaines sont envahies en ~45 min et englouties en ~1 h 15 ; le pont technique des quartiers devient rampant vers 2 h ; le hall des quartiers est touché après 5 h (voir Docs/Equilibrage).
 - **Elle se nourrit du vaisseau** : une coupure de courant l'accélère (noir, chaud, plus de filtration), un incendie la brûle et l'arrête, une brèche de coque la ralentit (vide et froid).
 - **Elle crée des raccourcis** : une brèche (grille, cloison mince) rongée jusqu'au bout cède pour de bon. Derrière, un passage ou un raccourci que le joueur n'avait pas.
 - **Se défendre** :
@@ -17,7 +17,7 @@ Quelque chose pousse dans le vaisseau. Ça part des gaines techniques et de la f
   - **Brûler** (chalumeau à main, touche T maintenue, 20 s de carburant ; armes Damage.Kind.Fire) : ça ne repousse qu'après 12 h de jeu et ça retire un peu de croissance à la zone.
   - Les balles et les coups de tuyau ne font presque rien.
   - **Tuer un cœur** (il brûle bien, se coupe mal) : la zone perd 30 % et se met à dépérir, sauf si elle est déjà assez envahie pour tenir seule ou si une voisine l'alimente. Il faut alors la brûler aussi.
-  - **Réparer** l'incident de la zone remet l'éclairage et les portes pour 3 h de jeu et brûle un peu de la zone (0,12), puis la croissance étouffe tout à nouveau tant qu'elle est là.
+  - **Réparer** l'incident de la zone remet l'éclairage et les portes pour 4 h de jeu et brûle un peu de la zone (0,25), puis la croissance étouffe tout à nouveau tant qu'elle est là.
 - **Envoyer une équipe** : l'incident donne une offre Dispatch « Brûler la végétation » ; une réussite vaut une réparation.
 - **Avec les nids** (pont `CreatureNestsGrowthBridge`) : les nids poussent plus vite dans une zone envahie et y ramènent des spores ; une zone engloutie en fait éclore un.
 - **Sur la carte du vaisseau**, les salles envahies sont teintées selon le niveau, avec le stade et le nombre de cœurs vivants.

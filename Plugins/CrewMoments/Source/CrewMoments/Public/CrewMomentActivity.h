@@ -97,9 +97,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meal", meta = (Categories = "Resource"))
 	FGameplayTag Resource;
 
-	/** The player eats too. */
+	/** The player eats too. Half a ration: at a whole one, a daily meal together doubled what the crew eats. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meal", meta = (ClampMin = "0.0"))
-	float AmountPerPerson = 1.f;
+	float AmountPerPerson = 0.5f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Meal", meta = (ClampMin = "1"))
 	int32 MinMembers = 2;

@@ -166,9 +166,9 @@ ZONES = [
     ("Zone.Food.Storeroom", "Réserve du pont équipage", "Étagères de conserves et caisses de pièces.",
      ["Zone.Trait.Crew", "Zone.Trait.Cramped"], 3, 0.15, True,
      [("Resource.Food.Preserved", 12, 12, 0), ("Resource.Parts", 4, 4, 0), ("Resource.Tools", 2, 2, 0), ("Resource.Power", 2, 2, 0)]),
-    ("Zone.Food.Hydroponics", "Serres hydroponiques", "Les cultures repoussent tant que l'eau circule.",
+    ("Zone.Food.Hydroponics", "Serres hydroponiques", "Les cultures repoussent tant que l'eau circule. De quoi nourrir tout le monde, si on les garde.",
      ["Zone.Trait.Industrial"], 8, 0.3, False,
-     [("Resource.Food.Fresh", 6, 15, 3), ("Resource.Water", 20, 30, 5)]),
+     [("Resource.Food.Fresh", 8, 20, 5), ("Resource.Water", 20, 30, 5)]),
     ("Zone.Passenger.Restaurant", "Restaurant Le Zénith", "Tables dressées pour un diner qui n'a jamais eu lieu.",
      ["Zone.Trait.Luxury"], 5, 0.3, True,
      [("Resource.Food.Fresh", 5, 5, 0), ("Resource.Valuables", 8, 8, 0)]),
@@ -391,12 +391,12 @@ def event(outer, event_id, stages, base, effects, lines, **props):
 def common_events(mission):
     """Events every scavenging run can meet."""
     return [
-        event(mission, "Creature", TRAVEL | WORK | RETURN, 0.08,
-              [(unreal.DispatchEffect_Damage, {"DamageRange": v2(0.15, 0.45), "Condition": tag("Dispatch.Condition.Wounded"), "ConditionChance01": 0.6}),
-               (unreal.DispatchEffect_Stress, {"StressRange": v2(0.15, 0.3)}),
+        event(mission, "Creature", TRAVEL | WORK | RETURN, 0.05,
+              [(unreal.DispatchEffect_Damage, {"DamageRange": v2(0.1, 0.4), "Condition": tag("Dispatch.Condition.Wounded"), "ConditionChance01": 0.6}),
+               (unreal.DispatchEffect_Stress, {"StressRange": v2(0.1, 0.25)}),
                (unreal.DispatchEffect_ZoneDanger, {"Delta01": 0.1, "Source": unreal.Name("CreatureSighted")})],
               ["{Agent} : Il y a quelque chose... ça bouge !", "{Agent} : CONTACT ! Il nous fonce dessus !", "{Agent} : On l'a vu. Il nous a vus aussi."],
-              bIsCombatEncounter=True, CombatChanceReduction=0.4, ChancePerZoneDanger=0.35,
+              bIsCombatEncounter=True, CombatChanceReduction=0.4, ChancePerZoneDanger=0.2,
               DifficultyMetric=unreal.DispatchMissionDifficultyMetric.MONSTER_CHANCE, ChancePerDifficultyPoint=0.03,
               Target=unreal.DispatchEventTarget.WEAKEST_AGENT, LogKind=tag("Dispatch.Log.Alert")),
         event(mission, "Blackout", TRAVEL | RETURN, 0.15,
@@ -437,11 +437,11 @@ def common_events(mission):
 # asset, title, description, type, haul, preference, skills, agents, base chance, travel/work ranges, extras
 MISSIONS = [
     ("DA_DM_Vivres", "Ravitaillement : vivres", "Ramener de quoi nourrir l'équipage. L'équipe ira là où il en reste.",
-     "Dispatch.Mission.Scavenge", "Resource.Food", "BALANCED", {"Logistics": 0.6, "Combat": 0.4}, (1, 3), 0.6, {}),
+     "Dispatch.Mission.Scavenge", "Resource.Food", "BALANCED", {"Logistics": 0.6, "Combat": 0.4}, (1, 3), 0.65, {}),
     ("DA_DM_Medicaments", "Ravitaillement : médicaments", "Les blessés ne guérissent pas sans soins.",
-     "Dispatch.Mission.Scavenge", "Resource.Medical", "SAFEST", {"Medical": 0.6, "Logistics": 0.4}, (1, 2), 0.55, {}),
+     "Dispatch.Mission.Scavenge", "Resource.Medical", "SAFEST", {"Medical": 0.6, "Logistics": 0.4}, (1, 2), 0.6, {}),
     ("DA_DM_Pieces", "Recuperer des pièces", "Pieces détachées pour les reparations et l'etabli.",
-     "Dispatch.Mission.Scavenge", "Resource.Parts", "NEAREST", {"Engineering": 0.7, "Logistics": 0.3}, (1, 3), 0.55, {}),
+     "Dispatch.Mission.Scavenge", "Resource.Parts", "NEAREST", {"Engineering": 0.7, "Logistics": 0.3}, (1, 3), 0.6, {}),
     ("DA_DM_Munitions", "Trouver des munitions", "Les armes ne servent à rien sans munitions.",
      "Dispatch.Mission.Scavenge", "Resource.Ammo", "RICHEST", {"Combat": 0.5, "Security": 0.5}, (2, 3), 0.45, {"minDay": 2}),
 ]
@@ -458,11 +458,11 @@ EXPLORATIONS = [
 # matching incident and a success resolves it. asset, title, description, skills, agents, base chance
 REPAIRS = [
     ("DA_DM_Repair_Power", "Réparation : courant", "Une sous-station a lâché. Quelqu'un doit aller réarmer les disjoncteurs.",
-     {"Engineering": 0.8, "Security": 0.2}, (1, 2), 0.6),
+     {"Engineering": 0.8, "Security": 0.2}, (1, 2), 0.65),
     ("DA_DM_Repair_Fire", "Intervention : incendie", "Un feu gagne une zone. Extincteurs, portes coupe-feu, et vite.",
-     {"Engineering": 0.5, "Medical": 0.2, "Combat": 0.3}, (2, 3), 0.5),
+     {"Engineering": 0.5, "Medical": 0.2, "Combat": 0.3}, (2, 3), 0.6),
     ("DA_DM_Repair_Hull", "Colmater une brèche", "La coque fuit. Il faut sceller la section avant qu'elle se vide.",
-     {"Engineering": 0.9, "Science": 0.1}, (2, 3), 0.45),
+     {"Engineering": 0.9, "Science": 0.1}, (2, 3), 0.55),
     ("DA_DM_Repair_Gravity", "Relancer la gravité", "Le générateur de gravité de la zone a décroché.",
      {"Engineering": 0.6, "Science": 0.4}, (1, 2), 0.55),
     # Metro (MetroIncidentBridge raises Incident.Transit.Breakdown / Incident.Transit.TrackDamage)
@@ -472,7 +472,7 @@ REPAIRS = [
      {"Engineering": 0.6, "Combat": 0.2, "Security": 0.2}, (2, 3), 0.5),
     # Organic growth (OrganicGrowthShipWorldBridge raises Incident.Growth; a repair burns it back a little)
     ("DA_DM_Repair_Growth", "Brûler la végétation", "Ça pousse dans les gaines et ça étouffe les installations. Chalumeaux, gants, et on ne touche à rien.",
-     {"Engineering": 0.4, "Science": 0.3, "Combat": 0.3}, (2, 3), 0.5),
+     {"Engineering": 0.4, "Science": 0.3, "Combat": 0.3}, (2, 3), 0.6),
 ]
 
 
@@ -546,7 +546,7 @@ def build_missions():
     asset = make_asset(MISSION_DIR, "DA_DM_Purge_Nids", unreal.DispatchMissionDefinition)
     if asset:
         setup_mission_common(asset, "Purger les nids", "Des nids grossissent dans la zone. Lance-flammes, charges, et ne rien laisser.",
-                             "Dispatch.Mission.Repair", {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, (2, 3), 0.5)
+                             "Dispatch.Mission.Repair", {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, (2, 3), 0.6)
         setp(asset, "bScriptOnly", True)
         setp(asset, "bRequestable", False)
         setp(asset, "maxConcurrent", 3)
@@ -559,12 +559,14 @@ def build_missions():
     asset = make_asset(MISSION_DIR, "DA_DM_Survivants", unreal.DispatchMissionDefinition)
     if asset:
         setup_mission_common(asset, "Chercher des survivants", "Des appels faibles sur le canal des passagers.",
-                             "Dispatch.Mission.Rescue", {"Diplomacy": 0.4, "Medical": 0.3, "Combat": 0.3}, (2, 3), 0.5)
-        setp(asset, "targetZone", tag("Zone.Passenger"))
+                             "Dispatch.Mission.Rescue", {"Diplomacy": 0.4, "Medical": 0.3, "Combat": 0.3}, (1, 3), 0.7)
+        # A zone with a definition: Zone.Passenger has none, so the trip was free and without danger.
+        setp(asset, "targetZone", tag("Zone.Passenger.Suites"))
         setp(asset, "minDay", 2)
-        setp(asset, "offerWeight", 0.5)
+        # The only way to bring back someone missing without going out in person: a lone survivor can go.
+        setp(asset, "offerWeight", 0.8)
         evs = common_events(asset)
-        evs.append(event(asset, "Survivor", WORK, 0.45,
+        evs.append(event(asset, "Survivor", WORK, 0.6,
                          [(unreal.DispatchEffect_RecruitSurvivor, {})],
                          ["{Agent} : On a quelqu'un ! Vivant ! On le ramène."],
                          DifficultyMetric=unreal.DispatchMissionDifficultyMetric.LOOT_CHANCE, ChancePerDifficultyPoint=0.03,

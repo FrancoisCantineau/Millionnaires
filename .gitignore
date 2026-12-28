@@ -133,3 +133,6 @@ Plugins/*.zip
 
 # Assets retired from the project (kept locally, reversible)
 _HorsProjet/
+
+# Python
+__pycache__/
