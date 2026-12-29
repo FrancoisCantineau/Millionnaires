@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Voices ↔ Missions (bridge)",
+	"Description": "The crew follows the player's mission: where the player is, which mission runs. A line of a mission written for someone who is not in the control room is said by someone who is; a mission done before gets other words.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewVoicesMissionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewVoices", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true }
+	]
+}

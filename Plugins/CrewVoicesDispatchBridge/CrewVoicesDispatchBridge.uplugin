@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Voices ↔ Dispatch (bridge)",
+	"Description": "The Dispatch crew are the voices: who is in the control room, how stressed they are. The teams sent out talk in their own words instead of the lines everyone shares.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewVoicesDispatchBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewVoices", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true }
+	]
+}

@@ -244,8 +244,10 @@ bool UMissionRunSubsystem::LoseMission(UMissionDefinition* Mission)
 	return true;
 }
 
-void UMissionRunSubsystem::PlayCue(UMissionDefinition* Mission, const FMissionCue& Cue)
+void UMissionRunSubsystem::PlayCue(UMissionDefinition* Mission, const FMissionCue& InCue)
 {
+	FMissionCue Cue = InCue;
+	OnEditCue.Broadcast(Mission, Cue);
 	OnMissionCue.Broadcast(Mission, Cue);
 	PublishFor(Mission, TAG_Event_Mission_Cue, Cue.CueTag, /*bWithPayload*/ false);
 }
@@ -508,6 +510,7 @@ void UMissionRunSubsystem::FireCue(int32 CueIndex, bool bSilent)
 		Publish(TAG_Event_Mission_PressureRaised);
 	}
 
+	OnEditCue.Broadcast(ActiveMission, Cue);
 	OnMissionCue.Broadcast(ActiveMission, Cue);
 	Publish(TAG_Event_Mission_Cue, Cue.CueTag);
 }

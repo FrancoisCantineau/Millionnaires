@@ -96,6 +96,7 @@ Rules:
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
 | ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
 | RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
+| CrewVoices | What the characters say and when: a book of lines as data, chosen by the moment, who is there, their stress and who the player is; never the same twice in a row, silences, small talk. Text first, recorded voices later. Saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
 
@@ -169,6 +170,10 @@ Rules:
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
 | DispatchMissionBridge | Dispatch and missions: one problem, two ways. A team sent sets the matching mission aside, a team that fails gives it back; supply runs and scouting can be done in person. |
 | DispatchDialogueBridge | Dispatch and dialogue: the crew sent out is heard on the radio, with subtitles, wherever the player is. |
+| CrewVoicesDialogueBridge | Crew voices and dialogue: what the crew says is heard on the radio, with subtitles. |
+| CrewVoicesDispatchBridge | Crew voices and Dispatch: the crew alive, at home and how stressed; the teams out there in their own words. |
+| CrewVoicesMissionBridge | Crew voices and missions: where the player is, on which mission; mission lines fitted to who is there. |
+| CrewVoicesPlayerRecoveryBridge | Crew voices and the crew relay: who the player controls, words when a body is found and carried. |
 | DispatchShipWorldBridge | Dispatch and the ship's incidents: incidents on the dispatch log, teams out where an incident starts lose success chance and gain stress, power / fire / hull / gravity incidents become repair offers in their zone, a successful repair resolves them. |
 | PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
 | PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. An elevator is out of service until its shortcut is unlocked. |

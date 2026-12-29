@@ -32,6 +32,27 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchDayEvent, int32, NewDay);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchPausedEvent, bool, bPaused);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDispatchRestoredEvent);
 
+/** A radio line about to be said, for another plugin to word (UDispatchSubsystem::OnWordLine). */
+struct DISPATCH_API FDispatchLineRequest
+{
+	/** Which list of UDispatchRadioLines ("Departure"). */
+	FName List;
+	/** Who says it. */
+	FName AgentId;
+	/** Who it is about, when it is not the speaker (someone lost). */
+	FName SubjectId;
+	FGameplayTag Zone;
+	FText ZoneName;
+	FGameplayTag Resource;
+	FText ResourceName;
+	float Amount = 0.f;
+
+	/** Out: the line, without the speaker's name. */
+	FText Text;
+	TSoftObjectPtr<USoundBase> Voice;
+};
+DECLARE_DELEGATE_RetVal_OneParam(bool, FDispatchWordLine, FDispatchLineRequest& /*Request*/);
+
 /**
  * The Dispatch itself: the crew, the control room stockpile, the offers and the missions running
  * out there. Lives for the whole game (game instance), keeps running while the player is away from
@@ -357,7 +378,9 @@ public:
 	void AddLog(const FGuid& MissionId, FName AgentId, const FText& Text, FGameplayTag Kind, const TSoftObjectPtr<USoundBase>& Voice = nullptr);
 	/** Says a random line of Lines ({Agent}, {Zone}, {Resource}, {Amount} replaced). */
 	void SayLine(const FGuid& MissionId, FName AgentId, const TArray<FDispatchRadioLine>& Lines, FRandomStream& Rng, FGameplayTag Kind, float Amount = 0.f, FName SubjectAgentId = NAME_None, const FText& ResourceOverride = FText::GetEmpty());
-	/** Publishes Event.Dispatch.* on the gameplay event bus (when enabled). */
+	/** Words the lines of the crew: true = Text and Voice are filled. Unbound or false = UDispatchRadioLines. */
+	FDispatchWordLine OnWordLine;
+	/** Publishes Event.Dispatch.* on the gameplay event bus (when enabled). Name = AgentId. */
 	void PublishGameplayEvent(FGameplayTag EventTag, FName AgentId, FGameplayTag Zone, FGameplayTag Extra = FGameplayTag()) const;
 
 	// =========================================================================================
