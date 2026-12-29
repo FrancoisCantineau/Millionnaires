@@ -249,9 +249,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Incidents|Power")
 	FGuid CutPower(FGameplayTag Zone, int32 Floor = -1);
 
-	/** Ends the power cuts of Zone (and its sub-zones), any floor if Floor is -1. Returns how many. */
+	/** Ends the electrical faults of Zone (and its sub-zones), any floor if Floor is -1. Returns how many.
+	 *  A fire or a growth that cuts the power is not ended: see CanRestorePower. */
 	UFUNCTION(BlueprintCallable, Category = "Incidents|Power")
 	int32 RestorePower(FGameplayTag Zone, int32 Floor = -1, bool bIncludeSubZones = true);
+
+	/** False while something no breaker can fix (a fire out of control, a swallowed zone) keeps Zone dark. */
+	UFUNCTION(BlueprintPure, Category = "Incidents|Power")
+	bool CanRestorePower(FGameplayTag Zone, int32 Floor = -1) const;
 
 	/** True while a cut reaches a powered device placed in Zone on Floor. */
 	UFUNCTION(BlueprintPure, Category = "Incidents|Power")

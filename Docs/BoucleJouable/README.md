@@ -26,6 +26,10 @@ Si quelqu'un d'autre règle la panne (une équipe du Dispatch, un panneau élect
 quand le joueur n'est pas encore sorti ; s'il est dehors, il n'a plus qu'à rentrer. Si la mission est perdue
 alors que la panne dure, elle revient au tableau de bord. Tout est sauvegardé.
 
+Une équipe du Dispatch partie pour une panne déjà réglée fait demi-tour et le dit à la radio. Un panneau
+électrique ne règle qu'une panne électrique : si un incendie ou la végétation coupe le courant, il disjoncte
+et il faut d'abord s'occuper de la zone.
+
 ## Les raccourcis
 
 Des portes barrées, des échelles repliées, des conduits encombrés et un monte-charge en panne s'ouvrent petit à petit et

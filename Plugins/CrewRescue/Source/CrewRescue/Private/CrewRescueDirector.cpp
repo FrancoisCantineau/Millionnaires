@@ -4,6 +4,7 @@
 #include "HAL/IConsoleManager.h"
 #include "CrewRescueSite.h"
 #include "CrewRescueSubsystem.h"
+#include "CrewRescueTags.h"
 #include "CrewRoster.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -34,8 +35,40 @@ void ACrewRescueDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	Stream = Seed != 0 ? FRandomStream(Seed) : FRandomStream(FMath::Rand());
-	// Next tick: loot containers and doors have run their BeginPlay (and loaded their state).
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		RestoredHandle = Crew->OnRestored.AddUObject(this, &ACrewRescueDirector::PlaceCrewSoon);
+	}
+	// Loot containers and doors have run their BeginPlay (and loaded their state) by then.
+	PlaceCrewSoon();
+}
+
+void ACrewRescueDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		Crew->OnRestored.Remove(RestoredHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void ACrewRescueDirector::PlaceCrewSoon()
+{
 	GetWorldTimerManager().SetTimerForNextTick(this, &ACrewRescueDirector::PlaceCrew);
+}
+
+void ACrewRescueDirector::FinishArrivals(UCrewRescueSubsystem& Crew)
+{
+	UGameplayEventBus* Bus = UGameplayEventBus::Get(this);
+	for (const FCrewRosterEntry& Entry : Roster->Entries)
+	{
+		if (Bus && Crew.IsRecruited(Entry.CrewId) && Crew.MarkArrived(Entry.CrewId))
+		{
+			FEventContext Context = FEventContext::Make(CrewRescueTags::Event_Crew_Arrived, this);
+			Context.Payload = Entry.Profile.LoadSynchronous();
+			Bus->Broadcast(Context.EventTag, Context);
+		}
+	}
 }
 
 UCrewRescueSubsystem* ACrewRescueDirector::GetCrewSubsystem() const
@@ -97,6 +130,7 @@ void ACrewRescueDirector::PlaceCrew()
 		}
 	}
 	Spawned.Reset();
+	FinishArrivals(*Crew);
 
 	const TArray<ACrewRescueSite*> Sites = GetSites();
 	if (Sites.Num() == 0)

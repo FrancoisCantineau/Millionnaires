@@ -1,6 +1,6 @@
 # DispatchShipWorldBridge
 
-The Dispatch reads the ship's incidents: incidents are written on the dispatch log, teams out in a zone hit by an incident lose some success chance and gain stress, chosen incidents (power, fire, hull breach, gravity...) turn into repair offers aimed at their zone, and a successful repair resolves them. Disable it and the Dispatch ignores the dashboard.
+The Dispatch reads the ship's incidents: incidents are written on the dispatch log, teams out in a zone hit by an incident lose some success chance and gain stress, chosen incidents (power, fire, hull breach, gravity...) turn into repair offers aimed at their zone, and a successful repair resolves them. A team on its way to a problem fixed by someone else (the player, a panel, a terminal) turns back. Disable it and the Dispatch ignores the dashboard.
 
 <!-- BEGIN GENERATED -->
 

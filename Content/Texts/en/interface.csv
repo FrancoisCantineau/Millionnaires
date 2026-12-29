@@ -228,6 +228,7 @@ Millionnaires,Upgrades.Screen.SalvageLine,{0}  —  donne : {1},{0}  —  gives:
 Millionnaires,Upgrades.Screen.Empty,Rien à faire ici pour l'instant. Rapportez des matériaux et des plans.,Nothing to do here yet. Bring back materials and plans.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Log.Incident,Tableau de bord : {Incident} ({Zone}).,Dashboard: {Incident} - {Zone}.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Log.Repaired,Réparation terminée : {Zone}.,Repair done in {Zone}.,DefaultGame.ini
+Millionnaires,DispatchShipWorld.Radio.NothingToFix,{Agent} : Il n'y a plus rien à réparer ({Zone}). On rentre.,{Agent}: Nothing left to repair in {Zone}. We're heading back.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Radio.Incident.1,"{Agent} : {Incident}, ici même. On continue, mais ça se complique.","{Agent}: {Incident}, right here. We're carrying on, but it's getting complicated.",DefaultGame.ini
 Millionnaires,DispatchShipWorld.Radio.Incident.2,{Agent} : Vous voyez ça sur le tableau ? On est en plein dedans.,{Agent}: You seeing this on the board? We're right in the middle of it.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Radio.Incident.3,{Agent} : {Incident}... Je vous rappelle si on en sort.,{Agent}: {Incident}... I'll call you back if we get out of this.,DefaultGame.ini
@@ -890,6 +891,7 @@ Millionnaires,CrewRescue.Prompt.Waiting,{0} ne peut pas encore vous suivre,{0} c
 Millionnaires,CrewRescue.Prompt.Needs,{0} : {1},{0}: {1},DefaultGame.ini
 Millionnaires,CrewRescue.Prompt.Recruit,Engager {0},Recruit {0},DefaultGame.ini
 Millionnaires,ShipPowerPanel.Repair,Rétablir le courant,Restore the power,DefaultGame.ini
+Millionnaires,ShipPowerPanel.Blocked,Ça disjoncte : réglez d'abord le problème de la zone,The breakers trip again: deal with the zone first,DefaultGame.ini
 Millionnaires,ShipPowerPanel.Powered,Alimentation rétablie,Power restored,DefaultGame.ini
 Millionnaires,ShipIncidents.WholeShip,Tout le vaisseau,Whole ship,DefaultGame.ini
 Millionnaires,RemoteDrones.Spider,Drone araignée,Spider drone,DefaultGame.ini

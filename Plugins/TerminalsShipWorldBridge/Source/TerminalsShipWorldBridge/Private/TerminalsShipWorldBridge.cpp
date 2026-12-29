@@ -25,6 +25,12 @@ namespace TerminalsShipWorldPrivate
 		return Zone.IsValid() ? UIncidentManager::GetZoneDisplayName(Zone) : Txt(TEXT("TerminalsShipWorld.WholeShip"), LOCTEXT("WholeShip", "whole ship"));
 	}
 
+	static FText FaultText(const FGameplayTag& Zone)
+	{
+		return FText::Format(Txt(TEXT("TerminalsShipWorld.Fault"),
+			LOCTEXT("Fault", "FAULT DETECTED IN {0}. REMOTE RESTART REFUSED: REPAIR REQUIRED ON SITE.")), ZoneName(Zone));
+	}
+
 	/** Saved id of the cut a terminal made on Zone / Floor. */
 	static FName CutKey(const FGameplayTag& Zone, int32 Floor)
 	{
@@ -87,15 +93,16 @@ FTerminalCommandResult UTerminalShipPowerHandler::Restore(UIncidentManager& Inci
 	}
 	else if (GetDefault<UTerminalsShipWorldSettings>()->bRestoreOnlyTerminalCuts)
 	{
-		return FTerminalCommandResult::Fail(FText::Format(Txt(TEXT("TerminalsShipWorld.Fault"),
-			LOCTEXT("Fault", "FAULT DETECTED IN {0}. REMOTE RESTART REFUSED: REPAIR REQUIRED ON SITE.")), ZoneName(Zone)));
+		return FTerminalCommandResult::Fail(FaultText(Zone));
 	}
 	else
 	{
 		Incidents.RestorePower(Zone, Floor, true);
 	}
 
-	FTerminalCommandResult Result = FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsShipWorld.Restored"), LOCTEXT("Restored", "POWER RESTORED: {0}.")), ZoneName(Zone)));
+	// Another problem may keep it dark (a fire out of control).
+	FTerminalCommandResult Result = Incidents.IsPowerCut(Zone, Floor) ? FTerminalCommandResult::Fail(FaultText(Zone))
+		: FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsShipWorld.Restored"), LOCTEXT("Restored", "POWER RESTORED: {0}.")), ZoneName(Zone)));
 
 	// This zone was paying for a reroute: the power goes back where it came from.
 	if (Terminals)
@@ -130,6 +137,11 @@ FTerminalCommandResult UTerminalShipPowerHandler::Reroute(UIncidentManager& Inci
 	{
 		return FTerminalCommandResult::Fail(FText::Format(Txt(TEXT("TerminalsShipWorld.NoSource"),
 			LOCTEXT("NoSource", "{0} HAS NO POWER TO GIVE.")), ZoneName(Payer)));
+	}
+
+	if (!Incidents.CanRestorePower(Zone, Floor))
+	{
+		return FTerminalCommandResult::Fail(FaultText(Zone)); // burning or swallowed: no current holds there
 	}
 
 	// The failure stays where it is, but the zone is fed from elsewhere: end its cuts, cut the payer.

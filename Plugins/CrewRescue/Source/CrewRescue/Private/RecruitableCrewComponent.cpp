@@ -32,6 +32,31 @@ void URecruitableCrewComponent::BeginPlay()
 	// Next tick: a director spawning this NPC configures it right after spawn (Blueprint-added
 	// components only exist once spawning finished).
 	GetWorld()->GetTimerManager().SetTimerForNextTick(this, &URecruitableCrewComponent::StartRescue);
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		RestoredHandle = Crew->OnRestored.AddUObject(this, &URecruitableCrewComponent::HandleRestored);
+	}
+}
+
+void URecruitableCrewComponent::HandleRestored()
+{
+	FTimerManager& Timers = GetWorld()->GetTimerManager();
+	Timers.ClearTimer(DistressTimer);
+	Timers.ClearTimer(ContactTimer);
+	Timers.ClearTimer(ReturnTimer);
+	UnansweredCalls = 0;
+	RescueState = ECrewRescueState::Lost;
+	// Next tick: the Dispatch has its own state by then.
+	Timers.SetTimerForNextTick(this, &URecruitableCrewComponent::StartRescue);
+}
+
+void URecruitableCrewComponent::AnnounceArrival()
+{
+	UCrewRescueSubsystem* Crew = GetCrewSubsystem();
+	if (!Crew || CrewId.IsNone() || Crew->MarkArrived(CrewId))
+	{
+		Publish(CrewRescueTags::Event_Crew_Arrived, nullptr, Profile, CrewTag);
+	}
 }
 
 void URecruitableCrewComponent::ConfigurePlacement(FName InCrewId, AActor* InRoomDoor, UObject* InProfile)
@@ -57,6 +82,7 @@ void URecruitableCrewComponent::StartRescue()
 	{
 		// Already hired in this save: it is in the control room, not here.
 		RescueState = ECrewRescueState::Arrived;
+		AnnounceArrival(); // saved on the way back
 		if (AActor* Owner = GetOwner())
 		{
 			Owner->SetLifeSpan(0.1f);
@@ -91,6 +117,10 @@ void URecruitableCrewComponent::EndPlay(const EEndPlayReason::Type EndPlayReason
 		World->GetTimerManager().ClearTimer(DistressTimer);
 		World->GetTimerManager().ClearTimer(ContactTimer);
 		World->GetTimerManager().ClearTimer(ReturnTimer);
+	}
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		Crew->OnRestored.Remove(RestoredHandle);
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -365,7 +395,7 @@ void URecruitableCrewComponent::UpdateReturn()
 	{
 		GetWorld()->GetTimerManager().ClearTimer(ReturnTimer);
 		SetRescueState(ECrewRescueState::Arrived);
-		Publish(CrewRescueTags::Event_Crew_Arrived, nullptr, Profile, CrewTag);
+		AnnounceArrival();
 		Owner->Destroy();
 	};
 

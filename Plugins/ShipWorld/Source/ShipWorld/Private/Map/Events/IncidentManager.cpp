@@ -33,10 +33,10 @@ namespace ShipIncidents
 		Systems.AddTag(ShipWorldTags::Incident_AffectsSystem_Door);
 	}
 
+	/** An electrical fault. A fire or a growth may cut the power too, but no breaker puts them out. */
 	static bool IsPowerIncident(const FShipIncident& Incident)
 	{
-		return Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power)
-			|| Incident.AffectedSystems.HasTagExact(ShipWorldTags::Incident_AffectsSystem_Power);
+		return Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power);
 	}
 
 	/** Zone matches Filter exactly, or is a sub-zone of it when bIncludeSubZones. An empty filter matches all. */
@@ -507,6 +507,14 @@ FGuid UIncidentManager::CutPower(FGameplayTag Zone, int32 Floor)
 	Incident.Severity = EShipIncidentSeverity::Major;
 	ShipIncidents::AddPowerSystems(Incident.AffectedSystems);
 	return TriggerIncident(Incident);
+}
+
+bool UIncidentManager::CanRestorePower(FGameplayTag Zone, int32 Floor) const
+{
+	return !ActiveIncidents.ContainsByPredicate([&Zone, Floor](const FShipIncident& Incident)
+	{
+		return !ShipIncidents::IsPowerIncident(Incident) && DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Power, Zone, Floor);
+	});
 }
 
 int32 UIncidentManager::RestorePower(FGameplayTag Zone, int32 Floor, bool bIncludeSubZones)

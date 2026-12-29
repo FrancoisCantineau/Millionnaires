@@ -73,6 +73,7 @@ void UDispatchShipWorldBridge::Deinitialize()
 	BoundDispatch.Reset();
 	HitStages.Reset();
 	NextOfferTime.Reset();
+	NothingToFix.Reset();
 	Super::Deinitialize();
 }
 
@@ -238,10 +239,29 @@ void UDispatchShipWorldBridge::TryOfferRepair(UDispatchSubsystem& Dispatch, cons
 	{
 		return;
 	}
-	// Refused (the zone already has a team or another offer): the next check tries again.
+	MakeRoomForRepair(Dispatch, Incident.AffectedZone);
+	// Refused (the zone already has a team or an offer worth keeping): the next check tries again.
 	if (Dispatch.CreateOfferInZone(Definition, Incident.AffectedZone).IsValid())
 	{
 		NextOfferTime.Add(Incident.IncidentID, Dispatch.GetElapsedSeconds() + RepairRetrySeconds);
+	}
+}
+
+void UDispatchShipWorldBridge::MakeRoomForRepair(UDispatchSubsystem& Dispatch, const FGameplayTag& Zone)
+{
+	for (const FDispatchActiveMission& Team : Dispatch.GetActiveMissions())
+	{
+		if (Team.target.Zone == Zone && !Team.IsFinished())
+		{
+			return; // no repair before they are back, whatever is on the board
+		}
+	}
+	for (const FDispatchMissionOffer& Offer : Dispatch.GetOffers())
+	{
+		if (Offer.target.Zone == Zone && Offer.definition && !Offer.definition->bScriptOnly && !Offer.bRequestedByPlayer)
+		{
+			Dispatch.DeclineOffer(Offer.offerId);
+		}
 	}
 }
 
@@ -257,10 +277,55 @@ void UDispatchShipWorldBridge::RefreshRepairOffers()
 	{
 		TryOfferRepair(*Dispatch, Incident);
 	}
+	SendTeamsHome(*Dispatch, *Incidents);
+}
+
+void UDispatchShipWorldBridge::SendTeamsHome(UDispatchSubsystem& Dispatch, const UIncidentManager& Incidents)
+{
+	for (auto It = NothingToFix.CreateIterator(); It; ++It)
+	{
+		FDispatchActiveMission Team;
+		if (!Dispatch.TryGetActiveMission(*It, Team) || Team.IsFinished())
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		if (Team.outcome != EDispatchMissionOutcome::None)
+		{
+			continue; // on the way back already
+		}
+		const FDispatchRepairRule* Rule = RepairRules.FindByPredicate([&Team](const FDispatchRepairRule& R)
+		{
+			return !R.Mission.IsNull() && R.Mission.Get() == Team.definition;
+		});
+		if (!Rule || HasIncident(Incidents, *Rule, Team.target.Zone))
+		{
+			It.RemoveCurrent(); // it broke again meanwhile: the team is not going there for nothing
+			continue;
+		}
+		if (Dispatch.FinishWorkEarly(*It))
+		{
+			const FName Speaker = Team.activeAgentIds.Num() > 0 ? Team.activeAgentIds[0] : NAME_None;
+			FFormatNamedArguments Args;
+			Args.Add(TEXT("Agent"), Dispatch.GetAgentDisplayName(Speaker));
+			Args.Add(TEXT("Zone"), Team.target.ZoneName);
+			Dispatch.AddLog(*It, Speaker, FText::Format(GameText::Get(TEXT("DispatchShipWorld.Radio.NothingToFix"),
+				LOCTEXT("Radio.NothingToFix", "{Agent}: Nothing left to repair in {Zone}. We're heading back.")), Args), DispatchTags::Log_Report);
+		}
+	}
+}
+
+bool UDispatchShipWorldBridge::HasIncident(const UIncidentManager& Incidents, const FDispatchRepairRule& Rule, const FGameplayTag& Zone, const FGuid& Except)
+{
+	return Incidents.GetActiveIncidentsInZone(Zone).ContainsByPredicate([&Rule, &Except](const FShipIncident& Incident)
+	{
+		return Incident.IncidentID != Except && !Incident.bIsResolved && Incident.IncidentTag.MatchesTag(Rule.IncidentTag);
+	});
 }
 
 void UDispatchShipWorldBridge::HandleDispatchRestored()
 {
+	NothingToFix.Reset();
 	NextOfferTime.Reset();
 }
 
@@ -281,12 +346,9 @@ void UDispatchShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 		return;
 	}
 	// Still something of that kind to repair there? Keep the offer.
-	for (const FShipIncident& Other : Incidents->GetActiveIncidentsInZone(Incident.AffectedZone))
+	if (HasIncident(*Incidents, *Rule, Incident.AffectedZone, Incident.IncidentID))
 	{
-		if (Other.IncidentID != Incident.IncidentID && !Other.bIsResolved && Other.IncidentTag.MatchesTag(Rule->IncidentTag))
-		{
-			return;
-		}
+		return;
 	}
 	const UDispatchMissionDefinition* Definition = Rule->Mission.Get();
 	for (const FDispatchMissionOffer& Offer : Dispatch->GetOffers())
@@ -294,6 +356,15 @@ void UDispatchShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 		if (Definition && Offer.definition == Definition && Offer.target.Zone == Incident.AffectedZone)
 		{
 			Dispatch->DeclineOffer(Offer.offerId);
+		}
+	}
+	// Someone else fixed it: the teams hear about it at the next check, unless the player's own mission tells them first
+	// (DispatchMissionBridge). A team that did the work itself is finished by now.
+	for (const FDispatchActiveMission& Team : Dispatch->GetActiveMissions())
+	{
+		if (Definition && Team.definition == Definition && Team.target.Zone == Incident.AffectedZone && !Team.IsFinished())
+		{
+			NothingToFix.Add(Team.missionId);
 		}
 	}
 }
@@ -320,7 +391,9 @@ void UDispatchShipWorldBridge::HandleMissionFinished(const FDispatchMissionRepor
 {
 	UIncidentManager* Incidents = BoundIncidents.Get();
 	UDispatchSubsystem* Dispatch = BoundDispatch.Get();
-	if (!Incidents || Report.Outcome != EDispatchMissionOutcome::Success || !Report.Target.Zone.IsValid())
+	// It was fixed without them: what broke there since then is not repaired by their walk back.
+	const bool bForNothing = NothingToFix.Remove(Report.MissionId) > 0;
+	if (!Incidents || bForNothing || Report.Outcome != EDispatchMissionOutcome::Success || !Report.Target.Zone.IsValid())
 	{
 		return;
 	}

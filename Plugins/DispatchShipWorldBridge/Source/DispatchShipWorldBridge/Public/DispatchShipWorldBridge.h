@@ -38,11 +38,12 @@ struct DISPATCHSHIPWORLDBRIDGE_API FDispatchRepairRule
  *    chance and gains stress, and says so on the radio;
  *  - incidents listed in RepairRules become repair offers aimed at their zone (as soon as they
  *    reach MinSeverity); a successful repair mission resolves the matching incidents of its zone;
- *    an offer whose incident is gone is withdrawn. While the incident lasts, an offer that
- *    expired, was declined or whose mission failed comes back RepairRetrySeconds later.
+ *    an offer whose incident is gone is withdrawn, and a team on its way there turns back. While the incident lasts, an offer that
+ *    expired, was declined or whose mission failed comes back RepairRetrySeconds later. A routine offer
+ *    in that zone ("fetch food in the kitchen") gives way: a zone has one offer at a time.
  * Lines: game texts DispatchShipWorld.Log.Incident ({Incident}, {Zone}),
  * DispatchShipWorld.Log.Repaired ({Incident}, {Zone}), DispatchShipWorld.Radio.Incident.1, .2...
- * ({Agent}, {Incident}, {Zone}); English defaults.
+ * ({Agent}, {Incident}, {Zone}), DispatchShipWorld.Radio.NothingToFix ({Agent}, {Zone}); English defaults.
  * Tuning in DefaultGame.ini, section [/Script/DispatchShipWorldBridge.DispatchShipWorldBridge].
  */
 UCLASS(Config = Game)
@@ -70,7 +71,7 @@ public:
 	UPROPERTY(Config)
 	bool bLogIncidents = true;
 
-	/** Withdraw a repair offer once nothing is left to repair in its zone. */
+	/** Withdraw a repair offer, and call its team back, once nothing is left to repair in its zone. */
 	UPROPERTY(Config)
 	bool bWithdrawStaleOffers = true;
 
@@ -85,7 +86,7 @@ private:
 	UFUNCTION()
 	void HandleIncidentResolved(FShipIncident Incident);
 
-	/** A save was loaded: offers are not saved, so live incidents are offered again. */
+	/** A save was loaded: live incidents nobody is on are offered again. */
 	UFUNCTION()
 	void HandleIncidentsRestored();
 
@@ -93,8 +94,14 @@ private:
 	UFUNCTION()
 	void HandleDispatchRestored();
 
-	/** Regular check: offers again the repairs nobody is doing. */
+	/** Regular check: offers again the repairs nobody is doing, calls back the teams with nothing left to repair. */
 	void RefreshRepairOffers();
+
+	/** Turns back the teams of NothingToFix, unless it broke again. */
+	void SendTeamsHome(UDispatchSubsystem& Dispatch, const UIncidentManager& Incidents);
+
+	/** An incident Rule repairs is running in Zone (Except aside). */
+	static bool HasIncident(const UIncidentManager& Incidents, const FDispatchRepairRule& Rule, const FGameplayTag& Zone, const FGuid& Except = FGuid());
 
 	UFUNCTION()
 	void HandleMissionFinished(const FDispatchMissionReport& Report);
@@ -104,6 +111,9 @@ private:
 
 	/** Offers the repair of Incident if a rule matches, nobody is on it and its wait is over. */
 	void TryOfferRepair(UDispatchSubsystem& Dispatch, const FShipIncident& Incident);
+
+	/** One offer at a time in a zone: a routine one (not asked by the player) gives way to the repair. */
+	static void MakeRoomForRepair(UDispatchSubsystem& Dispatch, const FGameplayTag& Zone);
 
 	/** The most specific rule for this incident type, null if none. */
 	const FDispatchRepairRule* FindRule(const FGameplayTag& IncidentTag) const;
@@ -122,5 +132,7 @@ private:
 	TMap<FGuid, int32> HitStages;
 	/** Incident -> Dispatch time from which its repair can be offered again. */
 	TMap<FGuid, double> NextOfferTime;
+	/** Repair teams out for a problem that ended without them. */
+	TSet<FGuid> NothingToFix;
 	FTimerHandle RefreshTimer;
 };

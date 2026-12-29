@@ -70,6 +70,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power")
 	FText RepairPrompt;
 
+	/** Shown while something else keeps the zone dark (a fire, a growth): the breakers trip again. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Power")
+	FText BlockedPrompt;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power")
 	FText PoweredPrompt;
 
