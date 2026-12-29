@@ -880,6 +880,22 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Accessibility",
+			"Enabled": true
+		},
+		{
+			"Name": "AccessibilitySoundBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "AccessibilityIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuAccessibilityBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},

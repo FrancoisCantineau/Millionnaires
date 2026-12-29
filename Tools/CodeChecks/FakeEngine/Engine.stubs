@@ -360,7 +360,12 @@ class UCameraShakeBase : public UObject { public: static UClass* StaticClass(); 
 #pragma once
 #include "GameFramework/Actor.h"
 #include "Camera/CameraTypes.h"
-class UCameraShakeBase; class APlayerCameraManager : public AActor { public: static UClass* StaticClass(); virtual void UpdateCamera(float); float ViewPitchMin,ViewPitchMax,ViewYawMin,ViewYawMax; FVector GetCameraLocation() const; FRotator GetCameraRotation() const; float GetFOVAngle() const; void SetFOV(float); void GetCameraViewPoint(FVector&,FRotator&) const; void StartCameraFade(float,float,float,FLinearColor,bool=false,bool=false); void StopCameraFade(); void SetManualCameraFade(float,FLinearColor,bool); UCameraShakeBase* StartCameraShake(TSubclassOf<UCameraShakeBase>,float=1,int=0,FRotator=FRotator::ZeroRotator); void StopAllCameraShakes(bool=true); APlayerController* GetOwningPlayerController() const; };
+class UCameraShakeBase; class APlayerCameraManager : public AActor { public: static UClass* StaticClass(); virtual void UpdateCamera(float); float ViewPitchMin,ViewPitchMax,ViewYawMin,ViewYawMax; FVector GetCameraLocation() const; FRotator GetCameraRotation() const; float GetFOVAngle() const; void SetFOV(float); void GetCameraViewPoint(FVector&,FRotator&) const; void StartCameraFade(float,float,float,FLinearColor,bool=false,bool=false); void StopCameraFade(); void SetManualCameraFade(float,FLinearColor,bool); UCameraShakeBase* StartCameraShake(TSubclassOf<UCameraShakeBase>,float=1,int=0,FRotator=FRotator::ZeroRotator); void StopAllCameraShakes(bool=true); APlayerController* GetOwningPlayerController() const; virtual class UCameraModifier* AddNewCameraModifier(TSubclassOf<class UCameraModifier>); virtual class UCameraModifier* FindCameraModifierByClass(TSubclassOf<class UCameraModifier>); virtual bool RemoveCameraModifier(class UCameraModifier*); };
+//@file Camera/CameraModifier.h
+#pragma once
+#include "UObject/Object.h"
+#include "Camera/CameraTypes.h"
+class APlayerCameraManager; class UCameraModifier : public UObject { public: static UClass* StaticClass(); UCameraModifier(const FObjectInitializer& =FObjectInitializer::Get()); virtual bool ModifyCamera(float,struct FMinimalViewInfo&); virtual void DisableModifier(bool=false); virtual void EnableModifier(); virtual bool IsDisabled() const; virtual AActor* GetViewTarget() const; protected: TObjectPtr<APlayerCameraManager> CameraOwner; uint8 Priority; float Alpha; };
 //@file Components/SceneCaptureComponent2D.h
 #pragma once
 #include "Components/SceneComponent.h"

@@ -10,6 +10,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "HidingSpotComponent.h"
+#include "Interfaces/ForwardedInputFilter.h"
 #include "LightSenseLibrary.h"
 #include "Noise/GameplayNoiseSubsystem.h"
 #include "StealthSettings.h"
@@ -236,6 +237,7 @@ void UStealthComponent::UpdateBreath(float DeltaTime)
 		if (!IsHidden() && !IsCrouchedOrLower())
 		{
 			ReleaseBreath();
+			ForwardedInput::NotifyHoldEnded(GetOwner(), StealthTags::Action_Breath);
 			return;
 		}
 		Breath -= DeltaTime / FMath::Max(1.f, Settings->BreathSeconds) * (1.f + Exertion);
@@ -246,6 +248,7 @@ void UStealthComponent::UpdateBreath(float DeltaTime)
 			NextBreathTime = Now() + Settings->BreathInterval;
 			MakeNoise(Settings->GaspLoudness, TEXT("Gasp"));
 			Publish(StealthTags::Event_Gasp, Settings->GaspLoudness);
+			ForwardedInput::NotifyHoldEnded(GetOwner(), StealthTags::Action_Breath);
 		}
 		return;
 	}
@@ -483,7 +486,10 @@ void UStealthComponent::HandleInput_Implementation(FGameplayTag Tag, const FInpu
 	{
 		if (TriggerEvent == ETriggerEvent::Started)
 		{
-			HoldBreath();
+			if (!HoldBreath())
+			{
+				ForwardedInput::NotifyHoldEnded(GetOwner(), Tag);
+			}
 		}
 		else if (TriggerEvent == ETriggerEvent::Completed || TriggerEvent == ETriggerEvent::Canceled)
 		{

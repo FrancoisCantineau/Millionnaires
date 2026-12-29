@@ -3,6 +3,7 @@
 #include "ServiceAutomatonComponent.h"
 
 #include "AIController.h"
+#include "Comfort/PlayerComfort.h"
 #include "Components/AudioComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -198,7 +199,7 @@ void UServiceAutomatonComponent::TickComponent(float DeltaTime, ELevelTick TickT
 		{
 			if (ULightComponent* Light = Pair.Key.Get())
 			{
-				Light->SetIntensity(Pair.Value * Flicker);
+				Light->SetIntensity(Pair.Value * PlayerComfort::SoftenFlash(Flicker, 1.f));
 			}
 		}
 	}

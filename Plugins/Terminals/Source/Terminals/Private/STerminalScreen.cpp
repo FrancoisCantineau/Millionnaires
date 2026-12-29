@@ -1,5 +1,6 @@
 #include "STerminalScreen.h"
 
+#include "Comfort/PlayerComfort.h"
 #include "TerminalSession.h"
 #include "TerminalSettings.h"
 #include "TerminalTypes.h"
@@ -101,7 +102,7 @@ int32 STerminalScreen::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 	// Brightness wobble.
 	const float Flicker = 1.f - Theme.Flicker * (0.5f + 0.5f * FMath::PerlinNoise1D(Time * 9.f)) - Theme.Flicker * 0.3f * FMath::Abs(FMath::Sin(Time * 377.f));
-	const float Brightness = FMath::Clamp(Flicker * (0.75f + 0.25f * Signal), 0.f, 1.2f);
+	const float Brightness = FMath::Clamp(PlayerComfort::SoftenFlash(Flicker, 1.f) * (0.75f + 0.25f * Signal), 0.f, 1.2f);
 
 	Box(BackLayer, OpenPos, FVector2D(Size.X, OpenHeight), Background * (0.85f + 0.15f * Brightness));
 	// Phosphor haze.

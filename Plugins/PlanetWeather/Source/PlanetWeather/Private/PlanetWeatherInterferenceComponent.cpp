@@ -1,5 +1,6 @@
 #include "PlanetWeatherInterferenceComponent.h"
 
+#include "Comfort/PlayerComfort.h"
 #include "PlanetWeatherSubsystem.h"
 #include "PlanetWeatherTags.h"
 
@@ -89,7 +90,7 @@ void UPlanetWeatherInterferenceComponent::TickComponent(float DeltaTime, ELevelT
 	const UPlanetWeatherSubsystem* Weather = UPlanetWeatherSubsystem::Get(this);
 	const float Steady = Weather ? FMath::Clamp(Weather->GetEffect(Effect) * Sensitivity, 0.f, 1.f) : 0.f;
 	// A glitch flickers instead of holding still.
-	const float Burst = IsGlitching() ? GlitchStrength * FMath::FRandRange(0.5f, 1.f) : 0.f;
+	const float Burst = IsGlitching() ? GlitchStrength * PlayerComfort::SoftenFlash(FMath::FRandRange(0.5f, 1.f), 0.75f) : 0.f;
 	Strength = FMath::Max(Steady, Burst);
 	ApplyStrength();
 }

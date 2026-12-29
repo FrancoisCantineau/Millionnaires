@@ -4,6 +4,7 @@ namespace PauseMenuPage
 {
 	const FName Main(TEXT("Main"));
 	const FName Options(TEXT("Options"));
+	const FName Accessibility(TEXT("Accessibility"));
 	const FName Controls(TEXT("Controls"));
 	const FName Keys(TEXT("Keys"));
 	const FName Display(TEXT("Display"));

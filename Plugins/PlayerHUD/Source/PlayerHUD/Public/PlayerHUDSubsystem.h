@@ -125,6 +125,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HUD|Preferences")
 	void SetTextBackground(bool bBackground);
 
+	/** "!" and "!!" beside the warnings, which are otherwise told by their colour. */
+	UFUNCTION(BlueprintCallable, Category = "HUD|Preferences")
+	void SetAlertMarks(bool bMarks);
+
 	/** Back to the settings of the game. */
 	UFUNCTION(BlueprintCallable, Category = "HUD|Preferences")
 	void ResetPreferences();

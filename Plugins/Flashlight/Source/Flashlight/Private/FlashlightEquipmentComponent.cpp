@@ -1,10 +1,12 @@
 #include "FlashlightEquipmentComponent.h"
 
 #include "Camera/CameraComponent.h"
+#include "Comfort/PlayerComfort.h"
 #include "Components/SpotLightComponent.h"
 #include "FlashlightModule.h"
 #include "GameFramework/Actor.h"
 #include "InputTriggers.h"
+#include "Interfaces/ForwardedInputFilter.h"
 #include "NativeGameplayTags.h"
 #include "Noise/GameplayNoiseSubsystem.h"
 #include "Event/GameplayEventBus.h"
@@ -169,6 +171,7 @@ bool UFlashlightEquipmentComponent::StartCrank()
 void UFlashlightEquipmentComponent::StopCrank()
 {
 	bCranking = false; // the tick stops by itself if the light is off
+	ForwardedInput::NotifyHoldEnded(GetOwner(), CrankInputTag);
 }
 
 void UFlashlightEquipmentComponent::TickCrank(float DeltaTime)
@@ -294,6 +297,7 @@ float UFlashlightEquipmentComponent::ComputeFlicker(float DeltaTime)
 		const bool bCut = FMath::FRand() < CutChance;
 		DipFactor = bCut ? 0.f : FMath::FRandRange(0.15f, 0.6f);
 		DipEndTime = Now + (bCut ? FMath::FRandRange(0.08f, 0.3f) : FMath::FRandRange(0.04f, 0.16f));
+		DipFactor = PlayerComfort::SoftenFlash(DipFactor, 1.f);
 		return DipFactor;
 	}
 	return 1.f;
@@ -473,7 +477,10 @@ void UFlashlightEquipmentComponent::HandleInput_Implementation(FGameplayTag Tag,
 		}
 		else if (TriggerEvent == ETriggerEvent::Started)
 		{
-			StartCrank();
+			if (!StartCrank())
+			{
+				ForwardedInput::NotifyHoldEnded(GetOwner(), CrankInputTag);
+			}
 		}
 	}
 }

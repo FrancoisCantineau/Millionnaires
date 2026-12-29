@@ -638,6 +638,12 @@ void UPlayerHUDSubsystem::SetTextBackground(bool bBackground)
 	SavePreferences(true);
 }
 
+void UPlayerHUDSubsystem::SetAlertMarks(bool bMarks)
+{
+	GetMutableDefault<UPlayerHUDPreferences>()->bAlertMarks = bMarks;
+	SavePreferences(true);
+}
+
 void UPlayerHUDSubsystem::ResetPreferences()
 {
 	UPlayerHUDPreferences* Preferences = GetMutableDefault<UPlayerHUDPreferences>();
@@ -645,6 +651,7 @@ void UPlayerHUDSubsystem::ResetPreferences()
 	Preferences->Scale = 1.f;
 	Preferences->Opacity = 1.f;
 	Preferences->bTextBackground = false;
+	Preferences->bAlertMarks = false;
 	Preferences->ElementModes.Reset();
 	SavePreferences(true);
 }

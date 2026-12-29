@@ -60,6 +60,7 @@ Rules:
 | GameLocalization | Translations read from CSV files, one folder per language: no localization pass, no asset to touch, reloaded while playing. | none |
 | PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
 | PauseMenu | Pause menu (resume, save, load, options, quit) and the player's options, all in C++, no asset to edit: look sensitivity and inversion, keys to change in any Enhanced Input context, volumes, field of view, brightness, window, quality, language. Kept in GameUserSettings. Bridges add the save and their own options. | GameplayCore |
+| Accessibility | What a player may need to play at all: colour vision correction, less camera shake, softer flashes, press once instead of holding, sounds written on screen with an arrow. No menu included; kept in GameUserSettings. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
@@ -249,6 +250,9 @@ Rules:
 | PauseMenuPlayerHUDBridge | The HUD in the options (shown, size, opacity, background) and its check keys in the list of keys. PauseMenu + PlayerHUD. |
 | PauseMenuCameraFeelBridge | An option to stop the camera from swaying. PauseMenu + CameraFeel. |
 | PauseMenuOnboardingBridge | The tutorial in the options: how much help, skip the opening, be told again; pages shown published on the bus. PauseMenu + Onboarding. |
+| PauseMenuAccessibilityBridge | The Accessibility page of the options. PauseMenu + Accessibility. |
+| AccessibilityIntercomBridge | A ringing intercom console, written on screen with an arrow. Accessibility + Intercom. |
+| AccessibilitySoundBridge | What Sound Reactions plays, written on screen for players who do not hear it. Accessibility + SoundReactions. |
 | PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget; key names for the device in use; the check key as a lesson. PlayerHUD + Onboarding. |
 | SurvivorsDialogueBridge | What barricaded survivors say, as subtitles. Without it, debug text only. Survivors + DialogueSystem. |
 | CrewRescueDialogueBridge | What lost crewmates say, as subtitles, if they are close enough to be heard. Without it, debug text only. CrewRescue + DialogueSystem. |
