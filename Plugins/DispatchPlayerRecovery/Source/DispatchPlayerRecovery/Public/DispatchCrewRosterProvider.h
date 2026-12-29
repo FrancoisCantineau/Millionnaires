@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CrewRosterProvider.h"
+#include "Dispatch/Core/DispatchCrewTypes.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "DispatchCrewRosterProvider.generated.h"
 
@@ -9,6 +10,8 @@ class UDispatchSubsystem;
 
 /**
  * The Dispatch crew as Player Recovery's roster. Registered in every game world.
+ *  - candidates: everybody the Dispatch could send out, the fittest first, with what makes them different
+ *    (the crew service of the Dispatch) and the state they are in;
  *  - next member: the fittest crew member the Dispatch could send out (Available, healthy enough,
  *    not too scared), the one just fallen excluded; their profile's Playable Pawn Class is spawned,
  *    or the same pawn as the fallen one when it is empty;
@@ -30,6 +33,7 @@ public:
 
 	//~ ICrewRosterProvider
 	virtual bool GetNextRelayMember_Implementation(FName ExcludedCrewId, FName& OutCrewId, TSubclassOf<APawn>& OutPawnClass, FText& OutDisplayName) override;
+	virtual void GetRelayCandidates_Implementation(FName ExcludedCrewId, TArray<FCrewRelayCandidate>& OutCandidates) override;
 	virtual void NotifyMemberDown_Implementation(FName CrewId, FVector BodyLocation) override;
 	virtual void NotifyMemberRecovered_Implementation(FName CrewId) override;
 	virtual float GetMemberHealth01_Implementation(FName CrewId) override;
@@ -38,6 +42,8 @@ public:
 private:
 	UDispatchSubsystem* GetDispatch() const;
 	void ReleaseFieldMember();
+	/** Whoever can take over, the fittest first. */
+	TArray<FDispatchAgentState> GetFreeMembers(FName ExcludedCrewId) const;
 
 	UFUNCTION()
 	void HandleAgentChanged(FName AgentId);

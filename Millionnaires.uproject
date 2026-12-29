@@ -1065,6 +1065,43 @@
 		},
 		{
 			"Name": "PacingCombatBridge",
+			"Name": "CrewTalents",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsPlayerRecoveryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsRepairBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDCrewTalentsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRelayChoice",
 			"Enabled": true
 		}
 	],

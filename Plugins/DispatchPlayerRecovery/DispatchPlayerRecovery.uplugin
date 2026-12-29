@@ -18,6 +18,7 @@
 	],
 	"Plugins": [
 		{ "Name": "Dispatch", "Enabled": true },
-		{ "Name": "PlayerRecovery", "Enabled": true }
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
 	]
 }

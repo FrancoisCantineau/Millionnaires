@@ -139,6 +139,12 @@ UAbilitySystemComponent* AWeaponBase::GetAbilitySystemComponent() const
 	return AbilitySystemComponent;
 }
 
+void AWeaponBase::SetHandling(float SpreadMultiplier, float ReloadTimeMultiplier)
+{
+	HandlingSpread = FMath::Max(0.f, SpreadMultiplier);
+	HandlingReloadTime = FMath::Max(0.05f, ReloadTimeMultiplier);
+}
+
 const FName AWeaponBase::AttackNoiseTag(TEXT("WeaponAttack"));
 
 void AWeaponBase::PerformAttack(FWeaponContextStruct ContextStruct)
@@ -155,6 +161,8 @@ void AWeaponBase::PerformAttack(FWeaponContextStruct ContextStruct)
 		ContextStruct.SpreadAngle *= SpreadMultiplier;
 		ContextStruct.VerticalSpreadAngle *= SpreadMultiplier;
 	}
+	ContextStruct.SpreadAngle *= HandlingSpread;
+	ContextStruct.VerticalSpreadAngle *= HandlingSpread;
 
 	if (AttackExecutor)
 	{
@@ -296,7 +304,7 @@ void AWeaponBase::Strike(float DamageScale)
 	Context.Instigator = ShooterPawn;
 	Context.ProjectileCount = bMelee ? 1 : FMath::Max(WeaponData->ProjectilesPerShot, 1);
 	Context.Range = WeaponData->AttackRange;
-	Context.SpreadAngle = 2.f * WeaponData->SpreadAngle * StatMods.Spread * (Durability ? Durability->GetSpreadMultiplier() : 1.f);
+	Context.SpreadAngle = 2.f * WeaponData->SpreadAngle * StatMods.Spread * HandlingSpread * (Durability ? Durability->GetSpreadMultiplier() : 1.f);
 	Context.VerticalSpreadAngle = Context.SpreadAngle;
 	Context.Penetration = WeaponData->Penetration;
 	Context.WeaponEffects = WeaponData->Effects;

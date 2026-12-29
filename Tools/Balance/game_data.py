@@ -224,6 +224,7 @@ class GameData:
         self._load_relay()
         self._load_care()
         self._load_food()
+        self._load_talents()
 
     def _settings(self, section, header):
         return Settings(self.ini, "/Script/" + section, header)
@@ -256,6 +257,21 @@ class GameData:
         self.ration_hunger = cpp_default("NeedsConsumables/Source/NeedsConsumables/Public/HungerEffect.h", "HungerAmount")
         self.starving_per_hour = cpp_default("NeedsCombat/Source/NeedsCombat/Public/NeedHealthEffectComponent.h", "HealthPerGameHour")
 
+    def _load_talents(self):
+        script = "crew_talents_content.py"
+        self.talent_settings = self._settings("CrewTalents.CrewTalentsSettings", "CrewTalents/Source/CrewTalents/Public/CrewTalentsSettings.h")
+        self.talent_dispatch = self._settings("CrewTalentsDispatchBridge.CrewTalentsDispatchSettings",
+                                              "CrewTalentsDispatchBridge/Source/CrewTalentsDispatchBridge/Public/CrewTalentsDispatchBridge.h")
+        self.rescue_bond = cpp_default("CrewTalentsPlayerRecoveryBridge/Source/CrewTalentsPlayerRecoveryBridge/Public/"
+                                       "CrewTalentsPlayerRecoveryBridge.h", "RescueBond")
+        self.repair_xp = cpp_default("CrewTalentsRepairBridge/Source/CrewTalentsRepairBridge/Public/CrewTalentsRepairBridge.h", "ExperiencePerRepair")
+        self.mission_xp = cpp_default("Dispatch/Source/Dispatch/Public/Dispatch/Missions/DispatchMissionDefinition.h", "experience")
+        book = {ident: {"id": ident, "kind": kind, "where": frozenset(where), "chance": chance, "own": own, "others": others, "days": days}
+                for ident, _name, _desc, kind, where, chance, own, others, days in script_table(script, "TALENTS")}
+        self.talent_members = {member: [book[t] for t in talents] for member, talents in script_table(script, "MEMBERS")}
+        self.talent_injuries = [t for t in book.values() if t["kind"] == "INJURY"]
+        self.talent_bonds = {frozenset((a, b)): value for a, b, value in script_table(script, "BONDS")}
+
     def _load_dispatch(self):
         script = "dispatch_content.py"
         self.zones = {}
@@ -271,22 +287,22 @@ class GameData:
             self.crew.append({"id": agent, "skills": skills, "traits": {t.rsplit(".", 1)[1] for t in traits}, "carry": carry,
                               "tough": tough, "composure": composure, "gear": gear, "at_start": at_start})
         self.missions = {}
-        for name, _title, _desc, _type, haul, preference, skills, agents, base, extra in script_table(script, "MISSIONS"):
-            self.missions[name] = {"skills": skills, "agents": tuple(agents), "base": base, "haul": haul, "preference": preference,
+        for name, _title, _desc, mission_type, haul, preference, skills, agents, base, extra in script_table(script, "MISSIONS"):
+            self.missions[name] = {"type": mission_type, "skills": skills, "agents": tuple(agents), "base": base, "haul": haul, "preference": preference,
                                    "min_day": extra.get("minDay", 1), "weight": extra.get("offerWeight", 1.0), "work": (20.0, 40.0)}
         for name, _title, zone, _desc in script_table(script, "EXPLORATIONS"):
-            self.missions[name] = {"skills": {"Science": 0.4, "Security": 0.3, "Combat": 0.3}, "agents": (1, 2), "base": 0.65,
+            self.missions[name] = {"type": "Dispatch.Mission.Explore", "skills": {"Science": 0.4, "Security": 0.3, "Combat": 0.3}, "agents": (1, 2), "base": 0.65,
                                    "zone": zone, "discovers": zone, "once": True, "min_day": 1, "weight": 0.6, "work": (20.0, 40.0)}
         # Built outside the tables of the script: keep these two in sync by hand.
-        self.missions["DA_DM_Survivants"] = {"skills": {"Diplomacy": 0.4, "Medical": 0.3, "Combat": 0.3}, "agents": (1, 3), "base": 0.7,
+        self.missions["DA_DM_Survivants"] = {"type": "Dispatch.Mission.Rescue", "skills": {"Diplomacy": 0.4, "Medical": 0.3, "Combat": 0.3}, "agents": (1, 3), "base": 0.7,
                                              "zone": "Zone.Passenger.Suites", "survivors": True, "min_day": 2, "weight": 0.8, "work": (20.0, 40.0)}
         for name, _title, _desc, skills, agents, base in script_table(script, "REPAIRS"):
-            self.missions[name] = {"skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
+            self.missions[name] = {"type": "Dispatch.Mission.Repair", "skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
         for name, _title, _desc, haul, skills, agents, base in script_table(script, "FARMING"):
-            self.missions[name] = {"skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
+            self.missions[name] = {"type": "Dispatch.Mission.Scavenge" if haul else "Dispatch.Mission.Repair", "skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
             if haul:
                 self.missions[name].update(haul=haul, preference="NEAREST")
-        self.missions["DA_DM_Purge_Nids"] = {"skills": {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, "agents": (2, 3), "base": 0.65,
+        self.missions["DA_DM_Purge_Nids"] = {"type": "Dispatch.Mission.Repair", "skills": {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, "agents": (2, 3), "base": 0.65,
                                              "script": True, "purge": True, "work": (30.0, 60.0)}
 
         self.events = script_events(script)

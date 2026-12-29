@@ -5,6 +5,8 @@
 #include "AbilitySystemComponent.h"
 #include "GameplayAbilitySystem/Attributes/BaseAttributeSet.h"
 
+FOnScaleHealthChange UHealthLibrary::OnScaleHealthChange;
+
 namespace HealthLibrary_Private
 {
 	static UAbilitySystemComponent* FindHealthASC(AActor* Actor)
@@ -62,4 +64,11 @@ bool UHealthLibrary::ModifyHealth(AActor* Actor, float Delta)
 	const float Max = ASC->GetNumericAttribute(UBaseAttributeSet::GetMaxHealthAttribute());
 	ASC->SetNumericAttributeBase(UBaseAttributeSet::GetHealthAttribute(), FMath::Clamp(Current + Delta, 0.f, Max));
 	return true;
+}
+
+bool UHealthLibrary::ChangeHealth(AActor* Actor, float Delta)
+{
+	float Multiplier = 1.f;
+	OnScaleHealthChange.Broadcast(Actor, Delta, Multiplier);
+	return ModifyHealth(Actor, Delta * FMath::Max(0.f, Multiplier));
 }

@@ -96,10 +96,10 @@ class SCompoundWidget : public SWidget { public: virtual int32 OnPaint(const FPa
 #include "Widgets/SWidget.h"
 #include "Rendering/SlateRenderer.h"
 struct FModifierKeysState { bool IsShiftDown() const; }; class SWindow; class FSlateUser { public: TSharedPtr<SWidget> GetFocusedWidget() const; }; class IInputProcessor; class FSlateApplication { public: static FSlateApplication& Get(); static bool IsInitialized(); FSlateRenderer* GetRenderer() const; TSharedPtr<SWidget> GetKeyboardFocusedWidget() const; bool SetKeyboardFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void ClearKeyboardFocus(const EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocusToGameViewport(EFocusCause=EFocusCause::SetDirectly); void SetUserFocus(uint32,const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); TSharedPtr<class SViewport> GetGameViewport() const; double GetCurrentTime() const; float GetDeltaTime() const; FVector2D GetCursorPos() const; FModifierKeysState GetModifierKeys() const; bool RegisterInputPreProcessor(TSharedPtr<IInputProcessor>,const int32=-1); void UnregisterInputPreProcessor(TSharedPtr<IInputProcessor>); };
-#include "Widgets/SViewportFake.h"
-//@file Widgets/SViewportFake.h
+//@file Widgets/SViewport.h
 #pragma once
-class SViewport : public SWidget { public: };
+#include "Widgets/SCompoundWidget.h"
+class SViewport : public SCompoundWidget { public: };
 //@file Components/SlateWrapperTypes.h
 #pragma once
 #include "CoreMinimal.h"

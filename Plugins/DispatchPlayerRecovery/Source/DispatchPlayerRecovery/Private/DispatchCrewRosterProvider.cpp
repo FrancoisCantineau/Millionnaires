@@ -8,6 +8,9 @@
 #include "DispatchPlayerRecoverySettings.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Text/GameTextSettings.h"
+
+#define LOCTEXT_NAMESPACE "DispatchPlayerRecovery"
 
 bool UDispatchCrewRosterProvider::ShouldCreateSubsystem(UObject* Outer) const
 {
@@ -68,6 +71,63 @@ void UDispatchCrewRosterProvider::HandleAgentChanged(FName AgentId)
 	}
 }
 
+TArray<FDispatchAgentState> UDispatchCrewRosterProvider::GetFreeMembers(FName ExcludedCrewId) const
+{
+	TArray<FDispatchAgentState> Free;
+	const UDispatchSubsystem* Dispatch = GetDispatch();
+	if (!Dispatch)
+	{
+		return Free;
+	}
+	for (const FDispatchAgentState& Agent : Dispatch->GetCrew())
+	{
+		FText Reason;
+		// CanAgentGo excludes missing, dead, away, recovering, too hurt and too scared members.
+		if (Agent.AgentId != ExcludedCrewId && Dispatch->CanAgentGo(Agent.AgentId, Reason))
+		{
+			Free.Add(Agent);
+		}
+	}
+	Free.StableSort([](const FDispatchAgentState& A, const FDispatchAgentState& B)
+	{
+		return A.Health01 * 0.6f + (1.f - A.Stress01) * 0.4f > B.Health01 * 0.6f + (1.f - B.Stress01) * 0.4f;
+	});
+	return Free;
+}
+
+void UDispatchCrewRosterProvider::GetRelayCandidates_Implementation(FName ExcludedCrewId, TArray<FCrewRelayCandidate>& OutCandidates)
+{
+	OutCandidates.Reset();
+	const UDispatchSubsystem* Dispatch = GetDispatch();
+	UDispatchCrewService* Service = Dispatch ? Dispatch->GetCrewService() : nullptr;
+	auto Percent = [](float Value01) { return FText::AsNumber(FMath::RoundToInt(Value01 * 100.f)); };
+	for (const FDispatchAgentState& Agent : GetFreeMembers(ExcludedCrewId))
+	{
+		FCrewRelayCandidate& Candidate = OutCandidates.AddDefaulted_GetRef();
+		Candidate.CrewId = Agent.AgentId;
+		Candidate.DisplayName = Dispatch->GetAgentDisplayName(Agent.AgentId);
+		if (const UDispatchAgentProfile* Profile = Dispatch->GetAgentProfile(Agent.AgentId))
+		{
+			Candidate.PawnClass = Profile->PlayablePawnClass.LoadSynchronous();
+		}
+		Candidate.Lines.Add(FText::Format(GameText::Get(TEXT("Crew.Relay.State"), LOCTEXT("State", "Health {0}, fear {1}, fatigue {2}")),
+			Percent(Agent.Health01), Percent(Agent.Stress01), Percent(Agent.Fatigue01)));
+		if (Service)
+		{
+			TArray<FDispatchAgentTrait> Traits;
+			Service->DescribeAgent(Agent.AgentId, nullptr, FDispatchMissionTarget(), TArray<FName>(), Candidate.Title, Traits);
+			for (const FDispatchAgentTrait& Trait : Traits)
+			{
+				// Friendships do not matter to someone who goes alone.
+				if (!Trait.Description.IsEmpty())
+				{
+					Candidate.Lines.Add(FText::Format(INVTEXT("{0} {1}. {2}"), FText::FromString(Trait.Good < 0 ? TEXT("-") : TEXT("+")), Trait.Name, Trait.Description));
+				}
+			}
+		}
+	}
+}
+
 bool UDispatchCrewRosterProvider::GetNextRelayMember_Implementation(FName ExcludedCrewId, FName& OutCrewId, TSubclassOf<APawn>& OutPawnClass, FText& OutDisplayName)
 {
 	OutCrewId = NAME_None;
@@ -79,26 +139,12 @@ bool UDispatchCrewRosterProvider::GetNextRelayMember_Implementation(FName Exclud
 	{
 		return false;
 	}
-	float BestScore = -1.f;
-	for (const FDispatchAgentState& Agent : Dispatch->GetCrew())
-	{
-		FText Reason;
-		// CanAgentGo excludes missing, dead, away, recovering, too hurt and too scared members.
-		if (Agent.AgentId == ExcludedCrewId || !Dispatch->CanAgentGo(Agent.AgentId, Reason))
-		{
-			continue;
-		}
-		const float Score = Agent.Health01 * 0.6f + (1.f - Agent.Stress01) * 0.4f;
-		if (Score > BestScore)
-		{
-			BestScore = Score;
-			OutCrewId = Agent.AgentId;
-		}
-	}
-	if (OutCrewId.IsNone())
+	const TArray<FDispatchAgentState> Free = GetFreeMembers(ExcludedCrewId);
+	if (Free.Num() == 0)
 	{
 		return false;
 	}
+	OutCrewId = Free[0].AgentId;
 	OutDisplayName = Dispatch->GetAgentDisplayName(OutCrewId);
 	if (const UDispatchAgentProfile* Profile = Dispatch->GetAgentProfile(OutCrewId))
 	{
@@ -161,3 +207,5 @@ void UDispatchCrewRosterProvider::NotifyMemberTookOver_Implementation(FName Crew
 		FieldMember = CrewId;
 	}
 }
+
+#undef LOCTEXT_NAMESPACE

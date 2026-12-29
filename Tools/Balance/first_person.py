@@ -88,8 +88,8 @@ def patch_up(data, weapon):
     weapon.durability = max(weapon.durability, min(top, weapon.durability + p["amount"]))
 
 
-def meet_creature(data, rng, skill, player):
-    """One encounter. Changes player.health / ammo / weapons; returns (seconds, what: 'hid' | 'won' | 'ran' | 'down', armed)."""
+def meet_creature(data, rng, skill, player, stat=lambda _name: 1.0):
+    """One encounter. stat: what the crew member played changes (CrewTalents). Changes player.health / ammo / weapons; returns (seconds, what: 'hid' | 'won' | 'ran' | 'down', armed)."""
     seconds = rng.uniform(*SLIP_SECONDS)
     if rng.random() < SLIP_AWAY[0] + SLIP_AWAY[1] * skill:
         return seconds, "hid", None
@@ -98,13 +98,14 @@ def meet_creature(data, rng, skill, player):
     if weapon and not weapon.usable(player.ammo):
         weapon = None
     armed = "bare" if weapon is None else "melee" if weapon.melee else "gun"
-    aim, health = AIM[0] + AIM[1] * skill, CREATURE_HEALTH
+    aim, health = min(0.95, (AIM[0] + AIM[1] * skill) * stat("Aim")), CREATURE_HEALTH
+    bite = creature["damage"] * stat("DamageTaken")
     close = armed != "gun"
     lands = CREATURE_HITS[close] * (1.5 - skill)
     period = creature["windup_time"] + creature["recovery_time"] + creature["cooldown"]
     t, next_bite, next_stagger = 0.0, FIRST_CONTACT[close], 0.0
     if rng.random() < AMBUSH * (1.5 - skill):
-        player.health -= creature["damage"]
+        player.health -= bite
         if player.health <= 0:
             return seconds, "down", armed
     while t < 90.0:
@@ -113,7 +114,7 @@ def meet_creature(data, rng, skill, player):
         while next_bite <= t:
             next_bite += period
             if not frozen and rng.random() < lands:
-                player.health -= creature["damage"]
+                player.health -= bite
                 if player.health <= 0:
                     return seconds + t, "down", armed
                 if player.health < BREAK_OFF_HEALTH and rng.random() < BREAK_OFF:
@@ -134,7 +135,7 @@ def meet_creature(data, rng, skill, player):
                         continue
                     one_by_one = s.get("bLoadsOneByOne")
                     spare = min(spare, 2) if one_by_one else spare
-                    t += s["ReloadTime"] * (spare if one_by_one else 1)
+                    t += s["ReloadTime"] * (spare if one_by_one else 1) / stat("ReloadSpeed")
                     player.ammo[s["ammo"]] -= spare
                     weapon.loaded = spare
                     continue

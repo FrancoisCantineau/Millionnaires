@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player HUD ↔ Crew Talents (bridge)",
+	"Description": "Says who you are now after a relay (job, what they are good at, what holds them back), and when a fear or an injury starts to weigh.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerHUDCrewTalentsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerHUD", "Enabled": true },
+		{ "Name": "CrewTalents", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
