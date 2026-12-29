@@ -4,7 +4,7 @@
 
 UBatteryEffect::UBatteryEffect()
 {
-    EffectDescription = FText::FromString("Recharges flashlight battery");
+    EffectDescription = NSLOCTEXT("FlashlightConsumables", "Battery", "Recharges flashlight battery");
 }
 
 /*

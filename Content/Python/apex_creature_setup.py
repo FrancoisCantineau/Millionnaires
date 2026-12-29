@@ -19,6 +19,7 @@ Test: apex.near, then apex.show; apex.debug 1, creature.Debug 1. Doc: Docs/Veill
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -126,7 +127,7 @@ def ensure_archetype():
     if asset is None:
         log("! could not create " + path)
         return None
-    set_props(asset, {"display_name": unreal.Text("La Veilleuse"), "territorial": False})
+    set_props(asset, {"display_name": game_text.text("La Veilleuse"), "territorial": False})
     tag = make_tag("Creature.Archetype.Veilleuse")
     if tag:
         asset.set_editor_property("archetype_tag", tag)
@@ -214,7 +215,7 @@ def ensure_definition(pawn):
         log("! could not create " + path)
         return
     # Rarity, travel and encounter values: the C++ defaults are hers.
-    set_props(asset, {"display_name": unreal.Text("La Veilleuse")})
+    set_props(asset, {"display_name": game_text.text("La Veilleuse")})
     if pawn:
         set_props(asset, {"pawn_class": pawn.generated_class()})
     else:

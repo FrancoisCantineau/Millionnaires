@@ -45,6 +45,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | `UGameClockSettings` | Project Settings > Game > Game Clock. |
 | `UGameTextSettings` | Project Settings > Game > Game Texts. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`GameClock.Display`
+
 ### Gameplay tags it defines
 
 `Context.Challenge`, `Event.Clock.DayChanged`, `Event.Clock.HourChanged`, `Request.Context.Pop`, `Request.Context.Push`

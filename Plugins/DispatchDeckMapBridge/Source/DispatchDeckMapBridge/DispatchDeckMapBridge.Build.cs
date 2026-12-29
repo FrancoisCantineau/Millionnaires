@@ -13,6 +13,7 @@ public class DispatchDeckMapBridge : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"GameplayCore",
 			"DeckMap",
 			"Dispatch"
 		});

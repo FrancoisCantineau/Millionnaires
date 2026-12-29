@@ -14,6 +14,7 @@ with --overwrite.
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -186,17 +187,17 @@ def build_network():
     for (name, kind, title, a, b, minutes, crew, links, hint, line) in SHORTCUTS:
         d = unreal.ShortcutDef()
         setp(d, "Tag", tag(name))
-        setp(d, "Name", unreal.Text(title))
+        setp(d, "Name", game_text.text(title))
         setp(d, "Kind", getattr(unreal.ShortcutKind, kind))
         setp(d, "FromZone", tag(a))
         setp(d, "ToZone", tag(b))
         setp(d, "Minutes", minutes)
         setp(d, "bCrewUsesIt", crew)
         setp(d, "MapLinks", [unreal.Name(x) for x in links])
-        setp(d, "Hint", unreal.Text(hint))
+        setp(d, "Hint", game_text.text(hint))
         if line:
             setp(d, "Speaker", unreal.Name(line[0]))
-            setp(d, "OpenedLine", unreal.Text(line[1]))
+            setp(d, "OpenedLine", game_text.text(line[1]))
         shortcuts.append(d)
     setp(asset, "Shortcuts", shortcuts)
 
@@ -210,7 +211,7 @@ def build_repairs():
         if not asset:
             continue
         setp(asset, "RepairTag", tag(shortcut))
-        setp(asset, "Prompt", unreal.Text(prompt))
+        setp(asset, "Prompt", game_text.text(prompt))
         setp(asset, "RepairSeconds", seconds)
         setp(asset, "NoiseLoudness", noise)
         parts = []
@@ -222,7 +223,7 @@ def build_repairs():
             part = unreal.RepairPart()
             setp(part, "Item", item)
             setp(part, "Count", count)
-            setp(part, "Name", unreal.Text(label))
+            setp(part, "Name", game_text.text(label))
             setp(part, "Resource", tag(resource))
             parts.append(part)
         setp(asset, "Parts", parts)

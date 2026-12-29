@@ -38,6 +38,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | `UQuestJournalWidget` | Base class for the quest journal UI. |
 | `UQuestObjectiveEntryWidget` | Widget representing a single quest objective entry in the quest log. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`Quest.Main`, `Quest.Side`
+
 ### Gameplay tags it defines
 
 `Event.Quest.Completed`, `Event.Quest.Failed`, `Event.Quest.ObjectiveCompleted`, `Event.Quest.Started`

@@ -68,7 +68,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Weapon.Condition.Broken`, `Weapon.Condition.Damaged`, `Weapon.Condition.Good`, `Weapon.Condition.Worn`, `Weapon.NameWithQuirks`, `Weapon.Pickup`, `Weapon.Status.Broken`, `Weapon.Status.Condition`, `Weapon.Status.Empty`, `Weapon.Status.Jammed`, `Weapon.Status.NoAmmo`, `Weapon.Status.Rounds`, `Weapon.Status.RoundsSpare`
+`Weapon.Condition.Broken`, `Weapon.Condition.Damaged`, `Weapon.Condition.Good`, `Weapon.Condition.Worn`, `Weapon.NameWithQuirks`, `Weapon.Pickup`, `Weapon.Status.Broken`, `Weapon.Status.Condition`, `Weapon.Status.Empty`, `Weapon.Status.Jammed`, `Weapon.Status.NoAmmo`, `Weapon.Status.Rounds`, `Weapon.Status.RoundsSpare`, `Weapon.Unknown`
 
 ### Gameplay tags it defines
 

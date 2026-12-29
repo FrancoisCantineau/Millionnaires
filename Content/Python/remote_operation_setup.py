@@ -19,6 +19,7 @@ Testing without the item: console remote.IgnoreController 1. Debug link: remote.
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -128,8 +129,8 @@ def ensure_item():
     if asset is None:
         fail("could not create " + path)
         return
-    setp(asset, "DisplayName", unreal.Text("Manette de télépilotage"))
-    setp(asset, "Description", unreal.Text("Petite manette à câble. Se branche sur un poste ou une prise pour piloter un drone ou un engin."))
+    setp(asset, "DisplayName", game_text.text("Manette de télépilotage"))
+    setp(asset, "Description", game_text.text("Petite manette à câble. Se branche sur un poste ou une prise pour piloter un drone ou un engin."))
     setp(asset, "Categories", tag_container("Item.Tool.RemoteController"))
     save(path)
     log("created " + path)
@@ -195,7 +196,7 @@ def set_operable_name(bp, text):
     cdo = unreal.get_default_object(bp.generated_class())
     try:
         operable = cdo.get_editor_property("operable")
-        setp(operable, "display_name", unreal.Text(text))
+        setp(operable, "display_name", game_text.text(text))
     except Exception as exc:
         fail("%s: could not name the machine: %s" % (bp.get_name(), exc))
 
@@ -207,7 +208,7 @@ def ensure_blueprints(material):
         cdo = unreal.get_default_object(terminal.generated_class())
         if material:
             setp(cdo, "screen_material", material)
-        setp(cdo, "terminal_name", unreal.Text("poste de télépilotage"))
+        setp(cdo, "terminal_name", game_text.text("poste de télépilotage"))
         unreal.BlueprintEditorLibrary.compile_blueprint(terminal)
         save(BP_DIR + "/BP_RemoteTerminal")
         log("created BP_RemoteTerminal")

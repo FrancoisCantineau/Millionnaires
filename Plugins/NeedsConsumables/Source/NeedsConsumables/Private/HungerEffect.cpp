@@ -10,7 +10,7 @@ UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Consumable_Food, "Consumable.Food");
 UHungerEffect::UHungerEffect()
 {
 	EffectTags.AddTag(TAG_Consumable_Food);
-	EffectDescription = FText::FromString("Restores hunger");
+	EffectDescription = NSLOCTEXT("NeedsConsumables", "Hunger", "Restores hunger");
 }
 
 bool UHungerEffect::CanApplyEffect_Implementation(const FConsumableContext& Context) const

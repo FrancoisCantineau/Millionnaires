@@ -126,6 +126,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GameLocalization",
+			"Enabled": true
+		},
+		{
 			"Name": "SaveFramework",
 			"Enabled": true
 		},

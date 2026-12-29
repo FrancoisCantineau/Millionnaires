@@ -7,7 +7,7 @@
 USpoiledFoodEffect::USpoiledFoodEffect()
 {
 	HungerAmount = 10.f;
-	EffectDescription = FText::FromString("Fills a little, then makes sick");
+	EffectDescription = NSLOCTEXT("NeedsConsumables", "SpoiledFood", "Fills a little, then makes sick");
 }
 
 EConsumableResult USpoiledFoodEffect::ApplyEffect_Implementation(const FConsumableContext& Context)

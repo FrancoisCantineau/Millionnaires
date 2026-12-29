@@ -7,8 +7,8 @@ Saves the items lying in the levels: the ones picked up do not come back after a
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/ItemSaveBridge`, `Plugins/SaveFramework`, `Plugins/InventorySystem`, `Plugins/ItemSystem`, `Plugins/InteractionContracts`  
-**Engine plugins:** none  
+**Copy into another project:** `Plugins/ItemSaveBridge`, `Plugins/SaveFramework`, `Plugins/InventorySystem`, `Plugins/ItemSystem`, `Plugins/InteractionContracts`, `Plugins/GameplayCore`  
+**Engine plugins:** EnhancedInput  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 
 ### Subsystems (start by themselves)

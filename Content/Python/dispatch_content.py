@@ -15,6 +15,7 @@ Tune numbers in the tables below and run it again with --overwrite.
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -92,7 +93,7 @@ def tags(*names):
 
 
 def text(s):
-    return unreal.Text(s)
+    return game_text.text(s)
 
 
 def v2(a, b):

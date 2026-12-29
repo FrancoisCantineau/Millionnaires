@@ -111,7 +111,7 @@ AWeaponPickup* AWeaponPickup::DropInFrontOf(const AActor& Holder, const FWeaponS
 FText AWeaponPickup::GetInteractionDisplayName_Implementation() const
 {
 	const UWeaponData* Data = Weapon.Data.LoadSynchronous();
-	const FText Name = Data ? Data->WeaponName : LOCTEXT("Weapon", "Weapon");
+	const FText Name = Data ? Data->WeaponName : GameText::Get(TEXT("Weapon.Unknown"), LOCTEXT("Weapon", "Weapon"));
 	if (Weapon.Condition < 0.f)
 	{
 		return Name;

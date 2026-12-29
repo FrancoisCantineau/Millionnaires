@@ -1,0 +1,897 @@
+Namespace,Key,Source,Translation,Where
+Millionnaires,ShipZone.Command,Commandement,Command,DefaultGame.ini
+Millionnaires,ShipZone.Engine,Machines,Engines,DefaultGame.ini
+Millionnaires,ShipZone.Passenger.Atrium,Atrium,Atrium,DefaultGame.ini
+Millionnaires,ShipZone.Medbay,Infirmerie,Infirmary,DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Hub,Hall des quartiers,Quarters hall,DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Deck1,"Quartiers, pont 1","Quarters, deck 1",DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Deck2,"Quartiers, pont 2","Quarters, deck 2",DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Deck3,"Quartiers, pont 3","Quarters, deck 3",DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Stairs,Cage d'escalier de service,Service stairwell,DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Tech,Pont technique des quartiers,Quarters technical deck,DefaultGame.ini
+Millionnaires,ShipZone.Quarter.Station,Gare des quartiers,Quarters station,DefaultGame.ini
+Millionnaires,ShipZone.Food.Kitchen,Cuisines du restaurant,Restaurant kitchens,DefaultGame.ini
+Millionnaires,ShipZone.Food.ColdStorage,Chambre froide,Cold store,DefaultGame.ini
+Millionnaires,ShipZone.Food.Storeroom,Réserve du pont équipage,Crew deck storeroom,DefaultGame.ini
+Millionnaires,ShipZone.Food.Hydroponics,Serres hydroponiques,Hydroponic greenhouses,DefaultGame.ini
+Millionnaires,ShipZone.Passenger.Restaurant,Restaurant Le Zénith,Le Zénith restaurant,DefaultGame.ini
+Millionnaires,ShipZone.Passenger.Shops,Galerie marchande,Shopping arcade,DefaultGame.ini
+Millionnaires,ShipZone.Passenger.Suites,Suites passagers,Passenger suites,DefaultGame.ini
+Millionnaires,ShipZone.Technical.Workshop,Atelier de maintenance,Maintenance workshop,DefaultGame.ini
+Millionnaires,ShipZone.Technical.Substation,Sous-station B,Substation B,DefaultGame.ini
+Millionnaires,ShipZone.Technical.Ducts,Gaines techniques,Service ducts,DefaultGame.ini
+Millionnaires,ShipZone.Medbay.Pharmacy,Pharmacie de l'infirmerie,Infirmary pharmacy,DefaultGame.ini
+Millionnaires,ShipZone.Security,Poste de sécurité,Security post,DefaultGame.ini
+Millionnaires,ShipZone.Cargo,Soute cargo,Cargo hold,DefaultGame.ini
+Millionnaires,Crew.StartingName,L'Officier,The Officer,DefaultGame.ini
+Millionnaires,Crew.Prompt.Carry,Porter {0},Carry {0},DefaultGame.ini
+Millionnaires,Crew.Prompt.PutDown,Poser {0},Put {0} down,DefaultGame.ini
+Millionnaires,Crew.Prompt.LayOnBed,Allonger {0} sur le lit,Lay {0} on the bed,DefaultGame.ini
+Millionnaires,Crew.Map.Down,"À terre, respire encore","Down, still breathing",DefaultGame.ini
+Millionnaires,Crew.Map.GoToBody,Retrouver {0},Find {0},DefaultGame.ini
+Millionnaires,Crew.Map.GoToBed,Infirmerie,Infirmary,DefaultGame.ini
+Millionnaires,Crew.Relay.ShipName,MERIDIAN,Ship,DefaultGame.ini
+Millionnaires,Crew.Relay.Down,{0} ne répond plus. Relève : {1}.,{0} is not answering anymore. {1} takes over.,DefaultGame.ini
+Millionnaires,Crew.Relay.TakeOver1,{0} est encore là-dedans. J'y vais.,{0} is still in there. I'm going.,DefaultGame.ini
+Millionnaires,Crew.Relay.TakeOver2,"Je retrouve {0}, je finis le travail, je rentre. Dans cet ordre.","I find {0}, I finish the job, I come back. In that order.",DefaultGame.ini
+Millionnaires,Crew.Relay.TakeOver3,"Tiens bon, {0}. J'arrive.","Hold on, {0}. Someone's coming.",DefaultGame.ini
+Millionnaires,Crew.Relay.Saved,"{0} est à l'infirmerie, et respire encore. Repos obligatoire.","{0} is in the infirmary, and still breathing. Rest is mandatory.",DefaultGame.ini
+Millionnaires,Crew.Relay.NobodyLeft,"{0} est à terre, et il ne reste personne à envoyer.","{0} is down, and there is nobody left to send.",DefaultGame.ini
+Millionnaires,Loot.DefaultContainerName,Casier,Locker,DefaultGame.ini
+Millionnaires,Loot.DefaultBodyName,le corps,the body,DefaultGame.ini
+Millionnaires,Loot.Prompt.Locked,{0} (verrouillé),{0} (locked),DefaultGame.ini
+Millionnaires,Loot.Prompt.Open,Ouvrir {0},Open {0},DefaultGame.ini
+Millionnaires,Loot.Prompt.Search,Fouiller {0},Search {0},DefaultGame.ini
+Millionnaires,Loot.Prompt.Searching,Fouille...,Searching...,DefaultGame.ini
+Millionnaires,Loot.Prompt.SearchingBody,Fouille en cours...,Searching...,DefaultGame.ini
+Millionnaires,Loot.Prompt.Take,Prendre : {0},Take: {0},DefaultGame.ini
+Millionnaires,Loot.Prompt.CloseEmpty,Fermer {0} (vide),Close {0} (empty),DefaultGame.ini
+Millionnaires,Loot.Prompt.Empty,{0} (vide),{0} (empty),DefaultGame.ini
+Millionnaires,Access.DefaultLockName,Verrou,Lock,DefaultGame.ini
+Millionnaires,Access.Prompt.Forcing,Forcer {0}...,Forcing {0}...,DefaultGame.ini
+Millionnaires,Access.Prompt.UseKey,Déverrouiller {0} ({1}),Unlock {0} ({1}),DefaultGame.ini
+Millionnaires,Access.Prompt.TypeCode,Taper le code de {0},Enter the code of {0},DefaultGame.ini
+Millionnaires,Access.Prompt.TypeKnownCode,Taper le code {1} ({0}),Enter code {1} ({0}),DefaultGame.ini
+Millionnaires,Access.Prompt.Force,Forcer {0} avec {1} (bruyant),Force {0} with {1} (noisy),DefaultGame.ini
+Millionnaires,Access.Prompt.Locked,{0} : verrouillé,{0}: locked,DefaultGame.ini
+Millionnaires,Access.Prompt.LockedHint,{0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,Shop.ScreenSelected,{0} : {1} cr,{0}: {1} cr,DefaultGame.ini
+Millionnaires,Shop.RefuseNoPower,HORS SERVICE,OUT OF ORDER,DefaultGame.ini
+Millionnaires,Shop.RefuseInvalid,ERREUR,ERROR,DefaultGame.ini
+Millionnaires,Shop.RefuseBusy,Veuillez patienter,Please wait,DefaultGame.ini
+Millionnaires,Shop.RefuseStock,Épuisé,Sold out,DefaultGame.ini
+Millionnaires,Shop.RefuseHatch,Retirez votre article,Please take your item,DefaultGame.ini
+Millionnaires,Shop.RefuseMoney,Crédits insuffisants,Insufficient credits,DefaultGame.ini
+Millionnaires,Shop.ScreenDelivering,Distribution en cours...,Dispensing...,DefaultGame.ini
+Millionnaires,Shop.ScreenSold,+{0} cr. Merci.,+{0} cr. Thank you.,DefaultGame.ini
+Millionnaires,Shop.ScreenReady,Votre article est prêt,Your item is ready,DefaultGame.ini
+Millionnaires,Shop.SlotNoPower,{0} (hors service),{0} (out of order),DefaultGame.ini
+Millionnaires,Shop.SlotEmpty,{0} : épuisé,{0}: sold out,DefaultGame.ini
+Millionnaires,Shop.SlotBusy,{0} : {1} cr (distributeur occupé),{0}: {1} cr (dispenser busy),DefaultGame.ini
+Millionnaires,Shop.SlotHatchFull,Retirez d'abord votre article,Take your item first,DefaultGame.ini
+Millionnaires,Shop.SlotConfirm,Confirmer l'achat : {0} pour {1} cr,Confirm purchase: {0} for {1} cr,DefaultGame.ini
+Millionnaires,Shop.SlotStock, [{0} en stock], [{0} in stock],DefaultGame.ini
+Millionnaires,Shop.SlotBuy,Acheter {0} : {1} cr{2} (solde {3} cr),Buy {0}: {1} cr{2} (balance {3} cr),DefaultGame.ini
+Millionnaires,Shop.HatchTakeMany,Prendre {0} x{1},Take {0} x{1},DefaultGame.ini
+Millionnaires,Shop.HatchTake,Prendre {0},Take {0},DefaultGame.ini
+Millionnaires,Shop.BodyNoPower,{0} (hors service),{0} (out of order),DefaultGame.ini
+Millionnaires,Shop.BodySell,Vendre vos objets de valeur (+{0} cr),Sell your valuables (+{0} cr),DefaultGame.ini
+Millionnaires,Shop.BodyBalance,{0} : solde {1} cr,{0}: balance {1} cr,DefaultGame.ini
+Millionnaires,Shop.DefaultKioskName,Distributeur,Vending machine,DefaultGame.ini
+Millionnaires,Shop.IdleLine.1,Bienvenue à bord,Welcome aboard,DefaultGame.ini
+Millionnaires,Shop.IdleLine.2,Votre satisfaction est notre priorité,Your satisfaction is our priority,DefaultGame.ini
+Millionnaires,Shop.IdleLine.3,"Bonne soirée, Mme Delacroix","Good evening, Mrs. Delacroix",DefaultGame.ini
+Millionnaires,Shop.IdleLine.4,"Dîner de gala : pont 3, 20 h","Gala dinner: deck 3, 8 p.m.",DefaultGame.ini
+Millionnaires,Shop.IdleLine.5,"Merci de votre fidélité, M. Valmont","Thank you for your loyalty, Mr. Valmont",DefaultGame.ini
+Millionnaires,Service.DefaultName,Automate de service,Service automaton,DefaultGame.ini
+Millionnaires,Service.Prompt.Ask,Demander à {0} : {1},Ask {0}: {1},DefaultGame.ini
+Millionnaires,Service.Prompt.Talk,Parler à {0},Talk to {0},DefaultGame.ini
+Millionnaires,Service.Prompt.Off,{0} (hors service),{0} (out of order),DefaultGame.ini
+Millionnaires,Service.Prompt.Rebooting,{0} (redémarrage),{0} (starting up),DefaultGame.ini
+Millionnaires,Service.Prompt.Busy,{0} (occupé),{0} (busy),DefaultGame.ini
+Millionnaires,Service.Button.Unavailable,{0} ({1}),{0} ({1}),DefaultGame.ini
+Millionnaires,Service.Button.NoAnswer,{0} (pas de réponse),{0} (no answer),DefaultGame.ini
+Millionnaires,Service.Reason.Unknown,indisponible,unavailable,DefaultGame.ini
+Millionnaires,Service.Reason.Off,hors service,out of order,DefaultGame.ini
+Millionnaires,Service.Reason.Rebooting,redémarrage,starting up,DefaultGame.ini
+Millionnaires,Service.Reason.Busy,occupé,busy,DefaultGame.ini
+Millionnaires,Service.Reason.Empty,épuisé,empty,DefaultGame.ini
+Millionnaires,Service.Reason.Cooldown,patientez,please wait,DefaultGame.ini
+Millionnaires,Service.Line.Busy,"Un instant, je vous prie.","One moment, please.",DefaultGame.ini
+Millionnaires,Service.Line.Empty,Je crains que nous n'en ayons plus.,I'm afraid we are out of it.,DefaultGame.ini
+Millionnaires,DeckMap.Title,PLAN DU VAISSEAU,MAP,DefaultGame.ini
+Millionnaires,DeckMap.AllDecks,Tous les ponts,All decks,DefaultGame.ini
+Millionnaires,DeckMap.NoObjective,Aucun objectif en cours.,No current objective.,DefaultGame.ini
+Millionnaires,DeckMap.NoRoute,Pas de chemin connu d'ici.,No known route from here.,DefaultGame.ini
+Millionnaires,DeckMap.OffMap,Position inconnue sur ce plan.,Position unknown on this map.,DefaultGame.ini
+Millionnaires,DeckMap.NoSelection,Choisissez une salle.,Select a room.,DefaultGame.ini
+Millionnaires,DeckMap.Arrived,Vous y êtes.,You are here.,DefaultGame.ini
+Millionnaires,DeckMap.OpenDetail,Encore un clic pour ouvrir le plan détaillé.,Click again to open the detailed map.,DefaultGame.ini
+Millionnaires,DeckMap.ObjectiveHeader,OBJECTIF,OBJECTIVE,DefaultGame.ini
+Millionnaires,DeckMap.RouteHeader,CHEMIN,ROUTE,DefaultGame.ini
+Millionnaires,DeckMap.SelectionHeader,SÉLECTION,SELECTION,DefaultGame.ini
+Millionnaires,Passages.DefaultName,passage,Passage,DefaultGame.ini
+Millionnaires,Elevator.DefaultName,l'ascenseur,the elevator,DefaultGame.ini
+Millionnaires,Elevator.StopName,étage {0},floor {0},DefaultGame.ini
+Millionnaires,Elevator.Prompt.Call,Appeler {0},Call {0},DefaultGame.ini
+Millionnaires,Elevator.Prompt.Open,Ouvrir {0},Open {0},DefaultGame.ini
+Millionnaires,Elevator.Prompt.Go,Aller à : {0},Go to {0},DefaultGame.ini
+Millionnaires,Elevator.Prompt.Here,{0} (vous y êtes),{0} (you are here),DefaultGame.ini
+Millionnaires,Elevator.Prompt.NoPower,{0} : plus de courant,{0}: no power,DefaultGame.ini
+Millionnaires,Elevator.Prompt.OutOfService,{0} : hors service,{0}: out of service,DefaultGame.ini
+Millionnaires,Elevator.Prompt.Stuck,{0} : bloqué,{0}: stuck,DefaultGame.ini
+Millionnaires,Elevator.Prompt.Hatch,Ouvrir la trappe de secours,Open the emergency hatch,DefaultGame.ini
+Millionnaires,Bulkhead.DefaultName,la porte de cloison,the bulkhead,DefaultGame.ini
+Millionnaires,Bulkhead.Prompt.Crank,Remonter {0} à la manivelle (bruyant),Crank {0} open (noisy),DefaultGame.ini
+Millionnaires,Bulkhead.Prompt.Cranking,Remonter {0}...,Cranking {0}...,DefaultGame.ini
+Millionnaires,Bulkhead.Prompt.Sealed,{0} : verrouillée,{0}: sealed,DefaultGame.ini
+Millionnaires,Chute.DefaultName,le vide-ordures,the chute,DefaultGame.ini
+Millionnaires,Chute.Prompt.Enter,Se laisser glisser dans {0} (sans retour),Slide down {0} (no way back),DefaultGame.ini
+Millionnaires,Hatch.DefaultName,la grille,the grille,DefaultGame.ini
+Millionnaires,Hatch.Prompt.Open,Ouvrir {0},Open {0},DefaultGame.ini
+Millionnaires,Hatch.Prompt.Close,Refermer {0},Close {0},DefaultGame.ini
+Millionnaires,Hatch.Prompt.Kick,Défoncer {0} (bruyant),Kick {0} out (noisy),DefaultGame.ini
+Millionnaires,Hatch.Prompt.Locked,{0} : vissée de ce côté,{0}: screwed shut from this side,DefaultGame.ini
+Millionnaires,ZeroGravity.Panel.Repair,Redémarrer le générateur de gravité,Restart the gravity generator,DefaultGame.ini
+Millionnaires,ZeroGravity.Panel.Running,Générateur de gravité en marche,Gravity generator running,DefaultGame.ini
+Millionnaires,PlanetWeather.Status.Calm,Ciel calme,Clear sky,DefaultGame.ini
+Millionnaires,PlanetWeather.Status.Forecast,{0} dans {1} h,{0} in {1} h,DefaultGame.ini
+Millionnaires,PlanetWeather.Status.Running,{0} en cours,{0} in progress,DefaultGame.ini
+Millionnaires,PlanetWeather.Status.Fading,{0} : fin en cours,{0} fading,DefaultGame.ini
+Millionnaires,PlanetWeather.Dispatch.Static.1,...{Agent}... ça grésille... répétez ?,...{Agent}... lots of static... say again?,DefaultGame.ini
+Millionnaires,PlanetWeather.Dispatch.Static.2,"Ici {Agent}, on vous capte mal... {Event}... on continue.","{Agent} here, you're breaking up... {Event}... we're carrying on.",DefaultGame.ini
+Millionnaires,PlanetWeather.Dispatch.Static.3,"...friture sur le canal... {Agent}, vous m'entendez ?","...interference on the channel... {Agent}, can you hear me?",DefaultGame.ini
+Millionnaires,PlanetWeather.Dispatch.Static.4,{Agent} : la radio coupe sans arrêt. Ça s'agite par ici.,{Agent}: the radio keeps cutting out. Things are getting restless around here.,DefaultGame.ini
+Millionnaires,Sabotage.Board.NoCase,Aucune enquête en cours.,No investigation.,DefaultGame.ini
+Millionnaires,Sabotage.Board.Title,Enquête : les pannes du gala,Investigation,DefaultGame.ini
+Millionnaires,Sabotage.Board.Solved,Résolu : {0},Solved: {0},DefaultGame.ini
+Millionnaires,Sabotage.Board.Lost,Le saboteur nous a échappé.,The culprit got away.,DefaultGame.ini
+Millionnaires,Sabotage.Board.FactsHeader,Certitudes :,Known for sure:,DefaultGame.ini
+Millionnaires,Sabotage.Board.Nothing,  rien encore,  nothing yet,DefaultGame.ini
+Millionnaires,Sabotage.Board.Fact,  - Le coupable {0},  - The culprit {0},DefaultGame.ini
+Millionnaires,Sabotage.Board.Alibi,  - {0} était ailleurs pendant le sabotage n°{1},  - {0} was elsewhere during sabotage {1},DefaultGame.ini
+Millionnaires,Sabotage.Board.TestimoniesHeader,Témoignages (non vérifiés) :,Testimonies (unverified):,DefaultGame.ini
+Millionnaires,Sabotage.Board.Testimony,  - {0} affirme que le coupable {1},  - {0} claims the culprit {1},DefaultGame.ini
+Millionnaires,Sabotage.Board.NotesHeader,Notes :,Notes:,DefaultGame.ini
+Millionnaires,Sabotage.Board.SuspectsHeader,Suspects :,Suspects:,DefaultGame.ini
+Millionnaires,Sabotage.Status.Suspect,suspect,suspect,DefaultGame.ini
+Millionnaires,Sabotage.Status.Cleared,écarté,ruled out,DefaultGame.ini
+Millionnaires,Sabotage.Status.Accused,accusé à tort,wrongly accused,DefaultGame.ini
+Millionnaires,Sabotage.Status.Culprit,COUPABLE,CULPRIT,DefaultGame.ini
+Millionnaires,Sabotage.Prompt.Examine,Examiner : {0},Examine {0},DefaultGame.ini
+Millionnaires,Sabotage.DefaultClueName,quelque chose d'anormal,something odd,DefaultGame.ini
+Millionnaires,Sabotage.Prompt.Board,Regarder le tableau d'enquête,Look at the evidence board,DefaultGame.ini
+Millionnaires,Sabotage.Prompt.Accuse,Accuser {0},Accuse {0},DefaultGame.ini
+Millionnaires,Sabotage.Prompt.Confirm,Confirmer : accuser {0} ?,Confirm: accuse {0},DefaultGame.ini
+Millionnaires,SabotageShipWorld.Note.Repaired,La panne ({0}) n'était pas un accident : quelqu'un l'a provoquée.,The failure in {0} was no accident: someone did it.,DefaultGame.ini
+Millionnaires,Survivors.NoAnswer,(Pas de réponse.),(No answer.),DefaultGame.ini
+Millionnaires,Survivors.Prompt.Knock,Frapper,Knock,DefaultGame.ini
+Millionnaires,Survivors.Prompt.Talk,Parler à {0},Talk to {0},DefaultGame.ini
+Millionnaires,Survivors.Prompt.Deal,{0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,Survivors.Prompt.Intercom,Utiliser l'interphone,Use the intercom,DefaultGame.ini
+Millionnaires,Survivors.Prompt.IntercomDead,Interphone (sans courant),Intercom (no power),DefaultGame.ini
+Millionnaires,SurvivorsSabotage.Testimony,Je suis sûr d'une chose : celui que vous cherchez {0}.,One thing I am sure of: the one you are looking for {0}.,DefaultGame.ini
+Millionnaires,SurvivorsSabotage.Note.NoAnswer,ne répondait pas pendant la préparation du sabotage n°{0},did not answer while sabotage {0} was being prepared,DefaultGame.ini
+Millionnaires,Intercom.Answer.Fallback,Quoi ? Je t'entends mal...,What? I can't hear you well...,DefaultGame.ini
+Millionnaires,Intercom.Answer.Where,Je suis à {0}.,I'm at {0}.,DefaultGame.ini
+Millionnaires,Intercom.Button.Answer,Décrocher l'interphone,Answer the intercom,DefaultGame.ini
+Millionnaires,Intercom.Button.Ask,Demander : {0},Ask: {0},DefaultGame.ini
+Millionnaires,Intercom.Button.HangUp,Raccrocher,Hang up,DefaultGame.ini
+Millionnaires,Intercom.Button.Silent,Interphone (silencieux),Intercom (silent),DefaultGame.ini
+Millionnaires,Intercom.Display.Connected,En ligne : {0},On line: {0},DefaultGame.ini
+Millionnaires,Intercom.Display.More,{0} (+{1} en attente),{0} (+{1} waiting),DefaultGame.ini
+Millionnaires,Intercom.Display.Ringing,Appel de : {0},Call from: {0},DefaultGame.ini
+Millionnaires,Intercom.UnknownStation,Poste inconnu,Unknown station,DefaultGame.ini
+Millionnaires,Intercom.Question.Where,Tu es où ?,Where are you?,DefaultGame.ini
+Millionnaires,Intercom.Question.Who,Qui est avec toi ?,Who is with you?,DefaultGame.ini
+Millionnaires,Intercom.Question.Personal,Prouve-moi que c'est toi,Prove to me it's you,DefaultGame.ini
+Millionnaires,CrewMoments.Cooldown,{0} (c'était il y a peu),{0} (not long ago),DefaultGame.ini
+Millionnaires,CrewMoments.Keepsake.Absent,{0} : {1} n'est pas là,{0}: {1} is not here,DefaultGame.ini
+Millionnaires,CrewMoments.Keepsake.Give,Rendre {0} à {1},Give {0} back to {1},DefaultGame.ini
+Millionnaires,CrewMoments.Keepsake.None,Casiers de l'équipage,Crew lockers,DefaultGame.ini
+Millionnaires,CrewMoments.Meal.NoFood,Pas assez de vivres ({0} / {1}),Not enough food ({0} / {1}),DefaultGame.ini
+Millionnaires,CrewMoments.Meal.Prompt,Partager un repas avec l'équipage ({0} rations),Share a meal with the crew ({0} rations),DefaultGame.ini
+Millionnaires,CrewMoments.Music.Add,Mettre {0} (nouveau disque),Put on {0} (new record),DefaultGame.ini
+Millionnaires,CrewMoments.Music.None,Tourne-disque (aucun disque),Record player (no record),DefaultGame.ini
+Millionnaires,CrewMoments.Music.Play,Mettre {0},Put on {0},DefaultGame.ini
+Millionnaires,CrewMoments.NoCrew,Personne n'est réveillé,Nobody is awake,DefaultGame.ini
+Millionnaires,CrewMoments.Rest.Asleep,{0} dort,{0} is asleep,DefaultGame.ini
+Millionnaires,CrewMoments.Rest.Prompt,Laisser {0} dormir ({1} h),Let {0} sleep ({1} h),DefaultGame.ini
+Millionnaires,Upgrades.Reason.Schematic,Plan pas encore trouvé,Plan not found yet,DefaultGame.ini
+Millionnaires,Upgrades.Reason.Requires,Il faut d'abord : {0},Requires {0},DefaultGame.ini
+Millionnaires,Upgrades.Reason.Station,Pas sur cet établi,Needs another workbench,DefaultGame.ini
+Millionnaires,Upgrades.Money,crédits,credits,DefaultGame.ini
+Millionnaires,Upgrades.Reason.Missing,Pas assez de : {0},Not enough {0},DefaultGame.ini
+Millionnaires,Upgrades.Reason.Maxed,Amélioration complète,Fully upgraded,DefaultGame.ini
+Millionnaires,Upgrades.Reason.Installing,Installation en cours,Being installed,DefaultGame.ini
+Millionnaires,Upgrades.Reason.WorkshopBusy,L'atelier est déjà occupé,The workshop is busy,DefaultGame.ini
+Millionnaires,Upgrades.Reason.Unavailable,Indisponible,Unavailable,DefaultGame.ini
+Millionnaires,Upgrades.Reason.NoRoom,Plus de place pour ça,No room for it,DefaultGame.ini
+Millionnaires,Upgrades.Reason.PaymentFailed,Impossible de prendre les matériaux,Could not take the materials,DefaultGame.ini
+Millionnaires,Upgrades.Reason.CannotSalvage,Ça ne se démonte pas,Cannot be taken apart,DefaultGame.ini
+Millionnaires,Upgrades.Reason.NothingToRepair,Aucune arme abîmée sur vous,No worn weapon on you,DefaultGame.ini
+Millionnaires,Upgrades.Done.Installed,{0} : installé,{0} installed,DefaultGame.ini
+Millionnaires,Upgrades.Done.Started,Travail lancé : {0},Work started on {0},DefaultGame.ini
+Millionnaires,Upgrades.Done.Crafted,{0} : fait,{0} done,DefaultGame.ini
+Millionnaires,Upgrades.Done.Salvaged,{0} démonté,{0} taken apart,DefaultGame.ini
+Millionnaires,Upgrades.Workbench.DefaultName,établi,workbench,DefaultGame.ini
+Millionnaires,Upgrades.Workbench.Prompt,Utiliser l'{0},Use the {0},DefaultGame.ini
+Millionnaires,Upgrades.Screen.Title,ÉTABLI,WORKBENCH,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Hint,Cliquez une ligne pour la lancer. Tab ou Échap pour partir. L'horloge du vaisseau continue de tourner.,Click a line to do it. Escape to leave. The ship's clock keeps running.,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Close,Partir,Leave,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Money,{0}/{1} cr,{0}/{1} cr,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Hours,{0} h de travail,{0} h of work,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Upgrades,AMÉLIORATIONS,UPGRADES,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Crafting,FABRICATION,CRAFTING,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Salvage,DÉMONTAGE,TAKE APART,DefaultGame.ini
+Millionnaires,Upgrades.Screen.SalvageLine,{0}  —  donne : {1},{0}  —  gives: {1},DefaultGame.ini
+Millionnaires,Upgrades.Screen.Empty,Rien à faire ici pour l'instant. Rapportez des matériaux et des plans.,Nothing to do here yet. Bring back materials and plans.,DefaultGame.ini
+Millionnaires,DispatchShipWorld.Log.Incident,Tableau de bord : {Incident} ({Zone}).,Dashboard: {Incident} - {Zone}.,DefaultGame.ini
+Millionnaires,DispatchShipWorld.Log.Repaired,Réparation terminée : {Zone}.,Repair done in {Zone}.,DefaultGame.ini
+Millionnaires,DispatchShipWorld.Radio.Incident.1,"{Agent} : {Incident}, ici même. On continue, mais ça se complique.","{Agent}: {Incident}, right here. We're carrying on, but it's getting complicated.",DefaultGame.ini
+Millionnaires,DispatchShipWorld.Radio.Incident.2,{Agent} : Vous voyez ça sur le tableau ? On est en plein dedans.,{Agent}: You seeing this on the board? We're right in the middle of it.,DefaultGame.ini
+Millionnaires,DispatchShipWorld.Radio.Incident.3,{Agent} : {Incident}... Je vous rappelle si on en sort.,{Agent}: {Incident}... I'll call you back if we get out of this.,DefaultGame.ini
+Millionnaires,Terminals.AnyKey,APPUYEZ SUR UNE TOUCHE,PRESS ANY KEY,DefaultGame.ini
+Millionnaires,Terminals.AttemptsLeft,{0} essai(s) restant(s),{0} attempt(s) left,DefaultGame.ini
+Millionnaires,Terminals.Back,Retour,Back,DefaultGame.ini
+Millionnaires,Terminals.Badge,BADGE LU : {0},BADGE READ: {0},DefaultGame.ini
+Millionnaires,Terminals.Date,DATE :,DATE:,DefaultGame.ini
+Millionnaires,Terminals.Denied,ACCÈS REFUSÉ,ACCESS DENIED,DefaultGame.ini
+Millionnaires,Terminals.Done,TERMINÉ.,DONE.,DefaultGame.ini
+Millionnaires,Terminals.EnterCode,MOT DE PASSE :,PASSWORD:,DefaultGame.ini
+Millionnaires,Terminals.Failed,ÉCHEC.,FAILED.,DefaultGame.ini
+Millionnaires,Terminals.Footer.Camera,[GAUCHE/DROITE] CAMÉRA  [RETOUR ARR.] RETOUR,[LEFT/RIGHT] CAMERA  [BACKSPACE] BACK,DefaultGame.ini
+Millionnaires,Terminals.Footer.Confirm,[O/N] RÉPONDRE,[Y/N] ANSWER,DefaultGame.ini
+Millionnaires,Terminals.Footer.Document,[HAUT/BAS] DÉFILER  [RETOUR ARR.] RETOUR,[UP/DOWN] SCROLL  [BACKSPACE] BACK,DefaultGame.ini
+Millionnaires,Terminals.Footer.Menu,[HAUT/BAS] CHOISIR  [ENTRÉE] OUVRIR  [RETOUR ARR.] RETOUR,[UP/DOWN] SELECT  [ENTER] OPEN  [BACKSPACE] BACK,DefaultGame.ini
+Millionnaires,Terminals.Footer.Prompt,[ENTRÉE] VALIDER  [ÉCHAP] ANNULER,[ENTER] VALIDATE  [ESC] CANCEL,DefaultGame.ini
+Millionnaires,Terminals.Footer.Step,[ÉCHAP] INTERROMPRE,[ESC] ABORT,DefaultGame.ini
+Millionnaires,Terminals.From,DE :,FROM:,DefaultGame.ini
+Millionnaires,Terminals.Granted,ACCÈS AUTORISÉ,ACCESS GRANTED,DefaultGame.ini
+Millionnaires,Terminals.Guest,INVITÉ,GUEST,DefaultGame.ini
+Millionnaires,Terminals.Hint,INDICE :,HINT:,DefaultGame.ini
+Millionnaires,Terminals.KnownCode,[TAB] TAPER LE CODE TROUVÉ,[TAB] TYPE THE CODE YOU FOUND,DefaultGame.ini
+Millionnaires,Terminals.Lock.Locked,VERROU ENGAGÉ.,LOCK ENGAGED.,DefaultGame.ini
+Millionnaires,Terminals.Lock.Unlocked,VERROU LIBÉRÉ.,LOCK RELEASED.,DefaultGame.ini
+Millionnaires,Terminals.Locked,VERROUILLÉ,LOCKED,DefaultGame.ini
+Millionnaires,Terminals.LockedOut,TERMINAL BLOQUÉ. NOUVEL ESSAI DANS {0} S.,TERMINAL LOCKED. RETRY IN {0} S.,DefaultGame.ini
+Millionnaires,Terminals.LoggedOut,SESSION FERMÉE.,SESSION CLOSED.,DefaultGame.ini
+Millionnaires,Terminals.LoginIncorrect,IDENTIFIANTS INCORRECTS,LOGIN INCORRECT,DefaultGame.ini
+Millionnaires,Terminals.LoginTitle,IDENTIFICATION REQUISE,IDENTIFICATION REQUIRED,DefaultGame.ini
+Millionnaires,Terminals.NoClearance,Habilitation insuffisante. Connectez-vous avec un compte ou un badge autorisé.,Insufficient clearance. Log in with an authorized account or badge.,DefaultGame.ini
+Millionnaires,Terminals.NoSignal,PAS DE SIGNAL,NO SIGNAL,DefaultGame.ini
+Millionnaires,Terminals.NoSystem,AUCUN SYSTÈME D'EXPLOITATION,NO OPERATING SYSTEM,DefaultGame.ini
+Millionnaires,Terminals.NotLinked,L'APPAREIL NE RÉPOND PAS.,DEVICE NOT RESPONDING.,DefaultGame.ini
+Millionnaires,Terminals.Password,MOT DE PASSE :,PASSWORD:,DefaultGame.ini
+Millionnaires,Terminals.Processing,TRAITEMENT,PROCESSING,DefaultGame.ini
+Millionnaires,Terminals.Prompt.Use,Utiliser le terminal,Use the terminal,DefaultGame.ini
+Millionnaires,Terminals.Protected,PROTÉGÉ :,PROTECTED:,DefaultGame.ini
+Millionnaires,Terminals.Rec,REC,REC,DefaultGame.ini
+Millionnaires,Terminals.Sent,COMMANDE ENVOYÉE.,COMMAND SENT.,DefaultGame.ini
+Millionnaires,Terminals.SignalLost,*** SIGNAL PERDU ***,*** SIGNAL LOST ***,DefaultGame.ini
+Millionnaires,Terminals.Status.Locked,VERROUILLÉ,LOCKED,DefaultGame.ini
+Millionnaires,Terminals.Status.Offline,HORS LIGNE,OFFLINE,DefaultGame.ini
+Millionnaires,Terminals.Status.Unlocked,OUVERT,OPEN,DefaultGame.ini
+Millionnaires,Terminals.Step.Wait,VEUILLEZ PATIENTER,PLEASE WAIT,DefaultGame.ini
+Millionnaires,Terminals.Unread,NOUVEAU,NEW,DefaultGame.ini
+Millionnaires,Terminals.User,UTILISATEUR : {0},USER: {0},DefaultGame.ini
+Millionnaires,Terminals.UserName,UTILISATEUR :,USER:,DefaultGame.ini
+Millionnaires,Terminals.Welcome,"BIENVENUE, {0}","WELCOME, {0}",DefaultGame.ini
+Millionnaires,Terminals.YesNo,[O] OUI   [N] NON,[Y] YES   [N] NO,DefaultGame.ini
+Millionnaires,TerminalsAccess.AlreadyOpen,DÉJÀ DÉVERROUILLÉ.,ALREADY UNLOCKED.,DefaultGame.ini
+Millionnaires,TerminalsAccess.CannotLock,CE VERROU NE PEUT PAS ÊTRE ENGAGÉ À DISTANCE.,THIS LOCK CANNOT BE ENGAGED REMOTELY.,DefaultGame.ini
+Millionnaires,TerminalsPassages.Called,CABINE APPELÉE.,CABIN CALLED.,DefaultGame.ini
+Millionnaires,TerminalsPassages.NoPower,PAS DE COURANT,NO POWER,DefaultGame.ini
+Millionnaires,TerminalsPassages.OutOfService,HORS SERVICE,OUT OF SERVICE,DefaultGame.ini
+Millionnaires,TerminalsPassages.Override,FORÇAGE ACCEPTÉ. OUVERTURE DE LA CLOISON.,OVERRIDE ACCEPTED. BULKHEAD OPENING.,DefaultGame.ini
+Millionnaires,TerminalsPassages.Sealed,FERMETURE DES CLOISONS.,BULKHEADS CLOSING.,DefaultGame.ini
+Millionnaires,TerminalsPassages.Status.Floor,ÉTAGE {0},FLOOR {0},DefaultGame.ini
+Millionnaires,TerminalsPassages.Status.Moving,EN MOUVEMENT,MOVING,DefaultGame.ini
+Millionnaires,TerminalsPassages.Status.Open,OUVERT,OPEN,DefaultGame.ini
+Millionnaires,TerminalsPassages.Status.Sealed,SCELLÉ,SEALED,DefaultGame.ini
+Millionnaires,TerminalsPassages.Status.Stuck,BLOQUÉE,STUCK,DefaultGame.ini
+Millionnaires,TerminalsPassages.StillSealed,ORDRE MANUEL LEVÉ. LES CLOISONS RESTENT FERMÉES : URGENCE EN COURS.,MANUAL ORDER LIFTED. BULKHEADS STAY SHUT: EMERGENCY IN PROGRESS.,DefaultGame.ini
+Millionnaires,TerminalsPassages.Stuck,CABINE BLOQUÉE ENTRE DEUX ÉTAGES.,CABIN STUCK BETWEEN FLOORS.,DefaultGame.ini
+Millionnaires,TerminalsPassages.Unsealed,OUVERTURE DES CLOISONS.,BULKHEADS OPENING.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.AlreadyCut,{0} : DÉJÀ SANS COURANT.,{0}: ALREADY WITHOUT POWER.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.AlreadyOn,{0} : DÉJÀ ALIMENTÉ.,{0}: ALREADY POWERED.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Cut,COURANT COUPÉ : {0}.,POWER CUT: {0}.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Door.Closed,PORTE FERMÉE.,DOOR CLOSED.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Door.NoPower,MOTEUR DE PORTE SANS COURANT.,DOOR MOTOR WITHOUT POWER.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Door.Opened,PORTE OUVERTE.,DOOR OPEN.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Fault,"PANNE DÉTECTÉE : {0}. REDÉMARRAGE À DISTANCE REFUSÉ, RÉPARATION SUR PLACE REQUISE.",FAULT DETECTED IN {0}. REMOTE RESTART REFUSED: REPAIR REQUIRED ON SITE.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.NoIncident,TOUS LES SYSTÈMES SONT NOMINAUX.,ALL SYSTEMS NOMINAL.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.NoSource,{0} N'A PAS DE COURANT À DONNER.,{0} HAS NO POWER TO GIVE.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.PayerDark,{0} EST MAINTENANT SANS COURANT.,{0} IS NOW WITHOUT POWER.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.RerouteUndone,{0} PERD LE COURANT DÉRIVÉ.,{0} LOSES THE DIVERTED POWER.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Rerouted,COURANT DÉRIVÉ DE {1} VERS {0}.,POWER DIVERTED FROM {1} TO {0}.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Restored,COURANT RÉTABLI : {0}.,POWER RESTORED: {0}.,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Severity.Critical,CRITIQUE,CRITICAL,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Severity.Major,MAJEUR,MAJOR,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Severity.Minor,MINEUR,MINOR,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.Active,{0} EN COURS,{0} ACTIVE,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.Closed,FERMÉE,CLOSED,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.NoPower,SANS COURANT,NO POWER,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.Nominal,NOMINAL,NOMINAL,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.Off,COUPÉ,OFF,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.On,ALIMENTÉ,ON,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.Status.Open,OUVERTE,OPEN,DefaultGame.ini
+Millionnaires,TerminalsShipWorld.WholeShip,tout le vaisseau,whole ship,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.NoVolume,AUCUNE PLAQUE DE GRAVITÉ DANS CETTE ZONE.,NO GRAVITY PLATING IN THIS AREA.,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Normal,PLAQUES DE GRAVITÉ ENGAGÉES.,GRAVITY PLATING ENGAGED.,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Off,PLAQUES DE GRAVITÉ DÉSENGAGÉES.,GRAVITY PLATING DISENGAGED.,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Overridden,"ATTENTION : GÉNÉRATEUR EN PANNE, LA GRAVITÉ RESTE DÉFAILLANTE.","WARNING: GENERATOR FAULT, GRAVITY STILL FAILING.",DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Status.Off,COUPÉE,OFF,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Status.On,ACTIVE,ON,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Status.Unstable,INSTABLE,UNSTABLE,DefaultGame.ini
+Millionnaires,TerminalsZeroGravity.Unstable,PLAQUES DE GRAVITÉ EN CYCLE DE TEST.,GRAVITY PLATING IN TEST CYCLE.,DefaultGame.ini
+Millionnaires,Repair.Prompt.Start,Réparer,Repair,DefaultGame.ini
+Millionnaires,Repair.Prompt.Stop,Lâcher,Stop,DefaultGame.ini
+Millionnaires,Repair.Prompt.Resume,{0} ({1} %),{0} ({1}%),DefaultGame.ini
+Millionnaires,TerminalsMission.JustNow,À L'INSTANT,JUST NOW,DefaultGame.ini
+Millionnaires,TerminalsMission.Since,DEPUIS {0} MIN,FOR {0} MIN,DefaultGame.ini
+Millionnaires,TerminalsMission.Running,> {0} (en cours),> {0},DefaultGame.ini
+Millionnaires,TerminalsMission.Confirm,{0}\n\nPRENDRE CETTE MISSION ?,{0}\n\nTAKE THIS MISSION?,DefaultGame.ini
+Millionnaires,TerminalsMission.Gone,CE PROBLÈME N'EST PLUS AU TABLEAU.,THIS PROBLEM IS NO LONGER ON THE BOARD.,DefaultGame.ini
+Millionnaires,TerminalsMission.Busy,UNE AUTRE MISSION EST EN COURS. LA FINIR D'ABORD.,ANOTHER MISSION IS UNDER WAY. FINISH IT FIRST.,DefaultGame.ini
+Millionnaires,TerminalsMission.Taken,{0} : MISSION PRISE.,{0}: MISSION TAKEN.,DefaultGame.ini
+Millionnaires,TerminalsMission.NoneRunning,AUCUNE MISSION EN COURS. {0} EN ATTENTE.,NO MISSION UNDER WAY. {0} WAITING.,DefaultGame.ini
+Millionnaires,TerminalsMission.ComeBack,TOUT EST FAIT. REVENIR EN SALLE DE COMMANDES.,ALL DONE. COME BACK TO THE CONTROL ROOM.,DefaultGame.ini
+Millionnaires,TerminalsMission.Waiting,{0} EN ATTENTE,{0} WAITING,DefaultGame.ini
+Millionnaires,Repair.Part,{0} x {1},{0} x {1},DefaultGame.ini
+Millionnaires,Repair.Prompt.WithParts,{0} (utilise {1}),{0} [{1}],DefaultGame.ini
+Millionnaires,Repair.Prompt.Makeshift,"{0} : bricoler, ça ne tiendra pas (il manque {1})","{0}: patch it up, it won't last [missing: {1}]",DefaultGame.ini
+Millionnaires,Repair.Prompt.Missing,{0} (il manque {1}),{0} [missing: {1}],DefaultGame.ini
+Millionnaires,RepairPointsMission.Bring,À PRÉVOIR : {0} x {1} (sur vous : {2}),BRING: {0} x {1} (on you: {2}),DefaultGame.ini
+Millionnaires,RepairPointsZone.Where,OÙ CHERCHER {0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,RepairPointsZone.Empty,{0} (vide),{0} (empty),DefaultGame.ini
+Millionnaires,RepairPointsZone.Nowhere,plus rien dans les zones connues,no known zone has any left,DefaultGame.ini
+Millionnaires,MissionCampaign.LastChance,ÇA LÂCHE,GIVING WAY,DefaultGame.ini
+Millionnaires,MissionCampaign.VerySoon,MOINS DE 5 MIN,LESS THAN 5 MIN,DefaultGame.ini
+Millionnaires,MissionCampaign.Soon,MOINS DE 10 MIN,LESS THAN 10 MIN,DefaultGame.ini
+Millionnaires,MissionCampaign.Holding,ÇA TIENT,HOLDING,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Agent.Available,PRÊT,READY,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Agent.OnMission,DEHORS,OUT,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Agent.Recovering,EN SOINS,IN CARE,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Agent.Missing,PLUS DE SIGNAL,NO SIGNAL,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Agent.Dead,MORT,DEAD,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Agent.Resting,AU REPOS,ASLEEP,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Stage.Going,EN ROUTE,ON THE WAY,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Stage.Working,SUR PLACE,AT WORK,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Stage.Returning,SUR LE RETOUR,COMING BACK,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Days,{0} ({1} JOURS),{0} ({1} DAYS),DefaultGame.ini
+Millionnaires,TerminalsDispatch.ConfirmRecall,RAPPELER {0} ?,CALL BACK {0}?,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Gone,CETTE EXPÉDITION N'EST PLUS PROPOSÉE.,THIS MISSION IS NO LONGER OFFERED.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.NoTeam,PAS ASSEZ DE MONDE EN ÉTAT DE PARTIR.,NOT ENOUGH CREW MEMBERS READY TO GO.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Refused,L'ÉQUIPE REFUSE DE PARTIR.,THE TEAM REFUSES TO GO.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Sent,ÉQUIPE EN ROUTE : {0}.,TEAM ON ITS WAY: {0}.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.CrewLine,{0} - {1} - SANTÉ {2} % - STRESS {3} %,{0} - {1} - HEALTH {2} % - STRESS {3} %,DefaultGame.ini
+Millionnaires,TerminalsDispatch.NoCrew,AUCUN MEMBRE D'ÉQUIPAGE.,NO CREW MEMBER ON RECORD.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.NoStores,RÉSERVES VIDES.,STORES EMPTY.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Recalled,ORDRE DE RETOUR ENVOYÉ.,RECALL ORDER SENT.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.CannotRecall,TROP TARD POUR LES RAPPELER.,TOO LATE TO CALL THEM BACK.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Found,AJOUTÉ AU TABLEAU : {0}.,ADDED TO THE BOARD: {0}.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Status.NoTeam,PERSONNE,NO TEAM,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Status.Ready,{0} PRÊT(S),{0} READY,DefaultGame.ini
+Millionnaires,Dispatch.TermAffinity,Connaît les lieux,Knows the place,DefaultGame.ini
+Millionnaires,Dispatch.TermBase,Base,Base,DefaultGame.ini
+Millionnaires,Dispatch.TermCondition,"Peur, fatigue, blessures","Fear, fatigue, wounds",DefaultGame.ini
+Millionnaires,Dispatch.TermDanger,Danger de la zone,Zone danger,DefaultGame.ini
+Millionnaires,Dispatch.TermDifficulty,Difficulté,Difficulty,DefaultGame.ini
+Millionnaires,Dispatch.TermGear,Équipement,Gear,DefaultGame.ini
+Millionnaires,Dispatch.TermSkills,Compétences,Skills,DefaultGame.ini
+Millionnaires,Dispatch.TermTeam,Nombre,Team size,DefaultGame.ini
+Millionnaires,Dispatch.Why.Dead,Mort.,Dead.,DefaultGame.ini
+Millionnaires,Dispatch.Why.Duplicate,La même personne est choisie deux fois.,The same crew member is picked twice.,DefaultGame.ini
+Millionnaires,Dispatch.Why.Missing,Plus de signal.,Missing.,DefaultGame.ini
+Millionnaires,Dispatch.Why.NoMissionFor,Aucune expédition ne rapporte : {0}.,No mission brings back {0}.,DefaultGame.ini
+Millionnaires,Dispatch.Why.NoResource,Rien n'a été demandé.,Nothing asked.,DefaultGame.ini
+Millionnaires,Dispatch.Why.NoZone,Aucun endroit possible pour l'instant.,No place available for this mission right now.,DefaultGame.ini
+Millionnaires,Dispatch.Why.NoZoneWith,Plus aucun endroit connu n'a : {0} (ou une équipe y est déjà).,No known place still has {0} (or the team is already there).,DefaultGame.ini
+Millionnaires,Dispatch.Why.NotRecruited,Pas dans l'équipage.,Not in the crew.,DefaultGame.ini
+Millionnaires,Dispatch.Why.NothingToScout,Aucun nouvel endroit à reconnaître pour l'instant.,Nowhere new to scout right now.,DefaultGame.ini
+Millionnaires,Dispatch.Why.OfferGone,Cette expédition n'est plus proposée.,This mission is no longer offered.,DefaultGame.ini
+Millionnaires,Dispatch.Why.OnMission,En expédition.,Out on a mission.,DefaultGame.ini
+Millionnaires,Dispatch.Why.Recovering,En soins.,Recovering from wounds.,DefaultGame.ini
+Millionnaires,Dispatch.Why.Resting,Au repos.,Asleep.,DefaultGame.ini
+Millionnaires,Dispatch.Why.TeamSize,Il faut {0} à {1} personnes.,Needs {0} to {1} crew members.,DefaultGame.ini
+Millionnaires,Dispatch.Why.TooStressed,Refuse : trop peur.,Refuses to go out: too scared.,DefaultGame.ini
+Millionnaires,Dispatch.Why.TooWounded,Trop mal en point.,Too badly hurt to go out.,DefaultGame.ini
+Millionnaires,Dispatch.Radio.SpokenLine,{0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,Dispatch.Why.UnknownAgent,Inconnu à bord.,Unknown crew member.,DefaultGame.ini
+Millionnaires,DispatchMission.Note.One,{0} S'EN CHARGE,{0} is on it,DefaultGame.ini
+Millionnaires,DispatchMission.Note.Team,ÉQUIPE DE {0} DESSUS,Team of {0} on it,DefaultGame.ini
+Millionnaires,DispatchMission.Objective.Bring,Déposer en réserve : {0} x {1},Put in the stores: {0} x {1},DefaultGame.ini
+Millionnaires,DispatchMission.Objective.Reach,Aller sur place : {0},Get to: {0},DefaultGame.ini
+Millionnaires,DispatchMission.Radio.AlreadyDone,{Agent} : C'est déjà réparé. C'était vous ? On rentre.,{Agent}: Someone fixed it before us. That was you? We're heading back.,DefaultGame.ini
+Millionnaires,DispatchMission.Taken,{0} : c'est pour vous.,{0}: this one is yours.,DefaultGame.ini
+Millionnaires,DispatchMission.Why.AlreadyYours,Vous êtes déjà dessus.,You are already on it.,DefaultGame.ini
+Millionnaires,DispatchMission.Why.Busy,"Finir d'abord votre mission, ou la remettre à plus tard.","Finish your own mission first, or put it off.",DefaultGame.ini
+Millionnaires,DispatchMission.Why.NoWay,Pas de chemin pour vous. Seul l'équipage connaît les gaines.,No way there from here. Only the crew knows the ducts.,DefaultGame.ini
+Millionnaires,DispatchZone.Log.Discovered,{Zone} : ajouté à la carte. L'équipage peut y être envoyé.,{Zone}: added to the map. The crew can be sent there.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.DepositAll,TOUS LES VIVRES ET MATÉRIAUX,ALL THE SUPPLIES,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Deposited,EN RÉSERVE : {0}.,IN STORE: {0}.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.AgentState,SANTÉ {0} STRESS {1},HEALTH {0} STRESS {1},DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.CannotGo,PAS MAINTENANT.,NOT NOW.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Chance,CHANCES {0} %,CHANCE {0} %,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Condition,ÉTAT {0} %,CONDITION {0} %,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Danger,DANGER {0} %,DANGER {0} %,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.FooterGear,ENTRÉE : DONNER / REPRENDRE   GAUCHE : ÉQUIPE,ENTER: GIVE / TAKE BACK   LEFT: TEAM,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.FooterResult,ENTRÉE : RETOUR,ENTER: BACK,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.FooterTeam,ENTRÉE : CHOISIR   DROITE : MATÉRIEL   GAUCHE : RETOUR,ENTER: CHOOSE   RIGHT: GEAR   LEFT: BACK,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.HandsFull,MAINS PLEINES : REPRENDRE QUELQUE CHOSE D'ABORD.,HANDS FULL: TAKE SOMETHING BACK FIRST.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.InStore,EN RÉSERVE : {0},IN STORE: {0},DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Myself,J'Y VAIS MOI-MÊME,I'M GOING MYSELF,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.NoGear,L'ARMURERIE EST VIDE.,THE ARMORY IS EMPTY.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.NotHere,PAS À BORD : RIEN À LUI DONNER.,NOT IN THE SHIP: NOTHING CAN BE HANDED OVER.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.OnSite,SUR PLACE : {0} x {1},ON SITE: {0} x {1},DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.PickSomeone,CHOISIR D'ABORD QUI PART.,CHOOSE WHO GOES FIRST.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Send,ENVOYER L'ÉQUIPE,SEND THE TEAM,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Slots,PORTE {0} SUR {1},CARRIES {0} OF {1},DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Store,À L'ARMURERIE,IN THE ARMORY,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Team,ÉQUIPE {0} ({1} À {2}),TEAM {0} ({1} TO {2}),DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.TeamFull,ÉQUIPE COMPLÈTE : LAISSER QUELQU'UN ICI D'ABORD.,TEAM FULL: LEAVE SOMEONE HERE FIRST.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.TimeLeft,VALABLE ENCORE {0} S,OFFER STANDS {0} S,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Unarmed,MAINS VIDES,NOTHING,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Worn,EMPORTE,TAKES ALONG,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Yours,CELLE-CI EST POUR VOUS.,THIS ONE IS YOURS.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Gear.Carry,PORTE {0} DE PLUS,CARRIES {0} MORE,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Gear.Combat,PUISSANCE DE FEU {0},FIREPOWER {0},DefaultGame.ini
+Millionnaires,TerminalsDispatch.Gear.Protection,PROTECTION {0} %,PROTECTION {0} %,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Gear.Success,CHANCES {0} %,CHANCE {0} %,DefaultGame.ini
+Millionnaires,TerminalsDispatch.GearGone,PLUS À L'ARMURERIE.,NO LONGER IN THE ARMORY.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.GearTaken,CASIER OUVERT : {0}.,LOCKER OPEN: {0}.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.GoFarther,IL FAUT ALLER PLUS LOIN. AJOUTÉ AU TABLEAU : {0}.,WE NEED TO GO FARTHER. ADDED TO THE BOARD: {0}.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.News,>> {0} COMPTE(S) RENDU(S) DE L'ÉQUIPAGE,>> {0} NEW REPORT(S) FROM THE CREW,DefaultGame.ini
+Millionnaires,TerminalsDispatch.NoRoom,PLUS DE PLACE DANS VOS POCHES.,NO ROOM IN YOUR POCKETS.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.NothingToDeposit,RIEN À DÉPOSER.,NOTHING TO HAND OVER.,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Outcome.Failure,ÉCHEC,FAILED,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Outcome.Partial,À MOITIÉ FAIT,HALF DONE,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Outcome.Success,RÉUSSI,DONE,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Outcome.Wipeout,PERSONNE N'EST REVENU,NOBODY CAME BACK,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Report.Haul,RAPPORTÉ : {0},BROUGHT BACK: {0},DefaultGame.ini
+Millionnaires,TerminalsDispatch.Report.Hurt,{0} : SANTÉ -{1} %,"{0}: HURT, {1} % HEALTH LOST",DefaultGame.ini
+Millionnaires,TerminalsDispatch.Report.Team,ÉQUIPE : {0},TEAM: {0},DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Combat,COMBAT,COMBAT,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Engineering,MÉCANIQUE,ENGINEERING,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Medical,SOINS,MEDICAL,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Security,SÉCURITÉ,SECURITY,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Science,SCIENCE,SCIENCE,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Diplomacy,DIPLOMATIE,DIPLOMACY,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Skill.Logistics,LOGISTIQUE,LOGISTICS,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Status.ForYou,POUR VOUS,FOR YOU,DefaultGame.ini
+Millionnaires,TerminalsDispatch.Urgent,ÉQUIPAGE : {0},CREW: {0},DefaultGame.ini
+Millionnaires,TerminalsMission.ConfirmDrop,{0}\n\nLA REMETTRE AU TABLEAU ? LE PROBLÈME N'ATTENDRA PAS.,{0}\n\nPUT IT BACK ON THE BOARD? THE PROBLEM WILL NOT WAIT.,DefaultGame.ini
+Millionnaires,TerminalsMission.Drop,  Remettre à plus tard,  Put it off,DefaultGame.ini
+Millionnaires,TerminalsMission.Dropped,REMISE AU TABLEAU.,BACK ON THE BOARD.,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Use,Utiliser,Use,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Grab,Saisir,Grab,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Drop,Lâcher,Drop,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Lamp,Lampe,Lamp,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Scan,Scanner,Scan,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Lure,Leurre,Lure,DefaultGame.ini
+Millionnaires,RemoteOperation.Ability.Hop,Sauter,Hop,DefaultGame.ini
+Millionnaires,RemoteOperation.Grab.Holding,Tient : {0},Holding {0},DefaultGame.ini
+Millionnaires,RemoteOperation.Scan.Nothing,Aucun contact,No contact,DefaultGame.ini
+Millionnaires,RemoteOperation.Scan.Found,{0} contact(s),{0} contact(s),DefaultGame.ini
+Millionnaires,RemoteOperation.Prompt.Repair,Réparer {0},Repair {0},DefaultGame.ini
+Millionnaires,RemoteOperation.Prompt.Wreck,{0} (détruit),{0} (destroyed),DefaultGame.ini
+Millionnaires,RemoteOperation.Prompt.Recover,Récupérer {0},Recover {0},DefaultGame.ini
+Millionnaires,RemoteOperation.Prompt.PlugMachine,Brancher la manette sur {0},Plug the controller into {0},DefaultGame.ini
+Millionnaires,RemoteOperation.Why.NoPower,Pas de courant,No power,DefaultGame.ini
+Millionnaires,RemoteOperation.Why.NoController,Il faut une manette,A controller is needed,DefaultGame.ini
+Millionnaires,RemoteOperation.Why.NoMachine,Aucun engin ne répond,No machine answers,DefaultGame.ini
+Millionnaires,RemoteOperation.Why.Unavailable,L'engin ne répond pas,The machine does not answer,DefaultGame.ini
+Millionnaires,RemoteOperation.Osd.NoVideo,PAS DE VIDÉO - PILOTAGE À VUE,NO VIDEO - DRIVE BY SIGHT,DefaultGame.ini
+Millionnaires,RemoteOperation.Osd.SignalLost,SIGNAL PERDU,SIGNAL LOST,DefaultGame.ini
+Millionnaires,RemoteOperation.Osd.SignalWeak,SIGNAL FAIBLE,WEAK SIGNAL,DefaultGame.ini
+Millionnaires,RemoteOperation.Osd.BatteryLow,BATTERIE FAIBLE,LOW BATTERY,DefaultGame.ini
+Millionnaires,RemoteOperation.Terminal.Name,poste de télépilotage,remote control station,DefaultGame.ini
+Millionnaires,RemoteOperation.Terminal.NoPower,{0} (pas de courant),{0} (no power),DefaultGame.ini
+Millionnaires,RemoteOperation.Terminal.NeedController,{0} (il faut une manette),{0} (a controller is needed),DefaultGame.ini
+Millionnaires,RemoteOperation.Terminal.NoMachine,{0} (aucun engin ne répond),{0} (no machine answers),DefaultGame.ini
+Millionnaires,RemoteOperation.Terminal.Plug,Brancher la manette sur le {0},Plug the controller into the {0},DefaultGame.ini
+Millionnaires,Metro.Announce.StationRestored,La gare {Station} est de nouveau en service.,{Station} station is back in service.,DefaultGame.ini
+Millionnaires,Metro.Announce.StationDark,Gare {Station} privée de courant. Les rames ne s'y arrêteront pas.,{Station} station has lost power. Trains will not stop there.,DefaultGame.ini
+Millionnaires,Metro.Announce.SegmentClosed,Trafic interrompu entre {A} et {B}.,Service interrupted between {A} and {B}.,DefaultGame.ini
+Millionnaires,Metro.Announce.SegmentOpened,Reprise du trafic entre {A} et {B}.,Service resumed between {A} and {B}.,DefaultGame.ini
+Millionnaires,Metro.Announce.SegmentDamaged,Voie endommagée entre {A} et {B}. Trafic suspendu.,Track damage between {A} and {B}. Service suspended.,DefaultGame.ini
+Millionnaires,Metro.Announce.BranchUnlocked,Nouvelle liaison ouverte entre {A} et {B}.,New connection open between {A} and {B}.,DefaultGame.ini
+Millionnaires,Metro.Announce.TrainBroken,{Train} est immobilisée entre {A} et {B}. Prévoyez des retards.,{Train} is stopped between {A} and {B}. Expect delays.,DefaultGame.ini
+Millionnaires,Metro.Announce.TrainRepaired,{Train} circule de nouveau.,{Train} is running again.,DefaultGame.ini
+Millionnaires,Metro.Announce.Arrival,"{Line}, {Station}.",{Line}: {Station}.,DefaultGame.ini
+Millionnaires,Metro.Restore.Unknown,Ce pupitre n'est relié à aucun réseau.,This console is not connected to the network.,DefaultGame.ini
+Millionnaires,Metro.Restore.Already,La gare est déjà en service.,The station is already in service.,DefaultGame.ini
+Millionnaires,Metro.Restore.NoPower,Pas de courant. Rétablissez d'abord l'alimentation de la gare.,No power. Bring the station's power back first.,DefaultGame.ini
+Millionnaires,Metro.Prompt.Restore,Remettre la gare en service,Restart the station,DefaultGame.ini
+Millionnaires,Metro.Prompt.Console,Pupitre de la gare,Station console,DefaultGame.ini
+Millionnaires,Metro.Prompt.Repair,Réparer la rame ({0} %),Repair the train ({0}%),DefaultGame.ini
+Millionnaires,Metro.Prompt.StopRepair,Arrêter la réparation,Stop repairing,DefaultGame.ini
+Millionnaires,Metro.Console.Restored,{0} : remise en service.,{0}: back in service.,DefaultGame.ini
+Millionnaires,Metro.Console.Open,En service,In service,DefaultGame.ini
+Millionnaires,Metro.Console.Dark,Hors tension,No power,DefaultGame.ini
+Millionnaires,Metro.Console.Closed,Fermée,Closed,DefaultGame.ini
+Millionnaires,Metro.Console.Dormant,Hors service,Out of service,DefaultGame.ini
+Millionnaires,Metro.Console.TrackOpen,voie libre,open,DefaultGame.ini
+Millionnaires,Metro.Console.TrackLocked,voie condamnée,locked,DefaultGame.ini
+Millionnaires,Metro.Console.TrackDamaged,voie endommagée,track damaged,DefaultGame.ini
+Millionnaires,Metro.Console.TrackCut,trafic interrompu,interrupted,DefaultGame.ini
+Millionnaires,DeckMapMetro.State.Open,Métro : en service,Metro: in service,DefaultGame.ini
+Millionnaires,DeckMapMetro.State.Dark,Métro : hors tension,Metro: no power,DefaultGame.ini
+Millionnaires,DeckMapMetro.State.Dormant,"Métro : hors service, à remettre en marche au pupitre","Metro: out of service, restart at the console",DefaultGame.ini
+Millionnaires,DeckMapMetro.State.Closed,Métro : fermée,Metro: closed,DefaultGame.ini
+Millionnaires,DeckMapMetro.Train.Label,{Train} : en panne,{Train}: broken down,DefaultGame.ini
+Millionnaires,DeckMapMetro.Train.Detail,Immobilisée entre {A} et {B},Stopped between {A} and {B},DefaultGame.ini
+Millionnaires,DispatchMetro.Radio.Ride,{Agent} : On prend le métro jusqu'à {Station}.,{Agent}: We're taking the metro to {Station}.,DefaultGame.ini
+Millionnaires,DispatchMetro.Log,Métro : {Text},Metro: {Text},DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Log.Discovered,Nid repéré : {Zone}.,Nest found: {Zone}.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Log.Destroyed,Nid détruit : {Zone}.,Nest destroyed: {Zone}.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Log.Spread,L'infestation gagne du terrain : {Zone}.,The infestation spreads: {Zone}.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Log.Purged,Purge terminée ({Zone}) : {Count} nid(s) brûlé(s).,Purge done in {Zone}: {Count} nest(s) burnt.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Radio.Grew.1,"{Agent} : Il y a un truc qui pousse sur les murs, ici. Ça bouge.",{Agent}: There's something growing on the walls here. It's moving.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Radio.Grew.2,{Agent} : L'odeur... On est près d'un nid. On se dépêche.,{Agent}: That smell... We're close to a nest. Moving fast.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Radio.Grew.3,{Agent} : {Zone} est en train de pourrir. Je n'aime pas ça du tout.,{Agent}: {Zone} is rotting away. I don't like this at all.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Radio.Report.1,{Agent} : Avant que j'oublie... {Count} nid(s) dans {Zone}. Des gros.,{Agent}: Before I forget... {Count} nest(s) in {Zone}. Big ones.,DefaultGame.ini
+Millionnaires,CreatureNestsDispatch.Radio.Report.2,"{Agent} : On en a vu {Count}, collé(s) au plafond, dans {Zone}. Faudra brûler ça.","{Agent}: We saw {Count} of them, stuck to the ceiling, in {Zone}. Somebody has to burn that.",DefaultGame.ini
+Millionnaires,OrganicGrowthDeckMap.Stage.Spores,Végétation : spores,Growth: spores,DefaultGame.ini
+Millionnaires,OrganicGrowthDeckMap.Stage.Creeping,Végétation : rampante,Growth: creeping,DefaultGame.ini
+Millionnaires,OrganicGrowthDeckMap.Stage.Overgrown,Végétation : envahissante,Growth: overgrown,DefaultGame.ini
+Millionnaires,OrganicGrowthDeckMap.Stage.Consumed,Végétation : zone engloutie,Growth: consumed,DefaultGame.ini
+Millionnaires,OrganicGrowthDeckMap.Hearts,{0} cœur(s) vivant(s),{0} living heart(s),DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Command,Commandement,Command,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Engine,Machines,Engines,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Medbay,Infirmerie,Infirmary,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Passenger.Atrium,Atrium,Atrium,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Hub,Hall des quartiers,Quarters hall,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Deck1,"Quartiers, pont 1","Quarters, deck 1",DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Deck2,"Quartiers, pont 2","Quarters, deck 2",DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Deck3,"Quartiers, pont 3","Quarters, deck 3",DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Stairs,Cage d'escalier de service,Service stairwell,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Tech,Pont technique des quartiers,Quarters technical deck,DefaultGame.ini
+Millionnaires,DispatchZone.Name.Zone.Quarter.Station,Gare des quartiers,Quarters station,DefaultGame.ini
+Millionnaires,ApexCreature.Lamp.On,Allumer la baladeuse,Switch the work lamp on,DefaultGame.ini
+Millionnaires,ApexCreature.Lamp.Off,Éteindre la baladeuse,Switch the work lamp off,DefaultGame.ini
+Millionnaires,ApexCreature.Lamp.Empty,Baladeuse vide,Dead work lamp,DefaultGame.ini
+Millionnaires,ApexCreatureDispatch.Log.Stirring,Surtension inexpliquée : {Zone}.,Unexplained power surge: {Zone}.,DefaultGame.ini
+Millionnaires,ApexCreatureDispatch.Log.Moved,La surtension se déplace : {Zone}.,The surge is moving: {Zone}.,DefaultGame.ini
+Millionnaires,ApexCreatureDispatch.Log.Left,Tension du vaisseau revenue à la normale. Dernier relevé anormal : {Zone}.,Ship voltage back to normal. Last surge: {Zone}.,DefaultGame.ini
+Millionnaires,ApexCreatureDispatch.Radio.1,"{Agent} : Toutes les lampes viennent de monter d'un coup, dans {Zone}. On éteint les nôtres.","{Agent}: Every lamp just surged at once, in {Zone}. We're switching ours off.",DefaultGame.ini
+Millionnaires,ApexCreatureDispatch.Radio.2,{Agent} : Il y a de la lumière au bout du couloir. Il n'y a pas de lampe au bout du couloir.,{Agent}: There's a light at the end of the corridor. There is no lamp at the end of the corridor.,DefaultGame.ini
+Millionnaires,ApexCreatureDispatch.Radio.3,"{Agent} : Plus un bruit, ici. Même les bestioles se taisent. On reste dans le noir.",{Agent}: Not a sound in here. Even the critters have gone quiet. We're staying in the dark.,DefaultGame.ini
+Millionnaires,ApexCreatureDeckMap.Surge,Surtension inexpliquée,Unexplained power surge,DefaultGame.ini
+Millionnaires,ApexCreatureMetro.Surge,Votre attention. Tension anormale sur la voie en direction de : {To}. Éloignez-vous de la bordure du quai.,Attention. Abnormal voltage on the rail towards {To}. Please stand back from the platform edge.,DefaultGame.ini
+Millionnaires,Weapon.Condition.Good,bon état,good condition,DefaultGame.ini
+Millionnaires,Weapon.Condition.Worn,usée,worn,DefaultGame.ini
+Millionnaires,Weapon.Condition.Damaged,abîmée,damaged,DefaultGame.ini
+Millionnaires,Weapon.Condition.Broken,cassée,broken,DefaultGame.ini
+Millionnaires,Weapon.NameWithQuirks,{0} ({1}),{0} ({1}),DefaultGame.ini
+Millionnaires,Weapon.Pickup,"{0}, {1}","{0}, {1}",DefaultGame.ini
+Millionnaires,Weapon.Status.Condition,"{0}, {1}","{0}, {1}",DefaultGame.ini
+Millionnaires,Weapon.Status.Rounds,{0} : {1} dans le chargeur,{0}: {1} loaded,DefaultGame.ini
+Millionnaires,Weapon.Status.RoundsSpare,"{0} : {1} dans le chargeur, {2} en poche","{0}: {1} loaded, {2} spare",DefaultGame.ini
+Millionnaires,Weapon.Status.Jammed,Enrayée ! Rechargez pour la débloquer,Jammed! Reload to clear it,DefaultGame.ini
+Millionnaires,Weapon.Status.NoAmmo,Plus une seule balle,No rounds left,DefaultGame.ini
+Millionnaires,Weapon.Status.Empty,Vide : rechargez,Empty: reload,DefaultGame.ini
+Millionnaires,Weapon.Status.Broken,{0} : l'arme vient de casser,{0} just broke,DefaultGame.ini
+Millionnaires,Upgrades.Reason.NothingToStrip,Aucune arme à démonter,No weapon to take apart,DefaultGame.ini
+Millionnaires,Upgrades.Reason.NeedsOverhaul,Trop de rafistolages : il faut une révision complète,Patched too many times: it needs an overhaul,DefaultGame.ini
+Millionnaires,Armory.Prompt.Store,Laisser à l'équipage : {0},Leave for the crew: {0},DefaultGame.ini
+Millionnaires,Armory.Prompt.Useless,L'équipage n'en a pas l'usage,The crew has no use for this,DefaultGame.ini
+Millionnaires,Armory.Prompt.Empty,Râtelier vide,Empty weapon rack,DefaultGame.ini
+Millionnaires,Armory.Prompt.Take,"Prendre : {0}, {1} %","Take: {0}, {1} %",DefaultGame.ini
+Millionnaires,SupplyLocker.Prompt.Empty,Caisse vide,Empty crate,DefaultGame.ini
+Millionnaires,SupplyLocker.Prompt.Take,Prendre : {0} x{1} (reste {2}),Take: {0} x{1} ({2} left),DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Metro.Switch,Aiguillage du métro,Metro track switch,DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Metro.MainPower,"Voies du métro, courant principal","Metro tracks, main power",DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Metro.CommandTechnical,"Grille du métro, côté commandement","Metro gate, command side",DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Atrium.LadderHatch,Trappe de l'atrium,Atrium hatch,DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Technical.ServiceDoor,Porte de service technique,Technical service door,DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Test.Door,Porte de test,Test door,DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Test.Ladder,Échelle de test,Test ladder,DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Test.Debris,Débris de test,Test debris,DefaultGame.ini
+Millionnaires,Shortcut.Name.Shortcut.Test.Elevator,Ascenseur de test,Test elevator,DefaultGame.ini
+Millionnaires,Shortcut.Prompt.Open,Ouvrir le passage,Open the shortcut,DefaultGame.ini
+Millionnaires,Shortcut.Prompt.Stop,Arrêter,Stop,DefaultGame.ini
+Millionnaires,Shortcut.Prompt.Resume,{0} ({1} %),{0} ({1}%),DefaultGame.ini
+Millionnaires,Shortcut.Prompt.OtherSide,Barré de l'autre côté,Barred on the other side,DefaultGame.ini
+Millionnaires,Shortcut.Prompt.FromAbove,Hors d'atteinte : ça se décroche d'en haut,Out of reach: it comes down from above,DefaultGame.ini
+Millionnaires,Shortcut.Prompt.FromBelow,Verrouillé par en dessous,Bolted from below,DefaultGame.ini
+Millionnaires,DeckMapShortcuts.Blocked,"Ouvert, mais impraticable pour l'instant",Something is in the way,DefaultGame.ini
+Millionnaires,DispatchShortcuts.Radio.Way,{Agent} : on coupe par le raccourci. {Shortcut}.,{Agent}: We're cutting through. {Shortcut}.,DefaultGame.ini
+Millionnaires,DispatchShortcuts.Radio.Found,{Agent} : on a repéré un passage. {Shortcut}. {Hint},{Agent}: We saw a way through. {Shortcut}. {Hint},DefaultGame.ini
+Millionnaires,DispatchShortcuts.Log.Open,{Shortcut} : ouvert. Les équipes passeront par là.,{Shortcut}: open. The teams will go through it.,DefaultGame.ini
+Millionnaires,TerminalsShortcuts.Open,OUVERT,OPEN,DefaultGame.ini
+Millionnaires,TerminalsShortcuts.Shut,FERMÉ,SHUT,DefaultGame.ini
+Millionnaires,TerminalsShortcuts.Blocked,BLOQUÉ,BLOCKED,DefaultGame.ini
+Millionnaires,TerminalsShortcuts.None,AUCUN PASSAGE RECENSÉ.,NO WAY THROUGH LISTED.,DefaultGame.ini
+Millionnaires,TerminalsShortcuts.InTheWay,"OUVERT, MAIS IMPRATICABLE POUR L'INSTANT.","OPENED, BUT OUT OF USE FOR NOW.",DefaultGame.ini
+Millionnaires,TerminalsShortcuts.Crew,L'ÉQUIPAGE L'EMPRUNTE AUSSI.,THE CREW GOES THROUGH IT TOO.,DefaultGame.ini
+Millionnaires,TerminalsShortcuts.OnlyYou,L'ÉQUIPAGE N'Y PASSE PAS.,NOT ON THE CREW'S USUAL WAYS.,DefaultGame.ini
+Millionnaires,ShortcutsMission.Near,TRAJET : TOUT PRÈS.,WAY: CLOSE BY.,DefaultGame.ini
+Millionnaires,ShortcutsMission.Far,TRAJET : À QUELQUES PONTS.,WAY: A FEW DECKS AWAY.,DefaultGame.ini
+Millionnaires,ShortcutsMission.VeryFar,TRAJET : L'AUTRE BOUT DU VAISSEAU.,WAY: THE OTHER END OF THE SHIP.,DefaultGame.ini
+Millionnaires,ShortcutsMission.Through,AU PLUS COURT : {0}.,SHORTEST THROUGH: {0}.,DefaultGame.ini
+Millionnaires,ShortcutsMission.Shut,SERAIT PLUS COURT SI C'ÉTAIT OUVERT : {0}. {1},WOULD BE SHORTER IF OPEN: {0}. {1},DefaultGame.ini
+Millionnaires,HUD.Objective.Done,{0} (fait),{0} (done),DefaultGame.ini
+Millionnaires,HUD.Radio.Title,Derniers messages,Last messages,DefaultGame.ini
+Millionnaires,HUD.Health,Santé,Health,DefaultGame.ini
+Millionnaires,HUD.Health.Critical,Critique,Critical,DefaultGame.ini
+Millionnaires,HUD.Health.Wounded,Blessé,Wounded,DefaultGame.ini
+Millionnaires,HUD.Need.Hunger,Faim,Hunger,DefaultGame.ini
+Millionnaires,HUD.NeedStage.Hungry,Un creux,Hungry,DefaultGame.ini
+Millionnaires,HUD.NeedStage.Famished,Affamé,Famished,DefaultGame.ini
+Millionnaires,HUD.NeedStage.Starving,À bout de forces,Starving,DefaultGame.ini
+Millionnaires,HUD.Flashlight,Lampe,Flashlight,DefaultGame.ini
+Millionnaires,HUD.Flashlight.Empty,À plat,Empty,DefaultGame.ini
+Millionnaires,HUD.Flashlight.Low,Faible,Weak,DefaultGame.ini
+Millionnaires,HUD.Mission.Return,Revenir à la salle de commandes,Go back to the control room,DefaultGame.ini
+Millionnaires,HUD.Mission.Count,{0} ({1}/{2}),{0} ({1}/{2}),DefaultGame.ini
+Millionnaires,HUD.Mission.Worse,La situation s'aggrave,It is getting worse,DefaultGame.ini
+Millionnaires,HUD.Repair.Holding,"Ça tient, pas longtemps","It holds, not for long",DefaultGame.ini
+Millionnaires,HUD.Repair.Working,Réparation,Repairing,DefaultGame.ini
+Millionnaires,HUD.Shortcut.Working,Ouverture du passage,Opening the way,DefaultGame.ini
+Millionnaires,HUD.Weapon.Heat,chaleur {0} %,heat {0}%,DefaultGame.ini
+Millionnaires,HUD.Weapon.Worn,Usée,Worn,DefaultGame.ini
+Millionnaires,HUD.Weapon.Damaged,Abîmée,Damaged,DefaultGame.ini
+Millionnaires,HUD.Weapon.Clearing,Déblocage...,Clearing the jam...,DefaultGame.ini
+Millionnaires,HUD.Weapon.Broken,Cassée,Broken,DefaultGame.ini
+Millionnaires,HUD.Weapon.Jammed,Enrayée : rechargez pour la débloquer,Jammed: reload to clear it,DefaultGame.ini
+Millionnaires,HUD.Weapon.Reloading,Rechargement...,Reloading...,DefaultGame.ini
+Millionnaires,HUD.Weapon.NoAmmo,Plus une seule balle,No rounds left,DefaultGame.ini
+Millionnaires,HUD.Weapon.Empty,Vide : rechargez,Empty: reload,DefaultGame.ini
+Millionnaires,Crop.Potato,Pommes de terre,Potatoes,DefaultGame.ini
+Millionnaires,Crop.Salad,Salades,Lettuce,DefaultGame.ini
+Millionnaires,Crop.Soy,Soja,Soy,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Harvest,Récolter : {0} (x{1}),Harvest: {0} (x{1}),DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Clear,Arracher les plants morts,Clear the dead plants,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Dark,"{0} : pas de lumière, pas de courant","{0}: no light, no power",DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Dry,{0} : les racines sont à sec,{0}: the roots are dry,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Infested,{0} : autre chose pousse ici,{0}: something else grows here,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Growing,{0} : {1} %,{0}: {1} %,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Empty,Bac vide,Empty tray,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Start,Relancer les pompes et les rampes (bruyant),Restart the pumps and lights (loud),DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Starting,Les pompes repartent...,The pumps are coming back...,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.NoPower,Éteint : pas de courant ici,Dead: no power here,DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Levels,"Eau {0} %, engrais {1} %","Water {0} %, nutrients {1} %",DefaultGame.ini
+Millionnaires,Hydroponics.Prompt.Panel,"{0}. Prochaine culture : {1} (verser du compost, ou changer)","{0}. Next crop: {1} (pour compost, or change)",DefaultGame.ini
+Millionnaires,HydroponicsDispatch.Log.Restarted,{Zone} : les pompes et les rampes sont reparties.,{Zone}: pumps and lights are back.,DefaultGame.ini
+Millionnaires,HydroponicsDispatch.Log.NoPower,{Zone} : rien ne démarre sans courant.,{Zone}: nothing starts without power.,DefaultGame.ini
+Millionnaires,HydroponicsDispatch.Log.Tended,"{Zone} : bacs nettoyés, cultures nourries.","{Zone}: beds cleared, crops fed.",DefaultGame.ini
+Millionnaires,ProvisionsDispatch.Term,Faim,Hunger,DefaultGame.ini
+Millionnaires,ProvisionsDispatch.Log.Spoiled,"Réserves : {0} ration(s) perdue(s), avariées.",Stores: {0} ration(s) went bad.,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Full,RATIONS PLEINES,FULL PORTIONS,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Reduced,RATIONS RÉDUITES,REDUCED PORTIONS,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Minimal,RATIONS DE SURVIE,SURVIVAL PORTIONS,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Fed,NOURRI,FED,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Hungry,A FAIM,HUNGRY,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Starving,AFFAMÉ,STARVING,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Alert.Starving,>> L'ÉQUIPAGE EST AFFAMÉ,>> THE CREW IS STARVING,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Alert.Days,>> VIVRES POUR {0} JOUR(S),>> FOOD FOR {0} DAY(S),DefaultGame.ini
+Millionnaires,TerminalsProvisions.Alert.Cold,>> CHAMBRE FROIDE À L'ARRÊT,>> COLD STORE WITHOUT POWER,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Chosen,CONSIGNE TRANSMISE : {0}.,ORDER SENT: {0}.,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Stored,RATIONS EN RÉSERVE : {0},RATIONS STORED: {0},DefaultGame.ini
+Millionnaires,TerminalsProvisions.DaysLeft,DE QUOI TENIR {0} JOUR(S) À CE RYTHME,ENOUGH FOR {0} DAY(S) AT THIS RATE,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Crew,ÉQUIPAGE : {0},CREW: {0},DefaultGame.ini
+Millionnaires,TerminalsProvisions.ColdLost,CHAMBRE FROIDE À L'ARRÊT : LE FRAIS POURRIT,COLD STORE WITHOUT POWER: FRESH FOOD IS ROTTING,DefaultGame.ini
+Millionnaires,TerminalsProvisions.ColdFine,CHAMBRE FROIDE : EN SERVICE,COLD STORE: RUNNING,DefaultGame.ini
+Millionnaires,TerminalsProvisions.Current,EN COURS,NOW,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Farm.Zone.Food.Hydroponics,SERRES HYDROPONIQUES,HYDROPONIC GREENHOUSES,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.NoPower,SANS COURANT,NO POWER,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.NoWater,SANS EAU,NO WATER,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Infested,ENVAHIE,INFESTED,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Hungry,PLUS D'ENGRAIS,NO NUTRIENTS,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.CropLine,{0} : {1} PAR BAC EN {2} H,{0}: {1} PER BED IN {2} H,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.CropSet,PROCHAINS BACS LIBRES : {0}.,NEXT IN THE FREE BEDS: {0}.,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.HowToStart,POMPES ET RAMPES ÉTEINTES. IL FAUT LES RELANCER SUR PLACE.,PUMPS AND LIGHTS ARE OFF. SOMEBODY MUST RESTART THEM ON SITE.,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.PowerFirst,PAS DE COURANT DANS LA ZONE. LE RÉTABLIR D'ABORD.,NO POWER IN THIS ZONE. RESTORE IT FIRST.,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Levels,EAU {0} %  ENGRAIS {1} %  ENVAHIE À {2} %,WATER {0} %  NUTRIENTS {1} %  INVADED {2} %,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Beds,"BACS : {0} EN CROISSANCE, {1} MÛRS, {2} MORTS","BEDS: {0} GROWING, {1} RIPE, {2} DEAD",DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Ready,{0} RATION(S) À RÉCOLTER,{0} RATIONS READY TO PICK,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Next,PROCHAINE RÉCOLTE DANS {0} H,NEXT HARVEST IN {0} H,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Nothing,RIEN NE POUSSE.,NOTHING GROWS.,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Warning,ATTENTION : {0},WARNING: {0},DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Current,PROCHAINE,NEXT,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Stopped,À L'ARRÊT,STOPPED,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Ripe,MÛRE,RIPE,DefaultGame.ini
+Millionnaires,TerminalsHydroponics.Growing,POUSSE,GROWING,DefaultGame.ini
+Millionnaires,PauseMenu.Title,En pause,Paused,DefaultGame.ini
+Millionnaires,PauseMenu.Resume,Reprendre,Resume,DefaultGame.ini
+Millionnaires,PauseMenu.Save,Sauvegarder,Save,DefaultGame.ini
+Millionnaires,PauseMenu.Save.Done,Partie sauvegardée.,Game saved.,DefaultGame.ini
+Millionnaires,PauseMenu.Save.Failed,La partie n'a pas pu être sauvegardée.,The game could not be saved.,DefaultGame.ini
+Millionnaires,PauseMenu.Save.NotNow,Impossible pour l'instant.,Not possible right now.,DefaultGame.ini
+Millionnaires,PauseMenu.Load,Charger,Load,DefaultGame.ini
+Millionnaires,PauseMenu.Load.Warning,Ce que vous avez fait depuis la dernière sauvegarde sera perdu.,What you did since the last save will be lost.,DefaultGame.ini
+Millionnaires,PauseMenu.Load.Confirm,Charger la partie sauvegardée,Load the saved game,DefaultGame.ini
+Millionnaires,PauseMenu.Load.Failed,La partie sauvegardée n'a pas pu être rouverte.,The saved game could not be opened.,DefaultGame.ini
+Millionnaires,PauseMenu.SavedAt,Dernière sauvegarde : {0},Last save: {0},DefaultGame.ini
+Millionnaires,PauseMenu.NeverSaved,Cette partie n'a pas encore été sauvegardée.,This game has not been saved yet.,DefaultGame.ini
+Millionnaires,PauseMenu.Options,Options,Options,DefaultGame.ini
+Millionnaires,PauseMenu.Quit,Quitter le jeu,Quit the game,DefaultGame.ini
+Millionnaires,PauseMenu.Quit.Save,Sauvegarder et quitter,Save and quit,DefaultGame.ini
+Millionnaires,PauseMenu.Quit.NoSave,Quitter sans sauvegarder,Quit without saving,DefaultGame.ini
+Millionnaires,PauseMenu.Cancel,Annuler,Cancel,DefaultGame.ini
+Millionnaires,PauseMenu.Guide,Conseils,Guidance,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Mode,Aide de MERIDIAN,Advice,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Full,Voix et textes,Voice and text,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Diegetic,Voix seule,Voice only,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Off,Aucune,None,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Mode.Help,"Un conseil ne vient que si vous en avez besoin. Le vaisseau, lui, continue dans tous les cas.",Advice only comes when you need it. The ship goes on either way.,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Skip,Passer l'introduction,Skip the introduction,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Skip.Help,Vous connaissez déjà : la première panne arrive tout de suite.,You already know: the first breakdown comes now.,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Repeat,Réentendre les conseils,Hear the advice again,DefaultGame.ini
+Millionnaires,PauseMenu.Guide.Repeat.Help,"Tout sera expliqué de nouveau, chaque chose à son moment.","Everything will be explained again, each thing at its moment.",DefaultGame.ini
+Millionnaires,PauseMenu.Back,Retour,Back,DefaultGame.ini
+Millionnaires,PauseMenu.Reset,Revenir aux réglages d'origine,Back to the original settings,DefaultGame.ini
+Millionnaires,PauseMenu.On,Oui,On,DefaultGame.ini
+Millionnaires,PauseMenu.Off,Non,Off,DefaultGame.ini
+Millionnaires,PauseMenu.Custom,Personnalisé,Custom,DefaultGame.ini
+Millionnaires,PauseMenu.Hint,"Entrée ou A : choisir    Gauche, droite : régler    Échap ou B : retour","Enter or A: choose    Left, right: change    Escape or B: back",DefaultGame.ini
+Millionnaires,PauseMenu.Hint.Listening,Échap ou Start : garder la touche actuelle,Escape or Start: keep the current key,DefaultGame.ini
+Millionnaires,PauseMenu.PressKey,Appuyez sur une touche...,Press a key...,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Controls,Souris et manette,Mouse and stick,DefaultGame.ini
+Millionnaires,PauseMenu.MouseSensitivity,Sensibilité de la souris,Mouse sensitivity,DefaultGame.ini
+Millionnaires,PauseMenu.InvertMouse,Inverser le haut et le bas à la souris,Invert the mouse up and down,DefaultGame.ini
+Millionnaires,PauseMenu.StickSensitivity,Sensibilité du stick,Stick sensitivity,DefaultGame.ini
+Millionnaires,PauseMenu.InvertStick,Inverser le haut et le bas au stick,Invert the stick up and down,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Keys,Touches,Keys,DefaultGame.ini
+Millionnaires,PauseMenu.Keys.Help,"Choisissez l'action, puis appuyez sur sa nouvelle touche. Si la touche est déjà prise, les deux sont échangées.","Choose the action, then press its new key. A key already taken is swapped.",DefaultGame.ini
+Millionnaires,PauseMenu.Keys.Keyboard,Clavier et souris,Keyboard and mouse,DefaultGame.ini
+Millionnaires,PauseMenu.Keys.Gamepad,Manette,Gamepad,DefaultGame.ini
+Millionnaires,PauseMenu.Key.Swapped,« {0} » était sur cette touche. C'est maintenant sur {1}.,{0} was on this key. It is now on {1}.,DefaultGame.ini
+Millionnaires,PauseMenu.Key.HUDCheck,"Voir santé, arme et mission","Show health, weapon and mission",DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Move.Forward,Avancer,Move forward,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Move.Back,Reculer,Move back,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Move.Left,Aller à gauche,Move left,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Move.Right,Aller à droite,Move right,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Run,Courir,Run,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Jump,Sauter,Jump,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Crouch,S'accroupir,Crouch,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Prone,Ramper,Go prone,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Interact,Interagir,Interact,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Inventory,Inventaire,Inventory,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_DropItem,Poser l'objet,Put down the item,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_EquipFlashlight,Prendre la lampe,Take out the flashlight,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_ToggleFlashlight,Allumer la lampe,Turn on the flashlight,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_UseBattery,Changer la pile,Change the battery,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_UseFood,Manger,Eat,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_UseHealth,Se soigner,Heal,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_WeaponAttack,Attaquer,Attack,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_WeaponReload,"Recharger, débloquer","Reload, clear a jam",DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_WeaponNext,Arme suivante,Next weapon,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_WeaponHolster,Ranger l'arme,Holster the weapon,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_WeaponDrop,Lâcher l'arme,Drop the weapon,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_GrowthTorch,Chalumeau,Blowtorch,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Display,Affichage,Display,DefaultGame.ini
+Millionnaires,PauseMenu.FieldOfView,Champ de vision,Field of view,DefaultGame.ini
+Millionnaires,PauseMenu.FieldOfView.Help,"Plus large, on voit mieux sur les côtés. À élargir si le jeu donne mal au cœur.",Wider shows more on the sides. Try a wider view if the game makes you feel sick.,DefaultGame.ini
+Millionnaires,PauseMenu.Brightness,Luminosité,Brightness,DefaultGame.ini
+Millionnaires,PauseMenu.Brightness.Help,50 est le réglage prévu. Les endroits sombres sont faits pour demander la lampe.,50 is how the game was made. Dark places are meant to need the lamp.,DefaultGame.ini
+Millionnaires,PauseMenu.CameraMoves,Balancement de la caméra en marchant,Camera sways with the steps,DefaultGame.ini
+Millionnaires,PauseMenu.CameraMoves.Help,À couper si le jeu donne mal au cœur.,Turn it off if the game makes you feel sick.,DefaultGame.ini
+Millionnaires,PauseMenu.Video.Editor,Pas dans l'éditeur : seulement dans le jeu lancé à part.,Not in the editor: only in the packaged or standalone game.,DefaultGame.ini
+Millionnaires,PauseMenu.WindowMode,Fenêtre,Window,DefaultGame.ini
+Millionnaires,PauseMenu.WindowMode.Fullscreen,Plein écran,Fullscreen,DefaultGame.ini
+Millionnaires,PauseMenu.WindowMode.Borderless,Sans bordure,Borderless,DefaultGame.ini
+Millionnaires,PauseMenu.WindowMode.Windowed,Fenêtré,Windowed,DefaultGame.ini
+Millionnaires,PauseMenu.Resolution,Résolution,Resolution,DefaultGame.ini
+Millionnaires,PauseMenu.ApplyVideo,Appliquer la fenêtre et la résolution,Apply the window and the resolution,DefaultGame.ini
+Millionnaires,PauseMenu.KeepVideo,Garder cet affichage ?,Keep this display?,DefaultGame.ini
+Millionnaires,PauseMenu.KeepVideo.Keep,Garder,Keep,DefaultGame.ini
+Millionnaires,PauseMenu.KeepVideo.Revert,Remettre l'ancien,Put the old one back,DefaultGame.ini
+Millionnaires,PauseMenu.KeepVideo.Countdown,L'ancien affichage revient dans {0} s.,The old display comes back in {0} s.,DefaultGame.ini
+Millionnaires,PauseMenu.VSync,Synchronisation verticale,Vertical sync,DefaultGame.ini
+Millionnaires,PauseMenu.VSync.Help,"Supprime les déchirures de l'image, avec un léger retard en plus.","Removes the tearing of the picture, with a little more delay.",DefaultGame.ini
+Millionnaires,PauseMenu.FrameLimit,Limite d'images par seconde,Frames per second limit,DefaultGame.ini
+Millionnaires,PauseMenu.FrameLimit.None,Aucune,None,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Quality,Qualité graphique,Graphics quality,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Overall,Tout,Everything,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Overall.Help,À baisser si le jeu n'est pas fluide. Chaque élément se règle ensuite à part.,Lower it if the game is not smooth. Each group can then be changed on its own.,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Low,Basse,Low,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Medium,Moyenne,Medium,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.High,Haute,High,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Epic,Très haute,Very high,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Cinematic,Maximale,Maximum,DefaultGame.ini
+Millionnaires,PauseMenu.RenderScale,Résolution de rendu,Render resolution,DefaultGame.ini
+Millionnaires,PauseMenu.RenderScale.Auto,Automatique,Automatic,DefaultGame.ini
+Millionnaires,PauseMenu.RenderScale.Help,Ce qui fait gagner le plus de fluidité. L'image est ensuite agrandie à la taille de l'écran.,What gains the most speed. The picture is then enlarged to the size of the screen.,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Details,Élément par élément,Group by group,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Shadows,Ombres,Shadows,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Light,Rebonds de la lumière,Bounced light,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Reflections,Reflets,Reflections,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Textures,Textures,Textures,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Effects,"Fumée, étincelles, particules","Smoke, sparks, particles",DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Post,"Flou, halos, effets d'image","Blur, bloom, picture effects",DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Distance,Distance d'affichage,View distance,DefaultGame.ini
+Millionnaires,PauseMenu.Quality.Edges,Lissage des bords,Smooth edges,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Sound,Son,Sound,DefaultGame.ini
+Millionnaires,PauseMenu.Volume.Master,Volume général,Overall volume,DefaultGame.ini
+Millionnaires,PauseMenu.Volume.Effects,Bruits et ambiance,Sounds and ambience,DefaultGame.ini
+Millionnaires,PauseMenu.Volume.Voices,Voix,Voices,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Interface,Sous-titres et informations,Subtitles and information,DefaultGame.ini
+Millionnaires,PauseMenu.Subtitles.Heading,Sous-titres,Subtitles,DefaultGame.ini
+Millionnaires,PauseMenu.Subtitles,Afficher les sous-titres,Show the subtitles,DefaultGame.ini
+Millionnaires,PauseMenu.Subtitles.Size,Taille des sous-titres,Size of the subtitles,DefaultGame.ini
+Millionnaires,PauseMenu.Subtitles.Background,Fond des sous-titres,Background of the subtitles,DefaultGame.ini
+Millionnaires,PauseMenu.Subtitles.ExampleSpeaker,Radio,Radio,DefaultGame.ini
+Millionnaires,PauseMenu.Subtitles.Example,Voilà comment l'équipage s'affichera.,This is how the crew will be written.,DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Heading,Informations à l'écran,Information on screen,DefaultGame.ini
+Millionnaires,PauseMenu.HUD,Afficher les informations,Show the information,DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Help,"Santé, lampe, arme et mission n'apparaissent que lorsqu'elles changent.","Health, lamp, weapon and mission only appear when they change.",DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Scale,Taille des informations,Size of the information,DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Opacity,Opacité des informations,Opacity of the information,DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Background,Fond sombre derrière les informations,Dark background behind the information,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Language,Langue,Language,DefaultGame.ini
+Millionnaires,PauseMenu.Language,Langue,Language,DefaultGame.ini
+Millionnaires,PauseMenu.Language.Help,Certains textes déjà à l'écran changent à leur prochain affichage.,Some texts only change the next time they are written.,DefaultGame.ini
+Millionnaires,Story.Prompt.Read,Lire : {0},Read: {0},DefaultGame.ini
+Millionnaires,Story.Prompt.Listen,Écouter : {0},Listen: {0},DefaultGame.ini
+Millionnaires,Story.Prompt.PutDown,Reposer,Put down,DefaultGame.ini
+Millionnaires,Story.Page.Footer,"S'éloigner, ou réutiliser, pour reposer","Walk away, or use it again, to put it down",DefaultGame.ini
+Millionnaires,StoryTerminals.Found,AU DOSSIER :,IN THE FILE:,DefaultGame.ini
+Millionnaires,StoryTerminals.Leads,À CHERCHER :,TO LOOK FOR:,DefaultGame.ini
+Millionnaires,StoryTerminals.NoLead,AUCUNE PISTE POUR L'INSTANT. IL MANQUE DES PIÈCES.,NO LEAD YET. KEEP LOOKING.,DefaultGame.ini
+Millionnaires,StoryTerminals.CanDeduce,IL Y A DE QUOI CONCLURE.,THERE IS ENOUGH HERE TO ANSWER.,DefaultGame.ini
+Millionnaires,StoryTerminals.Deduce,  Recouper les pièces,  Put it together,DefaultGame.ini
+Millionnaires,StoryTerminals.ConfirmDeduce,{0}\n\nRECOUPER LES PIÈCES ?,{0}\n\nPUT THE PIECES TOGETHER?,DefaultGame.ini
+Millionnaires,StoryTerminals.Missing,IL MANQUE ENCORE QUELQUE CHOSE.,SOMETHING IS STILL MISSING.,DefaultGame.ini
+Millionnaires,StoryTerminals.Summary,PIÈCES AU DOSSIER : {0},{0} PIECES IN THE FILE.,DefaultGame.ini
+Millionnaires,StoryTerminals.Status.Open,PIÈCES : {0},{0} FOUND,DefaultGame.ini
+Millionnaires,StoryTerminals.Status.Ready,À CONCLURE,READY,DefaultGame.ini
+Millionnaires,StoryTerminals.Status.Deduced,COMPRIS,UNDERSTOOD,DefaultGame.ini
+Millionnaires,HUD.Story.Found,Versé au dossier de bord : {0},Added to the file: {0},DefaultGame.ini
+Millionnaires,HUD.Story.Ready,Il y a de quoi conclure : {0},Everything is there: {0},DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_HoldBreath,Retenir son souffle (maintenir),Hold your breath (hold),DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_Throw,Lancer un objet,Throw an object,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_DimFlashlight,Tamiser la lampe,Dim the flashlight,DefaultGame.ini
+Millionnaires,PauseMenu.Key.IA_CrankFlashlight,Dynamo de la lampe (maintenir),Crank the flashlight (hold),DefaultGame.ini
+Millionnaires,Stealth.Hide,Se cacher,Hide,DefaultGame.ini
+Millionnaires,Stealth.HideIn,Se cacher : {0},Hide: {0},DefaultGame.ini
+Millionnaires,Stealth.Throwable,boîte de conserve vide,can,DefaultGame.ini
+Millionnaires,Stealth.PickUp,Prendre : {0},Take: {0},DefaultGame.ini
+Millionnaires,HUD.Stealth.Hidden,Caché. Retenez votre souffle si quelque chose approche. Interagir pour sortir.,Hidden. Hold your breath if something comes close. Interact to get out.,DefaultGame.ini
+Millionnaires,HUD.Stealth.Breath,Souffle retenu,Breath held,DefaultGame.ini
+Millionnaires,HUD.Stealth.Exposure,Visible,Visible,DefaultGame.ini
+Millionnaires,HUD.Stealth.Exposure.Hidden,Caché,Hidden,DefaultGame.ini
+Millionnaires,HUD.Stealth.Noise,Bruit,Noise,DefaultGame.ini
+Millionnaires,HUD.Flashlight.Dimmed,Tamisée,Dimmed,DefaultGame.ini
+Millionnaires,HUD.Flashlight.Crank,Dynamo,Cranking,DefaultGame.ini
+Millionnaires,DeckMapShipWorld.PowerCut,Coupure de courant,Power cut,DefaultGame.ini
+Millionnaires,DeckMapShipWorld.Incident,Incident : {0},Incident: {0},DefaultGame.ini
+Millionnaires,DispatchDeckMap.Traveling,en route,on the way,DefaultGame.ini
+Millionnaires,DispatchDeckMap.Working,sur place,on site,DefaultGame.ini
+Millionnaires,DispatchDeckMap.Returning,au retour,coming back,DefaultGame.ini
+Millionnaires,DispatchDeckMap.Offer,Mission,Mission,DefaultGame.ini
+Millionnaires,DispatchDeckMap.OfferDetail,{0} - encore {1} s,{0} - {1} s left,DefaultGame.ini
+Millionnaires,DispatchDeckMap.Missing,Disparu - dernier signal ici,Missing - last signal here,DefaultGame.ini
+Millionnaires,DeckMapMission.GoObjective,{0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,DeckMapMission.GoBack,{0} : retour,{0}: way back,DefaultGame.ini
+Millionnaires,DeckMapMission.ReturnArea,Retour,Way back,DefaultGame.ini
+Millionnaires,ShipLife.Prompt.Stop,Arrêter l'enregistrement,Stop the recording,DefaultGame.ini
+Millionnaires,ShipLife.Prompt.Listen,Écouter,Listen,DefaultGame.ini
+Millionnaires,ShipLife.Prompt.Read,Lire,Read,DefaultGame.ini
+Millionnaires,ShipLife.Prompt.Titled,{0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,CrewRescue.DefaultName,Membre d'équipage,Crew member,DefaultGame.ini
+Millionnaires,CrewRescue.Prompt.Talk,Parler à {0},Talk to {0},DefaultGame.ini
+Millionnaires,CrewRescue.Prompt.Waiting,{0} ne peut pas encore vous suivre,{0} can't follow you yet,DefaultGame.ini
+Millionnaires,CrewRescue.Prompt.Needs,{0} : {1},{0}: {1},DefaultGame.ini
+Millionnaires,CrewRescue.Prompt.Recruit,Engager {0},Recruit {0},DefaultGame.ini
+Millionnaires,ShipPowerPanel.Repair,Rétablir le courant,Restore the power,DefaultGame.ini
+Millionnaires,ShipPowerPanel.Powered,Alimentation rétablie,Power restored,DefaultGame.ini
+Millionnaires,ShipIncidents.WholeShip,Tout le vaisseau,Whole ship,DefaultGame.ini
+Millionnaires,RemoteDrones.Spider,Drone araignée,Spider drone,DefaultGame.ini
+Millionnaires,RemoteDrones.Cart,Voiturette télécommandée,Remote cart,DefaultGame.ini
+Millionnaires,RemoteDrones.Horn,Klaxon,Horn,DefaultGame.ini
+Millionnaires,Dispatch.ControlRoom,Salle de commandes,Control room,DefaultGame.ini
+Millionnaires,Dispatch.Mission,Mission,Mission,DefaultGame.ini
+Millionnaires,Dispatch.Chance.Monster,Risque de créature,Monster Chance,DefaultGame.ini
+Millionnaires,Dispatch.Chance.Loot,Chances de butin,Loot Chance,DefaultGame.ini
+Millionnaires,Dispatch.Chance.Complication,Complications,Complication,DefaultGame.ini
+Millionnaires,Weapon.Unknown,Arme,Weapon,DefaultGame.ini
+Millionnaires,Traversal.Climb,Grimper,Climb,DefaultGame.ini
+Millionnaires,GameClock.Display,Jour {0} - {1}:{2},Day {0} - {1}:{2},DefaultGame.ini
+Millionnaires,Quest.Main,Quête principale,Main Quest,DefaultGame.ini
+Millionnaires,Quest.Side,Quête secondaire,Side Quest,DefaultGame.ini
+Millionnaires,DayNight.Day,Jour {0},Day {0},DefaultGame.ini
+Millionnaires,Item.Unknown,Objet inconnu,Unknown Item,DefaultGame.ini
+Millionnaires,Onboarding.Key.Unbound,?,?,DefaultGame.ini

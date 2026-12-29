@@ -14,13 +14,14 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "Sound/SoundBase.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "RecruitableCrew"
 
 URecruitableCrewComponent::URecruitableCrewComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
-	DisplayName = LOCTEXT("DefaultName", "Membre d'\u00E9quipage");
+	DisplayName = GameText::Get(TEXT("CrewRescue.DefaultName"), LOCTEXT("DefaultName", "Crew member"));
 }
 
 // --- Lifetime ---------------------------------------------------------------------------------
@@ -289,17 +290,17 @@ FText URecruitableCrewComponent::GetInteractionDisplayName_Implementation() cons
 	switch (RescueState)
 	{
 	case ECrewRescueState::Lost:
-		return FText::Format(LOCTEXT("PromptLost", "Parler \u00E0 {0}"), DisplayName);
+		return FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Talk"), LOCTEXT("PromptLost", "Talk to {0}")), DisplayName);
 	case ECrewRescueState::Found:
 	{
 		AActor* Viewer = const_cast<AActor*>(GetLocalPlayerPawn());
 		if (const UCrewRecruitRequirement* Unmet = GetUnmetRequirement(Viewer))
 		{
 			return Unmet->UnmetText.IsEmpty()
-				? FText::Format(LOCTEXT("PromptWaiting", "{0} ne peut pas encore vous suivre"), DisplayName)
-				: FText::Format(LOCTEXT("PromptNeeds", "{0} : {1}"), DisplayName, Unmet->UnmetText);
+				? FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Waiting"), LOCTEXT("PromptWaiting", "{0} can't follow you yet")), DisplayName)
+				: FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Needs"), LOCTEXT("PromptNeeds", "{0}: {1}")), DisplayName, Unmet->UnmetText);
 		}
-		return FText::Format(LOCTEXT("PromptRecruit", "Engager {0}"), DisplayName);
+		return FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Recruit"), LOCTEXT("PromptRecruit", "Recruit {0}")), DisplayName);
 	}
 	default:
 		return FText::GetEmpty();

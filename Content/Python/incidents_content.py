@@ -11,6 +11,7 @@ then reaches the neighbour zones (Zones of the same config section); it never en
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -125,13 +126,13 @@ def build(row):
     if not asset or DRY:
         return
     setp(asset, "incident_tag", tag(row["tag"]))
-    setp(asset, "title", unreal.Text(row["title"]))
-    setp(asset, "description", unreal.Text(row["description"]))
-    setp(asset, "resolution_hint", unreal.Text(row["hint"]))
+    setp(asset, "title", game_text.text(row["title"]))
+    setp(asset, "description", game_text.text(row["description"]))
+    setp(asset, "resolution_hint", game_text.text(row["hint"]))
     setp(asset, "initial_severity", severity(row["severity"]))
     setp(asset, "affected_systems", systems(row["systems"]))
     setp(asset, "triggers_alarm", row["alarm"])
-    setp(asset, "announcement", unreal.Text(row["announcement"]))
+    setp(asset, "announcement", game_text.text(row["announcement"]))
     stages = []
     for step in row["escalation"]:
         stage = unreal.IncidentEscalationStage()
@@ -139,7 +140,7 @@ def build(row):
         setp(stage, "severity", severity(step["severity"]))
         setp(stage, "add_systems", systems(step["systems"]))
         setp(stage, "spread_to_neighbours", step["spread"])
-        setp(stage, "announcement", unreal.Text(step["announcement"]))
+        setp(stage, "announcement", game_text.text(step["announcement"]))
         stages.append(stage)
     setp(asset, "escalation", stages)
     unreal.EditorAssetLibrary.save_loaded_asset(asset, only_if_is_dirty=False)

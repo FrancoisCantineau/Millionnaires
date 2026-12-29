@@ -21,6 +21,7 @@ weak panel (Link Tags = the passage or shortcut behind it). Test with growth.lis
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -191,10 +192,10 @@ def ensure_incident():
     growth_tag = tag("Incident.Growth")
     if growth_tag:
         asset.set_editor_property("incident_tag", growth_tag)
-    setp(asset, "title", unreal.Text("Végétation dans les installations"))
-    setp(asset, "description", unreal.Text("La chose qui pousse dans le vaisseau a pris la zone : racines dans les "
+    setp(asset, "title", game_text.text("Végétation dans les installations"))
+    setp(asset, "description", game_text.text("La chose qui pousse dans le vaisseau a pris la zone : racines dans les "
                                            "gaines, éclairage qui étouffe, portes qui ne ferment plus."))
-    setp(asset, "resolution_hint", unreal.Text("Réparer sur place pour quelques heures, ou brûler la croissance "
+    setp(asset, "resolution_hint", game_text.text("Réparer sur place pour quelques heures, ou brûler la croissance "
                                                "et tuer son cœur pour de bon."))
     setp(asset, "initial_severity", unreal.ShipIncidentSeverity.MINOR)
     save(path)

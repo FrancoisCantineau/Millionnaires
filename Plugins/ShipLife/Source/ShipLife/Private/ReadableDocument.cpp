@@ -10,6 +10,7 @@
 #include "ShipLifeSubsystem.h"
 #include "ShipLifeTags.h"
 #include "Sound/SoundBase.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "ReadableDocument"
 
@@ -42,10 +43,10 @@ FText AReadableDocument::GetInteractionDisplayName_Implementation() const
 {
 	if (Voice && VoiceAudio && VoiceAudio->IsPlaying())
 	{
-		return LOCTEXT("PromptStop", "Arr\u00EAter l'enregistrement");
+		return GameText::Get(TEXT("ShipLife.Prompt.Stop"), LOCTEXT("PromptStop", "Stop the recording"));
 	}
-	const FText Verb = Voice ? LOCTEXT("Listen", "\u00C9couter") : LOCTEXT("Read", "Lire");
-	return Title.IsEmpty() ? Verb : FText::Format(LOCTEXT("PromptTitled", "{0} : {1}"), Verb, Title);
+	const FText Verb = Voice ? GameText::Get(TEXT("ShipLife.Prompt.Listen"), LOCTEXT("Listen", "Listen")) : GameText::Get(TEXT("ShipLife.Prompt.Read"), LOCTEXT("Read", "Read"));
+	return Title.IsEmpty() ? Verb : FText::Format(GameText::Get(TEXT("ShipLife.Prompt.Titled"), LOCTEXT("PromptTitled", "{0}: {1}")), Verb, Title);
 }
 
 void AReadableDocument::Open(AActor* Reader)

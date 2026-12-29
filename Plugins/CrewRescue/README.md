@@ -36,6 +36,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UCrewRescueSubsystem` | Who was found and hired, and where this run placed them. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`CrewRescue.DefaultName`, `CrewRescue.Prompt.Needs`, `CrewRescue.Prompt.Recruit`, `CrewRescue.Prompt.Talk`, `CrewRescue.Prompt.Waiting`
+
 ### Gameplay tags it defines
 
 `Event.Crew.Arrived`, `Event.Crew.Distress`, `Event.Crew.Found`, `Event.Crew.Recruited`, `Event.Crew.Taken`, `Event.Intercom.Broadcast`

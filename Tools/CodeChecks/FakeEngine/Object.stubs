@@ -85,6 +85,7 @@ enum class EDataValidationResult : uint8 { Invalid, Valid, NotValidated };
 class FDataValidationContext;
 struct FPropertyChangedEvent { FProperty* Property; FProperty* MemberProperty; FName GetPropertyName() const; FName GetMemberPropertyName() const; uint32 ChangeType; }; struct FPropertyChangedChainEvent : FPropertyChangedEvent {};
 template<class T> struct TObjectPtr; template<class T> struct TWeakObjectPtr; template<class T> struct TSubclassOf;
+bool UObjectInitialized();
 class FObjectInitializer { public: static const FObjectInitializer& Get(); template<class T> T* CreateDefaultSubobject(UObject*,FName,bool=false) const; template<class R,class C> R* CreateDefaultSubobjectFake() const; template<class T> const FObjectInitializer& SetDefaultSubobjectClass(FName) const; const FObjectInitializer& DoNotCreateDefaultSubobject(FName) const; UObject* GetObj() const; };
 struct FVTableHelper { operator const FObjectInitializer&() const; };
 class FArchive { public: bool IsLoading() const; bool IsSaving() const; bool ArIsSaveGame; }; template<class T> FArchive& operator<<(FArchive&,T&);

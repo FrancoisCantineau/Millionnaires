@@ -12,6 +12,7 @@ Existing assets are left alone. Output Log, LogPython, prefix [food].
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -89,14 +90,14 @@ def build(name, title, desc, stack, effect_cls, values):
         effect = unreal.new_object(cls, outer=config)
         for key, value in values.items():
             setp(effect, key, value)
-        setp(effect, "EffectDescription", unreal.Text(title))
+        setp(effect, "EffectDescription", game_text.text(title))
         setp(config, "Effects", [effect])
         save(config)
     item, new = make_asset(name, unreal.ItemDefinition)
     if not new:
         return
-    setp(item, "DisplayName", unreal.Text(title))
-    setp(item, "Description", unreal.Text(desc))
+    setp(item, "DisplayName", game_text.text(title))
+    setp(item, "Description", game_text.text(desc))
     setp(item, "StackingType", unreal.ItemStackingType.STACKABLE)
     setp(item, "MaxStackSize", stack)
     fragment = unreal.new_object(unreal.ConsumableItemFragment, outer=item)

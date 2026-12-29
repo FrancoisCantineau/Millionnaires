@@ -15,6 +15,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Noise/GameplayNoiseSubsystem.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "RemoteDrones"
 
@@ -81,7 +82,7 @@ ASpiderDrone::ASpiderDrone()
 	Movement->MaxSpeed = 200.0f;
 
 	Operable = CreateDefaultSubobject<URemoteOperableComponent>(TEXT("Operable"));
-	Operable->DisplayName = LOCTEXT("SpiderDrone.Name", "Spider drone");
+	Operable->DisplayName = GameText::Get(TEXT("RemoteDrones.Spider"), LOCTEXT("SpiderDrone.Name", "Spider drone"));
 	Operable->BatterySeconds = 300.0f;
 	Operable->RadioRange = 3500.0f;
 	Operable->MaxIntegrity = 30.0f;
@@ -250,7 +251,7 @@ ARemoteCart::ARemoteCart()
 	Movement->BrakingDeceleration = 1200.0f;
 
 	Operable = CreateDefaultSubobject<URemoteOperableComponent>(TEXT("Operable"));
-	Operable->DisplayName = LOCTEXT("Cart.Name", "Remote cart");
+	Operable->DisplayName = GameText::Get(TEXT("RemoteDrones.Cart"), LOCTEXT("Cart.Name", "Remote cart"));
 	Operable->bHasCamera = false;
 	Operable->bSteerInDirectView = true;
 	Operable->BatterySeconds = 480.0f;
@@ -259,7 +260,7 @@ ARemoteCart::ARemoteCart()
 	Operable->SteerRate = 100.0f;
 	Operable->Abilities.Add(CreateDefaultSubobject<URemoteAbility_Lamp>(TEXT("AbilityHeadlight")));
 	URemoteAbility_Lure* Horn = CreateDefaultSubobject<URemoteAbility_Lure>(TEXT("AbilityHorn"));
-	Horn->DisplayName = LOCTEXT("Cart.Horn", "Horn");
+	Horn->DisplayName = GameText::Get(TEXT("RemoteDrones.Horn"), LOCTEXT("Cart.Horn", "Horn"));
 	Horn->Loudness = 1.5f;
 	Operable->Abilities.Add(Horn);
 }

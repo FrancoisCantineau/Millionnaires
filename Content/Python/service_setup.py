@@ -25,6 +25,7 @@ Then, in a level (see retouches-blueprint.md, section "Automates de service"):
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -70,7 +71,7 @@ TEXT_KEYS = {"text", "display_name", "effect_description"}
 def set_props(obj, props):
     for key, value in props.items():
         if key in TEXT_KEYS and isinstance(value, str):
-            value = unreal.Text(value)
+            value = game_text.text(value)
         try:
             obj.set_editor_property(key, value)
         except Exception as exc:  # a renamed property must not stop the whole setup

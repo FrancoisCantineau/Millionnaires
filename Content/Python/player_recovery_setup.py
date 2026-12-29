@@ -15,6 +15,7 @@ a Crew Relay Start at the control room door. See Docs/Releve/README.md.
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -102,7 +103,7 @@ def ensure_health(bp):
         factory.set_editor_property("data_asset_class", unreal.CharacterDefinition)
         asset = unreal.AssetToolsHelpers.get_asset_tools().create_asset(CHARACTER_NAME, CHARACTER_DIR, unreal.CharacterDefinition, factory)
         asset.set_editor_property("CharacterId", unreal.Name("Officer"))
-        asset.set_editor_property("DisplayName", unreal.Text("L'Officier"))
+        asset.set_editor_property("DisplayName", game_text.text("L'Officier"))
         asset.set_editor_property("MaxHealth", 100.0)
         asset.set_editor_property("InitAttributesEffect", unreal.EditorAssetLibrary.load_blueprint_class(GE_BASE_STATS))
         death = unreal.AbilityInfosStruct()
