@@ -10,7 +10,7 @@ class UStaticMeshComponent;
 
 /**
  * A ready-made thing to repair: a mesh, a status light (red and blinking = broken, amber = being
- * repaired, green = fine) and the repair point. Set the mesh, the repair settings on the component,
+ * repaired, amber and blinking faster and faster = holds for now, green = fine) and the repair point. Set the mesh, the repair settings on the component,
  * and it works without a Blueprint.
  */
 UCLASS(Blueprintable)
@@ -57,7 +57,13 @@ private:
 	void HandleBrokenChanged(bool bBroken);
 
 	UFUNCTION()
+	void HandleHeldChanged(bool bHeld);
+
+	UFUNCTION()
 	void HandleProgress(bool bRepairing, float Progress01);
 
 	void RefreshLight();
+
+	/** Moves forward with the blink rate, so that changing the rate does not make the light jump. */
+	float BlinkPhase = 0.f;
 };

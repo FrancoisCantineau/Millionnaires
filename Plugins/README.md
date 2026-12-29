@@ -93,14 +93,15 @@ Rules:
 | CreatureNests | Nests that grow and spread through zones on the game clock (seed, growing, mature) and weigh on their zone (pressure). Abstract in zones, shown on sites placed by hand when the level is loaded; let creatures out; destroyed by fire, explosives, light or bullets with resistances per kind; hazard component; abstract purge; saved. | GameplayCore, SaveFramework |
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
 | ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
-| RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
+| RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
 
 ## Features specific to this game
 
 | Plugin | Role | Depends on |
 |---|---|---|
 | ShipWorld | The ship: rooms, lights, broadcast, incidents, world state save. | SaveFramework |
-| ShipMission | A mission run with the ship clock and escalation cues. | GameplayCore |
+| ShipMission | A mission run with the ship clock and escalation cues: ordered steps, event objectives, offers on a dashboard with notes from other plugins, missions lost without a game over. | GameplayCore |
+| MissionCampaign | Which mission comes next: problems that open one after the other, nearest first, a limited window each without a countdown, a lasting cost and an aftermath further away when lost, patched-up repairs that give way, returns with less time. Effects brought by bridges. Saved. | GameplayCore, ShipMission, SaveFramework |
 | ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
 | CrewRescue | Lost crewmates to hire: rescue sites in locked rooms, hidden keys, distress calls, requirements, return to the control room. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShipLife | Living ship: data-driven small events at hand-placed markers filtered by ship state; readable documents and audio logs. | GameplayCore, InteractionContracts, SaveFramework |
@@ -117,7 +118,11 @@ Rules:
 | MissionSaveBridge | Saves the mission dashboard and the running mission. |
 | MissionDialogueBridge | Missions and dialogue: the lines of the mission cues on the radio, with who speaks. |
 | MissionShopBridge | Missions and money: the reward of a mission goes into the player's wallet. |
-| RepairPointsMissionBridge | Repairs and missions: a repair point with a Mission Objective breaks for the mission and completes it. |
+| MissionCampaignShipWorldBridge | The campaign and the ship: its problems start and end incidents; random incidents wait while it keeps the player busy. |
+| MissionCampaignZoneBridge | The campaign and zones: stocks lost or found, danger, zones put on the map. |
+| RepairPointsMissionBridge | Repairs and missions: a repair point with a Mission Objective breaks for the mission and completes it; the parts to bring are on the dashboard. |
+| RepairPointsInventoryBridge | Repairs and the inventory: the parts of a repair are counted and taken in the inventories of the player. |
+| RepairPointsZoneBridge | Repairs, missions and zones: the dashboard says which known zones still have the parts. |
 | RepairPointsShipWorldBridge | Repairs and the ship: a repair point breaks with the incidents of its zone and ends them once repaired. |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |

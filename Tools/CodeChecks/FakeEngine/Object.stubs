@@ -223,7 +223,7 @@ class FPackageName { public: static FString GetShortName(const FString&); static
 //@file Misc/Paths.h
 #pragma once
 #include "CoreTypes.h"
-class FPaths { public: static FString ProjectDir(); static FString ProjectContentDir(); static FString ProjectSavedDir(); static FString ProjectConfigDir(); static bool IsRelative(const FString&); static bool FileExists(const FString&); template<class... A> static FString Combine(A&&...); static FString ConvertRelativePathToFull(const FString&); static FString GetBaseFilename(const FString&,bool=true); static FString GetCleanFilename(const FString&); };
+class FPaths { public: static FString ProjectDir(); static FString ProjectContentDir(); static FString ProjectSavedDir(); static FString ProjectConfigDir(); static bool IsRelative(const FString&); static bool FileExists(const FString&); template<class... A> static FString Combine(A&&...); static FString ConvertRelativePathToFull(const FString&); static FString GetBaseFilename(const FString&,bool=true); static FString GetCleanFilename(const FString&); static FString GetPath(const FString&); };
 //@file Interfaces/IPluginManager.h
 #pragma once
 #include "CoreTypes.h"

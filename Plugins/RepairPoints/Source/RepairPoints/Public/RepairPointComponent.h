@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include "GameplayTagContainer.h"
 #include "InteractionInterface.h"
+#include "RepairRecipe.h"
 #include "RepairPointComponent.generated.h"
 
 class UAudioComponent;
@@ -11,6 +12,7 @@ class USoundBase;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRepairProgress, bool, bRepairing, float, Progress01);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepairBrokenChanged, bool, bBroken);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepairHeldChanged, bool, bHeld);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepaired, AActor*, Worker);
 
 /**
@@ -21,6 +23,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepaired, AActor*, Worker);
  * It only offers the repair while something needs it: SetNeeded(Source, true), called by bridges
  * (a ship incident, a mission objective) or by the game, or bStartsBroken. Several sources can need
  * the same repair; doing it once answers them all.
+ *
+ * A recipe (Project Settings > Repair Points, found by Repair Tag) can set how the work goes:
+ * - Parts: used up when the work ends. Without them the thing can be patched up: longer, and
+ *   Event.Repair.Makeshift tells whoever cares that it will not last.
+ * - Hold group: several points that only count once they all hold at the same time.
  *
  * Place and size the box over the thing (cabinet, valve, relay). Sparks, lights and animation are
  * the actor's job: listen to OnBrokenChanged and OnRepairProgress. ARepairPoint is a ready-made actor.
@@ -46,6 +53,11 @@ public:
 	/** Zone it serves, for bridges. Empty = any. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair")
 	FGameplayTag Zone;
+
+	/** How the repair goes. Empty = the recipe of Project Settings > Repair Points with this Repair Tag,
+	 *  else the values below. A recipe replaces them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair")
+	TObjectPtr<URepairRecipe> Recipe;
 
 	/** Broken from the start, without waiting for a bridge. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair")
@@ -76,6 +88,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Noise", meta = (ClampMin = "0.2", Units = "s"))
 	float NoiseInterval = 2.f;
 
+	/** See URepairRecipe. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Parts", meta = (TitleProperty = "Name"))
+	TArray<FRepairPart> Parts;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Parts")
+	bool bMakeshiftAllowed = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Parts", meta = (ClampMin = "1.0"))
+	float MakeshiftTimeFactor = 2.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Hold")
+	FGameplayTag HoldGroup;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Hold", meta = (ClampMin = "0.0", Units = "s"))
+	float HoldSeconds = 0.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Repair|Sound")
 	TObjectPtr<USoundBase> WorkLoopSound;
 
@@ -97,7 +125,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Repair")
 	float GetProgress01() const { return Progress01; }
 
-	/** Starts working (what Interact does). False if there is nothing to repair. */
+	/** Its own work is done and it waits for the rest of its hold group. */
+	UFUNCTION(BlueprintPure, Category = "Repair")
+	bool IsHeld() const { return HoldLeft > 0.f; }
+
+	/** Seconds before a held point slips back. */
+	UFUNCTION(BlueprintPure, Category = "Repair")
+	float GetHoldLeft() const { return HoldLeft; }
+
+	/** The parts were already used (a held point that slipped back does not ask for them again). */
+	UFUNCTION(BlueprintPure, Category = "Repair")
+	bool ArePartsPaid() const { return bPartsPaid; }
+
+	/** Starts working (what Interact does). False if there is nothing to repair, or no parts for it. */
 	UFUNCTION(BlueprintCallable, Category = "Repair")
 	bool StartRepair(AActor* InWorker);
 
@@ -111,6 +151,10 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Repair")
 	FOnRepairBrokenChanged OnBrokenChanged;
+
+	/** It holds (waiting for its group), or no longer. */
+	UPROPERTY(BlueprintAssignable, Category = "Repair")
+	FOnRepairHeldChanged OnHeldChanged;
 
 	/** Work started, went on (each tick) or stopped. */
 	UPROPERTY(BlueprintAssignable, Category = "Repair")
@@ -132,11 +176,24 @@ protected:
 private:
 	void Publish(const FGameplayTag& EventTag, AActor* InWorker) const;
 	void StopLoop();
+	void ApplyRecipe();
+
+	/** Repaired for good: tells everyone. */
+	void CompleteRepair(AActor* InWorker);
+	/** True if every other broken point of the hold group holds. */
+	bool IsGroupHolding(TArray<URepairPointComponent*>& OutOthers) const;
+	void SetHoldLeft(float Seconds);
+	/** Parts still to use: none once paid. */
+	bool WorkerHasParts(const AActor* InWorker) const;
 
 	TSet<FName> NeededBy;
 	TWeakObjectPtr<AActor> Worker;
 	float Progress01 = 0.f;
 	float NoiseCountdown = 0.f;
+	float HoldLeft = 0.f;
+	/** This work goes on without the parts. */
+	bool bMakeshift = false;
+	bool bPartsPaid = false;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> LoopAudio;

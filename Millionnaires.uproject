@@ -720,6 +720,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "RepairPointsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaign",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaignShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaignZoneBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "MissionSaveBridge",
 			"Enabled": true
 		},

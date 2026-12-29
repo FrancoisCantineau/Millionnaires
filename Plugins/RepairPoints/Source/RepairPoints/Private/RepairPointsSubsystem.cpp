@@ -1,6 +1,8 @@
 #include "RepairPointsSubsystem.h"
 
 #include "RepairPointComponent.h"
+#include "RepairPointsSettings.h"
+#include "RepairRecipe.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -43,6 +45,62 @@ TArray<URepairPointComponent*> URepairPointsSubsystem::GetPoints() const
 	return Out;
 }
 
+URepairRecipe* URepairPointsSubsystem::FindRecipe(FGameplayTag RepairTag) const
+{
+	if (!RepairTag.IsValid())
+	{
+		return nullptr;
+	}
+	for (const TSoftObjectPtr<URepairRecipe>& Soft : GetDefault<URepairPointsSettings>()->Recipes)
+	{
+		URepairRecipe* Recipe = Soft.LoadSynchronous();
+		if (Recipe && Recipe->RepairTag == RepairTag)
+		{
+			return Recipe;
+		}
+	}
+	return nullptr;
+}
+
+int32 URepairPointsSubsystem::GetPartCount(const AActor* Worker, const FRepairPart& Part) const
+{
+	if (!ArePartsCounted())
+	{
+		return Part.Count;
+	}
+	UPrimaryDataAsset* Item = Part.Item.LoadSynchronous();
+	return Worker && Item ? CountParts.Execute(Worker, Item) : 0;
+}
+
+bool URepairPointsSubsystem::HasParts(const AActor* Worker, const TArray<FRepairPart>& Parts) const
+{
+	for (const FRepairPart& Part : Parts)
+	{
+		if (GetPartCount(Worker, Part) < Part.Count)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool URepairPointsSubsystem::UseParts(AActor* Worker, const TArray<FRepairPart>& Parts) const
+{
+	if (Parts.IsEmpty() || !ArePartsCounted())
+	{
+		return true;
+	}
+	if (!HasParts(Worker, Parts))
+	{
+		return false;
+	}
+	for (const FRepairPart& Part : Parts)
+	{
+		TakeParts.Execute(Worker, Part.Item.LoadSynchronous(), Part.Count);
+	}
+	return true;
+}
+
 #if !UE_BUILD_SHIPPING
 
 namespace RepairPointsDebug
@@ -69,7 +127,7 @@ static FAutoConsoleCommandWithWorldAndArgs GRepairListCmd(
 			const URepairPointComponent* Point = Points[Index];
 			RepairPointsDebug::Print(FString::Printf(TEXT("%d. %s | %s | problem %s | zone %s | %s (%.0f%%)"), Index + 1,
 				*GetNameSafe(Point->GetOwner()), *Point->RepairTag.ToString(), *Point->ProblemTag.ToString(), *Point->Zone.ToString(),
-				Point->IsRepairing() ? TEXT("being repaired") : (Point->IsBroken() ? TEXT("BROKEN") : TEXT("ok")), Point->GetProgress01() * 100.f));
+				Point->IsRepairing() ? TEXT("being repaired") : Point->IsHeld() ? TEXT("HOLDS") : (Point->IsBroken() ? TEXT("BROKEN") : TEXT("ok")), Point->GetProgress01() * 100.f));
 		}
 		RepairPointsDebug::Print(FString::Printf(TEXT("%d repair point(s)."), Points.Num()));
 	}));
