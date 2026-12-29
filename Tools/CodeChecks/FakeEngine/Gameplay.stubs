@@ -157,7 +157,7 @@ enum class ETriggerEvent : uint8 { None=0, Triggered=1, Started=2, Ongoing=4, Ca
 //@file InputModifiers.h
 #pragma once
 #include "InputActionValue.h"
-class UInputModifier : public UObject{ public: static UClass* StaticClass(); }; class UInputModifierNegate : public UInputModifier { public: static UClass* StaticClass(); bool bX,bY,bZ; }; enum class EInputAxisSwizzle : uint8 { YXZ, ZYX, XZY, YZX, ZXY }; class UInputModifierSwizzleAxis : public UInputModifier { public: static UClass* StaticClass(); EInputAxisSwizzle Order; }; class UInputModifierScalar : public UInputModifier { public: static UClass* StaticClass(); FVector Scalar; };
+class UInputModifier : public UObject{ public: static UClass* StaticClass(); FInputActionValue ModifyRaw(const class UEnhancedPlayerInput*,FInputActionValue,float) const; protected: virtual FInputActionValue ModifyRaw_Implementation(const class UEnhancedPlayerInput*,FInputActionValue,float); }; class UInputModifierNegate : public UInputModifier { public: static UClass* StaticClass(); bool bX,bY,bZ; }; enum class EInputAxisSwizzle : uint8 { YXZ, ZYX, XZY, YZX, ZXY }; class UInputModifierSwizzleAxis : public UInputModifier { public: static UClass* StaticClass(); EInputAxisSwizzle Order; }; class UInputModifierScalar : public UInputModifier { public: static UClass* StaticClass(); FVector Scalar; };
 //@file InputAction.h
 #pragma once
 #include "Engine/DataAsset.h"
@@ -173,7 +173,7 @@ class UInputAction; class UInputTrigger; class UInputModifier; struct FEnhancedA
 #pragma once
 #include "Engine/DataAsset.h"
 #include "EnhancedActionKeyMapping.h"
-class UInputMappingContext : public UDataAsset { public: static UClass* StaticClass(); FText ContextDescription; const TArray<FEnhancedActionKeyMapping>& GetMappings() const; FEnhancedActionKeyMapping& GetMapping(TArray<FEnhancedActionKeyMapping>::ElementType*); FEnhancedActionKeyMapping& MapKey(const UInputAction*,FKey); void UnmapKey(const UInputAction*,FKey); void UnmapAll(); };
+class UInputMappingContext : public UDataAsset { public: static UClass* StaticClass(); FText ContextDescription; const TArray<FEnhancedActionKeyMapping>& GetMappings() const; FEnhancedActionKeyMapping& GetMapping(TArray<FEnhancedActionKeyMapping>::SizeType); FEnhancedActionKeyMapping& MapKey(const UInputAction*,FKey); void UnmapKey(const UInputAction*,FKey); void UnmapAll(); };
 //@file EnhancedInputSubsystems.h
 #pragma once
 #include "Subsystems/LocalPlayerSubsystem.h"

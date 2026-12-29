@@ -84,10 +84,22 @@ void UCommsSubtitleSubsystem::ShowLine(FText Speaker, FLinearColor SpeakerColor,
 	AddLine(Line, Duration, false);
 }
 
+void UCommsSubtitleSubsystem::ApplyPreferences()
+{
+	if (!GetDefault<UCommsSubtitlePreferences>()->bShow)
+	{
+		LiveLines.Reset();
+	}
+	if (Widget)
+	{
+		Redraw();
+	}
+}
+
 void UCommsSubtitleSubsystem::AddLine(const FCommsSubtitleLine& Line, float Duration, bool bFromRadio)
 {
 	const UCommsSubtitleSettings* Settings = GetDefault<UCommsSubtitleSettings>();
-	if (!Settings->bShowSubtitles || Line.Text.IsEmpty())
+	if (!Settings->bShowSubtitles || !GetDefault<UCommsSubtitlePreferences>()->bShow || Line.Text.IsEmpty())
 	{
 		return;
 	}

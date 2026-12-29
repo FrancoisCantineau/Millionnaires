@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pause Menu ↔ Camera Feel (bridge)",
+	"Description": "An option to stop the camera from swaying with the steps and the breath, for players it makes sick.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PauseMenuCameraFeelBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PauseMenu", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "CameraFeel", "Enabled": true }
+	]
+}

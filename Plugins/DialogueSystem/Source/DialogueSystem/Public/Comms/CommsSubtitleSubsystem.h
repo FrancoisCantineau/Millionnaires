@@ -23,6 +23,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Comms")
 	void ShowLine(FText Speaker, FLinearColor SpeakerColor, FText Text, float Duration = 0.f);
 
+	/** The player changed UCommsSubtitlePreferences: the lines on screen follow. */
+	UFUNCTION(BlueprintCallable, Category = "Comms")
+	void ApplyPreferences();
+
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
 

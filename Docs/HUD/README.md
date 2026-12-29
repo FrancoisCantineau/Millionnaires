@@ -40,7 +40,8 @@ le jeu final. Ils ont maintenant de vrais sous-titres, comme la radio : `Survivo
 
 - Pour le jeu : Project Settings > Game > **Player HUD** (touches, durées, couleurs, tailles, marges).
 - Pour le joueur, gardé dans ses préférences : fonctions `SetHUDShown`, `SetElementMode`, `SetHUDScale`,
-  `SetHUDOpacity`, `SetTextBackground` de `UPlayerHUDSubsystem`, à brancher sur un futur menu d'options.
+  `SetHUDOpacity`, `SetTextBackground` de `UPlayerHUDSubsystem`. Le menu pause les propose (Options > Sous-titres et
+  informations), sauf le réglage élément par élément.
 - Les mots français : `Config/DefaultGame.ini`, clés `HUD.*`.
 
 ## Console
@@ -57,6 +58,5 @@ le jeu final. Ils ont maintenant de vrais sous-titres, comme la radio : `Survivo
 
 ## Pas fait
 
-- Pas de menu d'options : les fonctions existent, l'écran reste à faire.
 - Le pistolet, la lampe et la santé ne se lisent pas sur les objets eux-mêmes (cadran, bracelet) : ce serait
   plus immersif, mais il faut des modèles.
