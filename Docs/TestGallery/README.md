@@ -109,6 +109,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   45 s, puis elle arrive par le couloir. Lampe allumée, elle vient ; éteinte dans la pièce noire, elle
   tâtonne puis s'éloigne. La baladeuse (interagir) l'attire et l'occupe. `ship.powercut Zone.Test.Apex` :
   affamée, elle part en 30 s. Détails : `Docs/Veilleuse/README.md`.
+- **Armes** : ramasser deux armes et des balles, tirer, `weapons.wear 0.2` puis tirer jusqu'à l'enrayage (R),
+  laisser une arme au râtelier, la reprendre. Détails : `Docs/Armes/README.md`.
 
 ## Retouches à la main après construction (aussi dans le rapport)
 
