@@ -9,7 +9,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "TimerManager.h"
 
 void USaveFrameworkSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -17,6 +19,10 @@ void USaveFrameworkSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	Collection.InitializeDependency<USaveFrameworkWorldState>();
 	Super::Initialize(Collection);
+	if (!FParse::Value(FCommandLine::Get(), TEXT("SaveSlotPrefix="), FilePrefix) && GetGameInstance() && GetGameInstance()->GetName().StartsWith(TEXT("GameTestInstance")))
+	{
+		FilePrefix = TEXT("AutoTest");
+	}
 	FWorldDelegates::OnWorldInitializedActors.AddWeakLambda(this, [this](const auto& Params)
 	{
 		OnWorldActorsInitialized(Params.World);
@@ -146,12 +152,12 @@ void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 
 	// The file being replaced becomes the backup, in case the game stops in the middle of the write.
 	TArray<uint8> PreviousFile;
-	if (UGameplayStatics::DoesSaveGameExist(SlotName, 0) && UGameplayStatics::LoadDataFromSlot(PreviousFile, SlotName, 0) && PreviousFile.Num() > 0)
+	if (UGameplayStatics::DoesSaveGameExist(GetFileSlot(SlotName), 0) && UGameplayStatics::LoadDataFromSlot(PreviousFile, GetFileSlot(SlotName), 0) && PreviousFile.Num() > 0)
 	{
 		UGameplayStatics::SaveDataToSlot(PreviousFile, GetBackupSlot(SlotName), 0);
 	}
 
-	const bool bSaved = UGameplayStatics::SaveGameToSlot(SaveGameObject, SlotName, 0);
+	const bool bSaved = UGameplayStatics::SaveGameToSlot(SaveGameObject, GetFileSlot(SlotName), 0);
 	UE_LOG(LogSaveFramework, Log, TEXT("SaveFramework: saved slot '%s' (%d actors, %d systems) %s."), *SlotName,
 		SaveGameObject->Records.Num(), SaveGameObject->GlobalRecords.Num(), bSaved ? TEXT("OK") : TEXT("FAILED"));
 	OnGameSaved.Broadcast(SlotName, bSaved);
@@ -159,14 +165,14 @@ void USaveFrameworkSubsystem::SaveGame(const FString& SlotName)
 
 bool USaveFrameworkSubsystem::DoesSaveExist(const FString& SlotName) const
 {
-	return UGameplayStatics::DoesSaveGameExist(SlotName, 0) || UGameplayStatics::DoesSaveGameExist(GetBackupSlot(SlotName), 0);
+	return UGameplayStatics::DoesSaveGameExist(GetFileSlot(SlotName), 0) || UGameplayStatics::DoesSaveGameExist(GetBackupSlot(SlotName), 0);
 }
 
 void USaveFrameworkSubsystem::DeleteSave(const FString& SlotName)
 {
-	if (UGameplayStatics::DoesSaveGameExist(SlotName, 0))
+	if (UGameplayStatics::DoesSaveGameExist(GetFileSlot(SlotName), 0))
 	{
-		UGameplayStatics::DeleteGameInSlot(SlotName, 0);
+		UGameplayStatics::DeleteGameInSlot(GetFileSlot(SlotName), 0);
 	}
 	if (UGameplayStatics::DoesSaveGameExist(GetBackupSlot(SlotName), 0))
 	{
@@ -181,7 +187,7 @@ void USaveFrameworkSubsystem::DeleteSave(const FString& SlotName)
 USaveFrameworkSaveGame* USaveFrameworkSubsystem::ReadSlot(const FString& SlotName) const
 {
 	USaveFrameworkSaveGame* SaveGameObject = nullptr;
-	for (const FString& File : { SlotName, GetBackupSlot(SlotName) })
+	for (const FString& File : { GetFileSlot(SlotName), GetBackupSlot(SlotName) })
 	{
 		if (!UGameplayStatics::DoesSaveGameExist(File, 0))
 		{

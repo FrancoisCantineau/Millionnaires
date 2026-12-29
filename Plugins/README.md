@@ -28,6 +28,7 @@ Keeping it that way (run before a PR, no Unreal needed):
 
 Rules:
 - **Base plugins** (GameplayCore, ContextFramework, SaveFramework, the *Contracts* plugins, Consumables) depend on nothing of the game. Every other plugin may depend on them.
+- **Automatic tests** of a plugin live in it (`Private/Tests/<Plugin>Tests.cpp`, names `GameCheck.<Plugin>.<Case>`) and leave with it. They use the test world of GameplayCore (`Testing/GameTestWorld.h`); running them: `Tools/GameTests/README.md`.
 - **Feature plugins** depend on base plugins and, when one is built on another, on that lower feature (WeaponSystem on CombatCore, CreatureAI on EnemyAI, LootSystem on InventorySystem). Never on a plugin specific to this game, never on a bridge, never on the game module (`Tools/CodeChecks/check_layers.py` checks it).
 - **Bridge plugins** (category `Gameplay|Bridges`) are the small glue between two feature plugins. Disable a bridge and the two features simply stop talking.
 - Feature components are added to characters **in Blueprint**. The player pawn forwards its input to every component implementing `IInputReceiverInterface`, so a feature reacts to its own input tag without the player knowing it.
@@ -138,6 +139,7 @@ Rules:
 | RepairPointsInventoryBridge | Repairs and the inventory: the parts of a repair are counted and taken in the inventories of the player. |
 | RepairPointsZoneBridge | Repairs, missions and zones: the dashboard says which known zones still have the parts. |
 | RepairPointsShipWorldBridge | Repairs and the ship: a repair point breaks with the incidents of its zone and ends them once repaired. |
+| GameLoopChecks | Automatic tests that need several systems at once (`Tools/GameTests`). Nothing for the player, absent from Shipping. |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
 | SoundReactionsZoneBridge | Sound reactions and zones: reverb and default floor follow the zone of the listener. |

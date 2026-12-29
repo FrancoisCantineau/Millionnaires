@@ -74,7 +74,8 @@ def scan(p):
     if not os.path.isdir(src):
         return info
     all_text = []
-    for d, _, fs in os.walk(src):
+    for d, subs, fs in os.walk(src):
+        subs[:] = [sub for sub in subs if sub != 'Tests']   # the tags of the automatic tests are nobody's business
         for fn in fs:
             if not fn.endswith(('.h', '.cpp')):
                 continue

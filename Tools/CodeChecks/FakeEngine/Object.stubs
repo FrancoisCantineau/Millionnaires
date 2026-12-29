@@ -26,6 +26,9 @@ class FStructOnScope { public: FStructOnScope(const UStruct*); uint8* GetStructM
 //@file UObject/UnrealType.h
 #pragma once
 #include "UObject/Object.h"
+struct FSoftObjectPtr { const FSoftObjectPath& ToSoftObjectPath() const; bool IsNull() const; };
+class FSoftObjectProperty : public FProperty { public: UClass* PropertyClass; };
+template<class T> class TPropertyValueIterator { public: TPropertyValueIterator(const UStruct*,const void*); explicit operator bool() const; TPropertyValueIterator& operator++(); const T* Key() const; const void* Value() const; };
 //@file UObject/Package.h
 #pragma once
 #include "UObject/Object.h"
