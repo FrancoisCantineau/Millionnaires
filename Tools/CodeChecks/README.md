@@ -40,6 +40,8 @@ when code is written without the editor (cloud sessions):
 - `check_content_scripts.py`: runs the content scripts and the test gallery against a stand-in for the `unreal`
   module built from the headers: names, value types, tags, class and asset paths (also those of the config
   and of C++). Engine types are accepted as they are. `-v` lists what it could not check.
+  It then plays `setup_tools_cases.py`: the launcher (`setup_game.py`), the level checker (`check_level.py`) on
+  made-up levels, and the editor menu. New rule in `game_setup/rules.py`: add its broken actor there.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
