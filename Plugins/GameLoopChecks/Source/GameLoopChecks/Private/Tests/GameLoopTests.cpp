@@ -18,6 +18,7 @@
 #include "MissionRunSubsystem.h"
 #include "MissionShipWorldBridgeSettings.h"
 #include "NativeGameplayTags.h"
+#include "PlayerRecoveryMissionBridge.h"
 #include "PlayerRecoverySettings.h"
 #include "RepairPoint.h"
 #include "RepairPointComponent.h"
@@ -181,6 +182,66 @@ bool FGameCheckLoopRelay::RunTest(const FString& Parameters)
 	Test.Tick(1.f);
 	TestTrue(TEXT("The second one finishes it"), Missions->GetState() == EMissionRunState::Succeeded);
 	TestTrue(TEXT("The body still waits to be brought back"), Relays->GetDownedBodies().Contains(First));
+	return true;
+}
+
+/** The player falls on the way back: the repair log stays on the body, the next one fetches it. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameCheckLoopRepairLog, "GameCheck.Loop.RepairLog", GameTest::Flags)
+bool FGameCheckLoopRepairLog::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopTests;
+	const FBlackout Blackout;
+	UPlayerRecoverySettings* Recovery = GetMutableDefault<UPlayerRecoverySettings>();
+	FCrewRelayFallbackMember Next;
+	Next.CrewId = TEXT("GameCheckNext");
+	const TGuardValue<TArray<FCrewRelayFallbackMember>> Roster(Recovery->FallbackRoster, TArray<FCrewRelayFallbackMember>{ Next });
+	const TGuardValue<bool> Enabled(Recovery->bCrewRelayEnabled, true);
+	const TGuardValue<FName> Starting(Recovery->StartingCrewId, TEXT("GameCheckFirst"));
+	const TGuardValue<bool> LogStays(GetMutableDefault<URepairLogSettings>()->bLogStaysOnBody, true);
+
+	FGameTestWorld Test;
+	if (!Test.Begin(*this))
+	{
+		return false;
+	}
+	UMissionRunSubsystem* Missions = Test.World<UMissionRunSubsystem>();
+	UCrewRelaySubsystem* Relays = Test.World<UCrewRelaySubsystem>();
+	URepairPointComponent* Relay = BuildLevel(Test);
+	Test.Spawn<ACrewRelayStart>(ControlRoom);
+	APawn* First = Test.AddPlayer(ControlRoom);
+	if (!Missions || !Relays || !Relay || !First)
+	{
+		AddError(TEXT("The level of the test could not be made."));
+		return false;
+	}
+	Relays->SetRosterProvider(nullptr);
+	Test.Tick(1.5f);
+
+	Test.Game<UIncidentManager>()->CutPower(TAG_GameCheckLoop_Substation);
+	Test.Tick(1.f);
+	First->SetActorLocation(AtTheRelay);
+	Test.Tick(1.f);
+	Relay->StartRepair(First);
+	Test.Tick(5.f);
+	TestTrue(TEXT("Mended, the way back is left"), Missions->GetState() == EMissionRunState::Returning);
+	TestTrue(TEXT("The relay is allowed on the way back"), Relays->HandlePlayerDown(First));
+	Test.Tick(Recovery->RelayFadeOutTime + Recovery->RelayBlackScreenTime + 2.f);
+
+	APawn* Second = Test.GetPlayer()->GetPawn();
+	if (!TestTrue(TEXT("Another crew member takes over"), Second && Second != First))
+	{
+		return true;
+	}
+	TestTrue(TEXT("In the control room without the log: not finished"), Missions->IsPlayerHome() && Missions->GetState() == EMissionRunState::Returning);
+	FMissionReturnHold Hold;
+	TestTrue(TEXT("The game says where the log is"), Missions->GetReturnHold(Hold) && Hold.Location.IsSet() && !Hold.Text.IsEmpty());
+
+	Second->SetActorLocation(AtTheRelay);
+	Test.Tick(1.5f);
+	TestTrue(TEXT("Taken by going near the body"), Missions->GetReturnHolder().IsNone() && Missions->GetState() == EMissionRunState::Returning);
+	Second->SetActorLocation(ControlRoom);
+	Test.Tick(1.f);
+	TestTrue(TEXT("Back with it: success"), Missions->GetState() == EMissionRunState::Succeeded);
 	return true;
 }
 

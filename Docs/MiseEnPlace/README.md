@@ -35,7 +35,7 @@ de la fenêtre :
 | Première ligne | Quoi faire |
 |---|---|
 | `TOUT EST BON` | Passer à la suite |
-| `39 tests : 36 réussis, 3 en échec` | Le jeu se lance quand même. Sous chaque `ÉCHEC`, la phrase en anglais après `>` dit ce qui n'est pas arrivé. Envoyer le rapport à Claude |
+| `41 tests : 38 réussis, 3 en échec` | Le jeu se lance quand même. Sous chaque `ÉCHEC`, la phrase en anglais après `>` dit ce qui n'est pas arrivé. Envoyer le rapport à Claude |
 | `AUCUN TEST N'A TOURNÉ` ou `LES TESTS N'ONT PAS PU TOURNER` | La raison est écrite juste après : pas compilé, module manquant, Unreal introuvable |
 
 « La même erreur dans plusieurs tests » se corrige d'abord : c'est souvent une seule cause. Si « Le petit monde des tests marche » échoue, c'est

@@ -30,6 +30,18 @@ bool FGameCheckShipWorldPower::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A second cut changes nothing"), Incidents->CutPower(TAG_GameCheckShip_Deck) == Cut);
 	TestEqual(TEXT("One incident restored"), Incidents->RestorePower(TAG_GameCheckShip_Deck), 1);
 	TestFalse(TEXT("The current is back"), Incidents->IsPowerCut(TAG_GameCheckShip_Room));
+
+	// A fire that cuts the power: no breaker puts it out.
+	FShipIncident Fire;
+	Fire.IncidentTag = TAG_GameCheckShip_Fire;
+	Fire.AffectedZone = TAG_GameCheckShip_Deck;
+	Fire.AffectedSystems.AddTag(ShipWorldTags::Incident_AffectsSystem_Power);
+	const FGuid FireId = Incidents->TriggerIncident(Fire);
+	TestTrue(TEXT("Dark because of the fire"), Incidents->IsPowerCut(TAG_GameCheckShip_Deck) && !Incidents->CanRestorePower(TAG_GameCheckShip_Deck));
+	TestEqual(TEXT("Nothing the breakers can restore"), Incidents->RestorePower(TAG_GameCheckShip_Deck), 0);
+	TestTrue(TEXT("It still burns"), Incidents->HasActiveIncident(TAG_GameCheckShip_Fire, TAG_GameCheckShip_Deck));
+	Incidents->ResolveIncident(FireId);
+	TestFalse(TEXT("Light again once it is out"), Incidents->IsPowerCut(TAG_GameCheckShip_Deck));
 	return true;
 }
 

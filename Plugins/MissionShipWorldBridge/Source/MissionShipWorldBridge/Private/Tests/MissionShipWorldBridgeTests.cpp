@@ -13,25 +13,38 @@ UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_GameCheckMissionShip_Home, "GameCheck.MissionS
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_GameCheckMissionShip_Zone, "GameCheck.MissionShipWorld.Zone");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_GameCheckMissionShip_Job, "GameCheck.MissionShipWorld.Job");
 
+namespace MissionShipWorldBridgeTests
+{
+	/** A mission tied to a blackout. Made before the world: the bridge reads the settings when the game begins. */
+	struct FBlackout
+	{
+		FGameTestObjects Objects;
+		UMissionDefinition* Mission = MakeMission(Objects);
+		UMissionShipWorldBridgeSettings* Settings = GetMutableDefault<UMissionShipWorldBridgeSettings>();
+		TGuardValue<TArray<TSoftObjectPtr<UMissionDefinition>>> Linked{ Settings->IncidentMissions, TArray<TSoftObjectPtr<UMissionDefinition>>{ TSoftObjectPtr<UMissionDefinition>(Mission) } };
+		TGuardValue<bool> Placed{ Settings->bOnlyPlacedMissions, false };
+		TGuardValue<bool> Idle{ Settings->bStartWhenIdle, true };
+		TGuardValue<bool> Resolves{ Settings->bSuccessResolvesIncident, true };
+
+		static UMissionDefinition* MakeMission(FGameTestObjects& Objects)
+		{
+			UMissionDefinition* Made = Objects.Make<UMissionDefinition>();
+			Made->StartAreaTag = TAG_GameCheckMissionShip_Home;
+			Made->ReturnAreaTag = TAG_GameCheckMissionShip_Home;
+			Made->ObjectiveTags.AddTag(TAG_GameCheckMissionShip_Job);
+			Made->LinkedIncidentTag = ShipWorldTags::Incident_Power;
+			Made->LinkedSystem = ShipWorldTags::Incident_AffectsSystem_Power;
+			Made->LinkedZone = TAG_GameCheckMissionShip_Zone;
+			return Made;
+		}
+	};
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameCheckMissionShipWorldBlackout, "GameCheck.MissionShipWorld.Blackout", GameTest::Flags)
 bool FGameCheckMissionShipWorldBlackout::RunTest(const FString& Parameters)
 {
-	FGameTestObjects Objects;
-	UMissionDefinition* Mission = Objects.Make<UMissionDefinition>();
-	Mission->StartAreaTag = TAG_GameCheckMissionShip_Home;
-	Mission->ReturnAreaTag = TAG_GameCheckMissionShip_Home;
-	Mission->ObjectiveTags.AddTag(TAG_GameCheckMissionShip_Job);
-	Mission->LinkedIncidentTag = ShipWorldTags::Incident_Power;
-	Mission->LinkedSystem = ShipWorldTags::Incident_AffectsSystem_Power;
-	Mission->LinkedZone = TAG_GameCheckMissionShip_Zone;
-
-	// Before the world: the bridge reads them when the game begins.
-	UMissionShipWorldBridgeSettings* Settings = GetMutableDefault<UMissionShipWorldBridgeSettings>();
-	const TGuardValue<TArray<TSoftObjectPtr<UMissionDefinition>>> Linked(Settings->IncidentMissions, TArray<TSoftObjectPtr<UMissionDefinition>>{ TSoftObjectPtr<UMissionDefinition>(Mission) });
-	const TGuardValue<bool> Placed(Settings->bOnlyPlacedMissions, false);
-	const TGuardValue<bool> Idle(Settings->bStartWhenIdle, true);
-	const TGuardValue<bool> Resolves(Settings->bSuccessResolvesIncident, true);
-
+	const MissionShipWorldBridgeTests::FBlackout Blackout;
+	UMissionDefinition* Mission = Blackout.Mission;
 	FGameTestWorld Test;
 	if (!Test.Begin(*this))
 	{
@@ -65,6 +78,38 @@ bool FGameCheckMissionShipWorldBlackout::RunTest(const FString& Parameters)
 	Incidents->RestorePower(TAG_GameCheckMissionShip_Zone);
 	Test.Tick(0.5f);
 	TestFalse(TEXT("Mended by somebody else: taken off the dashboard"), Missions->IsMissionOffered(Mission) || Missions->IsMissionRunning());
+	return true;
+}
+
+/** The repair ends the blackout at once; another one starts on the way back. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameCheckMissionShipWorldNewProblem, "GameCheck.MissionShipWorld.NewProblem", GameTest::Flags)
+bool FGameCheckMissionShipWorldNewProblem::RunTest(const FString& Parameters)
+{
+	const MissionShipWorldBridgeTests::FBlackout Blackout;
+	UMissionDefinition* Mission = Blackout.Mission;
+	Mission->bObjectivesEndIncident = true;
+	FGameTestWorld Test;
+	if (!Test.Begin(*this))
+	{
+		return false;
+	}
+	UMissionRunSubsystem* Missions = Test.World<UMissionRunSubsystem>();
+	UIncidentManager* Incidents = Test.Game<UIncidentManager>();
+	Missions->NotifyPlayerEnteredArea(TAG_GameCheckMissionShip_Home);
+	Incidents->CutPower(TAG_GameCheckMissionShip_Zone);
+	Test.Tick(0.5f);
+	Missions->NotifyPlayerLeftArea(TAG_GameCheckMissionShip_Home);
+	Missions->CompleteObjective(TAG_GameCheckMissionShip_Job);
+	TestTrue(TEXT("Mended: light before the return"), Missions->GetState() == EMissionRunState::Returning && !Incidents->IsPowerCut(TAG_GameCheckMissionShip_Zone));
+
+	Incidents->CutPower(TAG_GameCheckMissionShip_Zone);
+	Test.Tick(0.5f);
+	TestTrue(TEXT("A new blackout does not undo the repair"), Missions->GetState() == EMissionRunState::Returning);
+	Missions->NotifyPlayerEnteredArea(TAG_GameCheckMissionShip_Home);
+	TestTrue(TEXT("Success"), Missions->GetState() == EMissionRunState::Succeeded);
+	Test.Tick(0.5f);
+	TestTrue(TEXT("The walk back does not mend the new one"), Incidents->IsPowerCut(TAG_GameCheckMissionShip_Zone));
+	TestTrue(TEXT("Its mission comes"), Missions->IsMissionOffered(Mission) || (Missions->IsMissionRunning() && Missions->GetActiveMission() == Mission));
 	return true;
 }
 

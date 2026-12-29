@@ -24,6 +24,7 @@
 		{ "Name": "MissionCampaign", "Enabled": true },
 		{ "Name": "Dispatch", "Enabled": true },
 		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "PlayerRecoveryMissionBridge", "Enabled": true },
 		{ "Name": "MissionShipWorldBridge", "Enabled": true },
 		{ "Name": "RepairPointsMissionBridge", "Enabled": true },
 		{ "Name": "MissionSaveBridge", "Enabled": true },

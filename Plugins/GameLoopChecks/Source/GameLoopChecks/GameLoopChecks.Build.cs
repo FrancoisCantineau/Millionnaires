@@ -22,6 +22,7 @@ public class GameLoopChecks : ModuleRules
 			"MissionCampaign",
 			"Dispatch",
 			"PlayerRecovery",
+			"PlayerRecoveryMissionBridge",
 			"MissionShipWorldBridge"
 		});
 	}

@@ -124,12 +124,20 @@ bool FGameCheckDispatchSave::RunTest(const FString& Parameters)
 	}
 	AddAgent(*Dispatch, Objects);
 	const FGuid Mission = Dispatch->AcceptOffer(Dispatch->CreateOffer(MakeMission(Objects, 1.f)), { Agent });
+	const FGuid Waiting = Dispatch->CreateOffer(MakeMission(Objects, 1.f));
 	Dispatch->AdvanceTime(5.f);
 	const float Before = Dispatch->GetStockpileAmount(TAG_GameCheckDispatch_Scrap);
 	const FDispatchSaveData Saved = Dispatch->ExportSaveData();
 
+	const auto IsOffered = [Dispatch, &Waiting]()
+	{
+		return Dispatch->GetOffers().ContainsByPredicate([&Waiting](const FDispatchMissionOffer& Offer) { return Offer.offerId == Waiting; });
+	};
+	TestTrue(TEXT("Another trip is on offer"), Waiting.IsValid() && IsOffered());
 	Dispatch->AdvanceTime(300.f);
+	TestFalse(TEXT("It expired"), IsOffered());
 	Dispatch->ImportSaveData(Saved);
+	TestTrue(TEXT("The offer is back with the save"), IsOffered());
 	FDispatchActiveMission Running;
 	TestTrue(TEXT("The team is out again"), Dispatch->TryGetActiveMission(Mission, Running) && Dispatch->IsAgentBusy(Agent));
 	TestEqual(TEXT("What it had brought is taken back"), Dispatch->GetStockpileAmount(TAG_GameCheckDispatch_Scrap), Before, 0.01f);
