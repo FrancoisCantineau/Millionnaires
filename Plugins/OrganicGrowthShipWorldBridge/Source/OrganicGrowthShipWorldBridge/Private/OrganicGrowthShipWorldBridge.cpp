@@ -199,6 +199,10 @@ void UOrganicGrowthShipWorldBridge::RefreshRateModifiers()
 
 void UOrganicGrowthShipWorldBridge::HandleIncidentTriggered(FShipIncident Incident)
 {
+	if (const UIncidentManager* IM = Incidents.Get(); IM && IM->IsRestoring())
+	{
+		return; // a save coming back, not a new problem: HandleIncidentsRestored catches up
+	}
 	UOrganicGrowthSubsystem* GrowthSubsystem = Growth.Get();
 	const FGrowthIncidentRule* Rule = FindRule(Incident.IncidentTag);
 	if (GrowthSubsystem && Rule && !HandledIncidents.Contains(Incident.IncidentID))
@@ -226,6 +230,10 @@ void UOrganicGrowthShipWorldBridge::HandleIncidentChanged(FShipIncident Incident
 
 void UOrganicGrowthShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 {
+	if (const UIncidentManager* IM = Incidents.Get(); IM && IM->IsRestoring())
+	{
+		return; // nobody repaired it
+	}
 	HandledIncidents.Remove(Incident.IncidentID);
 	RefreshRateModifiers();
 

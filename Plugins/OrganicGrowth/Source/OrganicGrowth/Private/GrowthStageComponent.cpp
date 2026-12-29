@@ -70,17 +70,31 @@ FName UGrowthStageComponent::GetGrowthId() const
 void UGrowthStageComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	Health = MaxHealth;
 	CollectGrowthPrimitives();
 
 	if (UOrganicGrowthSubsystem* Growth = UOrganicGrowthSubsystem::Get(this))
 	{
 		Growth->OnGrowthChanged.AddDynamic(this, &UGrowthStageComponent::HandleGrowthChanged);
 		Growth->OnStepped.AddDynamic(this, &UGrowthStageComponent::HandleGrowthStepped);
-		double SecondsLeft = 0.0;
-		bCleared = bDamageable && Growth->IsCleared(GetGrowthId(), SecondsLeft);
+		Growth->OnGrowthRestored.AddDynamic(this, &UGrowthStageComponent::HandleGrowthRestored);
 	}
+	ReadRecordedState();
+}
+
+void UGrowthStageComponent::ReadRecordedState()
+{
+	const UOrganicGrowthSubsystem* Growth = UOrganicGrowthSubsystem::Get(this);
+	double SecondsLeft = 0.0;
+	bCleared = bDamageable && Growth && Growth->IsCleared(GetGrowthId(), SecondsLeft);
+	bWasFull = false;
+	Health = MaxHealth;
 	Refresh(true);
+}
+
+void UGrowthStageComponent::HandleGrowthRestored()
+{
+	ReadRecordedState();
+	OnStateRestoredNative.Broadcast();
 }
 
 void UGrowthStageComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -89,6 +103,7 @@ void UGrowthStageComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		Growth->OnGrowthChanged.RemoveDynamic(this, &UGrowthStageComponent::HandleGrowthChanged);
 		Growth->OnStepped.RemoveDynamic(this, &UGrowthStageComponent::HandleGrowthStepped);
+		Growth->OnGrowthRestored.RemoveDynamic(this, &UGrowthStageComponent::HandleGrowthRestored);
 	}
 	Super::EndPlay(EndPlayReason);
 }

@@ -819,6 +819,7 @@ void UIncidentManager::RestoreState_Implementation(const FInstancedStruct& InSta
 	}
 
 	// Receivers must see the current incidents go away before the saved ones come back.
+	bRestoring = true;
 	ResolveAllIncidents();
 
 	for (const FShipIncidentSaveRecord& Record : Data->Incidents)
@@ -831,6 +832,8 @@ void UIncidentManager::RestoreState_Implementation(const FInstancedStruct& InSta
 		ScheduleTimers(Incident, Record.RemainingDuration);
 		OnIncidentTriggered.Broadcast(Incident);
 	}
+
+	bRestoring = false;
 
 	UE_LOG(LogShipWorld, Log, TEXT("[Incidents] Restored %d incident(s)."), ActiveIncidents.Num());
 	OnIncidentsRestored.Broadcast();

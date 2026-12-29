@@ -155,6 +155,10 @@ void UDispatchShipWorldBridge::HandleIncidentTriggered(FShipIncident Incident)
 	{
 		return;
 	}
+	if (const UIncidentManager* Incidents = BoundIncidents.Get(); Incidents && Incidents->IsRestoring())
+	{
+		return; // a save coming back: the teams already took that hit (see HandleIncidentsRestored)
+	}
 
 	// The manager fires Triggered again after each escalation: only the first one is "new".
 	const bool bNew = !HitStages.Contains(Incident.IncidentID);
@@ -267,6 +271,10 @@ void UDispatchShipWorldBridge::HandleIncidentResolved(FShipIncident Incident)
 
 	UDispatchSubsystem* Dispatch = BoundDispatch.Get();
 	const UIncidentManager* Incidents = BoundIncidents.Get();
+	if (Incidents && Incidents->IsRestoring())
+	{
+		return; // offers come from the same save: keep them
+	}
 	const FDispatchRepairRule* Rule = FindRule(Incident.IncidentTag);
 	if (!bWithdrawStaleOffers || !Dispatch || !Incidents || !Rule || !Incident.AffectedZone.IsValid())
 	{

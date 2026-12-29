@@ -55,17 +55,23 @@ void AGrowthBreach::BeginPlay()
 	Super::BeginPlay();
 	// Bound after the component's first read: the checks below handle the state at load.
 	Growth->OnFullyGrown.AddDynamic(this, &AGrowthBreach::HandleFullyGrown);
+	Growth->OnStateRestoredNative.AddUObject(this, &AGrowthBreach::HandleStateRestored);
+	HandleStateRestored();
+}
 
+void AGrowthBreach::HandleStateRestored()
+{
 	const UOrganicGrowthSubsystem* GrowthSubsystem = UOrganicGrowthSubsystem::Get(this);
-	if (GrowthSubsystem && GrowthSubsystem->IsBreachOpened(GetBreachId()))
+	const bool bRecordedOpen = GrowthSubsystem && GrowthSubsystem->IsBreachOpened(GetBreachId());
+	if (bOpen && !bRecordedOpen)
 	{
-		bOpen = true;
-		HidePanel();
-		BP_OnBreachOpened(true);
+		bOpen = false;
+		ShowPanel();
+		BP_OnBreachClosed();
 	}
-	else if (Growth->GetGrowth01() >= 1.f - KINDA_SMALL_NUMBER)
+	// Open in the save, or the area got there while this level was not loaded.
+	if (bRecordedOpen || Growth->GetGrowth01() >= 1.f - KINDA_SMALL_NUMBER)
 	{
-		// The area got there while this level was not loaded.
 		OpenBreach();
 	}
 }
@@ -83,10 +89,24 @@ void AGrowthBreach::HidePanel()
 	{
 		if (Primitive && Primitive->ComponentHasTag(GrowthBreachPrivate::PanelTag))
 		{
+			HiddenPanels.Add(Primitive, Primitive->GetCollisionEnabled());
 			Primitive->SetHiddenInGame(true);
 			Primitive->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	}
+}
+
+void AGrowthBreach::ShowPanel()
+{
+	for (const TPair<TWeakObjectPtr<UPrimitiveComponent>, TEnumAsByte<ECollisionEnabled::Type>>& Pair : HiddenPanels)
+	{
+		if (UPrimitiveComponent* Primitive = Pair.Key.Get())
+		{
+			Primitive->SetHiddenInGame(false);
+			Primitive->SetCollisionEnabled(Pair.Value.GetValue());
+		}
+	}
+	HiddenPanels.Reset();
 }
 
 void AGrowthBreach::OpenBreach()
@@ -100,7 +120,11 @@ void AGrowthBreach::OpenBreach()
 
 	if (UOrganicGrowthSubsystem* GrowthSubsystem = UOrganicGrowthSubsystem::Get(this))
 	{
-		GrowthSubsystem->MarkBreachOpened(GetBreachId());
+		if (!GrowthSubsystem->MarkBreachOpened(GetBreachId()))
+		{
+			BP_OnBreachOpened(true); // already open in the save: nothing new to tell the ship
+			return;
+		}
 	}
 	UE_LOG(LogOrganicGrowth, Log, TEXT("Breach %s opened."), *GetBreachId().ToString());
 
