@@ -444,6 +444,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PlayerRecoveryMissionBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "ItemSaveBridge",
 			"Enabled": true
 		},

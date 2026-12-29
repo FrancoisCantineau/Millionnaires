@@ -24,7 +24,14 @@ void UPlayerHUDMissionBridge::GatherHUD(UPlayerHUDSubsystem& HUD, APawn& Pawn)
 	Shown.Title = Mission->Title;
 	if (Missions->GetState() == EMissionRunState::Returning)
 	{
-		// The steps are behind: one thing left.
+		// The steps are behind: what stayed with someone who fell, then the way back.
+		FMissionReturnHold Hold;
+		if (Missions->GetReturnHold(Hold))
+		{
+			FHUDObjectiveLine Fetch;
+			Fetch.Text = Hold.Text;
+			Shown.Lines.Add(Fetch);
+		}
 		FHUDObjectiveLine Back;
 		Back.Text = GameText::Get(TEXT("HUD.Mission.Return"), LOCTEXT("Return", "Go back to the control room"));
 		Shown.Lines.Add(Back);

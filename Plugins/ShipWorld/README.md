@@ -62,7 +62,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`ShipIncidents.WholeShip`, `ShipPowerPanel.Powered`, `ShipPowerPanel.Repair`
+`ShipIncidents.WholeShip`, `ShipPowerPanel.Blocked`, `ShipPowerPanel.Powered`, `ShipPowerPanel.Repair`
 
 ### Gameplay tags it defines
 

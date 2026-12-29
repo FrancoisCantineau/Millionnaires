@@ -36,6 +36,10 @@ Millionnaires,Crew.Relay.TakeOver1,{0} est encore là-dedans. J'y vais.,{0} is s
 Millionnaires,Crew.Relay.TakeOver2,"Je retrouve {0}, je finis le travail, je rentre. Dans cet ordre.","I find {0}, I finish the job, I come back. In that order.",DefaultGame.ini
 Millionnaires,Crew.Relay.TakeOver3,"Tiens bon, {0}. J'arrive.","Hold on, {0}. Someone's coming.",DefaultGame.ini
 Millionnaires,Crew.Relay.Saved,"{0} est à l'infirmerie, et respire encore. Repos obligatoire.","{0} is in the infirmary, and still breathing. Rest is mandatory.",DefaultGame.ini
+Millionnaires,Crew.RepairLog.Fetch,Récupérer le relevé de réparation sur {0},Get the repair log from {0},DefaultGame.ini
+Millionnaires,Crew.RepairLog.Left,"La réparation tient, mais son relevé est resté sur {0}. Sans lui, je ne peux pas clore la mission.","The repair holds, but its log stayed with {0}. I cannot close the mission without it.",DefaultGame.ini
+Millionnaires,Crew.RepairLog.Found,Relevé de réparation récupéré. Revenez en salle de commandes.,Repair log recovered. Come back to the control room.,DefaultGame.ini
+Millionnaires,Crew.RepairLog.GiveUp,J'ai vérifié la réparation moi-même. Le relevé n'est plus nécessaire.,I have checked the repair myself. The log is no longer needed.,DefaultGame.ini
 Millionnaires,Crew.Relay.NobodyLeft,"{0} est à terre, et il ne reste personne à envoyer.","{0} is down, and there is nobody left to send.",DefaultGame.ini
 Millionnaires,Loot.DefaultContainerName,Casier,Locker,DefaultGame.ini
 Millionnaires,Loot.DefaultBodyName,le corps,the body,DefaultGame.ini
@@ -228,6 +232,7 @@ Millionnaires,Upgrades.Screen.SalvageLine,{0}  —  donne : {1},{0}  —  gives:
 Millionnaires,Upgrades.Screen.Empty,Rien à faire ici pour l'instant. Rapportez des matériaux et des plans.,Nothing to do here yet. Bring back materials and plans.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Log.Incident,Tableau de bord : {Incident} ({Zone}).,Dashboard: {Incident} - {Zone}.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Log.Repaired,Réparation terminée : {Zone}.,Repair done in {Zone}.,DefaultGame.ini
+Millionnaires,DispatchShipWorld.Radio.NothingToFix,{Agent} : Il n'y a plus rien à réparer ({Zone}). On rentre.,{Agent}: Nothing left to repair in {Zone}. We're heading back.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Radio.Incident.1,"{Agent} : {Incident}, ici même. On continue, mais ça se complique.","{Agent}: {Incident}, right here. We're carrying on, but it's getting complicated.",DefaultGame.ini
 Millionnaires,DispatchShipWorld.Radio.Incident.2,{Agent} : Vous voyez ça sur le tableau ? On est en plein dedans.,{Agent}: You seeing this on the board? We're right in the middle of it.,DefaultGame.ini
 Millionnaires,DispatchShipWorld.Radio.Incident.3,{Agent} : {Incident}... Je vous rappelle si on en sort.,{Agent}: {Incident}... I'll call you back if we get out of this.,DefaultGame.ini
@@ -890,6 +895,7 @@ Millionnaires,CrewRescue.Prompt.Waiting,{0} ne peut pas encore vous suivre,{0} c
 Millionnaires,CrewRescue.Prompt.Needs,{0} : {1},{0}: {1},DefaultGame.ini
 Millionnaires,CrewRescue.Prompt.Recruit,Engager {0},Recruit {0},DefaultGame.ini
 Millionnaires,ShipPowerPanel.Repair,Rétablir le courant,Restore the power,DefaultGame.ini
+Millionnaires,ShipPowerPanel.Blocked,Ça disjoncte : réglez d'abord le problème de la zone,The breakers trip again: deal with the zone first,DefaultGame.ini
 Millionnaires,ShipPowerPanel.Powered,Alimentation rétablie,Power restored,DefaultGame.ini
 Millionnaires,ShipIncidents.WholeShip,Tout le vaisseau,Whole ship,DefaultGame.ini
 Millionnaires,RemoteDrones.Spider,Drone araignée,Spider drone,DefaultGame.ini

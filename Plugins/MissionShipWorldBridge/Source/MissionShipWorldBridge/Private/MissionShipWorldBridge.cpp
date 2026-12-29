@@ -32,6 +32,7 @@ void UMissionShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		Missions->OnMissionCue.AddDynamic(this, &UMissionShipWorldBridge::HandleMissionCue);
 		Missions->OnMissionStateChanged.AddDynamic(this, &UMissionShipWorldBridge::HandleMissionStateChanged);
+		Missions->OnOffersChanged.AddDynamic(this, &UMissionShipWorldBridge::HandleOffersChanged);
 		PlacedHandle = Missions->OnObjectivesPlaced.AddUObject(this, &UMissionShipWorldBridge::RequestReconcile);
 	}
 
@@ -57,6 +58,7 @@ void UMissionShipWorldBridge::Deinitialize()
 		{
 			Missions->OnMissionCue.RemoveDynamic(this, &UMissionShipWorldBridge::HandleMissionCue);
 			Missions->OnMissionStateChanged.RemoveDynamic(this, &UMissionShipWorldBridge::HandleMissionStateChanged);
+			Missions->OnOffersChanged.RemoveDynamic(this, &UMissionShipWorldBridge::HandleOffersChanged);
 			Missions->OnObjectivesPlaced.Remove(PlacedHandle);
 		}
 	}
@@ -128,6 +130,11 @@ void UMissionShipWorldBridge::HandleIncidentTriggered(FShipIncident /*Incident*/
 }
 
 void UMissionShipWorldBridge::HandleIncidentResolved(FShipIncident /*Incident*/)
+{
+	RequestReconcile();
+}
+
+void UMissionShipWorldBridge::HandleOffersChanged()
 {
 	RequestReconcile();
 }
@@ -219,8 +226,11 @@ void UMissionShipWorldBridge::HandleMissionStateChanged(UMissionDefinition* Miss
 	{
 		return;
 	}
-	const bool bResolves = bSucceeded && Mission->LinkedIncidentTag.IsValid() && GetDefault<UMissionShipWorldBridgeSettings>()->bSuccessResolvesIncident;
-	if (!bResolves && LoadedIncidentMissions.Contains(Mission))
+	// Ended when the objectives were done (above). What broke there since then is a new problem: not fixed by the
+	// walk back, and the mission is needed again.
+	const bool bAlreadyEnded = bSucceeded && Mission->bObjectivesEndIncident;
+	const bool bResolves = bSucceeded && !bAlreadyEnded && Mission->LinkedIncidentTag.IsValid() && GetDefault<UMissionShipWorldBridgeSettings>()->bSuccessResolvesIncident;
+	if (!bResolves && !bAlreadyEnded && LoadedIncidentMissions.Contains(Mission))
 	{
 		(bSucceeded ? DoneMissions : EndedMissions).Add(Mission);
 	}

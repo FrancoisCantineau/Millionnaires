@@ -34,6 +34,7 @@ void UCrewRescueSubsystem::ResetRun(bool bAlsoRecruited)
 	if (bAlsoRecruited)
 	{
 		Data.Recruited.Reset();
+		Data.Arrived.Reset();
 	}
 }
 
@@ -47,5 +48,6 @@ void UCrewRescueSubsystem::RestoreState_Implementation(const FInstancedStruct& I
 	if (const FCrewRescueSaveData* Saved = InState.GetPtr<FCrewRescueSaveData>())
 	{
 		Data = *Saved;
+		OnRestored.Broadcast();
 	}
 }

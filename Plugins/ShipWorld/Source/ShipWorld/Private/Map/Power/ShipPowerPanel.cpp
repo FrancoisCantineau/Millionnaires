@@ -25,6 +25,7 @@ AShipPowerPanel::AShipPowerPanel()
 	StatusLight->SetLightColor(PoweredColor);
 
 	RepairPrompt = GameText::Get(TEXT("ShipPowerPanel.Repair"), NSLOCTEXT("ShipPowerPanel", "Repair", "Restore the power"));
+	BlockedPrompt = GameText::Get(TEXT("ShipPowerPanel.Blocked"), NSLOCTEXT("ShipPowerPanel", "Blocked", "The breakers trip again: deal with the zone first"));
 	PoweredPrompt = GameText::Get(TEXT("ShipPowerPanel.Powered"), NSLOCTEXT("ShipPowerPanel", "Powered", "Power restored"));
 }
 
@@ -123,7 +124,17 @@ void AShipPowerPanel::Interact_Implementation(AActor* Interactor)
 
 FText AShipPowerPanel::GetInteractionDisplayName_Implementation() const
 {
-	return IsPowerCut() ? RepairPrompt : PoweredPrompt;
+	const UIncidentManager* IM = GetIncidentManager();
+	bool bFault = false;
+	bool bBlocked = false;
+	for (const FGameplayTag& Zone : Zones)
+	{
+		if (IM && IM->IsPowerCut(Zone))
+		{
+			(IM->CanRestorePower(Zone) ? bFault : bBlocked) = true;
+		}
+	}
+	return bFault ? RepairPrompt : (bBlocked ? BlockedPrompt : PoweredPrompt);
 }
 
 void AShipPowerPanel::RefreshStatus()

@@ -40,7 +40,8 @@ struct MISSIONSHIPWORLDBRIDGE_API FMissionIncidentsSaveData
  *   long as its problem lasts. When the incident is resolved another way (a Dispatch team, a power
  *   panel), the offer is withdrawn and a running mission ends (UMissionDefinition::bEndsWithIncident).
  * - Mission success -> the incidents it is linked to are resolved (as soon as the objectives are done
- *   with UMissionDefinition::bObjectivesEndIncident).
+ *   with UMissionDefinition::bObjectivesEndIncident: a problem that starts there during the way back is
+ *   a new one, and its mission is offered again).
  * - A mission whose objectives are not in the level is not offered (bOnlyPlacedMissions).
  *
  * All of this is decided once per frame at most, after the incidents settled: loading a save
@@ -84,6 +85,10 @@ private:
 
 	UFUNCTION()
 	void HandleMissionStateChanged(UMissionDefinition* Mission, EMissionRunState NewState);
+
+	/** An offer withdrawn by another system (a mission lost for good) comes back if its problem lasts. */
+	UFUNCTION()
+	void HandleOffersChanged();
 
 	static bool MissionFixes(const UMissionDefinition* Mission, const FShipIncident& Incident);
 

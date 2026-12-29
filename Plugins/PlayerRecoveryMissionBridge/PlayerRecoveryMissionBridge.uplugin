@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player Recovery ↔ Missions (bridge)",
+	"Description": "The crew relay and missions: when the player falls on the way back with the repair done, the repair log stays on the body and must be fetched before the mission ends.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerRecoveryMissionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

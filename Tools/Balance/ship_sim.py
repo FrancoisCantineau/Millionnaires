@@ -384,7 +384,7 @@ class Ship:
         rng = self.rng
         self.offers.append({"name": name, "zone": zone, "monster": min(10, rng.randint(1, 6) + round(self.danger(zone) * 3)),
                             "loot": rng.randint(2, 8), "trouble": rng.randint(0, 5),
-                            "left": rng.uniform(90, 180) * (2 if requested else 1)})
+                            "left": rng.uniform(90, 180) * (2 if requested else 1), "requested": requested})
         self.stats["offers"] += 1
         return self.offers[-1]
 
@@ -762,8 +762,11 @@ class Ship:
                 wait = self.elapsed + self.d.repairs.RepairRetrySeconds
                 if any(x["name"] == mission and x["zone"] == incident.zone for x in self.offers + self.missions):
                     incident.next_offer = wait
-                elif self.elapsed >= incident.next_offer and self.make_offer(mission, incident.zone):
-                    incident.next_offer = wait
+                elif self.elapsed >= incident.next_offer:
+                    if not any(m["zone"] == incident.zone for m in self.missions):   # MakeRoomForRepair
+                        self.offers = [o for o in self.offers if o["zone"] != incident.zone or o.get("requested") or self.d.missions[o["name"]].get("script")]
+                    if self.make_offer(mission, incident.zone):
+                        incident.next_offer = wait
                 return
 
     def resolve_incident(self, incident, by):

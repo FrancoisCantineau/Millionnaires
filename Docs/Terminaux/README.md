@@ -33,7 +33,7 @@ Commandes disponibles :
 | `Terminal.Command.CallFunction` | Appelle une fonction sans paramètre de l'acteur lié |
 | `Terminal.Command.PublishEvent` / `Learn` | Publie un événement / apprend un savoir (`Target`) |
 | `Terminal.Command.Ship.Power.Cut` / `Restore` / `Toggle` | Courant de la zone `Target` |
-| `Terminal.Command.Ship.Power.Reroute` | Alimente `Target` en coupant `Target B` |
+| `Terminal.Command.Ship.Power.Reroute` | Alimente `Target` en coupant `Target B` (refusé si un incendie ou la végétation coupe `Target`) |
 | `Terminal.Command.Ship.Door.Open` / `Close` | Porte du vaisseau liée |
 | `Terminal.Command.Ship.Incidents` | Liste des incidents |
 | `Terminal.Command.Mission.List` (entrée **List**) / `Take` / `Report` | Missions en attente et en cours, en prendre une, lire ses objectifs |

@@ -100,7 +100,15 @@ void UDeckMapShipMissionBridge::Refresh()
 	Target.Priority = RoutePriority;
 	bool bHasTarget = false;
 
-	if (Nearest)
+	FMissionReturnHold Hold;
+	if (Missions->GetReturnHold(Hold) && Hold.Location.IsSet())
+	{
+		Target.Anchor.bUseWorldLocation = true;
+		Target.Anchor.WorldLocation = Hold.Location.GetValue();
+		Target.Label = FText::Format(GameText::Get(TEXT("DeckMapMission.GoObjective"), LOCTEXT("GoObjective", "{0}: {1}")), Mission->Title, Hold.Text);
+		bHasTarget = true;
+	}
+	else if (Nearest)
 	{
 		Target.Anchor.bUseWorldLocation = true;
 		Target.Anchor.WorldLocation = Nearest->GetActorLocation();
