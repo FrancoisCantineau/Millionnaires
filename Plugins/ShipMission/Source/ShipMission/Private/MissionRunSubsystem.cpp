@@ -161,10 +161,19 @@ void UMissionRunSubsystem::ResolveMissionExternally()
 		AbortMission();
 		return;
 	}
-	const FGameplayTagContainer Required = ActiveMission->GetRequiredObjectives();
-	for (const FGameplayTag& Objective : Required)
+	// Several passes: an objective of a later step only opens once the ones before are done.
+	const UMissionDefinition* Mission = ActiveMission;
+	const FGameplayTagContainer Required = Mission->GetRequiredObjectives();
+	for (int32 Pass = 0; Pass < Required.Num(); ++Pass)
 	{
-		CompleteObjective(Objective); // ignored when already done or if a listener ended the mission
+		for (const FGameplayTag& Objective : Required)
+		{
+			if (ActiveMission != Mission || !IsMissionRunning() || State == EMissionRunState::Returning)
+			{
+				return; // done, or a listener ended the mission or started another
+			}
+			CompleteObjective(Objective); // ignored when already done
+		}
 	}
 }
 
@@ -188,6 +197,41 @@ void UMissionRunSubsystem::FailMission()
 	Publish(TAG_Event_Mission_Failed);
 	FireCues(EMissionCueTrigger::OnFailed);
 	FinishMission(EMissionRunState::Failed);
+}
+
+bool UMissionRunSubsystem::LoseMission(UMissionDefinition* Mission)
+{
+	if (!Mission)
+	{
+		return false;
+	}
+	if (IsMissionRunning() && ActiveMission == Mission)
+	{
+		FailMission();
+		return true;
+	}
+	if (!WithdrawOffer(Mission))
+	{
+		return false;
+	}
+	UE_LOG(LogShipMission, Log, TEXT("Mission %s lost: nobody went in time."), *Mission->GetName());
+	// Not Event.Mission.Failed: that one ends the running mission for those who listen (crew relay).
+	PublishFor(Mission, TAG_Event_Mission_Lost, FGameplayTag(), /*bWithPayload*/ true);
+	const TArray<FMissionCue> Cues = Mission->Cues; // copy: a listener could change the data asset
+	for (const FMissionCue& Cue : Cues)
+	{
+		if (Cue.Trigger == EMissionCueTrigger::OnFailed)
+		{
+			PlayCue(Mission, Cue);
+		}
+	}
+	return true;
+}
+
+void UMissionRunSubsystem::PlayCue(UMissionDefinition* Mission, const FMissionCue& Cue)
+{
+	OnMissionCue.Broadcast(Mission, Cue);
+	PublishFor(Mission, TAG_Event_Mission_Cue, Cue.CueTag, /*bWithPayload*/ false);
 }
 
 void UMissionRunSubsystem::CompleteObjective(FGameplayTag ObjectiveTag)
@@ -310,7 +354,8 @@ bool UMissionRunSubsystem::IsObjectivePending(FGameplayTag ObjectiveTag) const
 		&& IsMissionRunning()
 		&& ObjectiveTag.IsValid()
 		&& ActiveMission->GetRequiredObjectives().HasTagExact(ObjectiveTag)
-		&& !CompletedObjectives.HasTagExact(ObjectiveTag);
+		&& !CompletedObjectives.HasTagExact(ObjectiveTag)
+		&& ActiveMission->IsObjectiveOpen(ObjectiveTag, CompletedObjectives);
 }
 
 // ------------------------------------------------------------------
@@ -453,6 +498,11 @@ void UMissionRunSubsystem::FireCue(int32 CueIndex, bool bSilent)
 
 void UMissionRunSubsystem::Publish(const FGameplayTag& EventTag, const FGameplayTag& ExtraTag) const
 {
+	PublishFor(ActiveMission, EventTag, ExtraTag, /*bWithPayload*/ false);
+}
+
+void UMissionRunSubsystem::PublishFor(UMissionDefinition* Mission, const FGameplayTag& EventTag, const FGameplayTag& ExtraTag, bool bWithPayload) const
+{
 	const UWorld* World = GetWorld();
 	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
 	UGameplayEventBus* Bus = GameInstance ? GameInstance->GetSubsystem<UGameplayEventBus>() : nullptr;
@@ -464,13 +514,17 @@ void UMissionRunSubsystem::Publish(const FGameplayTag& EventTag, const FGameplay
 	FEventContext Context;
 	Context.EventTag = EventTag;
 	Context.WorldTimeSeconds = World->GetTimeSeconds();
-	if (ActiveMission && ActiveMission->MissionTag.IsValid())
+	if (Mission && Mission->MissionTag.IsValid())
 	{
-		Context.AdditionalTags.AddTag(ActiveMission->MissionTag);
+		Context.AdditionalTags.AddTag(Mission->MissionTag);
 	}
 	if (ExtraTag.IsValid())
 	{
 		Context.AdditionalTags.AddTag(ExtraTag);
+	}
+	if (bWithPayload)
+	{
+		Context.Payload = Mission;
 	}
 	Bus->Broadcast(EventTag, Context);
 }
@@ -585,6 +639,81 @@ float UMissionRunSubsystem::GetTimeSinceProblem(const UMissionDefinition* Missio
 bool UMissionRunSubsystem::IsMissionOffered(const UMissionDefinition* Mission) const
 {
 	return FindOffer(Mission) != INDEX_NONE;
+}
+
+void UMissionRunSubsystem::SetMissionNote(const UMissionDefinition* Mission, FName Source, const FText& Status, const TArray<FText>& Lines)
+{
+	if (!Mission)
+	{
+		return;
+	}
+	const bool bEmpty = Status.IsEmpty() && Lines.IsEmpty();
+	TArray<FMissionNote>* Existing = Notes.Find(Mission);
+	if (bEmpty)
+	{
+		if (Existing)
+		{
+			Existing->RemoveAll([Source](const FMissionNote& Note) { return Note.Source == Source; });
+			if (Existing->IsEmpty())
+			{
+				Notes.Remove(Mission);
+			}
+		}
+		return;
+	}
+	TArray<FMissionNote>& List = Existing ? *Existing : Notes.Add(Mission);
+	FMissionNote* Note = List.FindByPredicate([Source](const FMissionNote& Other) { return Other.Source == Source; });
+	if (!Note)
+	{
+		Note = &List.AddDefaulted_GetRef();
+		Note->Source = Source;
+	}
+	Note->Status = Status;
+	Note->Lines = Lines;
+}
+
+TArray<FMissionNote> UMissionRunSubsystem::GetMissionNotes(const UMissionDefinition* Mission) const
+{
+	const TArray<FMissionNote>* Found = Mission ? Notes.Find(Mission) : nullptr;
+	return Found ? *Found : TArray<FMissionNote>();
+}
+
+// ------------------------------------------------------------------
+// What the level holds
+// ------------------------------------------------------------------
+
+bool UMissionRunSubsystem::AreObjectivesPlaced(const UMissionDefinition* Mission) const
+{
+	if (!Mission)
+	{
+		return false;
+	}
+	for (const FGameplayTag& Objective : Mission->ObjectiveTags)
+	{
+		if (!PlacedObjectives.Contains(Objective))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void UMissionRunSubsystem::AddPlacedObjective(const FGameplayTag& ObjectiveTag)
+{
+	if (ObjectiveTag.IsValid())
+	{
+		PlacedObjectives.FindOrAdd(ObjectiveTag)++;
+		OnObjectivesPlaced.Broadcast();
+	}
+}
+
+void UMissionRunSubsystem::RemovePlacedObjective(const FGameplayTag& ObjectiveTag)
+{
+	int32* Count = PlacedObjectives.Find(ObjectiveTag);
+	if (Count && --(*Count) <= 0)
+	{
+		PlacedObjectives.Remove(ObjectiveTag);
+	}
 }
 
 // ------------------------------------------------------------------

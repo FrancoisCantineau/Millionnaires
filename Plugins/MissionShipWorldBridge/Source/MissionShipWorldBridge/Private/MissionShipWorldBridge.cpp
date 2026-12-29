@@ -8,6 +8,8 @@
 #include "Engine/World.h"
 #include "TimerManager.h"
 
+DEFINE_LOG_CATEGORY_STATIC(LogMissionShipWorld, Log, All);
+
 bool UMissionShipWorldBridge::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -29,6 +31,7 @@ void UMissionShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		Missions->OnMissionCue.AddDynamic(this, &UMissionShipWorldBridge::HandleMissionCue);
 		Missions->OnMissionStateChanged.AddDynamic(this, &UMissionShipWorldBridge::HandleMissionStateChanged);
+		PlacedHandle = Missions->OnObjectivesPlaced.AddUObject(this, &UMissionShipWorldBridge::RequestReconcile);
 	}
 
 	UGameInstance* GameInstance = GetGameInstance();
@@ -52,6 +55,7 @@ void UMissionShipWorldBridge::Deinitialize()
 		{
 			Missions->OnMissionCue.RemoveDynamic(this, &UMissionShipWorldBridge::HandleMissionCue);
 			Missions->OnMissionStateChanged.RemoveDynamic(this, &UMissionShipWorldBridge::HandleMissionStateChanged);
+			Missions->OnObjectivesPlaced.Remove(PlacedHandle);
 		}
 	}
 	UGameInstance* GameInstance = GetGameInstance();
@@ -112,6 +116,7 @@ void UMissionShipWorldBridge::Reconcile()
 
 	const TArray<FShipIncident> Active = Incidents->GetActiveIncidents();
 	const bool bStartWhenIdle = GetDefault<UMissionShipWorldBridgeSettings>()->bStartWhenIdle;
+	const bool bOnlyPlaced = GetDefault<UMissionShipWorldBridgeSettings>()->bOnlyPlacedMissions;
 
 	for (UMissionDefinition* Mission : LoadedIncidentMissions)
 	{
@@ -123,6 +128,15 @@ void UMissionShipWorldBridge::Reconcile()
 			NeededMissions.Add(Mission);
 			if (bRunning || Missions->IsMissionOffered(Mission) || DoneMissions.Contains(Mission))
 			{
+				continue;
+			}
+			if (bOnlyPlaced && !Missions->AreObjectivesPlaced(Mission))
+			{
+				if (!ReportedMissing.Contains(Mission))
+				{
+					ReportedMissing.Add(Mission);
+					UE_LOG(LogMissionShipWorld, Warning, TEXT("Mission %s not offered: its objectives are not in this level (Mission Objective components)."), *Mission->GetName());
+				}
 				continue;
 			}
 			if (bStartWhenIdle && !Missions->IsMissionRunning() && !EndedMissions.Contains(Mission))
@@ -153,6 +167,11 @@ void UMissionShipWorldBridge::Reconcile()
 
 void UMissionShipWorldBridge::HandleMissionStateChanged(UMissionDefinition* Mission, EMissionRunState NewState)
 {
+	if (Mission && NewState == EMissionRunState::Returning && Mission->bObjectivesEndIncident)
+	{
+		ResolveLinkedIncidents(Mission); // the mission itself goes on: the way back is left
+		return;
+	}
 	const bool bSucceeded = NewState == EMissionRunState::Succeeded;
 	if (!Mission || !(bSucceeded || NewState == EMissionRunState::Failed || NewState == EMissionRunState::Aborted))
 	{
@@ -166,13 +185,17 @@ void UMissionShipWorldBridge::HandleMissionStateChanged(UMissionDefinition* Miss
 	// Failed or dropped: back on the dashboard while the problem lasts.
 	RequestReconcile();
 
-	if (!bResolves)
+	if (bResolves)
 	{
-		return;
+		ResolveLinkedIncidents(Mission);
 	}
+}
 
+void UMissionShipWorldBridge::ResolveLinkedIncidents(const UMissionDefinition* Mission) const
+{
 	UGameInstance* GameInstance = GetGameInstance();
-	if (UIncidentManager* Incidents = GameInstance ? GameInstance->GetSubsystem<UIncidentManager>() : nullptr)
+	UIncidentManager* Incidents = GameInstance ? GameInstance->GetSubsystem<UIncidentManager>() : nullptr;
+	if (Incidents && Mission->LinkedIncidentTag.IsValid())
 	{
 		Incidents->ResolveIncidentsMatching(Mission->LinkedIncidentTag, Mission->LinkedZone, true);
 	}

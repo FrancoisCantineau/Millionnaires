@@ -53,4 +53,7 @@ private:
 	UMissionRunSubsystem* GetMissions() const;
 
 	bool bWasPending = false;
+
+	/** The tag it was announced with (ObjectiveTag could change while playing). */
+	FGameplayTag PlacedTag;
 };

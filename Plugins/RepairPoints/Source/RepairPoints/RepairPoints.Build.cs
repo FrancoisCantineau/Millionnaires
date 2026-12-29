@@ -13,6 +13,7 @@ public class RepairPoints : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"DeveloperSettings",
 			"GameplayCore",
 			"InteractionContracts"
 		});
