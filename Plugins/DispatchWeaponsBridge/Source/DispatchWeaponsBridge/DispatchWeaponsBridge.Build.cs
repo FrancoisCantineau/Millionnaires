@@ -14,7 +14,6 @@ public class DispatchWeaponsBridge : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"Dispatch",
-			"DispatchInventoryBridge",
 			"InventoryWeapons",
 			"InventorySystem",
 			"WeaponSystem",

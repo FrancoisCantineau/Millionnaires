@@ -10,7 +10,7 @@ Receiver, Weapon Save. Inputs: attack (left click), reload (R), next (wheel), ho
 
 Run it BEFORE upgrades_content.py (one magazine upgrade per weapon) and sounds_setup.py (weapon sounds).
 Rounds come from the zone stocks (Resource.Ammo, see dispatch_content.py): what the player loots, the crew
-will not find, and the reverse. The whole ship holds about 50 pistol rounds, or 18 shells: never both.
+will not find, and the reverse. The whole ship holds about 160 pistol rounds, or 64 shells: never both.
 
 Existing assets are left alone unless --overwrite. Melee weapons are placeholders made of simple shapes, and
 every placement in the hand has to be adjusted by eye (Attach Offset). Summary in the Output Log, [weapons].
@@ -51,15 +51,15 @@ failures = []
 #   loot weight, min, max, containers, required zone traits
 AMMO_TABLE = [
     ("Pistol", "Ammo.Pistol", "Balles de 9 mm", "Le calibre de la sécurité. On les compte, on ne les gaspille pas.",
-     30, 2, 0.34, "Resource.Ammo", 1.6, 2, 5, ["Container.Safe", "Container.Locker", "Container.Desk"], []),
+     30, 2, 0.2, "Resource.Ammo", 1.6, 2, 6, ["Container.Safe", "Container.Locker", "Container.Desk"], []),
     ("Shells", "Ammo.Shells", "Cartouches de chasse", "Chevrotine. Chacune vaut une vie, la vôtre ou la sienne.",
-     12, 5, 1.0, "Resource.Ammo", 0.7, 1, 2, ["Container.Safe", "Container.Locker"], []),
+     12, 5, 0.5, "Resource.Ammo", 0.7, 1, 3, ["Container.Safe", "Container.Locker"], []),
     ("Nails", "Ammo.Nails", "Clous de coque", "Pour fixer des plaques d'acier. Traversent aussi le reste.",
      60, 1, 0.1, "Resource.Parts", 0.9, 5, 12, ["Container.Toolbox", "Container.Crate"], ["Zone.Trait.Industrial"]),
     ("Flares", "Ammo.Flares", "Fusées de détresse", "Elles brûlent vingt secondes, même dans le vide.",
-     5, 6, 0.7, "Resource.Ammo", 0.5, 1, 1, ["Container.Safe", "Container.Locker", "Container.Crate"], []),
+     5, 6, 0.5, "Resource.Ammo", 0.5, 1, 1, ["Container.Safe", "Container.Locker", "Container.Crate"], []),
     ("Charges", "Ammo.Charges", "Charges de dégagement", "Pour faire sauter une cloison bloquée. Reculez.",
-     3, 12, 3.0, "Resource.Ammo", 0.2, 1, 1, ["Container.Crate"], ["Zone.Trait.Industrial"]),
+     3, 12, 2.0, "Resource.Ammo", 0.2, 1, 1, ["Container.Crate"], ["Zone.Trait.Industrial"]),
     ("Plasma", "Ammo.Plasma", "Cartouche de plasma", "Trois découpes nettes par cartouche.",
      9, 5, 0.34, "Resource.Power", 0.35, 1, 3, ["Container.Toolbox", "Container.Crate"], ["Zone.Trait.Industrial"]),
 ]

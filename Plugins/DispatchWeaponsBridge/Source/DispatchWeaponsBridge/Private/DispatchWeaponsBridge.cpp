@@ -1,15 +1,15 @@
 #include "DispatchWeaponsBridge.h"
 
 #include "Dispatch/Core/DispatchSubsystem.h"
-#include "DispatchInventoryBridge.h"
 #include "ItemDefinition.h"
 #include "WeaponItemFragment.h"
 #include "WeaponItemReceiverComponent.h"
-#include "Weapons/Components/Resources/AmmoWeaponComponent.h"
 #include "Weapons/Components/WeaponDurabilityComponent.h"
 #include "Weapons/Components/WeaponsManagerComponent.h"
 #include "Weapons/WeaponBase.h"
 
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
 namespace DispatchWeaponsBridgePrivate
@@ -42,20 +42,44 @@ void UDispatchWeaponsBridge::Initialize(FSubsystemCollectionBase& Collection)
 		Dispatch->OnStockpileItemsChanged.AddUniqueDynamic(this, &UDispatchWeaponsBridge::HandleStockpileChanged);
 	}
 	UWeaponItemReceiverComponent::ResolveItemState.BindUObject(this, &UDispatchWeaponsBridge::ResolveItemState);
-	UDispatchInventoryLibrary::GetDepositCondition.BindStatic(&UDispatchWeaponsBridge::GetDepositCondition);
+	// Once every plugin has installed its own services.
+	WorldHandle = FWorldDelegates::OnWorldInitializedActors.AddWeakLambda(this, [this](const FActorsInitializedParams& Params)
+	{
+		if (Params.World && Params.World->GetGameInstance() == GetGameInstance())
+		{
+			InstallService();
+		}
+	});
+}
+
+void UDispatchWeaponsBridge::InstallService()
+{
+	UDispatchLoadoutService* Current = Dispatch ? Dispatch->GetLoadoutService() : nullptr;
+	if (!Current || Current == Service)
+	{
+		return;
+	}
+	Service = NewObject<UDispatchWeaponsLoadoutService>(this);
+	Service->Inner = Current;
+	Dispatch->SetLoadoutService(Service);
 }
 
 void UDispatchWeaponsBridge::Deinitialize()
 {
+	FWorldDelegates::OnWorldInitializedActors.Remove(WorldHandle);
+	if (Dispatch && Service && Dispatch->GetLoadoutService() == Service)
+	{
+		Dispatch->SetLoadoutService(Service->Inner);
+	}
+	Service = nullptr;
 	if (Dispatch)
 	{
 		Dispatch->OnStockpileItemsChanged.RemoveDynamic(this, &UDispatchWeaponsBridge::HandleStockpileChanged);
 	}
-	// Static hooks: with two game instances (play in editor), only the one still bound lets go.
+	// Static hook: with two game instances (play in editor), only the one still bound lets go.
 	if (UWeaponItemReceiverComponent::ResolveItemState.IsBoundToObject(this))
 	{
 		UWeaponItemReceiverComponent::ResolveItemState.Unbind();
-		UDispatchInventoryLibrary::GetDepositCondition.Unbind();
 	}
 	Known.Reset();
 	JustTaken.Reset();
@@ -103,22 +127,124 @@ bool UDispatchWeaponsBridge::ResolveItemState(const UItemDefinition* Item, FWeap
 	return false;
 }
 
-float UDispatchWeaponsBridge::GetDepositCondition(const UItemDefinition* Item)
+// ---------------------------------------------------------------------------------------------
+// Loadout service
+
+namespace DispatchWeaponsBridgePrivate
 {
-	if (!UWeaponItemFragment::Find(Item))
+	/** Carried weapons the crew can use. */
+	TArray<AWeaponBase*> StorableWeapons(const AActor* Player)
 	{
-		return 1.f;
+		TArray<AWeaponBase*> Result;
+		if (const UWeaponsManagerComponent* Holder = Player ? Player->FindComponentByClass<UWeaponsManagerComponent>() : nullptr)
+		{
+			for (AWeaponBase* Weapon : Holder->GetAllWeapons())
+			{
+				if (UDispatchWeaponsLibrary::CanStoreWeapon(Weapon))
+				{
+					Result.Add(Weapon);
+				}
+			}
+		}
+		return Result;
 	}
-	FRandomStream Random;
-	Random.GenerateNewSeed();
-	return FMath::Max(UWeaponItemFragment::RollFound(Item, Random).Condition, 0.05f);
 }
+
+bool UDispatchWeaponsLoadoutService::GetGearStats_Implementation(const TSoftObjectPtr<UObject>& Item, FDispatchGearStats& OutStats)
+{
+	return Inner && Inner->GetGearStats(Item, OutStats);
+}
+
+void UDispatchWeaponsLoadoutService::OnGearBroken_Implementation(FName AgentId, const FDispatchLoadoutEntry& Entry)
+{
+	if (Inner)
+	{
+		Inner->OnGearBroken(AgentId, Entry);
+	}
+}
+
+float UDispatchWeaponsLoadoutService::GetDepositCondition_Implementation(const TSoftObjectPtr<UObject>& Item)
+{
+	const UItemDefinition* ItemDef = Cast<UItemDefinition>(Item.LoadSynchronous());
+	if (UWeaponItemFragment::Find(ItemDef))
+	{
+		// Still a bag item: its wear is only known once somebody takes a look at it.
+		FRandomStream Random;
+		Random.GenerateNewSeed();
+		return FMath::Max(UWeaponItemFragment::RollFound(ItemDef, Random).Condition, 0.05f);
+	}
+	return Inner ? Inner->GetDepositCondition(Item) : 1.f;
+}
+
+bool UDispatchWeaponsLoadoutService::SupportsPlayerItems_Implementation()
+{
+	return true;
+}
+
+void UDispatchWeaponsLoadoutService::GetPlayerItems_Implementation(AActor* Player, TArray<FDispatchHaulEntry>& OutItems)
+{
+	OutItems.Reset();
+	if (Inner)
+	{
+		Inner->GetPlayerItems(Player, OutItems);
+	}
+	for (const AWeaponBase* Weapon : DispatchWeaponsBridgePrivate::StorableWeapons(Player))
+	{
+		FDispatchHaulEntry* Line = OutItems.FindByPredicate([Weapon](const FDispatchHaulEntry& Entry) { return Entry.Item == Weapon->Origin; });
+		if (!Line)
+		{
+			Line = &OutItems.AddDefaulted_GetRef();
+			Line->Item = Weapon->Origin;
+			Line->Count = 0;
+		}
+		++Line->Count;
+	}
+}
+
+bool UDispatchWeaponsLoadoutService::DepositPlayerItem_Implementation(AActor* Player, const TSoftObjectPtr<UObject>& Item, FDispatchHaulEntry& OutDeposited)
+{
+	OutDeposited = FDispatchHaulEntry();
+	if (Inner && !Inner->DepositPlayerItem(Player, Item, OutDeposited))
+	{
+		OutDeposited = FDispatchHaulEntry();
+		OutDeposited.Count = 0;
+	}
+	bool bDone = OutDeposited.Count > 0;
+	for (AWeaponBase* Weapon : DispatchWeaponsBridgePrivate::StorableWeapons(Player))
+	{
+		if (Weapon->Origin == Item && UDispatchWeaponsLibrary::StoreWeapon(Player->FindComponentByClass<UWeaponsManagerComponent>(), Weapon))
+		{
+			OutDeposited.Item = Item;
+			++OutDeposited.Count;
+			bDone = true;
+		}
+	}
+	return bDone;
+}
+
+bool UDispatchWeaponsLoadoutService::CanPlayerCarry_Implementation(const TSoftObjectPtr<UObject>& Item)
+{
+	return Inner && Inner->CanPlayerCarry(Item);
+}
+
+bool UDispatchWeaponsLoadoutService::GivePlayerItem_Implementation(AActor* Player, int32 StockpileIndex)
+{
+	return Inner && Inner->GivePlayerItem(Player, StockpileIndex);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Library
 
 bool UDispatchWeaponsLibrary::CanStoreWeapon(const AWeaponBase* Weapon)
 {
-	const UItemDefinition* Item = Weapon ? Cast<UItemDefinition>(Weapon->Origin.LoadSynchronous()) : nullptr;
+	const UDispatchSubsystem* Dispatch = UDispatchSubsystem::Get(Weapon);
 	const UWeaponDurabilityComponent* Durability = Weapon ? Weapon->GetDurability() : nullptr;
-	return UDispatchInventoryLibrary::IsDispatchGear(Item) && !(Durability && Durability->IsBroken());
+	if (!Dispatch || Weapon->Origin.IsNull())
+	{
+		return false;
+	}
+	FDispatchGearStats Stats;
+	return Dispatch->GetLoadoutService()->GetGearStats(Weapon->Origin, Stats) && !(Durability && Durability->IsBroken());
 }
 
 bool UDispatchWeaponsLibrary::StoreWeapon(UWeaponsManagerComponent* Holder, AWeaponBase* Weapon)
@@ -129,17 +255,6 @@ bool UDispatchWeaponsLibrary::StoreWeapon(UWeaponsManagerComponent* Holder, AWea
 		return false;
 	}
 	UWeaponItemReceiverComponent::UnloadIntoInventory(Weapon);
-	if (UAmmoWeaponComponent* Ammo = Cast<UAmmoWeaponComponent>(Weapon->GetResourceComponent()))
-	{
-		// No room in the bags: the rounds go to the stores rather than nowhere.
-		const UWeaponItemFragment* Fragment = UWeaponItemFragment::Find(Cast<UItemDefinition>(Weapon->Origin.LoadSynchronous()));
-		const UItemDefinition* AmmoItem = Fragment ? Fragment->AmmoItem.LoadSynchronous() : nullptr;
-		const UDispatchSupplyFragment* Supply = AmmoItem ? AmmoItem->FindFragment<UDispatchSupplyFragment>() : nullptr;
-		if (Supply && Supply->Resource.IsValid() && Ammo->CurrentMagazine > 0)
-		{
-			Dispatch->AddToStockpile(Supply->Resource, Supply->UnitsPerItem * static_cast<float>(Ammo->Unload()));
-		}
-	}
 	FWeaponState State;
 	if (!Holder->RemoveWeapon(Weapon, State))
 	{

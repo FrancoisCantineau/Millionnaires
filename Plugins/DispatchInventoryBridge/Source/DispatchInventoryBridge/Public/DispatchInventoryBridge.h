@@ -74,9 +74,6 @@ private:
 	TObjectPtr<UDispatchInventoryLoadoutService> Service;
 };
 
-/** Condition (0 to 1) of an inventory item put in the armory, for items that are not new. */
-DECLARE_DELEGATE_RetVal_OneParam(float, FGetDispatchDepositCondition, const UItemDefinition* /*Item*/);
-
 /** Control room armory and stores, for Blueprints (a locker, a supply hatch, a terminal). */
 UCLASS()
 class DISPATCHINVENTORYBRIDGE_API UDispatchInventoryLibrary : public UBlueprintFunctionLibrary
@@ -100,12 +97,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Inventory", meta = (WorldContext = "WorldContextObject"))
 	static int32 WithdrawFromDispatch(const UObject* WorldContextObject, UInventoryComponent* Inventory, int32 StockpileIndex, int32 Count = 1);
 
+	/** Takes up to Count of a supply item (Dispatch Supply fragment) out of the stores, into the inventories of
+	 *  Player: rounds the crew brought back, rations. Returns how many. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Inventory")
+	static int32 TakeSupplies(AActor* Player, UItemDefinition* Item, int32 Count = 1);
+
+	/** How many of a supply item the stores can still give. */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory", meta = (WorldContext = "WorldContextObject"))
+	static int32 CountSuppliesLeft(const UObject* WorldContextObject, const UItemDefinition* Item);
+
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory")
 	static bool IsDispatchGear(const UItemDefinition* Item);
 
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory")
 	static bool IsDispatchSupply(const UItemDefinition* Item);
-
-	/** Unbound = everything deposited is as new. */
-	static FGetDispatchDepositCondition GetDepositCondition;
 };
