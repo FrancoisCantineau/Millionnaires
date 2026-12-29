@@ -21,7 +21,7 @@ public:
 
 	/** Experience to go from a level to the next. */
 	UPROPERTY(Config, EditAnywhere, Category = "Experience", meta = (ClampMin = "0.1"))
-	float ExperiencePerLevel = 3.f;
+	float ExperiencePerLevel = 8.f;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Experience", meta = (ClampMin = "1"))
 	int32 MaxLevel = 5;

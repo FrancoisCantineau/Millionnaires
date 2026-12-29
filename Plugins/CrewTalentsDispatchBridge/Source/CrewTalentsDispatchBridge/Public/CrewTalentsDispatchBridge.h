@@ -22,11 +22,11 @@ public:
 
 	/** Bond gained by each pair that comes back from a success (a partial one gives half). */
 	UPROPERTY(Config, EditAnywhere, Category = "Bonds", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float BondOnSuccess = 0.08f;
+	float BondOnSuccess = 0.05f;
 
 	/** Bond lost by each pair that comes back from a failure. */
 	UPROPERTY(Config, EditAnywhere, Category = "Bonds", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float BondLossOnFailure = 0.05f;
+	float BondLossOnFailure = 0.04f;
 
 	/** Stress of someone whose best friend does not come back, on top of what everybody feels (scaled by the bond). */
 	UPROPERTY(Config, EditAnywhere, Category = "Bonds", meta = (ClampMin = "0.0", ClampMax = "1.0"))
@@ -34,7 +34,7 @@ public:
 
 	/** Health lost in one mission that leaves an injury. */
 	UPROPERTY(Config, EditAnywhere, Category = "Injuries", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float InjuryFromHealthLost01 = 0.3f;
+	float InjuryFromHealthLost01 = 0.4f;
 };
 
 /** Answers the questions of the Dispatch about its crew with their talents. */

@@ -83,6 +83,8 @@ Rules:
 | SurfaceCrawler | Movement for small pawns that crawl on floors, walls and ceilings (or ground only, with slopes), smooth corners, falls when it lets go; procedural spider legs from simple meshes. | none |
 | RemoteOperation | Remote-controlled machines driven from a held controller plugged into a port: screen view (camera feed drawn like a CRT with battery, signal, static, marks) or direct view (look at the machine for real while steering it). Battery, radio range through walls and relays, integrity, data-driven abilities (use, grab, lamp, scan and mark, lure, hop), the exposed body yanks the cable when hit. Any pawn can be a machine. | GameplayCore, InteractionContracts, InventorySystem |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
+| CrewTalents | What makes each member of a group different: job, talents, flaws, fears, injuries that heal, experience, bonds, all in one data asset. Says how good someone is at something in a place, and what a team is worth. Saved. | GameplayCore, SaveFramework |
+| CrewRelayChoice | Screen to choose who takes over when the player goes down, with what each one is good and bad at. Without it the fittest goes. | GameplayCore, PlayerRecovery |
 | Dispatch | Send a crew on missions from a control room: roster (health, stress, fatigue, skills, gear), stores eaten every day, offers driven by needs, missions in stages with data-driven events and radio log, saved. The top-down control room (camera, cursor, map, UI) is a view on top. Works alone (fixed zones, infinite resources) or with bridges. | GameplayCore, SaveFramework |
 | Passages | Elevators (glass ones too, stuck between floors on a power loss), bulkheads sealing on alerts with a loud manual crank, one-way chutes, crawl spaces and vent grilles (unscrewed from outside, kicked out from inside, open for good). Driven by bridges: power, seal orders, shortcuts, maps, creatures. | GameplayCore, InteractionContracts, SaveFramework |
 | ServiceAutomata | Service robots and machines you ask for things (bartender, cleaner, porter, guide, room service, dispensers): requests and idle routines as lists of instanced steps in a profile, request buttons and call panels, spots and messes, power with battery and reboot, malfunctions (stutter, wrong or refused requests, noise the AI hears), saved. | GameplayCore, InteractionContracts, InventorySystem, Consumables, SaveFramework |
@@ -284,6 +286,14 @@ Rules:
 | ApexCreatureNestsBridge | Apex creature and nests: its light burns the nests of the zones it enters and stops their growth. |
 | ApexCreatureGrowthBridge | Apex creature and organic growth: the growth dries up a little where it fed. |
 | ApexCreatureMetroBridge | Apex creature and the metro: it travels along open tracks, and the stations announce an abnormal voltage. |
+| CrewTalentsDispatchBridge | Crew talents and the Dispatch: chances, durations, loads, wounds and stress of the teams; experience, bonds and injuries from missions; the lines of the crew sheet. |
+| CrewTalentsPlayerRecoveryBridge | Crew talents and the crew relay: who the player is now, how fast they carry a body, the bond of a rescue. |
+| CrewTalentsZoneBridge | Crew talents and zones: the traits of the zone the player is in wake their fears and talents. |
+| CrewTalentsRepairBridge | Crew talents and repair points: how fast the player repairs, experience for each repair. |
+| CrewTalentsWeaponsBridge | Crew talents and weapons: spread and reload time in the player's hands. |
+| CrewTalentsCombatBridge | Crew talents and health: damage the player takes, what a medkit gives back. |
+| CrewTalentsInventoryBridge | Crew talents and the inventory: more or fewer slots. |
+| PlayerHUDCrewTalentsBridge | Who the player is after a relay, and their fears when they wake, as notices. PlayerHUD + CrewTalents. |
 | ApexCreatureDeckMapBridge | Apex creature and the deck map: the zone it is in shows an unexplained power surge. |
 
 ## The game module

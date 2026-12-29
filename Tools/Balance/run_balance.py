@@ -42,6 +42,11 @@ def _no_nests(data):
     data.starting_nests, data.nests.MaxNests = [], 0
 
 
+def _no_talents(data):
+    data.talent_members, data.talent_bonds, data.talent_injuries, data.rescue_bond = {}, {}, [], 0.0
+    data.talent_dispatch.BondOnSuccess = data.talent_dispatch.BondLossOnFailure = 0.0
+
+
 def _no_growth(data):
     data.hearts = []
     for area in data.areas.values():
@@ -59,6 +64,7 @@ SYSTEMS = {
     "releve": lambda data: setattr(data, "relay_on", False),
     "serres": lambda data: data.farms.clear(),
     "vivres": lambda data: setattr(data, "food_on", False),
+    "talents": _no_talents,
     "hasard": lambda data: data.random_incidents.clear(),
 }
 
@@ -129,6 +135,8 @@ def play(job):
         "veilleuse_nids": ship.stats["apex_nests"], "veilleuse_equipes": ship.stats["apex_teams"],
         "medicaments": ship.stats["medical_used"], "paniques": ship.stats["panics"], "fuites": ship.stats["fled"],
         "materiel_casse": ship.stats["gear_broken"], "repos": ship.stats["rests"], "repas": ship.stats["meals"],
+        "ecart_choix_pts": 100 * ship.stats["choice"] / max(1, ship.stats["missions"]), "blessures": ship.stats["injuries"],
+        "niveau_equipage": statistics.mean(ship.talents.level(a) for a in ship.agents), "liens_max": max(ship.talents.learnt.values(), default=0.0),
     }
     # Dead end: nobody can go out for most of the last hour, or no food left anywhere for a starving crew.
     result["impasse_pct"] = 100.0 * (result["sans_equipage_fin_pct"] > 60 or (samples[-1]["days"] <= 0 and ship.zone_food() < 4)
@@ -163,6 +171,8 @@ TARGETS = [
     ("rep_perdues_pct", ("temeraire", "debutant"), 0, 50), ("problemes_max_min", PLAYING, 8, 20),
     ("releves", PLAYING, 0.2, 3), ("armes_trouvees", PLAYING, 2, 10), ("balles", PLAYING, 10, 120),
     ("combats_mains_nues_pct", PLAYING, 0, 30),
+    # Who goes must matter (9 to 10 points without talents), and a bad day must not cripple everybody.
+    ("ecart_choix_pts", PLAYING, 11, 20), ("blessures", PLAYING, 3, 14), ("niveau_equipage", PLAYING, 2, 4.5),
     ("joueur_a_terre", ("equilibre", "explorateur"), 0.3, 5), ("affame_min", PLAYING, 0, 15),
 ]
 
