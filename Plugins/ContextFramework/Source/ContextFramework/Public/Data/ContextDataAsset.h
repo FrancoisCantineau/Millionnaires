@@ -16,7 +16,7 @@ class UContextCameraSetupDataAsset;
  */
 
 
-USTRUCT(Blueprintable)
+USTRUCT(BlueprintType)
 struct CONTEXTFRAMEWORK_API FContextTagEntry
 {
 	GENERATED_BODY()

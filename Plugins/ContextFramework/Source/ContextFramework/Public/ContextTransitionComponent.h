@@ -53,7 +53,7 @@ protected:
 	void TickTransition(float DeltaTime);
 	void TickComponent(float DeltaTime,
 	ELevelTick TickType,
-	FActorComponentTickFunction* ThisTickFunction);
+	FActorComponentTickFunction* ThisTickFunction) override;
 
 	APlayerController* GetPlayerController() const;
 	
