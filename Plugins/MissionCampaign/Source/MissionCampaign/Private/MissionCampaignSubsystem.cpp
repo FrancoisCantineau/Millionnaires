@@ -1,5 +1,6 @@
 #include "MissionCampaignSubsystem.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Core/GameplayEventContext.h"
 #include "Engine/World.h"
 #include "Event/GameplayEventBus.h"
@@ -497,8 +498,10 @@ void UMissionCampaignSubsystem::OpenNext()
 			Best = Index;
 		}
 	}
-	if (Best != INDEX_NONE)
+	// Not on top of something else (asked again every second).
+	if (Best != INDEX_NONE && UGameplayBeatSubsystem::GetWait(this, TEXT("Problem"), TEXT("Campaign")) <= 0.f)
 	{
+		UGameplayBeatSubsystem::Report(this, TEXT("Problem"), TEXT("Campaign"));
 		Open(Best, /*bApplyEffects*/ true);
 	}
 }

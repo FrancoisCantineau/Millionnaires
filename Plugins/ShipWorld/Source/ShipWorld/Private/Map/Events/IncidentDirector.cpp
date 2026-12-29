@@ -1,5 +1,6 @@
 #include "Map/Events/IncidentDirector.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Engine/World.h"
 #include "Map/Events/IncidentDefinition.h"
 #include "Map/Events/IncidentManager.h"
@@ -92,9 +93,13 @@ void UIncidentDirector::ScheduleNext()
 	const UShipWorldSettings* Settings = GetDefault<UShipWorldSettings>();
 	// Exponential waiting time: problems arrive irregularly, like real failures.
 	const double Mean = FMath::Max(0.1, static_cast<double>(Settings->MeanGameHoursBetweenRandomIncidents));
-	const double Hours = FMath::Max(static_cast<double>(Settings->MinGameHoursBetweenRandomIncidents),
-		-Mean * FMath::Loge(FMath::Max(KINDA_SMALL_NUMBER, 1.0 - FMath::FRand())));
-	ScheduleIn(Clock->HoursToGameSeconds(static_cast<float>(Hours)));
+	const double Hours = -Mean * FMath::Loge(FMath::Max(KINDA_SMALL_NUMBER, 1.0 - FMath::FRand()));
+	// The time the last one was held back is taken off: as many problems over a game, better placed.
+	const double Shortest = Clock->HoursToGameSeconds(Settings->MinGameHoursBetweenRandomIncidents);
+	const double Drawn = FMath::Max(Shortest, Clock->HoursToGameSeconds(static_cast<float>(Hours)));
+	const double Caught = FMath::Min(HeldSeconds, Drawn - Shortest);
+	HeldSeconds -= Caught;
+	ScheduleIn(Drawn - Caught);
 }
 
 void UIncidentDirector::ScheduleIn(double GameSeconds)
@@ -119,7 +124,20 @@ void UIncidentDirector::HandleAttempt()
 	ScheduledHandle = 0;
 	if (!IsPaused())
 	{
-		TriggerRandomIncident();
+		// Not on top of something else: a little later then.
+		const float Wait = UGameplayBeatSubsystem::GetWait(this, TEXT("Problem"), TEXT("RandomIncident"));
+		const UGameClockSubsystem* Clock = UGameClockSubsystem::Get(GetWorld());
+		if (Wait > 0.f && Clock)
+		{
+			const double Seconds = Wait * FMath::Max(0.1f, Clock->GetTimeScale());
+			HeldSeconds += Seconds;
+			ScheduleIn(Seconds);
+			return;
+		}
+		if (TriggerRandomIncident())
+		{
+			UGameplayBeatSubsystem::Report(this, TEXT("Problem"), TEXT("RandomIncident"));
+		}
 	}
 	ScheduleNext();
 }

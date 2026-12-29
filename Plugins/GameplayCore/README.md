@@ -22,6 +22,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | Class | |
 |---|---|
 | `UGameClockSubsystem` | The game's own clock: time that only moves while the game runs (stops when the game is paused, follows time dilation, can be sped up, slowed down or jumped forward). |
+| `UGameplayBeatSubsystem` | "May I strike now?" Whatever is about to happen to the player on its own (a breakdown, a creature showing itself, a call, a sound in the dark) asks here first, so that one place can keep things from all happening at o... |
 | `UGameplayEventBus` | Bus pub/sub per Gameplay Tag. |
 | `UGameplayNoiseSubsystem` | The one way to make a noise the AI can hear. |
 

@@ -27,7 +27,7 @@ Bandes Calm / Uneasy / Tense / Panic (avec hystérésis) et rythme à la Left 4 
 
 **Écran.** `UTensionFeedbackComponent` sur le joueur : vignette, grain, aberration, désaturation dosés par la tension, sans toucher au post-process du niveau quand tout est calme.
 
-Console : `atmo.tension.add 0.3`, `atmo.tension.debug`, `atmo.phase peak|lull|buildup`, `atmo.scare [nom]`, `atmo.ambience.debug`.
+Console : `atmo.tension.add 0.3`, `atmo.tension.debug`, `atmo.tension.phase 0|1|2` (avec le directeur de rythme : `pacing.phase`, voir `Docs/Rythme`), `atmo.scare [nom]`, `atmo.ambience.debug`.
 
 ## 2. Loot FPS : LootSystem
 

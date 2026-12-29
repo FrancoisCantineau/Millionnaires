@@ -37,7 +37,7 @@ Rules:
 
 | Plugin | Role |
 |---|---|
-| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random, one place to report noises (filtered by others, then heard by the AI). |
+| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random, one place to report noises (filtered by others, then heard by the AI), one place to ask before striking the player. |
 | ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
 | SaveFramework | Game-agnostic save and persistence: continue in a fresh level, new game, backup file, placed and dropped actors of any kind. |
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
@@ -75,6 +75,7 @@ Rules:
 | Metro | Spline metro lines (stations, head train with accel/brake/dwell, chained wagons, ETAs, hold/release) and a saved metro network above them: stations to restart, tracks cut / damaged / locked behind a branch, trains that break down and are repaired on site, routes, platform announcements. | GameplayCore, InteractionContracts, SaveFramework |
 | LightAwareness | Third-party (MIT) light detection. | none |
 | Atmosphere | Fear: tension with build-up / peak / relax pacing fed by bus events, threats and darkness; ambience zones with tension-driven layers; scares placed around the listener; screen feedback. | GameplayCore |
+| PacingDirector | Paces a whole game: calm, rise, crest, calm. Whatever strikes by itself asks first (beats of GameplayCore) and waits its turn, never longer than its limit; a long silence gets something small. Its rules run and are tested without the engine. | GameplayCore |
 | SoundReactions | Sounds from data, without touching the systems that make them: bus events (what, where, how loud, how late), voices of actors heard before being seen (loops, breaths, footsteps by floor, driven by a speed or a Blueprint function), empty sound slots of any actor filled at runtime, reverb by area. | GameplayCore |
 | LootSystem | Loot tables, searchable containers (noise, lock, saved contents), zone provider contract, searchable bodies. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
@@ -140,6 +141,11 @@ Rules:
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
 | SoundReactionsZoneBridge | Sound reactions and zones: reverb and default floor follow the zone of the listener. |
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
+| PacingAtmosphereBridge | Pacing and fear: fear measures the moment, the phases of Atmosphere follow the director, a scare against a long silence. |
+| PacingCreatureBridge | Pacing and creatures: bolder as the tension rises or after a long silence, shyer when the player is in a bad way. |
+| PacingShipLifeBridge | Pacing and ship life: a small event against a long silence. |
+| PacingZoneBridge | Pacing and zones: where the player is in a refuge. |
+| PacingCombatBridge | Pacing and health: longer calms for a wounded player. |
 | StealthCreatureBridge | Stealth and creatures: the dark shortens their senses, walls muffle, they go to noises and search hiding spots. |
 | StealthShipWorldBridge | Stealth and the ship: the machines of each zone cover quiet noises while they have power. |
 | StealthDialogueBridge | Stealth and dialogue: the player's radio is heard around them. |

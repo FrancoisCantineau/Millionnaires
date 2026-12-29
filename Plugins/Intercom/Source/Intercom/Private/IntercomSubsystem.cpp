@@ -1,5 +1,6 @@
 #include "IntercomSubsystem.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -229,6 +230,19 @@ int32 UIntercomSubsystem::PlaceCall(const FIntercomCallRequest& Request)
 		*Call.Request.OriginStation->GetStationNameOrDefault().ToString(), Call.IsImpostor() ? TEXT(" (impostor)") : TEXT(""));
 
 	const int32 Id = Call.CallId;
+	const float Wait = Request.bRingsNow ? 0.f : UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Call"), Request.CallerId);
+	if (Wait > 0.f)
+	{
+		// Rings a little later: no attempt used up.
+		Call.Attempt = 0;
+		SetCallState(Call, EIntercomCallState::Waiting);
+		if (FIntercomCall* Waiting = FindCallMutable(Id))
+		{
+			Waiting->StateEndsAt = Now + Wait;
+		}
+		return Id;
+	}
+	UGameplayBeatSubsystem::Report(GetTickableGameObjectWorld(), TEXT("Call"), Request.CallerId);
 	SetCallState(Call, EIntercomCallState::Ringing);
 	if (const FIntercomCall* Placed = FindCall(Id))
 	{
@@ -431,6 +445,15 @@ void UIntercomSubsystem::TickCalls()
 			}
 			break;
 		case EIntercomCallState::Waiting:
+		{
+			const FName Caller = Call->Request.CallerId;
+			const float Wait = Call->Request.bRingsNow ? 0.f : UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Call"), Caller);
+			if (Wait > 0.f)
+			{
+				Call->StateEndsAt = Now + Wait;
+				break;
+			}
+			UGameplayBeatSubsystem::Report(GetTickableGameObjectWorld(), TEXT("Call"), Caller);
 			++Call->Attempt;
 			SetCallState(*Call, EIntercomCallState::Ringing);
 			if (const FIntercomCall* Again = FindCall(Id))
@@ -438,6 +461,7 @@ void UIntercomSubsystem::TickCalls()
 				Publish(IntercomTags::Event_Intercom_Call_Incoming, *Again);
 			}
 			break;
+		}
 		case EIntercomCallState::Connected:
 			if (Settings->IdleHangUpSeconds > 0.f)
 			{

@@ -7,6 +7,7 @@
 #include "CreatureNestsSettings.h"
 #include "CreatureNestsTags.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
 #include "Components/SceneComponent.h"
@@ -303,8 +304,15 @@ void ACreatureNestActor::Think()
 		NextSpawnTime = Time + 2.0; // try again when the player looks away
 		return;
 	}
+	const float Wait = UGameplayBeatSubsystem::GetWait(this, TEXT("Spawn"), GetFName());
+	if (Wait > 0.f)
+	{
+		NextSpawnTime = Time + Wait;
+		return;
+	}
 	if (SpawnCreature(false))
 	{
+		UGameplayBeatSubsystem::Report(this, TEXT("Spawn"), GetFName());
 		NextSpawnTime = Time + Definition->SpawnIntervalSeconds;
 	}
 }

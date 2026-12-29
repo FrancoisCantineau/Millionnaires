@@ -1,5 +1,6 @@
 #include "ShipLifeDirectorSubsystem.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -378,6 +379,12 @@ void UShipLifeDirectorSubsystem::Tick(float DeltaTime)
 	NextEventIn -= DeltaTime;
 	if (NextEventIn <= 0.f)
 	{
+		const float Wait = UGameplayBeatSubsystem::GetWait(this, TEXT("Life"), TEXT("ShipLife"));
+		if (Wait > 0.f)
+		{
+			NextEventIn = Wait;
+			return;
+		}
 		TriggerRandomEvent();
 		ScheduleNext();
 	}
@@ -446,6 +453,7 @@ bool UShipLifeDirectorSubsystem::TriggerRandomEvent()
 			}
 		}
 		Play(*Event, Marker, Listener, ViewLocation);
+		UGameplayBeatSubsystem::Report(this, TEXT("Life"), TEXT("ShipLife"));
 		return true;
 	}
 	return false;

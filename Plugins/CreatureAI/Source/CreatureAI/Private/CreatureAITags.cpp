@@ -18,6 +18,7 @@ namespace CreatureAITags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Threat_Wounded, "Event.Threat.Wounded", "A creature is badly hurt and runs away.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Threat_Killed, "Event.Threat.Killed", "A creature died.");
 
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Atmosphere_BuildUp, "Event.Atmosphere.BuildUp", "Ambience pacing: the calm is over.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Atmosphere_Lull, "Event.Atmosphere.Lull", "Ambience pacing: calm phase.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Atmosphere_Peak, "Event.Atmosphere.Peak", "Ambience pacing: peak phase.");
 
