@@ -344,6 +344,43 @@ def apex(bay):
     ], dy=30.0, z=420.0)
 
 
+def weapons(bay):
+    P = bay.P
+    bay.shell()
+    item_cls = util.native_class("ItemSystem", "ItemActor")
+    kinds = ("KitchenKnife", "Crowbar", "HullWrench", "SecurityBaton", "FireAxe", "ServicePistol", "CaptainRevolver",
+             "SecuritySMG", "PumpShotgun", "NailGun", "FlareGun", "PlasmaCutter", "ChargeLauncher")
+    for i, key in enumerate(kinds):
+        item = util.asset(DATA + "/Item/Weapons/DA_Item_" + key)
+        a = P.spawn(item_cls, bay.L(-600 + i * 100, 420, 60), label=key)
+        if a and item:
+            util.setp(a, "Item", item)
+            util.setp(a, "StackAmount", 1)
+    for i, (key, count) in enumerate((("Pistol", 24), ("Shells", 8), ("Nails", 40), ("Flares", 3), ("Charges", 2), ("Plasma", 6))):
+        item = util.asset(DATA + "/Item/Ammo/DA_Ammo_" + key)
+        a = P.spawn(item_cls, bay.L(-500 + i * 200, 620, 60), label="Ammo_" + key)
+        if a and item:
+            util.setp(a, "Item", item)
+            util.setp(a, "StackAmount", count)
+    rack = P.native("DispatchWeaponsBridge", "DispatchArmoryRack", bay.L(550, 1100, 120), bay.yaw_to_hub, "ArmoryRack")
+    crate = P.native("DispatchInventoryBridge", "DispatchSupplyLocker", bay.L(300, 1100, 40), bay.yaw_to_hub, "RoundsCrate",
+                     props={"Item": util.asset(DATA + "/Item/Ammo/DA_Ammo_Pistol")})
+    for actor, scale in ((rack, (0.2, 1.6, 0.9)), (crate, (0.5, 0.8, 0.5))):
+        mesh = actor.get_editor_property("mesh") if actor else None
+        if mesh:
+            mesh.set_static_mesh(P.cube)
+            mesh.set_editor_property("relative_scale3d", unreal.Vector(*scale))
+    # A target that stays still: a frozen creature under a lamp (bullets glance off, the wrench shatters it).
+    P.bp(CREATURES + "/BP_Creature_Lightbound", bay.L(-450, 1000, 100), bay.yaw_to_hub, "Target")
+    P.light(bay.L(-450, 900, 350), 40.0, 700.0)
+    bay.sign([
+        "Deux armes a la fois. Clic : tirer | R : recharger, desenrayer | molette : changer | H : ranger | J : poser",
+        "weapons.list | weapons.wear 0.2 : abimer l'arme en main | weapons.patch 35 : rafistoler | weapons.patch : reviser",
+        "Ratelier a droite : arme en main = la laisser a l'equipage, mains vides = reprendre la meilleure.",
+        "Sous la lampe, le Fige est de pierre : les balles glissent, la cle de coque le brise.",
+    ], dy=60.0, z=420.0)
+
+
 def placeholder(bay):
     bay.shell()
     bay.sign(["Baie reservee : sera remplie quand la PR correspondante sera integree."])

@@ -44,6 +44,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Ammo")
 	virtual bool IsReloading() const { return false; }
     
+	/** True when an attack may cut the current reload short (shells loaded one by one). */
+	virtual bool CanInterruptReload() const { return false; }
+
 	// Can we reload
 	UFUNCTION(BlueprintPure, Category = "Ammo")
 	virtual bool CanReload();

@@ -55,3 +55,13 @@ void UBurstAttackModeComponent::StopAttacking()
 {
 	Super::StopAttacking();
 }
+
+void UBurstAttackModeComponent::AbortAttacking()
+{
+	Super::AbortAttacking();
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(BurstTimerHandle);
+	}
+	ShotsFired = 0;
+}

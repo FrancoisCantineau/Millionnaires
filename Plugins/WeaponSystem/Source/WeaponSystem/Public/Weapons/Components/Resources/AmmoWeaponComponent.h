@@ -13,6 +13,7 @@
 #include "AmmoWeaponComponent.generated.h"
 
 class USoundBase;
+class UWeaponData;
 
 /**
  * Magazine + spare ammo, with a timed reload.
@@ -38,6 +39,7 @@ public:
 	virtual void CancelReload() override;
 	virtual float GetResourcePercent() const override;
 	virtual bool IsReloading() const override { return bIsReloading; }
+	virtual bool CanInterruptReload() const override { return bLoadsOneByOne && CurrentMagazine >= AmmoPerShot; }
 	virtual bool CanReload() override;
 	virtual FString GetAmmoDisplayText() const override;
 	virtual void SetCurrentAmmo(int32 mCurrentAmmo) override;
@@ -50,6 +52,17 @@ public:
 	/** Adds spare rounds to the weapon's own reserve (picked up ammo when there is no ammo source). */
 	UFUNCTION(BlueprintCallable, Category = "Ammo|Reserve")
 	void AddReserveAmmo(int32 Amount);
+
+	/** Sets everything from the weapon data (weapons built without a Blueprint). MagazineScale, ReloadScale:
+	 *  the weapon's quirks. */
+	void ConfigureFromData(const UWeaponData& Data, float MagazineScale = 1.f, float ReloadScale = 1.f);
+
+	/** Restores a saved weapon: rounds in the magazine and in its own reserve (negative = keep). */
+	void RestoreRounds(int32 Magazine, int32 Reserve);
+
+	/** Empties the magazine and returns the rounds taken out (strip a weapon, sort ammo). */
+	UFUNCTION(BlueprintCallable, Category = "Ammo|Magazine")
+	int32 Unload();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Magazine")
 	int32 MaxMagazineSize = 30;
@@ -72,6 +85,10 @@ public:
 	/** Seconds a reload takes. < 0 = use the weapon data's Reload Time. 0 = instant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Reload")
 	float ReloadTime = -1.f;
+
+	/** Loads one round per ReloadTime until full; CancelReload (firing does it) keeps what is loaded. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ammo|Reload")
+	bool bLoadsOneByOne = false;
 
 protected:
 	virtual void BeginPlay() override;

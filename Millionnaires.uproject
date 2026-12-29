@@ -316,6 +316,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DispatchWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "WeaponSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "ShopUpgradesBridge",
 			"Enabled": true
 		},

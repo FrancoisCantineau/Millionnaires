@@ -14,7 +14,9 @@ public class DispatchInventoryBridge : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"Dispatch",
-			"InventorySystem"
+			"InventorySystem",
+			"InteractionContracts",
+			"GameplayCore"
 		});
 	}
 }

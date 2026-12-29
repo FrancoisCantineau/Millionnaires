@@ -6,8 +6,56 @@
 #include "AbilitySystemComponent.h"
 #include "GameplayEffect.h"
 #include "AbilitySystemBlueprintLibrary.h"
+#include "CombatCoreTags.h"
 
 FOnCombatDamageApplied UDamageStatic::OnDamageApplied;
+FOnCombatModifyDamage UDamageStatic::OnModifyDamage;
+FOnCombatActorDamaged UDamageStatic::OnActorDamaged;
+
+namespace DamageStaticPrivate
+{
+	/** Applies the damage spec on Target, scaled by the OnModifyDamage listeners. False = nothing went through. */
+	bool ApplyDamageSpec(const FDamageData& DamageData, AActor* Target, UAbilitySystemComponent* TargetASC, const FVector& Point)
+	{
+		if (!Target || !TargetASC || !DamageData.DamageSpec.IsValid() || !DamageData.DamageSpec.Data.IsValid())
+		{
+			return false;
+		}
+		float Multiplier = 1.f;
+		UDamageStatic::OnModifyDamage.Broadcast(DamageData, Target, Multiplier);
+		if (Multiplier <= 0.f)
+		{
+			return false;
+		}
+		const float Amount = UDamageStatic::GetDamageAmount(DamageData);
+		if (Amount > 0.f && !FMath::IsNearlyEqual(Multiplier, 1.f))
+		{
+			// The spec is shared by every target of the attack: scale a copy.
+			FGameplayEffectSpec Scaled(*DamageData.DamageSpec.Data.Get());
+			Scaled.SetSetByCallerMagnitude(CombatCoreTags::Damage_Calculation, Amount * Multiplier);
+			TargetASC->ApplyGameplayEffectSpecToSelf(Scaled);
+		}
+		else
+		{
+			TargetASC->ApplyGameplayEffectSpecToSelf(*DamageData.DamageSpec.Data.Get());
+		}
+		UDamageStatic::OnActorDamaged.Broadcast(DamageData, Target, Amount * Multiplier, Point);
+		return true;
+	}
+}
+
+float UDamageStatic::GetDamageAmount(const FDamageData& DamageData, float Fallback)
+{
+	if (DamageData.DamageSpec.IsValid() && DamageData.DamageSpec.Data.IsValid())
+	{
+		const float Value = DamageData.DamageSpec.Data->GetSetByCallerMagnitude(CombatCoreTags::Damage_Calculation, /*WarnIfNotFound*/ false, 0.f);
+		if (!FMath::IsNearlyZero(Value))
+		{
+			return FMath::Abs(Value);
+		}
+	}
+	return Fallback;
+}
 
 void UDamageStatic::ApplyImpactDamageToActor(const FDamageData& DamageData, AActor* TargetActor, FVector ImpactPoint)
 {
@@ -53,10 +101,7 @@ void UDamageStatic::ApplyImpactDamageToActor(const FDamageData& DamageData, AAct
 		}
 	}
 	
-	if (DamageData.DamageSpec.IsValid() && DamageData.DamageSpec.Data.IsValid())
-	{
-		TargetASC->ApplyGameplayEffectSpecToSelf(*DamageData.DamageSpec.Data.Get());
-	}
+	DamageStaticPrivate::ApplyDamageSpec(DamageData, TargetActor, TargetASC, ImpactPoint);
 }
 
 void UDamageStatic::ApplyRadialDamage(const FDamageData& DamageData, FVector OriginPoint)
@@ -109,7 +154,6 @@ void UDamageStatic::ApplyRadialDamage(const FDamageData& DamageData, FVector Ori
 		DamagedActors.Add(HitActor);
 		
 		UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor);
-		if (TargetASC && DamageData.DamageSpec.IsValid())
-			TargetASC->ApplyGameplayEffectSpecToSelf(*DamageData.DamageSpec.Data.Get());
+		DamageStaticPrivate::ApplyDamageSpec(DamageData, HitActor, TargetASC, OriginPoint);
 	}
 }

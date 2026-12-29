@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Attack Mode")
 	virtual void StopAttacking();
 
+	/** Lets go of the trigger without attacking (weapon put away): a charge is lost, a burst is cut. */
+	virtual void AbortAttacking();
+
 	UFUNCTION(BlueprintCallable, Category = "Attack Mode")
 	virtual void Attack();
 

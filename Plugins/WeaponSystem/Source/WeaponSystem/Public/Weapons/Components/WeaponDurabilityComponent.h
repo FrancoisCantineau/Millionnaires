@@ -30,7 +30,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponJamCleared);
  *   JamClearTime seconds (OnJamCleared at the end),
  * - otherwise the attack happens and the weapon wears by WearPerAttack.
  * A worn weapon is also less precise: AWeaponBase multiplies the spread by GetSpreadMultiplier().
- * Repair() at the control room workbench, with spare parts, etc.
+ * Repair() at the control room workbench, with spare parts, etc. Makeshift repairs (PatchUp) lower what the
+ * next ones can bring it back to (RepairCeiling), until an Overhaul with real parts: a weapon ages.
  */
 UCLASS(ClassGroup = (Weapon), meta = (BlueprintSpawnableComponent))
 class WEAPONSYSTEM_API UWeaponDurabilityComponent : public UActorComponent
@@ -67,6 +68,25 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Accuracy", meta = (ClampMin = "1"))
 	float MaxSpreadMultiplier = 2.f;
 
+	/** Share of the damage left when about to break (a blunt blade); 1 = no loss. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Damage", meta = (ClampMin = "0", ClampMax = "1"))
+	float WornDamageShare = 1.f;
+
+	/** Share of the damage a broken weapon still does. 0 = a broken weapon does not attack at all. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Damage", meta = (ClampMin = "0", ClampMax = "1"))
+	float BrokenDamageShare = 0.f;
+
+	/** What Repair and PatchUp can bring the weapon back to, 0 to 1 of the maximum. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Repair", meta = (ClampMin = "0", ClampMax = "1"))
+	float RepairCeiling = 1.f;
+
+	/** Lost by the ceiling at each PatchUp, and the lowest it can go. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Repair", meta = (ClampMin = "0", ClampMax = "1"))
+	float CeilingLossPerPatch = 0.08f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Repair", meta = (ClampMin = "0", ClampMax = "1"))
+	float MinRepairCeiling = 0.45f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Durability|Sound")
 	TObjectPtr<USoundBase> JamSound = nullptr;
 
@@ -81,8 +101,40 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Durability")
 	bool TryUse();
 
+	/** The checks of TryUse (broken, jammed, jam roll with its sounds) without the wear: call WearFromUse after
+	 *  the attack, if it wore the weapon (a melee weapon only wears when it hits). */
+	UFUNCTION(BlueprintCallable, Category = "Durability")
+	bool TryUseWithoutWear();
+
+	/** Wear of one attack (WearPerAttack). */
+	UFUNCTION(BlueprintCallable, Category = "Durability")
+	void WearFromUse() { Wear(WearPerAttack); }
+
 	UFUNCTION(BlueprintCallable, Category = "Durability")
 	void Wear(float Amount);
+
+	/** Makeshift repair: like Repair, but lowers RepairCeiling by CeilingLossPerPatch first. */
+	UFUNCTION(BlueprintCallable, Category = "Durability|Repair")
+	void PatchUp(float Amount);
+
+	/** Repair with real parts: as new, ceiling included, jam cleared. */
+	UFUNCTION(BlueprintCallable, Category = "Durability|Repair")
+	void Overhaul();
+
+	/** False when nothing is left to gain from PatchUp / Repair at the current ceiling. */
+	UFUNCTION(BlueprintPure, Category = "Durability|Repair")
+	bool CanPatchUp() const;
+
+	/** 1 in good shape, WornDamageShare when about to break, BrokenDamageShare when broken. */
+	UFUNCTION(BlueprintPure, Category = "Durability|Damage")
+	float GetDamageMultiplier() const;
+
+	/** Restores a saved jam (no sound, no event). */
+	void SetJammed(bool bInJammed) { bJammed = bInJammed; }
+
+	/** Player text for a condition: "worn", "damaged"... (Game Texts: Weapon.Condition.*). */
+	UFUNCTION(BlueprintPure, Category = "Durability")
+	static FText GetConditionText(EWeaponCondition Condition);
 
 	UFUNCTION(BlueprintCallable, Category = "Durability")
 	void Repair(float Amount);

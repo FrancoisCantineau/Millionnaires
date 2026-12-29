@@ -97,6 +97,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Inventory", meta = (WorldContext = "WorldContextObject"))
 	static int32 WithdrawFromDispatch(const UObject* WorldContextObject, UInventoryComponent* Inventory, int32 StockpileIndex, int32 Count = 1);
 
+	/** Takes up to Count of a supply item (Dispatch Supply fragment) out of the stores, into the inventories of
+	 *  Player: rounds the crew brought back, rations. Returns how many. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Inventory")
+	static int32 TakeSupplies(AActor* Player, UItemDefinition* Item, int32 Count = 1);
+
+	/** How many of a supply item the stores can still give. */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory", meta = (WorldContext = "WorldContextObject"))
+	static int32 CountSuppliesLeft(const UObject* WorldContextObject, const UItemDefinition* Item);
+
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory")
 	static bool IsDispatchGear(const UItemDefinition* Item);
 
