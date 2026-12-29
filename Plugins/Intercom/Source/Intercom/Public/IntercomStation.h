@@ -66,6 +66,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Intercom")
 	FText GetStationNameOrDefault() const;
 
+	UFUNCTION(BlueprintPure, Category = "Intercom")
+	bool IsRinging() const { return bIsRinging; }
+
 	// --- Driven by UIntercomSubsystem (consoles) ---
 
 	void SetRinging(bool bRinging);

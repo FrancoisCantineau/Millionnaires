@@ -908,3 +908,103 @@ Millionnaires,Quest.Side,Quête secondaire,Side Quest,DefaultGame.ini
 Millionnaires,DayNight.Day,Jour {0},Day {0},DefaultGame.ini
 Millionnaires,Item.Unknown,Objet inconnu,Unknown Item,DefaultGame.ini
 Millionnaires,Onboarding.Key.Unbound,?,?,DefaultGame.ini
+Millionnaires,PauseMenu.Page.Accessibility,Accessibilité,Accessibility,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Vision,Voir,Seeing,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors,Corriger les couleurs,Correct the colors,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors.Normal,Non,No,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors.Green,Vert mal perçu,Trouble with green,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors.Red,Rouge mal perçu,Trouble with red,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors.Blue,Bleu mal perçu,Trouble with blue,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors.Help,"Deutéranopie (vert), protanopie (rouge) ou tritanopie (bleu). Écarte les couleurs qui se ressemblent.","Deuteranopia (green), protanopia (red) or tritanopia (blue). Moves apart the colors that look alike.",DefaultGame.ini
+Millionnaires,PauseMenu.Access.Colors.Strength,Force de la correction,Strength of the correction,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Flashes,Réduire les flashs,Reduce the flashes,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Flashes.Help,"Adoucit les lampes en panne, la foudre, les gyrophares et les voyants. Quelques flashs peuvent rester.","Softens failing lamps, lightning, beacons and blinking lights. Some flashes may remain.",DefaultGame.ini
+Millionnaires,PauseMenu.Access.Movement,Mouvements à l'écran,Movement on screen,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Shake,Secousses de la caméra,Camera shake,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Shake.Help,Les chocs et les à-coups. Le balancement de la marche est dans la page Affichage.,Impacts and jolts. The sway while walking is on the Display page.,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Hearing,Entendre,Hearing,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Cues,Écrire les sons à l'écran,Write the sounds on screen,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Cues.Off,Non,No,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Cues.Important,Dangers et alertes,Dangers and alerts,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Cues.All,Tous,All,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Cues.Help,"Ce qui fait du bruit, avec une flèche. Vers le haut : devant vous. Vers le bas : derrière vous.","What makes a noise, with an arrow. Up: straight ahead. Down: behind you.",DefaultGame.ini
+Millionnaires,PauseMenu.Access.Cues.Size,Taille de ces mots,Size of these words,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Subtitles,Sous-titres et taille des informations,Subtitles and size of the information,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Hold,Maintenir la touche ou appuyer une fois,"Hold the key, or press once",DefaultGame.ini
+Millionnaires,PauseMenu.Access.Hold.Hold,Maintenir,Hold,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Hold.Once,Appuyer une fois,Press once,DefaultGame.ini
+Millionnaires,PauseMenu.Access.Hold.Help,"Appuyer une fois : un premier appui commence, un second arrête.","Press once: a first press starts, a second one stops.",DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Marks,Signes à côté des alertes,Signs beside the warnings,DefaultGame.ini
+Millionnaires,PauseMenu.HUD.Marks.Help,"! quand c'est bas, !! quand c'est critique : plus besoin de distinguer les couleurs.","! for low, !! for critical: no need to tell the colors apart.",DefaultGame.ini
+Millionnaires,Accessibility.Action.Sprint,Courir,Run,DefaultGame.ini
+Millionnaires,Accessibility.Action.Crouch,S'accroupir,Crouch,DefaultGame.ini
+Millionnaires,Accessibility.Action.Breath,Retenir son souffle,Hold your breath,DefaultGame.ini
+Millionnaires,Accessibility.Action.Crank,Tourner la dynamo de la lampe,Crank the flashlight,DefaultGame.ini
+Millionnaires,Accessibility.Action.Torch,Chalumeau,Blowtorch,DefaultGame.ini
+Millionnaires,Accessibility.Cue.Above,{0} (au-dessus),{0} (above),DefaultGame.ini
+Millionnaires,Accessibility.Cue.Below,{0} (en dessous),{0} (below),DefaultGame.ini
+Millionnaires,Accessibility.Example.Danger,Des pas,Steps,DefaultGame.ini
+Millionnaires,Accessibility.Example.Alert,L'interphone sonne,Intercom ringing,DefaultGame.ini
+Millionnaires,Accessibility.Example.Ambient,La coque gémit,The hull creaks,DefaultGame.ini
+Millionnaires,SoundCue.Steps,Des pas,Steps,DefaultGame.ini
+Millionnaires,SoundCue.Breathing,Une respiration,Breathing,DefaultGame.ini
+Millionnaires,SoundCue.Clicking,Des claquements de gorge,Clicking in a throat,DefaultGame.ini
+Millionnaires,SoundCue.Hunt,Cri de chasse,Hunting cry,DefaultGame.ini
+Millionnaires,SoundCue.Wounded,Cri de douleur,Cry of pain,DefaultGame.ini
+Millionnaires,SoundCue.Killed,Un dernier râle,A last rattle,DefaultGame.ini
+Millionnaires,SoundCue.ApexHum,Bourdonnement de lampe,Humming lamp,DefaultGame.ini
+Millionnaires,SoundCue.ApexNear,Les lampes grésillent,The lamps crackle,DefaultGame.ini
+Millionnaires,SoundCue.ApexDrink,Le courant est aspiré,The current is being drained,DefaultGame.ini
+Millionnaires,SoundCue.TerminalHum,Ronronnement de terminal,Humming terminal,DefaultGame.ini
+Millionnaires,SoundCue.NestPulse,Battement humide,Wet pulse,DefaultGame.ini
+Millionnaires,SoundCue.NestWet,Bruits humides,Wet noises,DefaultGame.ini
+Millionnaires,SoundCue.NestSpawn,Quelque chose se déchire,Something tears open,DefaultGame.ini
+Millionnaires,SoundCue.NestSpread,Grondement humide au loin,Wet rumble far away,DefaultGame.ini
+Millionnaires,SoundCue.GrowthHeart,Battement de cœur,Heartbeat,DefaultGame.ini
+Millionnaires,SoundCue.GrowthCreep,Craquements organiques,Organic creaking,DefaultGame.ini
+Millionnaires,SoundCue.GrowthBreach,Une paroi cède,A wall gives way,DefaultGame.ini
+Millionnaires,SoundCue.GravityWarning,Alarme de gravité,Gravity alarm,DefaultGame.ini
+Millionnaires,SoundCue.GravityLost,La gravité lâche,Gravity fails,DefaultGame.ini
+Millionnaires,SoundCue.GravityBack,La gravité revient,Gravity returns,DefaultGame.ini
+Millionnaires,SoundCue.GravityVoid,Souffle sourd,Low hollow wind,DefaultGame.ini
+Millionnaires,SoundCue.WeatherAlert,Alerte météo,Weather alert,DefaultGame.ini
+Millionnaires,SoundCue.WeatherStrike,La foudre frappe la coque,Lightning hits the hull,DefaultGame.ini
+Millionnaires,SoundCue.Train,Une rame roule,A train is moving,DefaultGame.ini
+Millionnaires,SoundCue.TrainArrive,Une rame arrive,A train arrives,DefaultGame.ini
+Millionnaires,SoundCue.TrainEmergency,Freinage d'urgence,Emergency braking,DefaultGame.ini
+Millionnaires,SoundCue.IncidentStart,Alerte : nouvel incident,Alert: new incident,DefaultGame.ini
+Millionnaires,SoundCue.IncidentWorse,Alerte : un incident s'aggrave,Alert: an incident is getting worse,DefaultGame.ini
+Millionnaires,SoundCue.IncidentSolved,Incident résolu,Incident solved,DefaultGame.ini
+Millionnaires,SoundCue.Blackout,Le courant se coupe,The power goes out,DefaultGame.ini
+Millionnaires,SoundCue.PowerBack,Le courant revient,The power is back,DefaultGame.ini
+Millionnaires,SoundCue.ColdLost,Le froid s'arrête,The cold stops,DefaultGame.ini
+Millionnaires,SoundCue.Sabotage,Choc sourd au loin,Dull thud far away,DefaultGame.ini
+Millionnaires,SoundCue.FlashlightLow,La lampe faiblit,The flashlight is fading,DefaultGame.ini
+Millionnaires,SoundCue.Stomach,Votre ventre gronde,Your stomach growls,DefaultGame.ini
+Millionnaires,SoundCue.OwnBreath,Votre respiration,Your breathing,DefaultGame.ini
+Millionnaires,SoundCue.Gasp,Vous reprenez de l'air,You gasp for air,DefaultGame.ini
+Millionnaires,SoundCue.ImpactMetal,Choc métallique,Metal clatter,DefaultGame.ini
+Millionnaires,SoundCue.ImpactGlass,Verre brisé,Breaking glass,DefaultGame.ini
+Millionnaires,SoundCue.NoisyFloor,Le sol résonne sous vos pas,The floor rings under your feet,DefaultGame.ini
+Millionnaires,SoundCue.GripSlip,Votre prise glisse,Your grip is slipping,DefaultGame.ini
+Millionnaires,SoundCue.RepairSlipped,Un mécanisme se relâche,A mechanism slips back,DefaultGame.ini
+Millionnaires,SoundCue.MissionClosing,Alarme : le temps presse,Alarm: time is running out,DefaultGame.ini
+Millionnaires,SoundCue.MissionLost,Alerte : mission perdue,Alert: mission lost,DefaultGame.ini
+Millionnaires,SoundCue.Automaton,Moteur d'automate,Automaton motor,DefaultGame.ini
+Millionnaires,SoundCue.RemoteLost,Liaison perdue,Link lost,DefaultGame.ini
+Millionnaires,SoundCue.Intercom,L'interphone sonne,The intercom is ringing,DefaultGame.ini
+Millionnaires,SoundCue.CreatureNotice,Un grognement,A growl,DefaultGame.ini
+Millionnaires,SoundCue.CreatureAttack,Une attaque,An attack,DefaultGame.ini
+Millionnaires,SoundCue.Lure,Un appel étouffé,A muffled call,DefaultGame.ini
+Millionnaires,SoundCue.Bulkhead,Une cloison se ferme,A bulkhead is closing,DefaultGame.ini
+Millionnaires,SoundCue.Crank,Une manivelle tourne,A crank is turning,DefaultGame.ini
+Millionnaires,SoundCue.HullGroan,La coque gémit,The hull groans,DefaultGame.ini
+Millionnaires,SoundCue.DistantDoor,Une porte au loin,A door far away,DefaultGame.ini
+Millionnaires,SoundCue.MetalKnock,Des coups sur le métal,Knocks on metal,DefaultGame.ini
+Millionnaires,SoundCue.VentSkitter,Ça court dans les conduits,Something runs in the ducts,DefaultGame.ini
+Millionnaires,SoundCue.StepsAbove,Des pas au-dessus,Steps above,DefaultGame.ini
+Millionnaires,SoundCue.Whisper,Un murmure,A whisper,DefaultGame.ini
+Millionnaires,SoundCue.PipePing,Tintement de tuyau,A pipe pings,DefaultGame.ini
+Millionnaires,SoundCue.ChairDrag,Une chaise raclée,A chair scrapes,DefaultGame.ini
+Millionnaires,SoundCue.Glass,Des verres tintent,Glasses clink,DefaultGame.ini
+Millionnaires,SoundCue.MusicBox,Une boîte à musique,A music box,DefaultGame.ini

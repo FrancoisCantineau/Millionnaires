@@ -8,6 +8,7 @@
 #include "InputAction.h"
 #include "Data/ContextStructData.h"
 #include "Data/ContextDataAsset.h"
+#include "Interfaces/ForwardedInputFilter.h"
 #include "Interfaces/InputReceiverInterface.h"
 
 
@@ -62,13 +63,16 @@ void UContextInputRouterComponent::HandleInputReceived(
 	if (!Tag || !CurrentReceiver)
 		return;
 
-	if (CurrentReceiver->Implements<UInputReceiverInterface>())
+	// The player may prefer to press once rather than hold.
+	ETriggerEvent TriggerEvent = Instance.GetTriggerEvent();
+	if (CurrentReceiver->Implements<UInputReceiverInterface>()
+		&& ForwardedInput::Pass(CurrentReceiver, *Tag, TriggerEvent))
 	{
 		IInputReceiverInterface::Execute_HandleInput(
 			CurrentReceiver,
 			*Tag,
 			Instance.GetValue(),
-			Instance.GetTriggerEvent()
+			TriggerEvent
 		);
 	}
 }

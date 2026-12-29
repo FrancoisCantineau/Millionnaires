@@ -36,6 +36,8 @@ namespace SoundReactionsPrivate
 	/** Loops, intervals and the choice of the nearest voices do not need every frame. */
 	constexpr float SlowInterval = 0.1f;
 	constexpr float AreaInterval = 0.5f;
+	/** A loop quieter than this is as good as silent. */
+	constexpr float HeardLoopVolume = 0.05f;
 	constexpr float LoopFadeSeconds = 0.35f;
 	/** A jump faster than this between two updates is a teleport, not a speed (cm/s). */
 	constexpr float TeleportSpeed = 10000.f;
@@ -587,6 +589,8 @@ void USoundReactionsSubsystem::PlayEvent(int32 Index, TWeakObjectPtr<AActor> Sen
 	if (Audio)
 	{
 		Playing.Add(Audio);
+		const bool bFollows = Reaction.Placement == ESoundReactionPlacement::OnSender && SenderActor;
+		OnSoundHeard.Broadcast(Reaction.Id, SenderActor, bFollows ? SenderActor->GetActorLocation() : Location, !bIn2D);
 	}
 }
 
@@ -859,9 +863,12 @@ void USoundReactionsSubsystem::UpdateSpeaker(FSpeaker& Speaker, float DeltaTime)
 		if (Speaker.TimeLeft <= 0.f)
 		{
 			Speaker.TimeLeft = FMath::Max(0.05f, SoundReactionsPrivate::RandomIn(Voice.Interval) * FMath::Lerp(1.f, Voice.IntervalAtFullValue, Value));
-			PlayAttached(Voice.Sound, SoundReactionsPrivate::GetAttachPoint(Object, Actor),
+			if (PlayAttached(Voice.Sound, SoundReactionsPrivate::GetAttachPoint(Object, Actor),
 				SoundReactionsPrivate::LerpRange(Voice.VolumeByValue, Value), SoundReactionsPrivate::LerpRange(Voice.PitchByValue, Value),
-				GetForcedDistance(Voice), Voice.bLocalPlayerOnly, Voice.Id);
+				GetForcedDistance(Voice), Voice.bLocalPlayerOnly, Voice.Id))
+			{
+				ReportVoice(Speaker, Voice);
+			}
 		}
 		break;
 	}
@@ -892,6 +899,10 @@ void USoundReactionsSubsystem::UpdateLoop(FSpeaker& Speaker, const FSoundActorVo
 			Speaker.Volume, Pitch, GetForcedDistance(Voice), Voice.bLocalPlayerOnly, Voice.Id);
 		Speaker.Loop = Loop;
 		return;
+	}
+	if (Speaker.Volume > SoundReactionsPrivate::HeardLoopVolume)
+	{
+		ReportVoice(Speaker, Voice);
 	}
 	Loop->SetVolumeMultiplier(FMath::Max(0.001f, Speaker.Volume * static_cast<float>(Voice.Sound.Volume.Y) * GetDefault<USoundReactionsSettings>()->MasterVolume));
 	Loop->SetPitchMultiplier(FMath::Max(0.05f, Pitch));
@@ -954,8 +965,21 @@ void USoundReactionsSubsystem::UpdateStride(FSpeaker& Speaker, const FSoundActor
 			Steps = &Match->Sound;
 		}
 	}
-	PlayAttached(*Steps, Place, SoundReactionsPrivate::LerpRange(Voice.VolumeByValue, Value),
-		SoundReactionsPrivate::LerpRange(Voice.PitchByValue, Value), GetForcedDistance(Voice), Voice.bLocalPlayerOnly, Voice.Id);
+	if (PlayAttached(*Steps, Place, SoundReactionsPrivate::LerpRange(Voice.VolumeByValue, Value),
+		SoundReactionsPrivate::LerpRange(Voice.PitchByValue, Value), GetForcedDistance(Voice), Voice.bLocalPlayerOnly, Voice.Id))
+	{
+		ReportVoice(Speaker, Voice);
+	}
+}
+
+void USoundReactionsSubsystem::ReportVoice(const FSpeaker& Speaker, const FSoundActorVoice& Voice) const
+{
+	const AActor* Actor = Speaker.Actor.Get();
+	const USceneComponent* Place = SoundReactionsPrivate::GetAttachPoint(Speaker.Object.Get(), Speaker.Actor.Get());
+	if (Actor && Place)
+	{
+		OnSoundHeard.Broadcast(Voice.Id, Actor, Place->GetComponentLocation(), !Voice.bLocalPlayerOnly);
+	}
 }
 
 FName USoundReactionsSubsystem::FindFloorSurface(const AActor& Actor) const

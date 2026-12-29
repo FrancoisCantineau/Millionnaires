@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Accessibility ↔ Intercom (bridge)",
+	"Description": "A ringing intercom console is written on screen, with an arrow to the console.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AccessibilityIntercomBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Accessibility", "Enabled": true },
+		{ "Name": "Intercom", "Enabled": true }
+	]
+}

@@ -1,5 +1,6 @@
 #include "Map/Alarm/ShipAlarm.h"
 
+#include "Comfort/PlayerComfort.h"
 #include "Components/AudioComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -253,6 +254,6 @@ void AShipAlarm::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (bActive && RotatorPivot)
 	{
-		RotatorPivot->AddLocalRotation(FRotator(0.f, CurrentRotationSpeed * DeltaSeconds, 0.f));
+		RotatorPivot->AddLocalRotation(FRotator(0.f, CurrentRotationSpeed * PlayerComfort::SoftenFlash(1.f, 0.5f) * DeltaSeconds, 0.f));
 	}
 }

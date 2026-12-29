@@ -94,6 +94,8 @@ private:
 
 	float Scaled(float Units) const;
 	static FLinearColor GetAlertColor(EHUDAlert Alert);
+	/** The text with a sign for its alert, if the player asked for signs. */
+	static FText MarkAlert(const FText& Text, EHUDAlert Alert);
 	static void SetTextIfNew(UTextBlock* Block, const FText& Text);
 	static void SetWidgetOpacity(UWidget* Target, float Opacity);
 

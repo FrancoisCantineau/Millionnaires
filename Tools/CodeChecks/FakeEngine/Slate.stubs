@@ -50,6 +50,7 @@ class FSlateFontMeasure; class FSlateRenderer { public: const TSharedRef<FSlateF
 //@file Rendering/RenderingCommon.h
 #pragma once
 #include "Layout/Geometry.h"
+enum class EColorVisionDeficiency : uint8 { NormalVision, Deuteranope, Protanope, Tritanope };
 typedef uint32 SlateIndex; enum class ESlateVertexRounding : uint8 { Disabled, Enabled }; struct FSlateVertex { FVector2f Position; FColor Color; float TexCoords[4]; template<ESlateVertexRounding R> static FSlateVertex Make(const FSlateRenderTransform&,const FVector2f,const FVector2f,const FVector2f,const FColor,const FColor=FColor()); template<ESlateVertexRounding R> static FSlateVertex Make(const FSlateRenderTransform&,const FVector2f,const FVector2f,const FColor); }; struct FSlateResourceHandle { bool IsValid() const; }; enum class ESlateDrawEffect : uint8 { None=0, NoBlending=1, PreMultipliedAlpha=2, NoGamma=4, InvertAlpha=8, NoPixelSnapping=16, DisabledEffect=32 }; ENUM_CLASS_FLAGS(ESlateDrawEffect)
 //@file Rendering/DrawElements.h
 #pragma once
@@ -226,3 +227,9 @@ class UTextureRenderTarget2D; enum class EWidgetSpace : uint8 { World, Screen };
 #pragma once
 #include "Widgets/SLeafWidget.h"
 class SVirtualJoystick : public SLeafWidget { public: static bool ShouldDisplayTouchInterface(); };
+//@file Blueprint/WidgetBlueprintLibrary.h
+#pragma once
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "Blueprint/UserWidget.h"
+#include "Rendering/RenderingCommon.h"
+class UWidgetBlueprintLibrary : public UBlueprintFunctionLibrary { public: static UClass* StaticClass(); static void SetColorVisionDeficiencyType(EColorVisionDeficiency,float,bool,bool); };

@@ -8,6 +8,8 @@ namespace PauseMenuPage
 {
 	extern PAUSEMENU_API const FName Main;
 	extern PAUSEMENU_API const FName Options;
+	/** Filled by a bridge only. */
+	extern PAUSEMENU_API const FName Accessibility;
 	extern PAUSEMENU_API const FName Controls;
 	extern PAUSEMENU_API const FName Keys;
 	extern PAUSEMENU_API const FName Display;

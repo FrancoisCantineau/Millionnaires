@@ -86,6 +86,9 @@ void UPauseMenuPlayerHUDBridge::Gather(FPauseMenuRows& Rows)
 		[]() { return GetDefault<UPlayerHUDPreferences>()->Opacity; }, [HUD](float Value) { HUD->SetHUDOpacity(Value); }, 1.f);
 	Rows.AddToggle(Page, TEXT("HUDBackground"), GameText::Get(TEXT("PauseMenu.HUD.Background"), LOCTEXT("Background", "Dark background behind the information")),
 		[]() { return GetDefault<UPlayerHUDPreferences>()->bTextBackground; }, [HUD](bool bValue) { HUD->SetTextBackground(bValue); }, false);
+	Rows.AddToggle(Page, TEXT("HUDMarks"), GameText::Get(TEXT("PauseMenu.HUD.Marks"), LOCTEXT("Marks", "Signs beside the warnings")),
+		[]() { return GetDefault<UPlayerHUDPreferences>()->bAlertMarks; }, [HUD](bool bValue) { HUD->SetAlertMarks(bValue); }, false)
+		.Help = GameText::Get(TEXT("PauseMenu.HUD.Marks.Help"), LOCTEXT("MarksHelp", "! for low, !! for critical: no need to tell the colors apart."));
 }
 
 #undef LOCTEXT_NAMESPACE

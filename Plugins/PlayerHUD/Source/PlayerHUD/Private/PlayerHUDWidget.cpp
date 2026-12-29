@@ -41,6 +41,20 @@ FLinearColor UPlayerHUDWidget::GetAlertColor(EHUDAlert Alert)
 	}
 }
 
+FText UPlayerHUDWidget::MarkAlert(const FText& Text, EHUDAlert Alert)
+{
+	if (Alert != EHUDAlert::Low && Alert != EHUDAlert::Critical)
+	{
+		return Text;
+	}
+	if (!GetDefault<UPlayerHUDPreferences>()->bAlertMarks)
+	{
+		return Text;
+	}
+	const FString Mark = Alert == EHUDAlert::Critical ? TEXT("!!") : TEXT("!");
+	return FText::FromString(Text.IsEmpty() ? Mark : Mark + TEXT(" ") + Text.ToString());
+}
+
 void UPlayerHUDWidget::SetTextIfNew(UTextBlock* Block, const FText& Text)
 {
 	if (Block && !Block->GetText().EqualTo(Text))
@@ -356,7 +370,7 @@ void UPlayerHUDWidget::RefreshGauges(const UPlayerHUDSubsystem& HUD, EHUDSide Si
 		}
 		const FLinearColor Color = GetAlertColor(Gauge.Alert);
 		SetTextIfNew(Row->Label, Gauge.Label);
-		SetTextIfNew(Row->Value, Gauge.Value);
+		SetTextIfNew(Row->Value, MarkAlert(Gauge.Value, Gauge.Alert));
 		Row->Value->SetColorAndOpacity(FSlateColor(Color));
 		SetBar(Row->Bar, Gauge.Ratio, Color);
 	}
@@ -373,7 +387,7 @@ void UPlayerHUDWidget::RefreshWeapon(const FHUDWeapon& Weapon)
 	ShowText(WeaponName, Weapon.Name);
 	ShowText(WeaponAmmo, Weapon.Ammo);
 	ShowText(WeaponReserve, Weapon.Reserve);
-	ShowText(WeaponStatus, Weapon.Status);
+	ShowText(WeaponStatus, MarkAlert(Weapon.Status, Weapon.Alert));
 	WeaponStatus->SetColorAndOpacity(FSlateColor(Color));
 	WeaponBar.Box->SetVisibility(Weapon.Condition >= 0.f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	SetBar(WeaponBar, Weapon.Condition, Color);
@@ -414,7 +428,7 @@ void UPlayerHUDWidget::RefreshObjective(const FHUDObjective& Objective)
 	};
 	ObjectiveBox->ClearChildren();
 	AddText(Objective.Title, Font + 2, true, Settings->TextColor, 0.f);
-	AddText(Objective.Status, Font - 1, true, GetAlertColor(Objective.Alert), 2.f);
+	AddText(Objective.Status.IsEmpty() ? Objective.Status : MarkAlert(Objective.Status, Objective.Alert), Font - 1, true, GetAlertColor(Objective.Alert), 2.f);
 	for (const FHUDObjectiveLine& Line : Objective.Lines)
 	{
 		// Said in words too, not only by a dimmer colour.
@@ -500,7 +514,7 @@ void UPlayerHUDWidget::RefreshNotices(const TArray<FHUDNotice>& Notices)
 		UTextBlock* Block = MakeText(GetDefault<UPlayerHUDSettings>()->FontSize + 2, false, GetAlertColor(Notice.Alert));
 		Block->SetJustification(ETextJustify::Center);
 		Block->SetAutoWrapText(true);
-		Block->SetText(Notice.Text);
+		Block->SetText(MarkAlert(Notice.Text, Notice.Alert));
 		USizeBox* Limit = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 		Limit->SetWidthOverride(Scaled(620.f));
 		Limit->SetContent(Block);

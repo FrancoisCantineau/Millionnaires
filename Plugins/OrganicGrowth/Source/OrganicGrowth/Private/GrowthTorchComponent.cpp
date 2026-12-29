@@ -1,6 +1,7 @@
 #include "GrowthTorchComponent.h"
 
 #include "GrowthStageComponent.h"
+#include "Interfaces/ForwardedInputFilter.h"
 #include "OrganicGrowthTags.h"
 
 #include "Event/GameplayEventBus.h"
@@ -45,6 +46,7 @@ void UGrowthTorchComponent::StartBurning()
 	}
 	if (!bInfiniteFuel && Fuel <= 0.f)
 	{
+		ForwardedInput::NotifyHoldEnded(GetOwner(), InputTag);
 		Publish(OrganicGrowthTags::Event_Growth_Torch_Empty);
 		return;
 	}
@@ -63,6 +65,7 @@ void UGrowthTorchComponent::StopBurning()
 	bBurning = false;
 	SetComponentTickEnabled(false);
 	OnTorchChanged.Broadcast(false);
+	ForwardedInput::NotifyHoldEnded(GetOwner(), InputTag);
 	Publish(OrganicGrowthTags::Event_Growth_Torch_Stopped);
 }
 
