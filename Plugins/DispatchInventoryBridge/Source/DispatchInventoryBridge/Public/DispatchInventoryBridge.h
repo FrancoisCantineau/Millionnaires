@@ -68,6 +68,9 @@ private:
 	TObjectPtr<UDispatchInventoryLoadoutService> Service;
 };
 
+/** Condition (0 to 1) of an inventory item put in the armory, for items that are not new. */
+DECLARE_DELEGATE_RetVal_OneParam(float, FGetDispatchDepositCondition, const UItemDefinition* /*Item*/);
+
 /** Control room armory and stores, for Blueprints (a locker, a supply hatch, a terminal). */
 UCLASS()
 class DISPATCHINVENTORYBRIDGE_API UDispatchInventoryLibrary : public UBlueprintFunctionLibrary
@@ -96,4 +99,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory")
 	static bool IsDispatchSupply(const UItemDefinition* Item);
+
+	/** Unbound = everything deposited is as new. */
+	static FGetDispatchDepositCondition GetDepositCondition;
 };

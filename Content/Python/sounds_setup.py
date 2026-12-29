@@ -434,8 +434,11 @@ def fill_services(sounds):
 
 def fill_weapons(sounds):
     for index, (path, asset) in enumerate(assets_in(table.WEAPON_DIR, "WeaponData")):
-        name = table.MELEE_SOUND if "melee" in path.rsplit("/", 1)[1].lower() else table.WEAPON_SOUND
-        report_filled(path, fill(asset, "attack_sound", sounds.one(name, index)))
+        melee = asset.get_editor_property("weapon_type") == unreal.WeaponType.MELEE
+        count = fill(asset, "attack_sound", sounds.one(table.MELEE_SOUND if melee else table.WEAPON_SOUND, index))
+        for key, name in (table.MELEE_SOUNDS if melee else table.RANGED_SOUNDS).items():
+            count += fill(asset, key, sounds.one(name))
+        report_filled(path, count)
 
 
 def main():

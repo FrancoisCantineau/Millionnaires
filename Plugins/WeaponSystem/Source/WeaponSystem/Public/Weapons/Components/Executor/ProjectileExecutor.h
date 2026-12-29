@@ -35,7 +35,7 @@ protected:
 		
 	
 
-	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
+	UPROPERTY(EditAnywhere, Category = "Projectile")
 	TSubclassOf<AProjectileBase> ProjectileClass;
     
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile|Spread")

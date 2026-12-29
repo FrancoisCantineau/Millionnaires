@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creatures ↔ Combat (bridge)",
+	"Description": "Bridge: creatures react to weapons. Each kind resists some damage and fears other, staggers, flees when badly hurt, turns to whoever hit it, and stops for good when it dies. CreatureAI + CombatCore.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureCombatBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "GameplayAbilities", "Enabled": true }
+	]
+}

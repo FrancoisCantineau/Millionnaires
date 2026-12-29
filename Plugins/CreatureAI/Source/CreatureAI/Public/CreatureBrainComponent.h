@@ -64,6 +64,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Creature", meta = (DeterminesOutputType = "BehaviorClass"))
 	UCreatureBehavior* FindBehavior(TSubclassOf<UCreatureBehavior> BehaviorClass) const;
 
+	/** Gives this creature a behaviour its archetype does not have (bridges), until its brain stops. Returns the
+	 *  one it already has, if any. */
+	UFUNCTION(BlueprintCallable, Category = "Creature", meta = (DeterminesOutputType = "BehaviorClass"))
+	UCreatureBehavior* FindOrAddBehavior(TSubclassOf<UCreatureBehavior> BehaviorClass);
+
 	UFUNCTION(BlueprintPure, Category = "Creature")
 	AAIController* GetAIController() const;
 
@@ -167,6 +172,10 @@ public:
 
 	/** Called by the controller when hearing perceives a noise. */
 	void NotifyNoiseHeard(const FVector& Location, float Loudness);
+
+	/** Something hurt it from Location: whatever its senses, it now knows where to look. */
+	UFUNCTION(BlueprintCallable, Category = "Creature|Perception")
+	void NotifyAttackedFrom(FVector Location);
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 

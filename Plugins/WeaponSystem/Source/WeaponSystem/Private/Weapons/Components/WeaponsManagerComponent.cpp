@@ -1,8 +1,13 @@
 #include "Weapons/Components/WeaponsManagerComponent.h"
 #include "Weapons/WeaponBase.h"
 #include "Weapons/Data/WeaponData.h"
+#include "Weapons/DataWeapon.h"
+#include "Weapons/WeaponHitEvents.h"
+#include "Weapons/WeaponPickup.h"
+#include "WeaponSystemTags.h"
 
 #include "Animation/AnimInstance.h"
+#include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -60,9 +65,40 @@ void UWeaponsManagerComponent::BeginPlay()
 				if (UWeaponsManagerComponent* BodyWeapons = Body->FindComponentByClass<UWeaponsManagerComponent>())
 				{
 					BodyWeapons->TransferWeaponsTo(Self);
+					// Hands full: the others are left beside the body, a body is searched only once.
+					for (AWeaponBase* Left : BodyWeapons->GetAllWeapons())
+					{
+						BodyWeapons->DropWeapon(Left);
+					}
 				}
 			});
 		}
+	}
+
+	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
+	{
+		TWeakObjectPtr<UWeaponsManagerComponent> WeakThis(this);
+		for (const FName& EventName : StowOnEvents)
+		{
+			const FGameplayTag EventTag = FGameplayTag::RequestGameplayTag(EventName, false);
+			if (!EventTag.IsValid())
+			{
+				continue; // the plugin that publishes it is off
+			}
+			StowHandles.Emplace(EventTag, Bus->SubscribeNative(EventTag, this, [WeakThis](const FEventContext& Context)
+			{
+				UWeaponsManagerComponent* Self = WeakThis.Get();
+				if (Self && Context.Sender.Get() == Self->GetOwner())
+				{
+					Self->UnequipWeaponAlive();
+				}
+			}));
+		}
+	}
+
+	for (const FWeaponState& State : StartingWeapons)
+	{
+		GiveWeaponFromState(State, /*bEquip*/ EquippedWeapon == nullptr);
 	}
 }
 
@@ -76,6 +112,14 @@ void UWeaponsManagerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		}
 		LootTakenHandle.Reset();
 	}
+	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Pair : StowHandles)
+		{
+			Bus->Unsubscribe(Pair.Key, Pair.Value);
+		}
+	}
+	StowHandles.Reset();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -102,6 +146,7 @@ void UWeaponsManagerComponent::ReceiveWeapon(AWeaponBase* Weapon)
 	{
 		return;
 	}
+	Weapon->StopEverything();
 	Weapon->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Weapon->SetOwner(GetOwner());
 	Weapon->SetInstigator(Cast<APawn>(GetOwner()));
@@ -126,22 +171,263 @@ int32 UWeaponsManagerComponent::TransferWeaponsTo(UWeaponsManagerComponent* Rece
 	{
 		return 0;
 	}
+	int32 Moved = 0;
+	AWeaponBase* First = nullptr;
+	for (AWeaponBase* Weapon : Weapons)
+	{
+		if (!Receiver->HasRoomForWeapon())
+		{
+			break;
+		}
+		if (EquippedWeapon == Weapon)
+		{
+			EquippedWeapon = nullptr;
+			RestoreCharacterDefaults();
+		}
+		Inventory.Remove(Weapon);
+		Receiver->ReceiveWeapon(Weapon);
+		Receiver->PublishTaken(Weapon);
+		First = First ? First : Weapon;
+		++Moved;
+	}
+	if (First && !Receiver->EquippedWeapon)
+	{
+		Receiver->EquipCarriedWeapon(First);
+	}
+	if (Moved > 0)
+	{
+		OnWeaponsChanged.Broadcast();
+		Receiver->OnWeaponsChanged.Broadcast();
+	}
+	return Moved;
+}
+
+bool UWeaponsManagerComponent::HasRoomForWeapon() const
+{
+	return MaxCarriedWeapons <= 0 || GetAllWeapons().Num() < MaxCarriedWeapons;
+}
+
+void UWeaponsManagerComponent::PublishTaken(const AWeaponBase* Weapon) const
+{
+	WeaponHitEvents::PublishState(Weapon, WeaponSystemTags::Event_Weapon_Taken);
+}
+
+AWeaponBase* UWeaponsManagerComponent::GiveWeapon(UWeaponData* Data, bool bEquip)
+{
+	FWeaponState State;
+	State.Data = Data;
+	return GiveWeaponFromState(State, bEquip);
+}
+
+AWeaponBase* UWeaponsManagerComponent::GiveWeaponFromState(const FWeaponState& State, bool bEquip)
+{
+	UWorld* World = GetWorld();
+	if (!World || !OwningCharacter || !State.IsValid() || !HasRoomForWeapon())
+	{
+		return nullptr;
+	}
+	AWeaponBase* Weapon = nullptr;
+	if (UClass* WeaponClass = State.WeaponClass.LoadSynchronous())
+	{
+		Weapon = SpawnWeapon(WeaponClass);
+		if (Weapon)
+		{
+			Weapon->ApplyState(State);
+		}
+	}
+	else
+	{
+		Weapon = ADataWeapon::Spawn(World, State, OwningCharacter);
+	}
+	if (!Weapon)
+	{
+		return nullptr;
+	}
+	ReceiveWeapon(Weapon);
+	PublishTaken(Weapon);
+	if (bEquip)
+	{
+		EquipCarriedWeapon(Weapon);
+	}
+	OnWeaponsChanged.Broadcast();
+	return Weapon;
+}
+
+void UWeaponsManagerComponent::StowEquipped()
+{
+	if (!EquippedWeapon)
+	{
+		return;
+	}
+	EquippedWeapon->StopEverything();
+	EquippedWeapon->SetActorHiddenInGame(true);
+	EquippedWeapon->SetActorEnableCollision(false);
+	LastEquipped = EquippedWeapon.Get();
+}
+
+void UWeaponsManagerComponent::EquipCarriedWeapon(AWeaponBase* Weapon)
+{
+	if (!Weapon || !OwningCharacter || Weapon == EquippedWeapon || !Inventory.Contains(Weapon))
+	{
+		return;
+	}
 	if (EquippedWeapon)
+	{
+		StowEquipped();
+		RestoreCharacterDefaults();
+	}
+	EquippedWeapon = Weapon;
+	EquippedWeapon->SetActorHiddenInGame(false);
+	EquippedWeapon->SetActorEnableCollision(true);
+	ApplyWeapon(EquippedWeapon);
+	OnWeaponEquipped.Broadcast(EquippedWeapon);
+}
+
+void UWeaponsManagerComponent::CycleWeapon(int32 Direction, bool bWithEmptyHands)
+{
+	const TArray<AWeaponBase*> Weapons = GetAllWeapons();
+	if (Weapons.IsEmpty())
+	{
+		return;
+	}
+	const int32 Step = Direction < 0 ? -1 : 1;
+	const int32 Current = Weapons.IndexOfByKey(EquippedWeapon.Get());
+	if (Current == INDEX_NONE)
+	{
+		EquipCarriedWeapon(Step > 0 ? Weapons[0] : Weapons.Last());
+		return;
+	}
+	const int32 Next = Current + Step;
+	if (bWithEmptyHands && !Weapons.IsValidIndex(Next))
+	{
+		UnequipWeaponAlive();
+		return;
+	}
+	EquipCarriedWeapon(Weapons[(Next + Weapons.Num()) % Weapons.Num()]);
+}
+
+void UWeaponsManagerComponent::ToggleHolster()
+{
+	if (EquippedWeapon)
+	{
+		UnequipWeaponAlive();
+		return;
+	}
+	const TArray<AWeaponBase*> Weapons = GetAllWeapons();
+	if (AWeaponBase* Last = LastEquipped.Get(); Last && Weapons.Contains(Last))
+	{
+		EquipCarriedWeapon(Last);
+	}
+	else if (!Weapons.IsEmpty())
+	{
+		EquipCarriedWeapon(Weapons[0]);
+	}
+}
+
+bool UWeaponsManagerComponent::RemoveWeapon(AWeaponBase* Weapon, FWeaponState& OutState)
+{
+	if (!Weapon || !GetAllWeapons().Contains(Weapon))
+	{
+		return false;
+	}
+	Weapon->StopEverything();
+	OutState = Weapon->CaptureState();
+	if (EquippedWeapon == Weapon)
 	{
 		EquippedWeapon = nullptr;
 		RestoreCharacterDefaults();
 	}
-	Inventory.Reset();
+	Inventory.Remove(Weapon);
+	Weapon->Destroy();
+	OnWeaponsChanged.Broadcast();
+	return true;
+}
 
-	for (AWeaponBase* Weapon : Weapons)
+AWeaponPickup* UWeaponsManagerComponent::DropWeapon(AWeaponBase* Weapon)
+{
+	Weapon = Weapon ? Weapon : EquippedWeapon.Get();
+	const AActor* Holder = GetOwner();
+	if (!Weapon || !Holder || !GetAllWeapons().Contains(Weapon))
 	{
-		Receiver->ReceiveWeapon(Weapon);
+		return nullptr;
 	}
-	if (!Receiver->EquippedWeapon)
+	// Put on the floor before leaving the hands: a drop that fails must not lose the weapon.
+	AWeaponPickup* Pickup = AWeaponPickup::DropInFrontOf(*Holder, Weapon->CaptureState());
+	if (!Pickup)
 	{
-		Receiver->EquipWeaponAlive(Weapons[0]->GetClass());
+		return nullptr;
 	}
-	return Weapons.Num();
+	WeaponHitEvents::PublishState(Weapon, WeaponSystemTags::Event_Weapon_Dropped);
+	FWeaponState Unused;
+	RemoveWeapon(Weapon, Unused);
+	return Pickup;
+}
+
+TArray<FWeaponState> UWeaponsManagerComponent::CaptureWeapons() const
+{
+	TArray<FWeaponState> States;
+	if (EquippedWeapon)
+	{
+		States.Add(EquippedWeapon->CaptureState());
+	}
+	for (const AWeaponBase* Weapon : GetAllWeapons())
+	{
+		if (Weapon != EquippedWeapon)
+		{
+			States.Add(Weapon->CaptureState());
+		}
+	}
+	return States;
+}
+
+void UWeaponsManagerComponent::RestoreWeapons(const TArray<FWeaponState>& States, bool bEquipFirst)
+{
+	for (AWeaponBase* Weapon : GetAllWeapons())
+	{
+		FWeaponState Unused;
+		RemoveWeapon(Weapon, Unused);
+	}
+	for (int32 Index = 0; Index < States.Num(); ++Index)
+	{
+		GiveWeaponFromState(States[Index], bEquipFirst && Index == 0);
+	}
+	OnWeaponsChanged.Broadcast();
+}
+
+bool UWeaponsManagerComponent::FindHoldPoint(const AWeaponBase& Weapon, USceneComponent*& OutParent, FName& OutSocket, FTransform& OutRest) const
+{
+	const UWeaponData* Data = Weapon.WeaponData;
+	if (!Weapon.UsesNativeFire() || !Data || !OwningCharacter)
+	{
+		return false;
+	}
+	OutSocket = Data->AttachSocketName;
+	OutRest = Data->AttachOffset;
+	// First person arms, then the body: only if they really have the socket.
+	if (!OutSocket.IsNone())
+	{
+		TInlineComponentArray<USkeletalMeshComponent*> Meshes(OwningCharacter);
+		for (USkeletalMeshComponent* Mesh : Meshes)
+		{
+			if (Mesh && !Data->AttachComponentName.IsNone() && Mesh->GetFName() == Data->AttachComponentName && Mesh->DoesSocketExist(OutSocket))
+			{
+				OutParent = Mesh;
+				return true;
+			}
+		}
+	}
+	OutParent = OwningCharacter->GetMesh();
+	if (OwningCharacter->IsPlayerControlled() || !OutParent || OutSocket.IsNone() || !OutParent->DoesSocketExist(OutSocket))
+	{
+		// Without arms to hold it, a player still sees the weapon: in front of the camera.
+		if (UCameraComponent* Camera = OwningCharacter->FindComponentByClass<UCameraComponent>())
+		{
+			OutParent = Camera;
+			OutSocket = NAME_None;
+			OutRest = Data->CameraOffset;
+		}
+	}
+	return OutParent != nullptr;
 }
 
 AWeaponBase* UWeaponsManagerComponent::SpawnWeapon(TSubclassOf<AWeaponBase> WeaponClass) const
@@ -167,19 +453,35 @@ void UWeaponsManagerComponent::ApplyWeapon(AWeaponBase* Weapon)
 	const UWeaponData* Data = Weapon->WeaponData;
 	USkeletalMeshComponent* Mesh = OwningCharacter->GetMesh();
 
-	if (Mesh)
+	USceneComponent* HoldParent = nullptr;
+	FName HoldSocket;
+	FTransform Rest;
+	if (FindHoldPoint(*Weapon, HoldParent, HoldSocket, Rest))
+	{
+		Weapon->AttachToComponent(HoldParent, FAttachmentTransformRules::SnapToTargetNotIncludingScale, HoldSocket);
+		Weapon->SetActorRelativeTransform(Rest);
+		Weapon->OnAttachedToHolder(Rest);
+		if (Mesh && Data && Data->AnimInstance)
+		{
+			Mesh->SetAnimInstanceClass(Data->AnimInstance);
+			bAnimChanged = true;
+		}
+	}
+	else if (Mesh)
 	{
 		Weapon->AttachToComponent(Mesh, FAttachmentTransformRules::SnapToTargetIncludingScale, Data ? Data->AttachSocketName : NAME_None);
 		if (Data && Data->AnimInstance)
 		{
 			Mesh->SetAnimInstanceClass(Data->AnimInstance);
+			bAnimChanged = true;
 		}
 	}
 
-	if (Data)
+	if (Data && Data->bOverrideMovement)
 	{
 		if (UCharacterMovementComponent* Movement = OwningCharacter->GetCharacterMovement())
 		{
+			bMovementChanged = true;
 			Movement->MaxWalkSpeed = Data->MovementProperties.MaxWalkSpeed;
 			Movement->bOrientRotationToMovement = Data->MovementProperties.OrientRotationToMovement;
 			Movement->bUseControllerDesiredRotation = Data->MovementProperties.UseControllerDesiredRotation;
@@ -196,18 +498,20 @@ void UWeaponsManagerComponent::RestoreCharacterDefaults()
 
 	if (USkeletalMeshComponent* Mesh = OwningCharacter->GetMesh())
 	{
-		if (DefaultAnimInstance)
+		if (DefaultAnimInstance && bAnimChanged)
 		{
 			Mesh->SetAnimInstanceClass(DefaultAnimInstance);
 		}
 	}
 
-	if (UCharacterMovementComponent* Movement = OwningCharacter->GetCharacterMovement())
+	if (UCharacterMovementComponent* Movement = bMovementChanged ? OwningCharacter->GetCharacterMovement() : nullptr)
 	{
 		Movement->MaxWalkSpeed = DefaultMovement.MaxWalkSpeed;
 		Movement->bOrientRotationToMovement = DefaultMovement.OrientRotationToMovement;
 		Movement->bUseControllerDesiredRotation = DefaultMovement.UseControllerDesiredRotation;
 	}
+	bAnimChanged = false;
+	bMovementChanged = false;
 }
 
 void UWeaponsManagerComponent::EquipWeapon(TSubclassOf<AWeaponBase> WeaponClass)
@@ -271,8 +575,7 @@ void UWeaponsManagerComponent::EquipWeaponAlive(TSubclassOf<AWeaponBase> WeaponC
 
 	if (EquippedWeapon && EquippedWeapon != WeaponToEquip)
 	{
-		EquippedWeapon->SetActorHiddenInGame(true);
-		EquippedWeapon->SetActorEnableCollision(false);
+		StowEquipped();
 	}
 
 	EquippedWeapon = WeaponToEquip;
@@ -289,8 +592,7 @@ void UWeaponsManagerComponent::UnequipWeaponAlive()
 		return;
 	}
 
-	EquippedWeapon->SetActorHiddenInGame(true);
-	EquippedWeapon->SetActorEnableCollision(false);
+	StowEquipped();
 	EquippedWeapon = nullptr;
 	RestoreCharacterDefaults();
 }

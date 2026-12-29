@@ -135,7 +135,7 @@ Rules:
 | OrchestratorSaveBridge | Saves the orchestrator world state. |
 | QuestSaveBridge | Saves the quests. |
 | GameClockSaveBridge | Saves the game clock. |
-| InventoryWeapons | Inventory and weapons: ammo items, weapons reload from the owner's inventories. |
+| InventoryWeapons | Inventory and weapons: ammo items, weapons reload from the owner's inventories; weapon items, each found worn and different. |
 | NeedsCombat | Needs and health: a need stage drains or restores health. |
 | NeedsMovement | Needs and movement: a need stage slows down, sprinting drains needs faster. |
 | RecoveryCombat | Player recovery and combat: death starts the black-out and revives at the recovery point. |
@@ -169,7 +169,10 @@ Rules:
 | CreatureIntercomBridge | Creatures and intercom: behaviour Fake Intercom Call (the Mimic calls with a stolen voice, then waits in ambush by the box). |
 | DispatchCrewMoments | Dispatch and crew moments: the Dispatch crew, its stress, the control room stores and sleep (RestAgent) are the moments' crew. |
 | FlashlightUpgradesBridge | Upgrades and flashlight: battery, drain, brightness, range, beam, shielding against interference. |
-| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); repair recipes. |
+| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); recipes that patch up, overhaul or strip a weapon. |
+| DispatchWeaponsBridge | Dispatch and weapons: the player's weapons go to the control room armory and back with their wear; armory rack. |
+| WeaponSaveBridge | Save and weapons: the weapons a character carries, with wear, rounds and quirks. |
+| CreatureCombatBridge | Creatures and combat: armour and weaknesses per kind, stagger, flight, attention to the shooter, brain stopped at death. |
 | ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
 | DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |
 | OnboardingDialogueBridge | Onboarding and dialogue: onboarding lines on the radio (Comms), speakers mapped by id (MERIDIAN the ship AI, Mara). |

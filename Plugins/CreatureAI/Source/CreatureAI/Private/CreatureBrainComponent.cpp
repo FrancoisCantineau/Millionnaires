@@ -77,6 +77,22 @@ UCreatureBehavior* UCreatureBrainComponent::FindBehavior(TSubclassOf<UCreatureBe
 	return nullptr;
 }
 
+UCreatureBehavior* UCreatureBrainComponent::FindOrAddBehavior(TSubclassOf<UCreatureBehavior> BehaviorClass)
+{
+	if (!BehaviorClass || !Archetype)
+	{
+		return nullptr;
+	}
+	if (UCreatureBehavior* Existing = FindBehavior(BehaviorClass))
+	{
+		return Existing;
+	}
+	UCreatureBehavior* Added = NewObject<UCreatureBehavior>(this, BehaviorClass);
+	Added->OwningBrain = this;
+	Behaviors.Add(Added);
+	return Added;
+}
+
 // --- Lifecycle -------------------------------------------------------------------------------
 
 void UCreatureBrainComponent::StartBrain(UCreatureArchetype* InArchetype)
@@ -397,6 +413,14 @@ void UCreatureBrainComponent::NotifyNoiseHeard(const FVector& Location, float Lo
 		Knowledge.NoiseLoudness = Loudness;
 		Knowledge.TimeSinceNoise = 0.0f;
 	}
+}
+
+void UCreatureBrainComponent::NotifyAttackedFrom(FVector Location)
+{
+	LastPerceivedLocation = Location;
+	bHasPerceivedTarget = true;
+	Knowledge.TimeSinceTargetPerceived = 0.0f;
+	NotifyNoiseHeard(Location, 1.0f);
 }
 
 void UCreatureBrainComponent::SelectBehavior()

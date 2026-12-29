@@ -58,6 +58,8 @@ void UDispatchInventoryBridgeSubsystem::Deinitialize()
 // ---------------------------------------------------------------------------------------------
 // Library
 
+FGetDispatchDepositCondition UDispatchInventoryLibrary::GetDepositCondition;
+
 bool UDispatchInventoryLibrary::IsDispatchGear(const UItemDefinition* Item)
 {
 	return Item && Item->FindFragment<UDispatchGearFragment>() != nullptr;
@@ -111,7 +113,8 @@ int32 UDispatchInventoryLibrary::DepositSlotToDispatch(const UObject* WorldConte
 	}
 	else
 	{
-		Dispatch->AddItemToStockpile(TSoftObjectPtr<UObject>(Item), Moved, 1.f);
+		const float Condition = GetDepositCondition.IsBound() ? GetDepositCondition.Execute(Item) : 1.f;
+		Dispatch->AddItemToStockpile(TSoftObjectPtr<UObject>(Item), Moved, FMath::Clamp(Condition, 0.f, 1.f));
 	}
 	return Moved;
 }
