@@ -154,6 +154,34 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ShortcutsDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ShortcutsMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalMovesShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapShortcutsBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "MetroCreatureBridge",
 			"Enabled": true
 		},

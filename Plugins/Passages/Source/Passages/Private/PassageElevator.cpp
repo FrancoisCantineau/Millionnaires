@@ -593,6 +593,10 @@ FText APassageElevator::GetHandlePrompt(const UPassageHandleComponent* Handle) c
 		return FText::GetEmpty();
 	}
 
+	if (IsOutOfService())
+	{
+		return FText::Format(GameText::Get(TEXT("Elevator.Prompt.OutOfService"), LOCTEXT("OutOfService", "{0}: out of service")), Name);
+	}
 	if (!IsPowered())
 	{
 		return FText::Format(GameText::Get(TEXT("Elevator.Prompt.NoPower"), LOCTEXT("NoPower", "{0}: no power")), Name);

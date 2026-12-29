@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Ship Shortcuts (bridge)",
+	"Description": "Dispatch teams walk through the shortcuts the player opened: shorter trips, a word on the radio, and a team that did its job may point out a shortcut nobody knew.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchShortcutsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "ShipShortcuts", "Enabled": true }
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Deck Map ↔ Ship Shortcuts (bridge)",
+	"Description": "Shortcuts on the ship map: one still shut is not a way, an open one is a way both ways, and the ones the player spotted get a marker with how to open them.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DeckMapShortcutsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "DeckMap", "Enabled": true },
+		{ "Name": "ShipShortcuts", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

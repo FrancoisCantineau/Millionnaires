@@ -566,7 +566,8 @@ FLinearColor UDeckMapDefinition::GetTypeColor(FName Type) const
 
 TArray<FName> UDeckMapDefinition::FindRoute(FName From, FName To,
 	TFunctionRef<bool(const FDeckMapLink&)> IsLinkUsable,
-	TFunctionRef<bool(FName)> IsRoomUsable) const
+	TFunctionRef<bool(FName)> IsRoomUsable,
+	TFunctionRef<bool(const FDeckMapLink&)> IsLinkBothWays) const
 {
 	TArray<FName> Result;
 	if (From.IsNone() || To.IsNone())
@@ -612,7 +613,7 @@ TArray<FName> UDeckMapDefinition::FindRoute(FName From, FName To,
 		}
 		Cost = FMath::Max(Cost, 0.1);
 		Graph.FindOrAdd(Link.From).Add({ Link.To, Cost });
-		if (!Link.bOneWay)
+		if (IsLinkBothWays(Link))
 		{
 			Graph.FindOrAdd(Link.To).Add({ Link.From, Cost });
 		}

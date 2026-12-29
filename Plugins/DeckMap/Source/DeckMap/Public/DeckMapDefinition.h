@@ -172,7 +172,8 @@ public:
 	 */
 	TArray<FName> FindRoute(FName From, FName To,
 		TFunctionRef<bool(const FDeckMapLink&)> IsLinkUsable,
-		TFunctionRef<bool(FName)> IsRoomUsable) const;
+		TFunctionRef<bool(FName)> IsRoomUsable,
+		TFunctionRef<bool(const FDeckMapLink&)> IsLinkBothWays) const;
 
 	virtual FPrimaryAssetId GetPrimaryAssetId() const override;
 
