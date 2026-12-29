@@ -34,7 +34,7 @@ private:
 	enum class EPane : uint8 { Team, Gear, Result };
 	enum class ERow : uint8 { Agent, Send, Myself, Worn, Store };
 
-	struct FRow
+	struct FSheetRow
 	{
 		ERow Kind = ERow::Agent;
 		FName Agent;
@@ -42,8 +42,8 @@ private:
 		int32 Index = INDEX_NONE;
 	};
 
-	TArray<FRow> GetRows(const UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer) const;
-	void Activate(UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer, const FRow& Row);
+	TArray<FSheetRow> GetRows(const UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer) const;
+	void Activate(UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer, const FSheetRow& Row);
 	void ToggleAgent(const UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer, FName Agent);
 	void Send(UDispatchSubsystem& Dispatch);
 	void GoMyself(UDispatchSubsystem& Dispatch);

@@ -144,6 +144,8 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| DispatchMissionBridge | Dispatch and missions: one problem, two ways. A team sent sets the matching mission aside, a team that fails gives it back; supply runs and scouting can be done in person. |
+| DispatchDialogueBridge | Dispatch and dialogue: the crew sent out is heard on the radio, with subtitles, wherever the player is. |
 | DispatchShipWorldBridge | Dispatch and the ship's incidents: incidents on the dispatch log, teams out where an incident starts lose success chance and gain stress, power / fire / hull / gravity incidents become repair offers in their zone, a successful repair resolves them. |
 | PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
 | PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. |
@@ -181,7 +183,7 @@ Rules:
 | OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |
 | TerminalsShipWorldBridge | Terminals and the ship: cut, restore, toggle or reroute power per zone (a reroute takes it from another zone), open and close ship doors, incident dashboard; terminals go dark in a power cut and blur during chosen incidents. |
 | TerminalsMissionBridge | Terminals and missions: the control room dashboard (missions waiting, take one, objectives). |
-| TerminalsDispatchBridge | Terminals and Dispatch: send the best team, call it back, ask for a resource, crew and stores. |
+| TerminalsDispatchBridge | Terminals and Dispatch: a sheet per offer (who goes, with what gear, what it changes), reports, call a team back, ask for a resource, hand supplies over, armory. |
 | TerminalsAccessBridge | Terminals and access control: release or engage access locks remotely, key badges in the inventory log in, codes learned by Access count on terminals. |
 | TerminalsZeroGravityBridge | Terminals and zero gravity: switch an area's gravity off, unstable or back (saved); a failing generator still wins. |
 | TerminalsPassagesBridge | Terminals and passages: call elevators, seal or unseal a zone's bulkheads, override a bulkhead, open a passage. |

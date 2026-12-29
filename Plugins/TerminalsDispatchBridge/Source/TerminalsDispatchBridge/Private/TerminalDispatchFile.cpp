@@ -89,8 +89,8 @@ void UTerminalStep_DispatchFile::Begin_Implementation(UTerminalSession* Session)
 	}
 	float Chance = 0.f;
 	Team = PickBestTeam(*Dispatch, Offer, Chance);
-	const TArray<FRow> Rows = GetRows(*Dispatch, Offer);
-	Cursor = FMath::Max(0, Rows.IndexOfByPredicate([](const FRow& Row) { return Row.Kind == ERow::Send || Row.Kind == ERow::Myself; }));
+	const TArray<FSheetRow> Rows = GetRows(*Dispatch, Offer);
+	Cursor = FMath::Max(0, Rows.IndexOfByPredicate([](const FSheetRow& Row) { return Row.Kind == ERow::Send || Row.Kind == ERow::Myself; }));
 }
 
 ETerminalStepState UTerminalStep_DispatchFile::Tick_Implementation(UTerminalSession* Session, float /*DeltaSeconds*/)
@@ -139,7 +139,7 @@ ETerminalStepState UTerminalStep_DispatchFile::HandleKey_Implementation(UTermina
 	{
 		return ETerminalStepState::Running; // the next tick tells the player
 	}
-	const TArray<FRow> Rows = GetRows(*Dispatch, Offer);
+	const TArray<FSheetRow> Rows = GetRows(*Dispatch, Offer);
 	Cursor = FMath::Clamp(Cursor, 0, FMath::Max(0, Rows.Num() - 1));
 	Notice = FText::GetEmpty();
 
@@ -180,7 +180,7 @@ ETerminalStepState UTerminalStep_DispatchFile::HandleKey_Implementation(UTermina
 	case ETerminalKey::Enter:
 		if (Rows.IsValidIndex(Cursor))
 		{
-			const FRow Row = Rows[Cursor];
+			const FSheetRow Row = Rows[Cursor];
 			Activate(*Dispatch, Offer, Row);
 		}
 		break;
@@ -190,9 +190,9 @@ ETerminalStepState UTerminalStep_DispatchFile::HandleKey_Implementation(UTermina
 	return ETerminalStepState::Running;
 }
 
-TArray<UTerminalStep_DispatchFile::FRow> UTerminalStep_DispatchFile::GetRows(const UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer) const
+TArray<UTerminalStep_DispatchFile::FSheetRow> UTerminalStep_DispatchFile::GetRows(const UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer) const
 {
-	TArray<FRow> Rows;
+	TArray<FSheetRow> Rows;
 	if (Pane == EPane::Gear)
 	{
 		FDispatchAgentState Agent;
@@ -235,7 +235,7 @@ TArray<UTerminalStep_DispatchFile::FRow> UTerminalStep_DispatchFile::GetRows(con
 	return Rows;
 }
 
-void UTerminalStep_DispatchFile::Activate(UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer, const FRow& Row)
+void UTerminalStep_DispatchFile::Activate(UDispatchSubsystem& Dispatch, const FDispatchMissionOffer& Offer, const FSheetRow& Row)
 {
 	switch (Row.Kind)
 	{
@@ -401,10 +401,10 @@ void UTerminalStep_DispatchFile::BuildTeam(const UTerminalSession& Session, cons
 	}
 	Out.Add(FTerminalLine());
 
-	const TArray<FRow> Rows = GetRows(Dispatch, Offer);
+	const TArray<FSheetRow> Rows = GetRows(Dispatch, Offer);
 	const int32 Selected = FMath::Clamp(Cursor, 0, FMath::Max(0, Rows.Num() - 1));
 	int32 NumAgents = 0;
-	for (const FRow& Row : Rows)
+	for (const FSheetRow& Row : Rows)
 	{
 		NumAgents += Row.Kind == ERow::Agent ? 1 : 0;
 	}
@@ -483,7 +483,7 @@ void UTerminalStep_DispatchFile::BuildGear(const UTerminalSession& Session, cons
 		ETerminalLineStyle::Bright, ETerminalLineStyle::Bright));
 	Out.Add(FTerminalLine());
 
-	const TArray<FRow> Rows = GetRows(Dispatch, Offer);
+	const TArray<FSheetRow> Rows = GetRows(Dispatch, Offer);
 	const TArray<FDispatchStockpileItem> Items = Dispatch.GetStockpileItems();
 	const int32 Selected = FMath::Clamp(Cursor, 0, FMath::Max(0, Rows.Num() - 1));
 	// Two titles, a blank, what the piece does (2 lines), the notice.
@@ -493,7 +493,7 @@ void UTerminalStep_DispatchFile::BuildGear(const UTerminalSession& Session, cons
 	ERow Section = ERow::Agent;
 	for (int32 Index = First; Index < FMath::Min(Rows.Num(), First + Window); ++Index)
 	{
-		const FRow& Row = Rows[Index];
+		const FSheetRow& Row = Rows[Index];
 		const bool bWorn = Row.Kind == ERow::Worn;
 		if (Row.Kind != Section)
 		{
