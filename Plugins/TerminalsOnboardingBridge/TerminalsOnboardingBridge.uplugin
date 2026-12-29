@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Terminals ↔ Onboarding (bridge)",
+	"Description": "A page of the ship terminals that keeps every advice of the tutorial, once the player has met it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TerminalsOnboardingBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Terminals", "Enabled": true },
+		{ "Name": "Onboarding", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

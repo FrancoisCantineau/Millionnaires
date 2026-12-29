@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "PlayerHUD", "Enabled": true },
-		{ "Name": "Onboarding", "Enabled": true }
+		{ "Name": "Onboarding", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
 	]
 }

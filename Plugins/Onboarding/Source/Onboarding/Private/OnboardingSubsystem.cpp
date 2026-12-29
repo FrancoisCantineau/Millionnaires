@@ -118,6 +118,9 @@ void UOnboardingSubsystem::Deinitialize()
 	bInitialized = false;
 	OpenLessons.Reset();
 	Routers.Reset();
+	TextTokens.Reset();
+	KeyNamer = nullptr;
+	WaitingLessons.Reset();
 	Anchors.Reset();
 	HighlightOwners.Reset();
 	Super::Deinitialize();
@@ -164,7 +167,70 @@ void UOnboardingSubsystem::LoadAssets()
 			Scenarios.Add(Found);
 		}
 	}
+	GatherWatchedEvents();
 	UE_LOG(LogOnboarding, Log, TEXT("%d lesson(s), %d scenario(s)."), Lessons.Num(), Scenarios.Num());
+}
+
+void UOnboardingSubsystem::GatherWatchedEvents()
+{
+	FGameplayTagContainer Events;
+	auto FromTriggers = [&Events](const TArray<FOnboardingTrigger>& Triggers)
+	{
+		for (const FOnboardingTrigger& Trigger : Triggers)
+		{
+			if (Trigger.Kind == EOnboardingTriggerKind::Condition && Trigger.Condition)
+			{
+				Trigger.Condition->GetWatchedEvents(Events);
+			}
+		}
+	};
+	for (const TPair<FGameplayTag, TObjectPtr<UOnboardingLesson>>& Pair : Lessons)
+	{
+		FromTriggers(Pair.Value->Opportunities);
+		FromTriggers(Pair.Value->CloseWhen);
+		FromTriggers(Pair.Value->Struggles);
+		FromTriggers(Pair.Value->Proofs);
+		for (const UOnboardingCondition* Condition : Pair.Value->HoldWhile)
+		{
+			if (Condition)
+			{
+				Condition->GetWatchedEvents(Events);
+			}
+		}
+	}
+	for (const UOnboardingScenario* Found : Scenarios)
+	{
+		for (const FOnboardingBeat& Beat : Found->Beats)
+		{
+			FromTriggers(Beat.CompleteWhen);
+		}
+	}
+	WatchedEvents.Reset();
+	for (const FGameplayTag& EventTag : Events)
+	{
+		WatchedEvents.Add(EventTag);
+	}
+}
+
+void UOnboardingSubsystem::NoteEvent(FGameplayTag EventTag)
+{
+	if (!WatchedEvents.Contains(EventTag))
+	{
+		return;
+	}
+	// Two events of the same frame keep their order.
+	double Latest = -1.0;
+	for (const TPair<FGameplayTag, double>& Pair : Data.EventTimes)
+	{
+		Latest = FMath::Max(Latest, Pair.Value);
+	}
+	Data.EventTimes.Add(EventTag, FMath::Max(Now(), Latest + 0.0001));
+}
+
+double UOnboardingSubsystem::GetLastEventTime(FGameplayTag EventTag) const
+{
+	const double* Found = Data.EventTimes.Find(EventTag);
+	return Found ? *Found : -1.0;
 }
 
 // --- Tick -------------------------------------------------------------------------------------
@@ -228,8 +294,8 @@ void UOnboardingSubsystem::RegisterPlayer(UOnboardingPlayerComponent* Component)
 
 	if (Data.ScenarioStatus == EOnboardingScenarioStatus::Running && Scenario && !bBeatActive && NextBeatAt < 0.0)
 	{
-		// A new level or a loaded game: the current beat starts again.
-		StartBeat(Data.BeatIndex);
+		// A new level, a loaded game, another crew member: the current beat goes on.
+		StartOrResumeBeat();
 	}
 	else if (Data.ScenarioStatus != EOnboardingScenarioStatus::Running)
 	{
@@ -334,6 +400,8 @@ void UOnboardingSubsystem::ProcessEvent(const FEventContext& Context)
 		QuietUntil = FMath::Max(QuietUntil, Now() + GetDefault<UOnboardingSettings>()->QuietSeconds);
 	}
 
+	NoteEvent(Context.EventTag);
+
 	TArray<TObjectPtr<UOnboardingLesson>> All;
 	Lessons.GenerateValueArray(All);
 	for (UOnboardingLesson* Lesson : All)
@@ -432,7 +500,7 @@ void UOnboardingSubsystem::OnTriggerFired(UOnboardingLesson* Lesson, ETriggerRol
 {
 	if (Role == ETriggerRole::Beat)
 	{
-		bBeatTriggerFired = true;
+		Data.bBeatTriggerFired = true;
 		return;
 	}
 	if (!Lesson)
@@ -446,6 +514,7 @@ void UOnboardingSubsystem::OnTriggerFired(UOnboardingLesson* Lesson, ETriggerRol
 		AddProof(Lesson);
 		break;
 	case ETriggerRole::Close:
+		WaitingLessons.Remove(Lesson->LessonTag);
 		if (Status == EOnboardingLessonStatus::Open)
 		{
 			Close(Lesson, /*bPublish*/ true);
@@ -458,17 +527,68 @@ void UOnboardingSubsystem::OnTriggerFired(UOnboardingLesson* Lesson, ETriggerRol
 		}
 		break;
 	case ETriggerRole::Opportunity:
-		if (Status == EOnboardingLessonStatus::Dormant && Lesson->bOpensOnOpportunity)
-		{
-			TryOpen(Lesson, /*bForced*/ false);
-		}
-		else if (Status == EOnboardingLessonStatus::Learned)
-		{
-			TryReminder(Lesson);
-		}
+		OnOpportunity(Lesson, /*bFromCondition*/ false);
 		break;
 	default:
 		break;
+	}
+}
+
+bool UOnboardingSubsystem::OnOpportunity(UOnboardingLesson* Lesson, bool bFromCondition)
+{
+	const EOnboardingLessonStatus Status = GetLessonStatus(Lesson->LessonTag);
+	if (Status == EOnboardingLessonStatus::Learned)
+	{
+		TryReminder(Lesson);
+		return true;
+	}
+	if (Status != EOnboardingLessonStatus::Dormant || !Lesson->bOpensOnOpportunity || TryOpen(Lesson, /*bForced*/ false) != EOpenResult::NotYet)
+	{
+		return true;
+	}
+	if (!bFromCondition && Lesson->OpportunityLastsSeconds > 0.f && IsHeld(Lesson))
+	{
+		WaitingLessons.Add(Lesson->LessonTag, Now() + Lesson->OpportunityLastsSeconds);
+	}
+	return false;
+}
+
+bool UOnboardingSubsystem::IsHeld(const UOnboardingLesson* Lesson) const
+{
+	const FOnboardingContext Context = MakeContext(Lesson->LessonTag);
+	return Lesson->HoldWhile.ContainsByPredicate([&Context](const TObjectPtr<UOnboardingCondition>& Condition)
+	{
+		return Condition && Condition->IsAvailable() && Condition->IsMet(Context);
+	});
+}
+
+void UOnboardingSubsystem::UpdateHeldLessons()
+{
+	bool bHintChanged = false;
+	for (TPair<FGameplayTag, FOpenLesson>& Pair : OpenLessons)
+	{
+		const UOnboardingLesson* Lesson = FindLesson(Pair.Key);
+		const bool bHeld = Lesson && IsHeld(Lesson);
+		if (bHeld != Pair.Value.bHeld)
+		{
+			Pair.Value.bHeld = bHeld;
+			bHintChanged |= Pair.Value.bHasScreenHint;
+		}
+	}
+	if (bHintChanged)
+	{
+		RefreshScreenHint();
+	}
+
+	TArray<FGameplayTag> Waiting;
+	WaitingLessons.GetKeys(Waiting);
+	for (const FGameplayTag& Tag : Waiting)
+	{
+		UOnboardingLesson* Lesson = FindLessonMutable(Tag);
+		if (!Lesson || Now() >= WaitingLessons[Tag] || TryOpen(Lesson, /*bForced*/ false) != EOpenResult::NotYet)
+		{
+			WaitingLessons.Remove(Tag);
+		}
 	}
 }
 
@@ -479,6 +599,7 @@ void UOnboardingSubsystem::PollConditions()
 	{
 		return;
 	}
+	UpdateHeldLessons();
 
 	// Rising edge: a condition fires once when it has held SustainSeconds, then again only after it stopped holding.
 	auto Check = [this, &BaseContext](const TArray<FOnboardingTrigger>& Triggers, FName Owner, int32 Role, FGameplayTag LessonTag) -> bool
@@ -537,7 +658,17 @@ void UOnboardingSubsystem::PollConditions()
 		const EOnboardingLessonStatus Now2 = GetLessonStatus(Lesson->LessonTag);
 		if ((Now2 == EOnboardingLessonStatus::Dormant && Lesson->bOpensOnOpportunity) || (Now2 == EOnboardingLessonStatus::Learned && Lesson->ReminderAfterSeconds > 0.f))
 		{
-			if (Check(Lesson->Opportunities, Owner, (int32)ETriggerRole::Opportunity, Lesson->LessonTag)) { OnTriggerFired(Lesson, ETriggerRole::Opportunity); }
+			if (Check(Lesson->Opportunities, Owner, (int32)ETriggerRole::Opportunity, Lesson->LessonTag) && !OnOpportunity(Lesson, /*bFromCondition*/ true))
+			{
+				// Too early: as long as the condition stays met, the next poll asks again.
+				for (int32 Index = 0; Index < Lesson->Opportunities.Num(); ++Index)
+				{
+					if (FConditionWatch* Watch = ConditionWatches.Find(OnboardingPrivate::WatchKey(Owner, (int32)ETriggerRole::Opportunity, Index)))
+					{
+						Watch->bFired = false;
+					}
+				}
+			}
 		}
 	}
 
@@ -571,6 +702,52 @@ TArray<UOnboardingLesson*> UOnboardingSubsystem::GetLessons() const
 		Result.Add(Pair.Value);
 	}
 	return Result;
+}
+
+bool UOnboardingSubsystem::IsLessonMet(FGameplayTag LessonTag) const
+{
+	const FOnboardingLessonRecord* Record = FindRecord(LessonTag);
+	return Record && (Record->Status != EOnboardingLessonStatus::Dormant || Record->TimesOpened > 0 || Record->Proofs > 0);
+}
+
+TArray<UOnboardingLesson*> UOnboardingSubsystem::GetGuideLessons() const
+{
+	TArray<UOnboardingLesson*> Result;
+	for (const TPair<FGameplayTag, TObjectPtr<UOnboardingLesson>>& Pair : Lessons)
+	{
+		if (Pair.Value && !Pair.Value->Summary.IsEmpty() && IsLessonMet(Pair.Key))
+		{
+			Result.Add(Pair.Value);
+		}
+	}
+	Result.Sort([](const UOnboardingLesson& A, const UOnboardingLesson& B)
+	{
+		return A.GuideOrder != B.GuideOrder ? A.GuideOrder < B.GuideOrder : A.LessonTag.ToString() < B.LessonTag.ToString();
+	});
+	return Result;
+}
+
+FText UOnboardingSubsystem::GetGuideText(const UOnboardingLesson* Lesson) const
+{
+	return Lesson ? FormatHintText(Lesson->Summary, Lesson->SummaryAction.LoadSynchronous()) : FText::GetEmpty();
+}
+
+void UOnboardingSubsystem::RepeatLessons()
+{
+	TArray<FGameplayTag> Open;
+	OpenLessons.GetKeys(Open);
+	for (const FGameplayTag& Tag : Open)
+	{
+		EndOpenLesson(Tag);
+	}
+	WaitingLessons.Reset();
+	ConditionWatches.Reset();
+	Data.Lessons.Reset();
+	UE_LOG(LogOnboarding, Log, TEXT("Every lesson will be taught again at its moment."));
+	if (bBeatActive)
+	{
+		OpenBeatLessons();
+	}
 }
 
 FOnboardingLessonRecord& UOnboardingSubsystem::GetRecord(FGameplayTag LessonTag)
@@ -624,16 +801,16 @@ void UOnboardingSubsystem::LearnLesson(FGameplayTag LessonTag)
 	}
 }
 
-bool UOnboardingSubsystem::TryOpen(UOnboardingLesson* Lesson, bool bForced)
+UOnboardingSubsystem::EOpenResult UOnboardingSubsystem::TryOpen(UOnboardingLesson* Lesson, bool bForced)
 {
 	if (!Lesson || !GetDefault<UOnboardingSettings>()->bEnabled || !PlayerComponent.IsValid())
 	{
-		return false;
+		return EOpenResult::Refused;
 	}
 	const FGameplayTag Tag = Lesson->LessonTag;
 	if (GetLessonStatus(Tag) != EOnboardingLessonStatus::Dormant || !Lesson->IsTeachable())
 	{
-		return false;
+		return EOpenResult::Refused;
 	}
 	// Prerequisites hold even for a forced open (a beat may list a lesson that follows another one:
 	// it opens at its own moment, once the first one is learned).
@@ -641,9 +818,16 @@ bool UOnboardingSubsystem::TryOpen(UOnboardingLesson* Lesson, bool bForced)
 	{
 		if (!IsLessonDone(Prerequisite))
 		{
-			return false;
+			return EOpenResult::NotYet;
 		}
 	}
+	// What a beat or a script asks for opens anyway (a beat must not wait for nothing): its hints wait.
+	const bool bHeld = IsHeld(Lesson);
+	if (bHeld && !bForced)
+	{
+		return EOpenResult::NotYet;
+	}
+	WaitingLessons.Remove(Tag);
 
 	FOnboardingLessonRecord& Record = GetRecord(Tag);
 	Record.Status = EOnboardingLessonStatus::Open;
@@ -660,12 +844,14 @@ bool UOnboardingSubsystem::TryOpen(UOnboardingLesson* Lesson, bool bForced)
 
 	FOpenLesson& Open = OpenLessons.Add(Tag);
 	Open.NextStep = 0;
+	Open.bForced = bForced;
+	Open.bHeld = bHeld;
 	Open.NextStepAt = Now() + (Lesson->Hints.Num() > 0 ? Scaled(Lesson->Hints[0].DelaySeconds) : 0.0);
 
 	UE_LOG(LogOnboarding, Log, TEXT("Lesson %s opened%s."), *Tag.ToString(), bForced ? TEXT(" (asked)") : TEXT(""));
 	RunActions(Lesson->OnOpened, MakeContext(Tag));
 	Publish(OnboardingTags::Event_Onboarding_Lesson_Opened, Tag);
-	return true;
+	return EOpenResult::Opened;
 }
 
 void UOnboardingSubsystem::AddProof(UOnboardingLesson* Lesson)
@@ -766,7 +952,7 @@ void UOnboardingSubsystem::TryReminder(UOnboardingLesson* Lesson)
 	const FGameplayTag Tag = Lesson->LessonTag;
 	FOnboardingLessonRecord& Record = GetRecord(Tag);
 	if (Lesson->ReminderAfterSeconds <= 0.f || Record.RemindersGiven >= Lesson->MaxReminders || HintMode == EOnboardingHintMode::Off
-		|| OpenLessons.Contains(Tag) || IsQuiet(Lesson))
+		|| OpenLessons.Contains(Tag) || IsQuiet(Lesson) || IsHeld(Lesson))
 	{
 		return;
 	}
@@ -802,7 +988,12 @@ bool UOnboardingSubsystem::GiveStep(UOnboardingLesson* Lesson, FOpenLesson& Open
 	{
 		return true; // nothing to give, the ladder still moves on
 	}
-	if (IsQuiet(Lesson))
+	if (Open.bHeld || IsQuiet(Lesson))
+	{
+		return false;
+	}
+	if (Open.HintsThisOpening == 0 && !Open.bForced && !Lesson->bIgnoreQuiet && LastHintLesson != Tag
+		&& Now() - LastHintAt < GetDefault<UOnboardingSettings>()->MinSecondsBetweenLessons)
 	{
 		return false;
 	}
@@ -830,6 +1021,8 @@ bool UOnboardingSubsystem::GiveStep(UOnboardingLesson* Lesson, FOpenLesson& Open
 		SetAnchorHighlighted(Anchor, true, Tag.GetTagName());
 	}
 	Open.HintsThisOpening++;
+	LastHintLesson = Tag;
+	LastHintAt = Now();
 	GetRecord(Tag).HintsGiven++;
 	RefreshScreenHint();
 
@@ -933,7 +1126,7 @@ void UOnboardingSubsystem::RefreshScreenHint()
 	int32 BestPriority = TNumericLimits<int32>::Lowest();
 	for (const TPair<FGameplayTag, FOpenLesson>& Pair : OpenLessons)
 	{
-		if (!Pair.Value.bHasScreenHint)
+		if (!Pair.Value.bHasScreenHint || Pair.Value.bHeld)
 		{
 			continue;
 		}
@@ -962,7 +1155,7 @@ void UOnboardingSubsystem::RefreshScreenHint()
 bool UOnboardingSubsystem::GetScreenHint(FOnboardingScreenHint& OutHint) const
 {
 	const FOpenLesson* Open = ShownHintLesson.IsValid() ? OpenLessons.Find(ShownHintLesson) : nullptr;
-	if (Open && Open->bHasScreenHint)
+	if (Open && Open->bHasScreenHint && !Open->bHeld)
 	{
 		OutHint = Open->ScreenHint;
 		return true;
@@ -972,15 +1165,29 @@ bool UOnboardingSubsystem::GetScreenHint(FOnboardingScreenHint& OutHint) const
 
 FText UOnboardingSubsystem::FormatHintText(const FText& Text, const UInputAction* Action) const
 {
-	if (!Text.ToString().Contains(TEXT("{Key}")))
+	const FString Raw = Text.ToString();
+	if (!Raw.Contains(TEXT("{")))
 	{
 		return Text;
+	}
+	FFormatNamedArguments Args;
+	for (const FTextToken& Token : TextTokens)
+	{
+		if (Token.Owner.IsValid() && Token.Provider && Raw.Contains(TEXT("{") + Token.Token + TEXT("}")))
+		{
+			Args.Add(Token.Token, Token.Provider());
+		}
 	}
 	FText KeyText = GameText::Get(TEXT("Onboarding.Key.Unbound"), LOCTEXT("KeyUnbound", "?"));
 	const APawn* Pawn = GetPlayerPawn();
 	const APlayerController* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
 	const ULocalPlayer* LocalPlayer = PC ? PC->GetLocalPlayer() : nullptr;
-	if (Action && LocalPlayer)
+	const FText Named = Action && KeyNamer && KeyNamerOwner.IsValid() ? KeyNamer(Action) : FText::GetEmpty();
+	if (!Named.IsEmpty())
+	{
+		KeyText = Named;
+	}
+	else if (Action && LocalPlayer)
 	{
 		if (const UEnhancedInputLocalPlayerSubsystem* Input = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>())
 		{
@@ -991,9 +1198,36 @@ FText UOnboardingSubsystem::FormatHintText(const FText& Text, const UInputAction
 			}
 		}
 	}
-	FFormatNamedArguments Args;
 	Args.Add(TEXT("Key"), KeyText);
 	return FText::Format(Text, Args);
+}
+
+void UOnboardingSubsystem::RegisterTextToken(const UObject* Owner, const FString& Token, TFunction<FText()> Provider)
+{
+	if (Owner && Provider && !Token.IsEmpty())
+	{
+		TextTokens.RemoveAll([&Token](const FTextToken& Entry) { return !Entry.Owner.IsValid() || Entry.Token == Token; });
+		FTextToken& Entry = TextTokens.AddDefaulted_GetRef();
+		Entry.Owner = Owner;
+		Entry.Token = Token;
+		Entry.Provider = MoveTemp(Provider);
+	}
+}
+
+void UOnboardingSubsystem::UnregisterTextTokens(const UObject* Owner)
+{
+	TextTokens.RemoveAll([Owner](const FTextToken& Entry) { return !Entry.Owner.IsValid() || Entry.Owner.Get() == Owner; });
+	if (!KeyNamerOwner.IsValid() || KeyNamerOwner.Get() == Owner)
+	{
+		KeyNamerOwner.Reset();
+		KeyNamer = nullptr;
+	}
+}
+
+void UOnboardingSubsystem::SetKeyNamer(const UObject* Owner, TFunction<FText(const UInputAction*)> Namer)
+{
+	KeyNamerOwner = Owner;
+	KeyNamer = MoveTemp(Namer);
 }
 
 // --- Anchors ----------------------------------------------------------------------------------
@@ -1089,6 +1323,7 @@ void UOnboardingSubsystem::StartScenario(UOnboardingScenario* NewScenario)
 	Data.Scenario = FSoftObjectPath(NewScenario);
 	Data.ScenarioStatus = EOnboardingScenarioStatus::Running;
 	Data.BeatIndex = 0;
+	Data.bBeatBegun = false;
 	bBeatActive = false;
 	NextBeatAt = -1.0;
 	FirstPlayCheckAt = -1.0;
@@ -1125,12 +1360,12 @@ void UOnboardingSubsystem::SkipScenario()
 	{
 		const FOnboardingBeat& Beat = Scenario->Beats[Index];
 		const FOnboardingContext Context = MakeContext(FGameplayTag(), Beat.BeatId);
-		const bool bAlreadyStarted = Index == Data.BeatIndex && bBeatActive;
+		const bool bAlreadyStarted = Index == Data.BeatIndex && Data.bBeatBegun;
 		if (!bAlreadyStarted)
 		{
-			RunActions(Beat.OnStarted, Context, /*bSkipping*/ true);
+			RunActions(Beat.OnStarted, Context, ERunFor::Skip);
 		}
-		RunActions(Beat.OnCompleted, Context, /*bSkipping*/ true);
+		RunActions(Beat.OnCompleted, Context, ERunFor::Skip);
 	}
 	// The player knows: no lesson keeps talking.
 	TArray<FGameplayTag> Open;
@@ -1174,6 +1409,16 @@ bool UOnboardingSubsystem::IsScenarioRunning() const
 	return Scenario && Data.ScenarioStatus == EOnboardingScenarioStatus::Running;
 }
 
+bool UOnboardingSubsystem::HasReachedBeat(FName BeatId) const
+{
+	if (!IsScenarioRunning())
+	{
+		return true;
+	}
+	const int32 Index = Scenario->Beats.IndexOfByPredicate([BeatId](const FOnboardingBeat& Beat) { return Beat.BeatId == BeatId; });
+	return Index == INDEX_NONE || Data.BeatIndex >= Index;
+}
+
 void UOnboardingSubsystem::StartBeat(int32 Index)
 {
 	if (!Scenario)
@@ -1186,10 +1431,11 @@ void UOnboardingSubsystem::StartBeat(int32 Index)
 		return;
 	}
 	Data.BeatIndex = Index;
+	Data.bBeatBegun = true;
 	bBeatActive = true;
-	bBeatTriggerFired = false;
+	Data.bBeatTriggerFired = false;
 	NextBeatAt = -1.0;
-	BeatStartedAt = Now();
+	Data.BeatStartedAt = Now();
 
 	// Conditions of the previous beat must not fire this one.
 	const FString BeatRole = FString::Printf(TEXT("/%d/"), (int32)ETriggerRole::Beat);
@@ -1206,10 +1452,34 @@ void UOnboardingSubsystem::StartBeat(int32 Index)
 	Publish(OnboardingTags::Event_Onboarding_Beat_Started, FGameplayTag(), Beat.BeatId);
 	OnBeatStarted.Broadcast(Beat.BeatId);
 	RunActions(Beat.OnStarted, MakeContext(FGameplayTag(), Beat.BeatId));
-	for (const FGameplayTag& LessonTag : Beat.Lessons)
+	OpenBeatLessons();
+}
+
+void UOnboardingSubsystem::OpenBeatLessons()
+{
+	if (const FOnboardingBeat* Beat = bBeatActive ? GetCurrentBeat() : nullptr)
 	{
-		OpenLesson(LessonTag);
+		for (const FGameplayTag& LessonTag : Beat->Lessons)
+		{
+			OpenLesson(LessonTag);
+		}
 	}
+}
+
+void UOnboardingSubsystem::StartOrResumeBeat()
+{
+	const FOnboardingBeat* Beat = GetCurrentBeat();
+	if (!Data.bBeatBegun || !Beat)
+	{
+		StartBeat(Data.BeatIndex);
+		return;
+	}
+	// What this beat said and did stays done; its clock and what it saw happen are in the save.
+	bBeatActive = true;
+	NextBeatAt = -1.0;
+	UE_LOG(LogOnboarding, Log, TEXT("Beat %s goes on."), *Beat->BeatId.ToString());
+	RunActions(Beat->OnStarted, MakeContext(FGameplayTag(), Beat->BeatId), ERunFor::Resume);
+	OpenBeatLessons();
 }
 
 void UOnboardingSubsystem::TickScenario()
@@ -1233,7 +1503,7 @@ void UOnboardingSubsystem::TickScenario()
 		CompleteScenario(/*bSkipped*/ false);
 		return;
 	}
-	const double Elapsed = Now() - BeatStartedAt;
+	const double Elapsed = Now() - Data.BeatStartedAt;
 	if (Beat->MaxSeconds > 0.f && Elapsed >= Beat->MaxSeconds)
 	{
 		CompleteBeat(/*bGaveUp*/ true);
@@ -1254,7 +1524,7 @@ void UOnboardingSubsystem::TickScenario()
 		}
 	}
 	const bool bHasUsableTrigger = Beat->CompleteWhen.ContainsByPredicate([](const FOnboardingTrigger& T) { return T.IsUsable(); });
-	if (bHasUsableTrigger && !bBeatTriggerFired)
+	if (bHasUsableTrigger && !Data.bBeatTriggerFired)
 	{
 		return;
 	}
@@ -1284,6 +1554,7 @@ void UOnboardingSubsystem::CompleteBeat(bool bGaveUp)
 		return;
 	}
 	Data.BeatIndex++;
+	Data.bBeatBegun = false;
 	NextBeatAt = Now() + DelayAfter;
 }
 
@@ -1453,11 +1724,11 @@ FOnboardingContext UOnboardingSubsystem::MakeContext(FGameplayTag LessonTag, FNa
 	return Context;
 }
 
-void UOnboardingSubsystem::RunActions(const TArray<TObjectPtr<UOnboardingAction>>& Actions, const FOnboardingContext& Context, bool bSkipping) const
+void UOnboardingSubsystem::RunActions(const TArray<TObjectPtr<UOnboardingAction>>& Actions, const FOnboardingContext& Context, ERunFor RunFor) const
 {
 	for (const UOnboardingAction* Action : Actions)
 	{
-		if (Action && (!bSkipping || Action->bRunWhenSkipped))
+		if (Action && (RunFor == ERunFor::Play || (RunFor == ERunFor::Skip ? Action->bRunWhenSkipped : Action->bRunWhenResumed)))
 		{
 			Action->Execute(Context);
 		}
@@ -1493,7 +1764,7 @@ FInstancedStruct UOnboardingSubsystem::CaptureState_Implementation() const
 			Pair.Value.Status = EOnboardingLessonStatus::Dormant;
 		}
 	}
-	// A beat in progress starts again on load; the one waiting to start too.
+	// A beat in progress goes on after a load; one waiting for its pause to end starts at once.
 	return FInstancedStruct::Make(Saved);
 }
 
@@ -1515,8 +1786,11 @@ void UOnboardingSubsystem::RestoreState_Implementation(const FInstancedStruct& I
 	Data = *Saved;
 	// Runtime clocks follow the play time, which the save just changed.
 	ConditionWatches.Reset();
+	WaitingLessons.Reset();
 	QuietUntil = -1.0;
 	LastLineAt = -1.0e9;
+	LastHintAt = -1.0e9;
+	LastHintLesson = FGameplayTag();
 	NextPollAt = 0.0;
 	bBeatActive = false;
 	NextBeatAt = -1.0;
@@ -1532,7 +1806,7 @@ void UOnboardingSubsystem::RestoreState_Implementation(const FInstancedStruct& I
 		}
 		else if (PlayerComponent.IsValid())
 		{
-			StartBeat(Data.BeatIndex);
+			StartOrResumeBeat();
 		}
 	}
 	else if (PlayerComponent.IsValid())

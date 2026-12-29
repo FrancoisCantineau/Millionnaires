@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pause Menu ↔ Onboarding (bridge)",
+	"Description": "Options for the tutorial: how much help, skip the opening, be told again. Opening the menu proves a lesson.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PauseMenuOnboardingBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PauseMenu", "Enabled": true },
+		{ "Name": "Onboarding", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
