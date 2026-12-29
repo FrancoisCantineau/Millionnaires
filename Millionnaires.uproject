@@ -844,6 +844,14 @@
 			"Enabled": true
 		},
 		{
+			"Name": "TitleScreen",
+			"Enabled": true
+		},
+		{
+			"Name": "TitleScreenShipWorldBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},

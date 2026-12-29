@@ -56,6 +56,7 @@ Rules:
 | InventoryWeapons | Weapons as items: each found worn and different, with a few rounds; ammo items the weapons reload from. | InventorySystem, WeaponSystem |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
 | PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
+| TitleScreen | The screen the game opens on: continue, new game, quit, all in C++. Shown over the first level, held paused behind it. Knows no save system: a bridge answers it. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
@@ -148,6 +149,7 @@ Rules:
 | PlayerRecoverySaveBridge | Saves the crew relay: who the player controls, the bodies of each level and what they carry. |
 | PlayerRecoveryDialogueBridge | Crew relay and dialogue: subtitles when someone goes down, takes over, is saved. |
 | InventorySaveBridge | Saves the inventories of the persistent actors (player, bodies) and the placed item containers. |
+| TitleScreenShipWorldBridge | Continue and New game on the title screen use the game's save slot; nothing is saved while the screen is up. |
 | ItemSaveBridge | Saves the items lying in the levels: picked up, half-taken, dropped. |
 | CombatSaveBridge | Saves the health (and other listed attributes) of the persistent actors; no save while the player is dying. |
 | CreatureSaveBridge | Saves the placed creatures: dead, wounded, where they are. |

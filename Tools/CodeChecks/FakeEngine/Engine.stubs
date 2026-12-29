@@ -551,7 +551,7 @@ class UKismetMathLibrary : public UBlueprintFunctionLibrary { public: static FRo
 //@file Kismet/KismetSystemLibrary.h
 #pragma once
 #include "Kismet/BlueprintFunctionLibrary.h"
-class UKismetSystemLibrary : public UBlueprintFunctionLibrary { public: static FString GetDisplayName(const UObject*); };
+namespace EQuitPreference { enum Type : int { Quit, Background }; } class UKismetSystemLibrary : public UBlueprintFunctionLibrary { public: static void QuitGame(const UObject*,class APlayerController*,TEnumAsByte<EQuitPreference::Type>,bool); static FString GetDisplayName(const UObject*); };
 //@file Kismet/KismetRenderingLibrary.h
 #pragma once
 #include "Kismet/BlueprintFunctionLibrary.h"

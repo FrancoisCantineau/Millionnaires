@@ -17,7 +17,19 @@ carte), et plusieurs choses manquaient au fichier.
 
 ## Essayer
 
-Il n'y a pas encore de menu. En console :
+**Écran titre** (plugins TitleScreen et TitleScreenShipWorldBridge) : le jeu s'ouvre sur Continuer, Nouvelle partie
+et Quitter, à la souris, au clavier ou à la manette. Le niveau attend derrière, en pause. Rien ne se sauvegarde
+tant que l'écran est là, donc l'ancienne partie est à l'abri jusqu'au choix. S'il y a déjà une partie, Nouvelle
+partie demande une deuxième confirmation.
+
+- Dans l'éditeur (bouton Play), il ne s'affiche pas : `title.show` le montre, ou cocher Project Settings >
+  Title Screen > **Show In Editor**.
+- Pour ne plus le voir du tout : décocher **Show On Launch**, ou désactiver le plugin TitleScreenShipWorldBridge
+  puis TitleScreen.
+- Le jeu ouvre toujours le niveau par défaut du projet (`GameDefaultMap`, aujourd'hui `L_TestMato`). Pour que
+  Nouvelle partie en ouvre un autre : **New Game Level**.
+
+En console :
 
 | Commande | Effet |
 |---|---|
@@ -26,9 +38,9 @@ Il n'y a pas encore de menu. En console :
 | `ship.newgame [niveau]` | Repart de zéro (le fichier reste jusqu'à la sauvegarde suivante) |
 | `ship.saveinfo` | Niveau et date de la sauvegarde |
 
-Un futur menu n'a besoin que de `HasSave`, `ContinueGame` et `NewGame` (Millionnaire Save Manager).
+Un autre menu n'a besoin que de `HasSave`, `ContinueGame` et `NewGame` (Millionnaire Save Manager).
 Pour reprendre automatiquement au lancement : Project Settings > Ship World > Save > **Continue On Start**
-(coché = le jeu reprend la sauvegarde ; décoché par défaut).
+(coché = le jeu reprend la sauvegarde, sans écran titre ; décoché par défaut).
 
 ## Ce qui est sauvegardé
 
@@ -77,7 +89,7 @@ des gens doit porter le tag d'acteur `MovingFloor`.
 - Un seul emplacement de sauvegarde.
 - `LoadAll` (l'ancienne fonction) applique la sauvegarde au niveau en cours : un objet ramassé depuis ne
   réapparaît pas. Préférer `ContinueGame`.
-- Le chargement montre le niveau à l'état neuf pendant deux images. Un fondu au noir viendra avec le menu.
+- Le chargement montre le niveau à l'état neuf pendant deux images. Il n'y a pas encore de fondu au noir.
 - Un objet placé puis renommé ou déplacé dans un autre sous-niveau perd son état dans les anciennes sauvegardes.
 
 ## Ajouter quelque chose à la sauvegarde
