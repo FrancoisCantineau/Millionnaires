@@ -88,7 +88,7 @@ un plugin retire la fonctionnalité.
   l'alerte devient du bruit. Placer les sites près des chemins habituels.
 - **À surveiller** : avec 6 suspects et 2 traits par indice pris sur le fait, l'enquête se règle en
   3 ou 4 actes. C'est voulu pour un premier jet : allonger avec plus de suspects ou des traits partagés.
-- Les PNJ survivants n'ont ni animations ni voix : sous-titres en texte de debug pour l'instant.
+- Les PNJ survivants n'ont ni animations ni voix : leurs répliques passent en sous-titres (`SurvivorsDialogueBridge`).
 
 ## Idées pour la suite
 - **Pont Dispatch** : un équipier en mission ailleurs pendant un acte a un alibi. Si le coupable est

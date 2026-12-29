@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Moments ↔ Dialogue (bridge)",
+	"Description": "Shows what the crew says during shared moments as subtitles, in place of debug text.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewMomentsDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "DialogueSystem", "Enabled": true },
+		{ "Name": "CrewMoments", "Enabled": true }
+	]
+}

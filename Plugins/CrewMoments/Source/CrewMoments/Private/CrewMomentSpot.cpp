@@ -162,7 +162,11 @@ void ACrewMomentSpot::PlayNextLine()
 		Duration = FMath::Max(0.5f, Line.Voice->GetDuration());
 	}
 	OnLineSpoken.Broadcast(Name, Line.Text, Line.Voice);
-	if (Settings->bDebugSubtitles && GEngine && !Line.Text.IsEmpty())
+	if (const UCrewMomentsSubsystem* Moments = UCrewMomentsSubsystem::Get(this); Moments && Moments->OnAnyLineSpoken.IsBound())
+	{
+		Moments->OnAnyLineSpoken.Broadcast(Name, Line.Text, Line.Voice, this);
+	}
+	else if (Settings->bDebugSubtitles && GEngine && !Line.Text.IsEmpty())
 	{
 		GEngine->AddOnScreenDebugMessage(-1, Duration + 1.f, FColor(200, 230, 255), FString::Printf(TEXT("%s : %s"), *Name.ToString(), *Line.Text.ToString()));
 	}

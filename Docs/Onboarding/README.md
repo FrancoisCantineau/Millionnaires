@@ -95,7 +95,7 @@ corriger avant de générer les assets).
    un avant le premier passage bas (`Onboarding.Area.LowPassage`).
 5. Un widget d'aide : Blueprint enfant de **Onboarding Hint Widget** avec un Text Block nommé
    `HintText` (petit, en bas, semi-transparent), à choisir dans Project Settings > Onboarding > Hint
-   Widget Class. Sans lui, l'aide s'affiche en texte de debug (invisible en Shipping).
+   Widget Class. Sans lui, l'aide s'affiche dans le HUD (`PlayerHUDOnboardingBridge`), et en texte de debug si ce pont est désactivé.
 6. Voix : les répliques ne sont pour l'instant que des sous-titres à la radio. Mettre un son dans
    chaque ligne (`Voice`) quand les voix existeront.
 

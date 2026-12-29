@@ -241,7 +241,11 @@ void URecruitableCrewComponent::Speak(const FCrewLine& Line)
 	LastSpokeTime = GetWorld()->GetTimeSeconds();
 	LastLine = Line;
 	OnLineSpoken.Broadcast(Line.Subtitle, Line.Voice);
-	if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
+	if (const UCrewRescueSubsystem* Crew = GetCrewSubsystem(); Crew && Crew->OnAnyLineSpoken.IsBound())
+	{
+		Crew->OnAnyLineSpoken.Broadcast(DisplayName, Line.Subtitle, Line.Voice, Owner);
+	}
+	else if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 4.f, FColor::White, FString::Printf(TEXT("%s : %s"), *DisplayName.ToString(), *Line.Subtitle.ToString()));
 	}
