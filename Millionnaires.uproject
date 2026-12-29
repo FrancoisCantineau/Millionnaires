@@ -1065,6 +1065,9 @@
 		},
 		{
 			"Name": "PacingCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CrewTalents",
 			"Enabled": true
 		},
