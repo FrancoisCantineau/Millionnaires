@@ -626,7 +626,7 @@ FTraversalLedge UTraversalMovesComponent::FindLedge(FVector Direction, bool bInA
 	const bool bRefusesMantle = HasRefusalTag(TopHit, NoMantleTag) || HasRefusalTag(WallHit, NoMantleTag);
 
 	// 4. Room on top (standing, else crouched), with floor under the feet, and a clear path.
-	const bool bCrouchedNow = OwnerCharacter->bIsCrouched;
+	const bool bCrouchedNow = OwnerCharacter->IsCrouched();
 	const float StandHalf = bCrouchedNow ? HalfHeight : GetStandingHalfHeight();
 	const float CrouchHalf = GetCrouchedHalfHeightScaled();
 	const FVector StandXY = LipPoint + Into * (Radius + 4.0f);
@@ -772,11 +772,11 @@ bool UTraversalMovesComponent::StartMantleFromLedge(const FTraversalLedge& Ledge
 
 	// Crouch first if only a crouched body fits on top, then plan from where the capsule really is.
 	bool bCrouchedForMantle = false;
-	if (Ledge.bNeedsCrouch && !OwnerCharacter->bIsCrouched)
+	if (Ledge.bNeedsCrouch && !OwnerCharacter->IsCrouched())
 	{
 		OwnerCharacter->Crouch();
 		Movement->Crouch(false);
-		if (!OwnerCharacter->bIsCrouched)
+		if (!OwnerCharacter->IsCrouched())
 		{
 			OwnerCharacter->UnCrouch();
 			return false;
@@ -1575,7 +1575,7 @@ bool UTraversalMovesComponent::ResizeCrouchedCapsule(float NewUnscaledHalfHeight
 		return false;
 	}
 	NewUnscaledHalfHeight = FMath::Max(NewUnscaledHalfHeight, Capsule->GetUnscaledCapsuleRadius());
-	if (!OwnerCharacter->bIsCrouched)
+	if (!OwnerCharacter->IsCrouched())
 	{
 		Movement->SetCrouchedHalfHeight(NewUnscaledHalfHeight);
 		return true;
@@ -1651,7 +1651,7 @@ bool UTraversalMovesComponent::SetProne(bool bInProne, bool bToCrouch)
 		}
 		ProneSavedCrouchedHalfHeight = Movement->GetCrouchedHalfHeight();
 		ProneSavedCrouchedSpeed = Movement->MaxWalkSpeedCrouched;
-		if (OwnerCharacter->bIsCrouched)
+		if (OwnerCharacter->IsCrouched())
 		{
 			if (!ResizeCrouchedCapsule(ProneHalfHeight))
 			{
@@ -1663,7 +1663,7 @@ bool UTraversalMovesComponent::SetProne(bool bInProne, bool bToCrouch)
 			Movement->SetCrouchedHalfHeight(FMath::Max(ProneHalfHeight, GetCapsule()->GetUnscaledCapsuleRadius()));
 			OwnerCharacter->Crouch();
 			Movement->Crouch(false);
-			if (!OwnerCharacter->bIsCrouched)
+			if (!OwnerCharacter->IsCrouched())
 			{
 				Movement->SetCrouchedHalfHeight(ProneSavedCrouchedHalfHeight);
 				return false;
@@ -1789,7 +1789,7 @@ void UTraversalMovesComponent::HandleJumpPressed()
 		StopSlide(true);
 		Movement->UnCrouch(false);
 		OwnerCharacter->UnCrouch();
-		if (!OwnerCharacter->bIsCrouched)
+		if (!OwnerCharacter->IsCrouched())
 		{
 			OwnerCharacter->Jump();
 		}

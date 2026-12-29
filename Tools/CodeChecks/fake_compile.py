@@ -7,6 +7,12 @@ headers by '//@file <include path>' lines. A tiny stand-in for UHT writes the .g
 and types: wrong method names or arguments, missing includes, delegate signatures, printf formats,
 const errors, incomplete types, shadowed variables (an error with Unreal's default settings).
 
+Two more passes copy what UnrealBuildTool compiles besides the .cpp files:
+- a stand-in .gen.cpp per reflected header: the header alone, the size of every UFUNCTION parameter, the
+  default constructor, copy and destructor of every USTRUCT, the destructor of every UCLASS;
+- a unity file per module, all its .cpp glued together: names of two files that clash, ambiguous calls
+  between two `using namespace`, a macro left defined.
+
 It is NOT a proof that the project compiles: the stubs can be wrong or incomplete. When an engine
 function is reported missing, check it in the Unreal documentation, then add it to the stubs.
 
@@ -23,7 +29,15 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(tempfile.gettempdir(), 'fake_unreal')
 SKIP = {'LightAwareness', 'DayNightCycleSystem'}  # third party, or render code the stubs do not cover
 
-STRUCTS = set()  # every USTRUCT of the project
+ENGINE_TEXT = ''.join(open(os.path.join(HERE, 'FakeEngine', f), encoding='utf-8').read() for f in sorted(os.listdir(os.path.join(HERE, 'FakeEngine'))))
+ENGINE_CLASSES = set(re.findall(r'\b(?:class|struct)\s+(\w+)[^;{()]*\{', ENGINE_TEXT))
+ENGINE_STRUCTS = {}  # engine struct -> its header
+for _f in sorted(os.listdir(os.path.join(HERE, 'FakeEngine'))):
+    _parts = re.split(r'^//@file (\S+)\s*$', open(os.path.join(HERE, 'FakeEngine', _f), encoding='utf-8').read(), flags=re.M)
+    for _path, _body in zip(_parts[1::2], _parts[2::2]):
+        for _s in re.findall(r'\bstruct\s+(F\w+)[^;{()]*\{', _body):
+            ENGINE_STRUCTS.setdefault(_s, _path)
+STRUCTS = {}  # every USTRUCT of the project -> its header
 
 def read(p):
     with open(p, 'rb') as f:
@@ -112,7 +126,7 @@ def functions(body):
             continue
         close = balanced(body, s.end() - 1)
         tail = re.match(r'\s*(const)?', body[close:]).group(1) or ''
-        params = [re.sub(r'UPARAM\([^)]*\)\s*', '', re.sub(r'\s*=[^=].*$', '', p, flags=re.S)) for p in split_params(body[s.end():close - 1])]
+        params = [re.sub(r'\s*=[^=].*$', '', re.sub(r'UPARAM\((?:[^()]|\([^()]*\))*\)\s*', '', p), flags=re.S) for p in split_params(body[s.end():close - 1])]
         yield body[m.end():end - 1], s.group(1).replace('static ', '').strip(), s.group(2), params, tail
 
 def generated(header):
@@ -152,11 +166,48 @@ def generated(header):
                    + f'virtual ~{name}() {{}} ' + ' '.join(b) + ' private:'
         else:
             ctor = '' if re.search(r'(?<![~\w])' + name + r'\s*\(', body[g.end():]) else f'{name}(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get()); '
-            text = f'public: typedef {sup} Super; typedef {name} ThisClass; static UClass* StaticClass(); {ctor}' \
+            dtor = '' if re.search(r'~' + name + r'\s*\(', body) else f'virtual ~{name}(); '
+            text = f'public: typedef {sup} Super; typedef {name} ThisClass; static UClass* StaticClass(); {ctor}{dtor}{name}(struct FVTableHelper& Helper); ' \
                    + ' '.join(b) + f' private: {name}({name}&&); {name}(const {name}&);'
         out.append(f'#define {fid}_{line}_GENERATED_BODY {text}')
         out.append(f'{kind} {name};')
     out[2:2] = [f'class {c};' for c in sorted(forward)] + [f'struct {c};' for c in sorted(structs)]
+    return '\n'.join(out) + '\n'
+
+def generated_cpp(header, include):
+    """The .gen.cpp of UHT: compiles the header alone, and needs what the header only forward declares."""
+    t = strip(read(header))
+    out, n = [f'#include "{include}"'], 0
+    for m in re.finditer(r'\b(class|struct)\s+(?:\w+_API\s+)?(\w+)\s*(?:final\s*)?(?::\s*(?:public\s+)?([\w:]+)[^{;]*)?\{', t):
+        kind, name, sup = m.groups()
+        body = t[m.end():balanced(t, m.end() - 1, '{', '}')]
+        if not re.match(r'\s*(?:(?:public|private|protected)\s*:\s*)?GENERATED_(?:UCLASS_|USTRUCT_)?BODY\s*\(\s*\)', body):
+            continue
+        out.append(f'static_assert(sizeof({name}) > 0);')
+        if kind == 'struct':
+            # UScriptStruct::TCppStructOps: built, destroyed and copied by the engine.
+            out.append(f'void FakeOps_{name}(void* P, {name}& A, const {name}& B) {{ new (P) {name}(); A = B; (({name}*)P)->~{name}(); }}')
+        elif sup:
+            init = '' if re.search(r'(?<![~\w])' + sup + r'\s*\(\s*\)', ENGINE_TEXT) or not re.search(r'(?<![~\w])' + sup + r'\s*\(\s*const FObjectInitializer', ENGINE_TEXT) and sup in ENGINE_CLASSES else ' : Super(Helper)'
+            if not re.search(r'~' + name + r'\s*\(', body):
+                out.append(f'{name}::~{name}() {{}}')
+            out.append(f'{name}::{name}(FVTableHelper& Helper){init} {{}}')
+        for spec, ret, fn, params, const in functions(body):
+            n += 1
+            values = []
+            for i, p in enumerate(params):
+                q = re.match(r'(.*?)(\w+)\s*$', p, re.S)
+                if q:
+                    values.append(re.sub(r'^\s*const\s+(?=[^*]*$)|&', '', q.group(1)).strip() + f' P{i};')
+            if ret != 'void':
+                values.append(re.sub(r'^\s*const\s+(?=[^*]*$)|&|\bvirtual\b|\b\w+_API\b', '', ret).strip() + ' ReturnValue;')
+            parms = f'FFakeParms{n}_{name}_{fn}'
+            out.append(f'struct {parms} {{ {" ".join(values)} }}; static_assert(sizeof({parms}) > 0);')
+    # UHT includes the headers of the structs its functions use, even when the header only forward declares them.
+    for s in sorted({w for m in functions(t) for w in re.findall(r'\bF[A-Z]\w+', m[1] + ' ' + ' '.join(m[3]))}):
+        where = STRUCTS.get(s) or ENGINE_STRUCTS.get(s)
+        if where and not where.startswith('Fake'):
+            out.insert(1, f'#include "{where}"')
     return '\n'.join(out) + '\n'
 
 GENERATED = set()  # Class::Function written by UHT: never defined by hand
@@ -228,7 +279,7 @@ def main():
         for d, dn, fs in os.walk(m['dir']):
             for f in fs:
                 if f.endswith('.h'):
-                    STRUCTS.update(re.findall(r'USTRUCT\s*\([^\n]*\)\s*struct\s+(?:\w+_API\s+)?(\w+)', read(os.path.join(d, f))))
+                    STRUCTS.update((s, os.path.relpath(os.path.join(d, f), os.path.join(m['dir'], 'Public')).replace(os.sep, '/')) for s in re.findall(r'USTRUCT\s*\([^\n]*\)\s*struct\s+(?:\w+_API\s+)?(\w+)', read(os.path.join(d, f))))
     linking = '--link' in sys.argv
     engine = os.path.join(OUT, 'EngineLink' if linking else 'Engine')
     write_engine(linking)
@@ -245,6 +296,8 @@ def main():
             for f in fs:
                 if f.endswith('.h') and '.generated.h' in read(os.path.join(d, f)):
                     write(os.path.join(gen, f[:-2] + '.generated.h'), generated(os.path.join(d, f)))
+                    write(os.path.join(OUT, 'GenCpp', name, f[:-2] + '.gen.cpp'), generated_cpp(os.path.join(d, f), os.path.join(d, f)))
+                    m.setdefault('gen', []).append(os.path.join(OUT, 'GenCpp', name, f[:-2] + '.gen.cpp'))
     for name, m in sorted(mods.items()):
         if name in SKIP or (wanted and name not in wanted):
             continue
@@ -260,6 +313,13 @@ def main():
             for f in fs:
                 if f.endswith('.cpp'):
                     jobs.append((os.path.join(d, f), inc, name))
+        jobs += [(g, inc, name) for g in m.get('gen', [])]
+        if not linking:  # every symbol would be defined twice
+            for part, files in (('.gen.cpp', m.get('gen', [])), ('.cpp', [j[0] for j in jobs if j[2] == name and not j[0].endswith('.gen.cpp')])):
+                files = sorted(files, key=lambda p: os.path.basename(p).lower())
+                unity = os.path.join(OUT, 'Unity', name, f'Module.{name}{part}')
+                write(unity, ''.join(f'#include "{p}"\n' for p in files))
+                jobs.append((unity, inc, name))
     base = ['clang++', '-std=c++20', '-fsyntax-only', '-ferror-limit=0', '-Wno-everything', '-Wshadow', '-Wshadow-uncaptured-local', '-Wshadow-field-in-constructor',
              '-fno-caret-diagnostics', '-fms-extensions', '-ftemplate-backtrace-limit=4']
     if linking:
@@ -305,7 +365,7 @@ def main():
         for problem in link(objects, types):
             errors += 1
             print(problem)
-    print(f'{len(jobs)} files, {errors} problem(s)')
+    print(f'{len(jobs)} files (.gen.cpp and unity files included), {errors} problem(s)')
     sys.exit(1 if errors else 0)
 
 if __name__ == '__main__':

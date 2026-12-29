@@ -1,7 +1,6 @@
 #include "TerminalSession.h"
 
 #include "Event/GameplayEventBus.h"
-#include "Text/GameTextSettings.h"
 #include "TerminalActor.h"
 #include "TerminalDefinition.h"
 #include "TerminalSettings.h"
@@ -9,6 +8,7 @@
 #include "TerminalSubsystem.h"
 #include "TerminalTags.h"
 #include "TerminalsLog.h"
+#include "TerminalText.h"
 
 #include "Engine/World.h"
 #include "HAL/PlatformTime.h"
@@ -18,10 +18,7 @@
 namespace TerminalSessionPrivate
 {
 	// Texts (Project Settings > Game Texts, keys listed in the README).
-	static FText Txt(const TCHAR* Key, const FText& Default)
-	{
-		return GameText::Get(FName(Key), Default);
-	}
+	using TerminalText::Txt;
 
 	static FString Normalize(const FString& Code)
 	{

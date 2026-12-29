@@ -21,6 +21,7 @@ de la fenêtre :
 
 1. Fermer l'éditeur, récupérer la branche. Clic droit sur `Millionnaires.uproject` > *Generate Visual Studio project files*,
    puis compiler en *Development Editor*. Une erreur : la copier telle quelle à Claude. Ou lui dire « compile », il s'en charge.
+   Les endroits où une erreur est la plus probable : [premiere-compilation.md](premiere-compilation.md).
 2. Ouvrir l'éditeur. Fermer les fenêtres de Blueprint ouvertes, surtout celle du joueur.
 3. `py setup_game.py`. Une fenêtre montre l'avancée. À la fin, le bilan dit quels scripts ont un problème, et la
    commande pour ne relancer que ceux-là. Rapport : `Saved/MiseEnPlace/contenu.txt`.
