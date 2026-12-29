@@ -33,6 +33,8 @@ when code is written without the editor (cloud sessions):
   the delegate declaration exactly.
 - `check_config.py`: `[/Script/Module.Class]` sections of `Config/*.ini` name a real class, and their
   keys are properties of it (a wrong key is silently ignored by Unreal).
+- `check_onboarding.py`: the tutorial (`Content/Python/first_shift`): tags and events, input actions, cues, order, every beat bounded,
+  how the texts are written, then the first half hour played by seven kinds of players (`Tools/Onboarding/walkthrough.py`).
 - `check_shortcuts.py`: the ship's shortcuts (`Content/Python/shortcuts_content.py`): tags, links of the ship plan, travel
   costs of the Dispatch, and each one quicker than walking around. `-v` prints how far every zone is.
 - `check_sounds.py`: the sound table (`Content/Python/ship_sounds/table.py`): files, loops, classes,
@@ -64,6 +66,7 @@ python3 Tools/CodeChecks/check_unity.py
 python3 Tools/CodeChecks/check_shadow.py
 python3 Tools/CodeChecks/check_delegates.py
 python3 Tools/CodeChecks/check_config.py
+python3 Tools/CodeChecks/check_onboarding.py
 python3 Tools/CodeChecks/check_shortcuts.py
 python3 Tools/CodeChecks/check_sounds.py
 python3 Tools/CodeChecks/check_story.py

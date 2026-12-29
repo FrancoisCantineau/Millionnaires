@@ -208,7 +208,7 @@ def build_substation_b():
             cue("AT_ELAPSED", "Mara", "La coursive technique vient de lâcher aussi. Vous allez marcher dans le noir.", at=360, pressure=True, cut=corridor),
             cue("AT_ELAPSED", "Meridian", "Neuf minutes. Je détecte du mouvement entre vous et la salle de commandes.", at=540, pressure=True),
             cue("ON_RETURNING", "Mara", "Le courant revient ! Rentrez. Et ne traînez pas : ce relais a fait du bruit.", restore=corridor),
-            cue("ON_SUCCEEDED", "Meridian", "Sous-station B stable. Vous avez gagné du temps, Officier. Pas du repos."),
+            cue("ON_SUCCEEDED", "Meridian", "Sous-station B stable. Vous avez gagné du temps. Pas du repos."),
         ])
 
 
@@ -252,6 +252,7 @@ def build_control_room():
             entry("Vivres et serres", "PAGE", target="food"),
             entry("Raccourcis", "PAGE", target="shortcuts"),
             entry("Dossier de bord", "PAGE", target="story"),
+            entry("Consignes", "PAGE", target="guide"),
             entry("Quitter", "EXIT"),
         ], back=False),
         page("crew", "ÉQUIPAGE ET EXPÉDITIONS", "Ceux qui partent ne reviennent pas toujours.", [
@@ -282,6 +283,9 @@ def build_control_room():
         page("story", "DOSSIER DE BORD", "Ce que nous savons de ce qui s'est passé ici. Le reste est encore dans les couloirs.", [
             entry("Rien au dossier pour l'instant", "LIST", cmd=command("Terminal.Command.Story.Threads")),
             entry("Chronologie", "PAGE", target="timeline"),
+        ]),
+        page("guide", "CONSIGNES", "Ce que MERIDIAN vous a dit, pour ne pas avoir à le redemander.", [
+            entry("Rien à retenir pour l'instant", "LIST", cmd=command("Terminal.Command.Guide.List")),
         ]),
         page("timeline", "CHRONOLOGIE", "Tout ce qui a été trouvé, dans l'ordre où c'est arrivé.", [
             entry("Rien au dossier pour l'instant", "LIST", cmd=command("Terminal.Command.Story.Timeline")),

@@ -172,9 +172,9 @@ LESSONS = [
     lesson("Choice", "Y aller, ou envoyer",
            "Chaque panne se règle de deux façons : y aller soi-même, ou envoyer une équipe. Deux pannes à la fois, et il faut choisir.",
            order=13, priority=14, after=("Dashboard",), fresh=True,
-           when=(event("Event.Mission.Offered"),), hold=(AWAY, CHOICE_TIME), lasts=900,
+           when=(event("Event.Mission.Offered"),), close=(BACK_HOME,), hold=(AWAY, CHOICE_TIME), lasts=900,
            proof=(event("Event.Dispatch.Mission.Accepted"), event("Event.Mission.LeftStartArea")), hints=(
-               hint(9, say="Une autre panne. Vous pouvez y aller. Vous pouvez aussi envoyer quelqu'un, et vivre avec.",
+               hint(9, say="Cette panne, vous pouvez y aller. Vous pouvez aussi envoyer quelqu'un, et vivre avec.",
                     show=(A + "Console.Main",)),
                hint(45, screen="Terminal : partir soi-même, ou ouvrir la fiche Équipage", seconds=12))),
 
