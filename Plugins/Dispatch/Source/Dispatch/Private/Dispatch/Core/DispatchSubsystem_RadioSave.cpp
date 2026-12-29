@@ -18,6 +18,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "Dispatch"
 
@@ -61,6 +62,27 @@ void UDispatchSubsystem::SayLine(const FGuid& MissionId, FName AgentId, const TA
 	const FDispatchRadioLine& Line = Lines[Rng.RandRange(0, Lines.Num() - 1)];
 	const FDispatchActiveMission* M = FindMissionMutable(MissionId);
 	const FDispatchMissionTarget Target = M ? M->target : FDispatchMissionTarget();
+
+	const FName List = OnWordLine.IsBound() && !AgentId.IsNone() ? GetRadioLines()->FindListName(Lines) : NAME_None;
+	if (!List.IsNone())
+	{
+		FDispatchLineRequest Request;
+		Request.List = List;
+		Request.AgentId = AgentId;
+		Request.SubjectId = SubjectAgentId;
+		Request.Zone = Target.Zone;
+		Request.ZoneName = Target.ZoneName;
+		Request.Resource = Target.Resource;
+		Request.ResourceName = !ResourceOverride.IsEmpty() ? ResourceOverride : (Target.Resource.IsValid() ? GetRadioLines()->GetResourceName(Target.Resource) : FText::GetEmpty());
+		Request.Amount = Amount;
+		if (OnWordLine.Execute(Request))
+		{
+			// The log shows who talks in front of the line, like the lines of the lists.
+			AddLog(MissionId, AgentId, FText::Format(GameText::Get(TEXT("Dispatch.Radio.SpokenLine"), LOCTEXT("SpokenLine", "{0}: {1}")), GetAgentDisplayName(AgentId), Request.Text), Kind, Request.Voice);
+			return;
+		}
+	}
+
 	const FText Text = FormatLine(Line.Text, SubjectAgentId.IsNone() ? AgentId : SubjectAgentId, M ? &Target : nullptr, Amount, ResourceOverride);
 	AddLog(MissionId, AgentId, Text, Kind, Line.Voice);
 }
@@ -117,6 +139,7 @@ void UDispatchSubsystem::PublishGameplayEvent(FGameplayTag EventTag, FName Agent
 
 	FEventContext Context;
 	Context.EventTag = EventTag;
+	Context.Name = AgentId;
 	if (APawn* Pawn = GetAgentPawn(AgentId))
 	{
 		Context.Sender = Pawn;

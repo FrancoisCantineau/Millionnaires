@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Voices ↔ Dialogue (bridge)",
+	"Description": "What the crew says is heard on the radio (DialogueSystem Comms), with subtitles: an exchange line after line, dropped if something more important cuts it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewVoicesDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewVoices", "Enabled": true },
+		{ "Name": "DialogueSystem", "Enabled": true }
+	]
+}

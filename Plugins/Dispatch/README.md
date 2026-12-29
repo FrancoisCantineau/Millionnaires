@@ -123,7 +123,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Dispatch.TermAffinity`, `Dispatch.TermBase`, `Dispatch.TermCondition`, `Dispatch.TermDanger`, `Dispatch.TermDifficulty`, `Dispatch.TermGear`, `Dispatch.TermSkills`, `Dispatch.TermTeam`, `Dispatch.Why.Dead`, `Dispatch.Why.Duplicate`, `Dispatch.Why.Missing`, `Dispatch.Why.NoMissionFor`, `Dispatch.Why.NoResource`, `Dispatch.Why.NoZone`, `Dispatch.Why.NoZoneWith`, `Dispatch.Why.NotRecruited`, `Dispatch.Why.NothingToScout`, `Dispatch.Why.OfferGone`, `Dispatch.Why.OnMission`, `Dispatch.Why.Recovering`, `Dispatch.Why.Resting`, `Dispatch.Why.TeamSize`, `Dispatch.Why.TooStressed`, `Dispatch.Why.TooWounded`, `Dispatch.Why.UnknownAgent`
+`Dispatch.Radio.SpokenLine`, `Dispatch.TermAffinity`, `Dispatch.TermBase`, `Dispatch.TermCondition`, `Dispatch.TermDanger`, `Dispatch.TermDifficulty`, `Dispatch.TermGear`, `Dispatch.TermSkills`, `Dispatch.TermTeam`, `Dispatch.Why.Dead`, `Dispatch.Why.Duplicate`, `Dispatch.Why.Missing`, `Dispatch.Why.NoMissionFor`, `Dispatch.Why.NoResource`, `Dispatch.Why.NoZone`, `Dispatch.Why.NoZoneWith`, `Dispatch.Why.NotRecruited`, `Dispatch.Why.NothingToScout`, `Dispatch.Why.OfferGone`, `Dispatch.Why.OnMission`, `Dispatch.Why.Recovering`, `Dispatch.Why.Resting`, `Dispatch.Why.TeamSize`, `Dispatch.Why.TooStressed`, `Dispatch.Why.TooWounded`, `Dispatch.Why.UnknownAgent`
 
 ### Gameplay tags it defines
 

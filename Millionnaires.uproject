@@ -894,6 +894,26 @@
 		{
 			"Name": "CrewMomentsDialogueBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "CrewVoices",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesPlayerRecoveryBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

@@ -17,7 +17,7 @@ ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 # Same order as Docs/TestGallery/README.md.
 ORDER = ['incidents_content', 'dispatch_content', 'creature_setup', 'service_setup', 'sabotage_content', 'weapons_content', 'upgrades_content',
          'dispatch_supplies_content',
-         'crew_moments_setup', 'onboarding_setup', 'planet_weather_setup', 'zero_gravity_setup', 'deckmap_setup', 'metro_content',
+         'crew_moments_setup', 'onboarding_setup', 'crew_voices_content', 'planet_weather_setup', 'zero_gravity_setup', 'deckmap_setup', 'metro_content',
          'creature_nests_content', 'organic_growth_setup', 'traversal_moves_setup', 'player_recovery_setup', 'remote_operation_setup', 'terminals_content',
          'missions_content', 'campaign_content', 'shortcuts_content', 'apex_creature_setup', 'sounds_setup']
 
