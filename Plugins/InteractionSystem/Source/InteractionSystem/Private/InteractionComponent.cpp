@@ -184,9 +184,24 @@ void UInteractionComponent::SetFocus(AActor* NewFocus, UObject* NewInteractable)
 	OnFocusChanged.Broadcast(FocusedActor, Previous);
 }
 
+void UInteractionComponent::SetOwnPromptShown(bool bShown)
+{
+	if (bOwnPromptShown == bShown)
+	{
+		return;
+	}
+	bOwnPromptShown = bShown;
+	if (!bShown && PromptWidget)
+	{
+		PromptWidget->RemoveFromParent();
+		PromptWidget = nullptr;
+	}
+	RefreshPrompt();
+}
+
 void UInteractionComponent::RefreshPrompt()
 {
-	if (!PromptWidgetClass)
+	if (!PromptWidgetClass || !bOwnPromptShown)
 	{
 		return;
 	}

@@ -99,6 +99,7 @@ Console : `shortcut.list`, `shortcut.open <tag|all>`, `shortcut.spot <tag|all>`,
 | `TerminalsShortcutsBridge` | Liste du terminal (la page reste vide) |
 | `ShortcutsMissionBridge` | Lignes « trajet » du tableau de bord |
 | `ShortcutsDialogueBridge` | Répliques à l'ouverture |
+| `PlayerHUDShortcutsBridge` | Barre de progression à l'écran |
 | `RepairPointsShortcutsBridge` | Relais qui ouvrent un raccourci |
 | `TraversalMovesShortcutsBridge` | Échelle impossible à grimper avant sa chute |
 | `PassagesShortcutsBridge` | Lien avec trappes, vide-ordures et ascenseurs |

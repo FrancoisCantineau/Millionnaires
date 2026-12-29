@@ -181,6 +181,6 @@ Désactiver un de ces plugins retire son morceau et rien d'autre.
 - Purges de nids, secours et survivants ne se font pas encore en personne depuis le terminal.
 - Les armes du joueur ne sont pas des objets d'inventaire : il ne peut pas les confier à l'équipage. Il lui
   apporte des armes codées, inutilisables par lui.
-- Les survivants et les équipiers à recruter parlent encore en texte de debug, pas en sous-titres.
+- Les survivants et les équipiers à recruter ont des sous-titres, mais pas encore de voix.
 - Les durées (20 s de réparation, 3, 6 et 9 minutes) et la prime de 150 sont des paris, à régler en jouant.
   Ceux de l'enchaînement ont seulement été simulés.

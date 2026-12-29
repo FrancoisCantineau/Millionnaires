@@ -55,6 +55,7 @@ Rules:
 | InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
 | InventoryWeapons | Weapons as items: each found worn and different, with a few rounds; ammo items the weapons reload from. | InventorySystem, WeaponSystem |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
+| PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
@@ -198,6 +199,19 @@ Rules:
 | OnboardingShipBridge | Onboarding and the ship: scenario cues cut power or offer missions. |
 | OnboardingDispatchBridge | Onboarding and Dispatch: a scenario cue puts a crew mission on the board. |
 | IntercomDialogueBridge | Intercom and dialogue: what is said on the consoles as subtitles. |
+| PlayerHUDCombatBridge | The player's health on the HUD (gauge `Health`), darker screen edges on a hit, no HUD on a dead body. PlayerHUD + CombatCore. |
+| PlayerHUDNeedsBridge | One gauge per Need component of the player (its id is the end of the need tag: `Hunger`), with the stage in words. PlayerHUD + NeedsSystem. |
+| PlayerHUDFlashlightBridge | The battery of the flashlight (gauge `Flashlight`), only while the player has one. PlayerHUD + Flashlight. |
+| PlayerHUDWeaponsBridge | The weapon in hand: name and quirks, rounds or heat, wear, jam, reload. It turns off the status line of the Weapon Trigger component, which says the same. PlayerHUD + WeaponSystem. |
+| PlayerHUDMissionBridge | The running mission: steps to do and done, way back, parts to bring. The time left is the word of the dashboard notes, never a countdown. PlayerHUD + ShipMission. |
+| PlayerHUDInteractionBridge | What the player can do with what they look at, with its key, in place of the prompt widget of the Interaction component. Disable it and that widget comes back. Choose the input action in Project Settings > Game > Player HUD Interaction. PlayerHUD + InteractionSystem. |
+| PlayerHUDShortcutsBridge | HUD and shortcuts: a bar while the player opens one. |
+| PlayerHUDRepairBridge | A bar for the repair in progress, another for a point that only holds for a moment. PlayerHUD + RepairPoints. |
+| PlayerHUDDialogueBridge | The last radio messages, shown with the check key. The subtitle of the line being said stays that of DialogueSystem. PlayerHUD + DialogueSystem. |
+| PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget. PlayerHUD + Onboarding. |
+| SurvivorsDialogueBridge | What barricaded survivors say, as subtitles. Without it, debug text only. Survivors + DialogueSystem. |
+| CrewRescueDialogueBridge | What lost crewmates say, as subtitles, if they are close enough to be heard. Without it, debug text only. CrewRescue + DialogueSystem. |
+| CrewMomentsDialogueBridge | The lines of the shared crew moments, as subtitles. Without it, debug text only. CrewMoments + DialogueSystem. |
 | OnboardingIntercomBridge | Onboarding and intercom: action Intercom Call (a crewmate calls the control room, answering it is the lesson). |
 | OnboardingDeckMapBridge | Onboarding and deck maps: actions Map Route / Map Marker; map clicks published on the bus (Event.DeckMap.*). |
 | OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |

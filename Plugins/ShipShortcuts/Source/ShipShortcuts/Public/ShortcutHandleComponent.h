@@ -56,6 +56,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Shortcut")
 	bool IsWorking() const { return Worker.IsValid(); }
 
+	/** Null when nobody works on it. */
+	UFUNCTION(BlueprintPure, Category = "Shortcut")
+	AActor* GetWorker() const { return Worker.Get(); }
+
 	/** Progress of the current step. */
 	UFUNCTION(BlueprintPure, Category = "Shortcut")
 	float GetProgress01() const { return Progress01; }

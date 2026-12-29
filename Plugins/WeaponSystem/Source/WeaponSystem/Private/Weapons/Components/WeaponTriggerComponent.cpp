@@ -208,6 +208,7 @@ void UWeaponTriggerComponent::CheckWeapon()
 	const UWeaponsManagerComponent* Manager = GetManager();
 	if (const AWeaponBase* Weapon = Manager ? Manager->GetEquippedWeapon() : nullptr)
 	{
+		LastCheckTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
 		ShowStatus(DescribeWeapon(Weapon));
 	}
 }

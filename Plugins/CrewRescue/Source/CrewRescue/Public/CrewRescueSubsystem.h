@@ -5,6 +5,11 @@
 #include "Core/ISaveable.h"
 #include "CrewRescueSubsystem.generated.h"
 
+class AActor;
+class USoundBase;
+
+DECLARE_MULTICAST_DELEGATE_FourParams(FOnAnyCrewRescueLine, const FText& /*Speaker*/, const FText& /*Text*/, USoundBase* /*Voice*/, const AActor* /*Where*/);
+
 USTRUCT()
 struct CREWRESCUE_API FCrewRescueSaveData
 {
@@ -64,6 +69,9 @@ public:
 	/** New run: forgets placements and who was taken (recruited crew stay recruited unless bAlsoRecruited). */
 	UFUNCTION(BlueprintCallable, Category = "Crew")
 	void ResetRun(bool bAlsoRecruited = false);
+
+	/** Every line said, whoever says it (a subtitle bridge). Bound = no debug text. */
+	FOnAnyCrewRescueLine OnAnyLineSpoken;
 
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;
