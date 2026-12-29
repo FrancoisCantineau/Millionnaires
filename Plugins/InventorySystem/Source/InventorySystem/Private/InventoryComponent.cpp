@@ -307,4 +307,5 @@ void UInventoryComponent::RestoreSaveData(const FInventorySaveData& SaveData)
 	Slots = SaveData.Slots;
 	Slots.SetNum(FMath::Max(NumSlots, Slots.Num()));
 	OnInventoryChanged();
+	OnInventoryChangedDelegate.Broadcast();
 }

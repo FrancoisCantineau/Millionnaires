@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player Recovery ↔ Interaction (bridge)",
+	"Description": "Carry a downed crew member with the interact key: every body gets a \"Carry\" prompt (once searched, if it can be), then \"Put down\", or \"Lay on the bed\" next to an infirmary recovery point, which saves them.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerRecoveryInteractionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "InteractionSystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

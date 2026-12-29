@@ -227,7 +227,7 @@ bool UCrewRelaySubsystem::HandlePlayerDown(APawn* DownPawn)
 		DownCrewIds.Add(RelayDownCrewId);
 	}
 	DownedBodies.Add(DownPawn);
-	OnBodyAdded.Broadcast(DownPawn);
+	OnBodyAdded.Broadcast(DownPawn, false);
 	if (RosterProvider && !RelayDownCrewId.IsNone())
 	{
 		ICrewRosterProvider::Execute_NotifyMemberDown(RosterProvider, RelayDownCrewId, DownPawn->GetActorLocation());
@@ -337,7 +337,7 @@ bool UCrewRelaySubsystem::RecoverBody(AActor* Body, ARecoveryPoint* Point)
 		ICrewRosterProvider::Execute_NotifyMemberRecovered(RosterProvider, CrewId);
 	}
 	UE_LOG(LogPlayerRecovery, Log, TEXT("Crew relay: %s brought back to %s."), *CrewId.ToString(), *GetNameSafe(Point));
-	OnBodyRecovered.Broadcast(CrewId, Point);
+	OnBodyRecovered.Broadcast(CrewId, Crew->DisplayName, Point);
 	if (Point)
 	{
 		Point->OnSomeoneRecovered(Body);
@@ -377,6 +377,7 @@ void UCrewRelaySubsystem::StopBody(AActor* Body) const
 		// Scene components go on: the mesh ragdolls, the flashlight stays lit (it shows where the body is).
 		else if (Component && !Component->IsA<USceneComponent>())
 		{
+			Component->Deactivate();
 			Component->SetComponentTickEnabled(false);
 		}
 	}
@@ -578,7 +579,7 @@ void UCrewRelaySubsystem::RestoreSaveData(const FCrewRelaySaveData& Data)
 		}
 		if (Body)
 		{
-			OnBodyAdded.Broadcast(Body);
+			OnBodyAdded.Broadcast(Body, true);
 			Publish(TAG_Event_Crew_BodyRestored, Body, Saved.CrewId);
 		}
 	}

@@ -57,6 +57,8 @@ namespace BodyCarry
 		if (USkeletalMeshComponent* Mesh = Character->GetMesh())
 		{
 			Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			// Ragdoll profiles ignore the traces that look for something to use.
+			Mesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 			Mesh->SetSimulatePhysics(true);
 		}
 	}

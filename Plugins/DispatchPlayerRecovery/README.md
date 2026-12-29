@@ -7,7 +7,7 @@ When the player's crew member goes down during an important mission, the next on
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/DispatchPlayerRecovery`, `Plugins/GameplayCore`, `Plugins/PlayerRecovery`, `Plugins/Dispatch`, `Plugins/SaveFramework`  
+**Copy into another project:** `Plugins/DispatchPlayerRecovery`, `Plugins/PlayerRecovery`, `Plugins/GameplayCore`, `Plugins/Dispatch`, `Plugins/SaveFramework`  
 **Engine plugins:** EnhancedInput  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 
@@ -17,10 +17,10 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UDispatchCrewRosterProvider` | The Dispatch crew as Player Recovery's roster. |
 
-### Event bus tags it reacts to or sends by name
+### Project Settings pages
 
-Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
-
-`Event.Mission.Aborted`, `Event.Mission.Failed`, `Event.Mission.Succeeded`
+| Class | |
+|---|---|
+| `UDispatchPlayerRecoverySettings` | Project Settings > Game > Dispatch Player Recovery. |
 
 <!-- END GENERATED -->

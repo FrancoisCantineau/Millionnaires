@@ -14,8 +14,8 @@ class UCrewMemberComponent;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCrewRelay, FName, DownCrewId, FName, NewCrewId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnCrewRelayStarted, FName, DownCrewId, const FText&, DownName, FName, NextCrewId, const FText&, NextName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCrewNobodyLeft, FName, DownCrewId, const FText&, DownName);
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnCrewBodyAdded, AActor* /*Body*/);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCrewBodyRecovered, FName, CrewId, ARecoveryPoint*, Point);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnCrewBodyAdded, AActor* /*Body*/, bool /*bRestored*/);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnCrewBodyRecovered, FName, CrewId, const FText&, DisplayName, ARecoveryPoint*, Point);
 
 /**
  * Crew relay: in an important mission, when the controlled crew member goes down, the player takes

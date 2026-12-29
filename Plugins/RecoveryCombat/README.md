@@ -11,4 +11,10 @@ Death does not end the game: the death behaviour 'Wake Up (recovery)' starts the
 **Engine plugins:** EnhancedInput, GameplayAbilities  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 
+### Subsystems (start by themselves)
+
+| Class | |
+|---|---|
+| `UCrewRelayHealth` | A hurt crew member takes over hurt: after a relay, the new pawn's health follows the roster's (never under MinHealth01: taking over someone dying is no second chance). |
+
 <!-- END GENERATED -->

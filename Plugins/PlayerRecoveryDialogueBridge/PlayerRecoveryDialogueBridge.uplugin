@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player Recovery ↔ Dialogue (bridge)",
+	"Description": "Subtitles of the crew relay: who went down and who takes over (on the black screen), the first words of the one taking over, a crew member saved, nobody left.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerRecoveryDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "DialogueSystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

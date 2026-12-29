@@ -311,6 +311,26 @@ def build_crew():
         setp(asset, "bInCrewAtStart", at_start)
         save(asset)
         log("  + %s" % name)
+    build_player_profile()
+
+
+def build_player_profile():
+    """The character the player starts with. Not in CREW: the Dispatch only meets them once they
+    fall in a mission (DispatchPlayerRecovery), then they are a crew member like the others."""
+    asset = make_asset(CREW_DIR, "DA_Crew_Officer", unreal.DispatchAgentProfile)
+    if not asset:
+        return
+    setp(asset, "AgentId", unreal.Name("Officer"))
+    setp(asset, "DisplayName", text("L'Officier"))
+    setp(asset, "Role", text("Officier de quart"))
+    setp(asset, "Biography", text("De quart en salle de commandes quand tout a commencé."))
+    setp(asset, "SkillRatings10", {skill(k): v for k, v in {"Engineering": 4, "Logistics": 4, "Combat": 4, "Security": 4}.items()})
+    setp(asset, "CarryCapacity", 4.0)
+    setp(asset, "Toughness01", 0.1)
+    setp(asset, "Composure01", 0.3)
+    setp(asset, "bInCrewAtStart", False)
+    save(asset)
+    log("  + DA_Crew_Officer")
 
 
 # --------------------------------------------------------------------------------------------
