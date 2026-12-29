@@ -35,6 +35,9 @@ when code is written without the editor (cloud sessions):
   keys are properties of it (a wrong key is silently ignored by Unreal).
 - `check_sounds.py`: the sound table (`Content/Python/ship_sounds/table.py`): files, loops, classes,
   properties and functions it names, and the sound paths of `Config/DefaultGame.ini`.
+- `check_content_scripts.py`: runs the content scripts and the test gallery against a stand-in for the `unreal`
+  module built from the headers: names, value types, tags, class and asset paths (also those of the config
+  and of C++). Engine types are accepted as they are. `-v` lists what it could not check.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -52,6 +55,7 @@ python3 Tools/CodeChecks/check_shadow.py
 python3 Tools/CodeChecks/check_delegates.py
 python3 Tools/CodeChecks/check_config.py
 python3 Tools/CodeChecks/check_sounds.py
+python3 Tools/CodeChecks/check_content_scripts.py
 python3 Tools/CodeChecks/check_all.py
 ```
 
