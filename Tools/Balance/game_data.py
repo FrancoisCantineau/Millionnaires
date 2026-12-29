@@ -192,6 +192,7 @@ class GameData:
         self._load_incidents()
         self._load_weather()
         self._load_apex()
+        self._load_shortcuts()
 
     def _settings(self, section, header):
         return Settings(self.ini, "/Script/" + section, header)
@@ -363,6 +364,16 @@ class GameData:
             a, b = tags_in(line)
             self.apex_links.setdefault(a, []).append(b)
             self.apex_links.setdefault(b, []).append(a)
+
+
+    def _load_shortcuts(self):
+        script = "shortcuts_content.py"
+        self.home = script_table(script, "HOME")
+        self.walks = [tuple(row) for row in script_table(script, "WALKS")]
+        self.shortcuts = {tag: {"kind": kind, "from": a, "to": b, "minutes": minutes, "crew": crew}
+                          for tag, kind, _name, a, b, minutes, crew, _links, _hint, _line in script_table(script, "SHORTCUTS")}
+        self.shortcut_dispatch = self._settings("DispatchShortcutsBridge.DispatchShortcutsBridge",
+                                                "DispatchShortcutsBridge/Source/DispatchShortcutsBridge/Public/DispatchShortcutsBridge.h")
 
 
 SEVERITY = {"Minor": 0, "Major": 1, "Critical": 2}

@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Traversal Moves ↔ Ship Shortcuts (bridge)",
+	"Description": "The ladder volumes listed in a shortcut can only be climbed once it is open.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TraversalMovesShortcutsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "TraversalMoves", "Enabled": true },
+		{ "Name": "ShipShortcuts", "Enabled": true }
+	]
+}

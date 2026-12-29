@@ -77,9 +77,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Passage")
 	void SetPowered(bool bNewPowered);
 
-	/** True when it works (powered, or does not need power). */
+	/** Source (a bridge, a script) says it is broken down, or no longer. Out of service, it behaves as
+	 *  without power, whatever Needs Power says, until every source gives it back. */
+	UFUNCTION(BlueprintCallable, Category = "Passage")
+	void SetOutOfService(FName Source, bool bOutOfService);
+
 	UFUNCTION(BlueprintPure, Category = "Passage")
-	bool IsPowered() const { return !bNeedsPower || bPowered; }
+	bool IsOutOfService() const { return OutOfServiceSources.Num() > 0; }
+
+	/** True when it works (powered or does not need power, and not out of service). */
+	UFUNCTION(BlueprintPure, Category = "Passage")
+	bool IsPowered() const { return (!bNeedsPower || bPowered) && !IsOutOfService(); }
 
 	UFUNCTION(BlueprintPure, Category = "Passage")
 	virtual EPassageKind GetPassageKind() const { return EPassageKind::Other; }
@@ -129,7 +137,7 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	/** Power came back or went away (only for bNeedsPower passages). */
+	/** It works again, or no longer (power, out of service). */
 	virtual void OnPowerChanged(bool bHasPower) {}
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Passage", meta = (DisplayName = "On Power Changed"))
@@ -144,5 +152,9 @@ protected:
 	const AActor* GetLocalViewer() const;
 
 private:
+	/** Tells the subclass and the listeners if IsPowered() is no longer what it was. */
+	void NotifyIfPowerChanged(bool bWasPowered);
+
 	bool bPowered = true;
+	TSet<FName> OutOfServiceSources;
 };

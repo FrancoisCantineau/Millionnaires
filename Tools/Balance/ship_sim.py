@@ -1,9 +1,10 @@
 """A whole game of Millionnaires, without Unreal: every system that runs on time, together.
 
 It mirrors the C++ rules (Dispatch, ShipWorld, CreatureNests, OrganicGrowth, PlanetWeather,
-ApexCreature and their bridges) with the values read by game_data.py. What the code cannot tell, how a person plays in
+ApexCreature, ShipShortcuts and their bridges) with the values read by game_data.py. What the code cannot tell, how a person plays in
 first person, is an assumption: see profiles.py. One step is 5 real seconds.
 """
+import heapq
 import math
 import random
 from collections import Counter
@@ -101,6 +102,7 @@ class Ship:
         self.next_weather = data.weather.FirstEventAfterHours * self.hour
         self.growth_timer = 0.0
         self.apex = Apex(data.apex.GraceHours * self.hour)
+        self.opened, self.spotted, self.ways = set(), set(), {}
         self.player = profile.start(self)
 
     # ---- helpers ---------------------------------------------------------------------------
@@ -342,7 +344,7 @@ class Ship:
     def travel_time(self, mission):
         cost = self.d.zones.get(mission["zone"], {}).get("travel", 0)
         base = cost * self.d.dispatch.SecondsPerTravelCostUnit * self.rng.uniform(0.85, 1.15) if cost else self.rng.uniform(6, 14)
-        return base
+        return base * self.way_ratio(mission["zone"], crew=True)
 
     def enter(self, m, stage):
         m["stage"], m["time"] = stage, 0.0
@@ -522,11 +524,68 @@ class Ship:
         elif outcome == "Success" and definition.get("script"):
             for i in [i for i in self.incidents if i.zone == zone and self.repair_of(i) == m["name"]]:
                 self.resolve_incident(i, "dispatch")
+        if m["team"] and outcome == "Success":
+            self.point_out(zone)
         if m["team"]:
             for n in self.nests:
                 if n.zone == zone and not n.known:
                     n.known = True
                     self.note("nest_found", zone)
+
+    # ---- shortcuts -------------------------------------------------------------------------
+    def usable_shortcuts(self, crew):
+        """An elevator without current is no way through."""
+        dark = [i.zone for i in self.incidents if "Power" in i.systems]
+        return frozenset(t for t in self.opened if (s := self.d.shortcuts[t]) and (s["crew"] or not crew)
+                         and not (s["kind"] == "ELEVATOR" and any(under(z, i) for z in (s["from"], s["to"]) for i in dark)))
+
+    def minutes_from_home(self, usable):
+        if usable not in self.ways:
+            links = {}
+            for a, b, minutes in self.d.walks + [(s["from"], s["to"], s["minutes"]) for s in map(self.d.shortcuts.get, usable)]:
+                links.setdefault(a, []).append((b, minutes))
+                links.setdefault(b, []).append((a, minutes))
+            reached, queue = {}, [(0.0, self.d.home)]
+            while queue:
+                minutes, zone = heapq.heappop(queue)
+                if zone not in reached:
+                    reached[zone] = minutes
+                    for other, more in links.get(zone, ()):
+                        heapq.heappush(queue, (minutes + more, other))
+            self.ways[usable] = reached
+        return self.ways[usable]
+
+    def way_node(self, zone):
+        while zone and zone not in self.minutes_from_home(frozenset()):
+            zone = zone.rpartition(".")[0]
+        return zone
+
+    def way_ratio(self, zone, crew):
+        """Time of a trip with the shortcuts open now, over its usual time (1 = none helps)."""
+        node = self.way_node(zone)
+        usual = self.minutes_from_home(frozenset()).get(node, 0.0)
+        if not self.opened or not usual:
+            return 1.0
+        ratio = self.minutes_from_home(self.usable_shortcuts(crew))[node] / usual
+        return max(ratio, self.d.shortcut_dispatch.MinTravelMultiplier) if crew else ratio
+
+    def shut_shortcuts(self, zone):
+        """Those that open from here: a duct is cleared from either end, the rest from one side."""
+        node = self.way_node(zone)
+        return [t for t, s in self.d.shortcuts.items() if t not in self.opened
+                and (s["from"] == node or s["kind"] == "DUCT" and s["to"] == node)]
+
+    def open_shortcut(self, tag):
+        self.opened.add(tag)
+        self.stats["shortcuts"] += 1
+        self.log.append((self.elapsed, "shortcut", tag))
+
+    def point_out(self, zone):
+        node = self.way_node(zone)
+        found = next((t for t, s in self.d.shortcuts.items() if node in (s["from"], s["to"]) and s["crew"]
+                      and t not in self.opened and t not in self.spotted), None)
+        if found and self.rng.random() < self.d.shortcut_dispatch.PointOutChance:
+            self.spotted.add(found)
 
     # ---- incidents -------------------------------------------------------------------------
     def repair_of(self, incident):

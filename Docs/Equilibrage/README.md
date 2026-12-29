@@ -1,6 +1,6 @@
 # Équilibrage d'une partie entière
 
-`Tools/Balance` joue des parties entières sans Unreal : horloge, incidents, équipage du Dispatch, réserves des zones, nids, végétation, météo, la Veilleuse, faim, armes et munitions, tout en même temps. **Ce sont des parties simulées, pas le jeu.** Les règles et les chiffres viennent du code et des configs. La façon de jouer est supposée (`Tools/Balance/profiles.py`) et reste à recaler sur de vraies parties.
+`Tools/Balance` joue des parties entières sans Unreal : horloge, incidents, équipage du Dispatch, réserves des zones, nids, végétation, météo, la Veilleuse, raccourcis, faim, armes et munitions, tout en même temps. **Ce sont des parties simulées, pas le jeu.** Les règles et les chiffres viennent du code et des configs. La façon de jouer est supposée (`Tools/Balance/profiles.py`) et reste à recaler sur de vraies parties.
 
 ## Lancer
 
@@ -89,6 +89,17 @@ les mêmes, et les parties sans issue restent à 2,5 % au plus.
 - Elle croise le joueur dans moins d'une partie sur deux. C'est peu pour une créature signature, mais les zones
   traversées à pied ne sont pas simulées : à mesurer en jeu.
 - Ce qui se passe pendant la rencontre est supposé (`APEX_*` dans `profiles.py`). Ses trajets en métro ne sont pas simulés.
+
+## Avec les raccourcis
+
+Mêmes parties, avec puis sans eux (`--without raccourcis`). Ils ne changent pas l'équilibre : les 4 objectifs manqués
+sont les mêmes, et les parties sans issue restent à 2,8 % au plus.
+
+- De 5 à 9 raccourcis sur 14 ouverts en 5 heures, selon le profil. Les équipes et le joueur vont alors plus vite.
+- Le gain passe surtout inaperçu dans les moyennes : le trajet n'est qu'une petite part d'une expédition ou d'une sortie.
+  Leur intérêt est donc le confort et la découverte, pas la survie.
+- Supposé (`SHORTCUT_*` dans `profiles.py`) : la chance d'en croiser un dans la zone visitée, et le temps pour l'ouvrir.
+  Ceux que le joueur ouvre en chemin, dans les zones traversées, ne sont pas comptés, ni les pièces du monte-charge.
 
 ## Limites
 

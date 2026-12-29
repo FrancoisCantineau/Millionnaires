@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Ship Shortcuts ↔ Ship Mission (bridge)",
+	"Description": "The missions on the dashboard say how far the zone is with the shortcuts open now, and name a known one that would help.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ShortcutsMissionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ShipShortcuts", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

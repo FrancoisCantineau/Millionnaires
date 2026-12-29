@@ -32,9 +32,12 @@ namespace TerminalsPassagesPrivate
 		return Txt(TEXT("Terminals.NotLinked"), LOCTEXT("NotLinked", "DEVICE NOT RESPONDING."));
 	}
 
-	static FText NoPower()
+	/** Why it does not work: broken down, or no current. */
+	static FText NoPower(const APassageBase* Passage)
 	{
-		return Txt(TEXT("TerminalsPassages.NoPower"), LOCTEXT("NoPower", "NO POWER"));
+		return Passage && Passage->IsOutOfService()
+			? Txt(TEXT("TerminalsPassages.OutOfService"), LOCTEXT("OutOfService", "OUT OF SERVICE"))
+			: Txt(TEXT("TerminalsPassages.NoPower"), LOCTEXT("NoPower", "NO POWER"));
 	}
 }
 
@@ -97,7 +100,7 @@ FTerminalCommandResult UTerminalPassagesHandler::Execute_Implementation(const FT
 		}
 		if (!Elevator->IsPowered())
 		{
-			return FTerminalCommandResult::Fail(NoPower());
+			return FTerminalCommandResult::Fail(NoPower(Passage));
 		}
 		if (Elevator->IsStuck())
 		{
@@ -119,7 +122,7 @@ FTerminalCommandResult UTerminalPassagesHandler::Execute_Implementation(const FT
 		}
 		if (!Bulkhead->IsPowered())
 		{
-			return FTerminalCommandResult::Fail(NoPower());
+			return FTerminalCommandResult::Fail(NoPower(Passage));
 		}
 		return Bulkhead->RemoteOpen()
 			? FTerminalCommandResult::Ok(Txt(TEXT("TerminalsPassages.Override"), LOCTEXT("Override", "OVERRIDE ACCEPTED. BULKHEAD OPENING.")))
@@ -156,7 +159,7 @@ FTerminalCommandStatus UTerminalPassagesHandler::GetStatus_Implementation(const 
 	}
 	if (!Passage->IsPowered())
 	{
-		return FTerminalCommandStatus::Make(NoPower(), true);
+		return FTerminalCommandStatus::Make(NoPower(Passage), true);
 	}
 	if (const APassageElevator* Elevator = Cast<APassageElevator>(Passage))
 	{

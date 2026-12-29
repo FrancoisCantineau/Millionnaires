@@ -26,6 +26,11 @@ Si quelqu'un d'autre règle la panne (une équipe du Dispatch, un panneau élect
 quand le joueur n'est pas encore sorti ; s'il est dehors, il n'a plus qu'à rentrer. Si la mission est perdue
 alors que la panne dure, elle revient au tableau de bord. Tout est sauvegardé.
 
+## Les raccourcis
+
+Des portes barrées, des échelles repliées, des conduits encombrés et un monte-charge en panne s'ouvrent petit à petit et
+raccourcissent les trajets, pour le joueur et pour l'équipage. Quoi poser : `Docs/Raccourcis/README.md`.
+
 ## L'équipage
 
 - **Fiche d'expédition** : la meilleure équipe est déjà cochée (Entrée deux fois pour l'envoyer). Haut et bas

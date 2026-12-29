@@ -12,8 +12,15 @@ public class ShipShortcuts : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"DeveloperSettings",
 			"SaveFramework",
-			"GameplayCore"   // Event.Shortcut.* on the event bus
+			"GameplayCore",          // Event.Shortcut.* on the event bus, game texts
+			"InteractionContracts"   // what the player aims at, lockable doors
+		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"AIModule"               // noises heard by the creatures
 		});
 	}
 }

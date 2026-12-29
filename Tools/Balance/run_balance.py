@@ -53,6 +53,7 @@ SYSTEMS = {
     "nids": _no_nests,
     "vegetation": _no_growth,
     "veilleuse": lambda data: data.apex_links.clear(),
+    "raccourcis": lambda data: data.shortcuts.clear(),
     "hasard": lambda data: data.random_incidents.clear(),
 }
 
@@ -100,6 +101,7 @@ def play(job):
         "repares_dispatch": ship.stats["resolved_by_dispatch"], "repares_joueur": ship.stats["resolved_by_player"],
         "missions": ship.stats["missions"], "reussite_pct": 100 * ship.stats["mission_success"] / max(1, ship.stats["missions"]),
         "sorties": ship.stats["outings"], "joueur_a_terre": ship.stats["player_down"],
+        "raccourcis": ship.stats["shortcuts"],
         "rations_mangees": ship.stats["player_rations"], "affame_min": ship.stats["player_starving_s"] / 60,
         "combats": ship.stats["fight"], "combats_sans_balles": ship.stats["fights_unarmed"], "balles": ship.stats["rounds_fired"],
         "nids_fin": len(ship.nests), "engloutis_fin": sum(v >= 0.8 for v in ship.level.values()),

@@ -11,7 +11,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
    `weapons_content.py`,
    `upgrades_content.py`, `dispatch_supplies_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
-   `organic_growth_setup.py`, `traversal_moves_setup.py`, `player_recovery_setup.py`, `missions_content.py`, `campaign_content.py`, `apex_creature_setup.py`,
+   `organic_growth_setup.py`, `traversal_moves_setup.py`, `player_recovery_setup.py`, `missions_content.py`, `campaign_content.py`, `shortcuts_content.py`, `apex_creature_setup.py`,
    `sounds_setup.py` (en dernier : il remplit les sons vides de ce que les autres ont créé).
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
@@ -23,7 +23,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 
 ## Plan
 
-Un couloir central (10 m de large) avec 14 baies au nord (le vaisseau) et 14 au sud (les systèmes).
+Un couloir central (10 m de large) avec 15 baies au nord (le vaisseau) et 15 au sud (les systèmes).
 Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<Baie>` : n'importe quel
 `ship.powercut Zone.Test.<Baie>` ou incident peut la viser sans toucher au reste.
 
@@ -43,6 +43,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Terminaux rétro | Drone télépiloté |
 | Nids de créatures | Vaisseau organique |
 | Missions qui s'enchaînent | La Veilleuse (créature signature) |
+| Raccourcis à ouvrir | Armes |
 
 ## Quoi vérifier, baie par baie
 
@@ -69,6 +70,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   première clignote de plus en plus vite puis se rouvre). Ne rien faire 90 s : perdue, la mission suivante arrive.
   Purger d'abord, puis changer le module avec les pièces au sol ; sans elles, bricoler, et la panne revient au
   bout d'une minute. `campaign.status`, `campaign.lose Hold`, `mission.status`, `repair.list`.
+- **Raccourcis** : porte barrée côté fond (contourner), échelle à décrocher de la mezzanine, deux caisses à dégager,
+  ascenseur hors service jusqu'à la réparation du relais. `shortcut.list`, `shortcut.reset`, `shortcut.way`.
 - **Infirmerie** : `crew.allow 1`, `test.damage 200` (un autre équipier reprend), fouiller puis porter le
   corps avec la touche d'interaction, l'allonger sur le lit (l'équipier est sauvé). `crew.wakeup`.
   Détails : `Docs/Releve/README.md`.

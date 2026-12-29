@@ -43,17 +43,34 @@ void APassageBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void APassageBase::SetPowered(bool bNewPowered)
 {
-	if (bPowered == bNewPowered)
-	{
-		return;
-	}
+	const bool bWasPowered = IsPowered();
 	bPowered = bNewPowered;
-	if (!bNeedsPower)
+	NotifyIfPowerChanged(bWasPowered);
+}
+
+void APassageBase::SetOutOfService(FName Source, bool bOutOfService)
+{
+	const bool bWasPowered = IsPowered();
+	if (bOutOfService)
+	{
+		OutOfServiceSources.Add(Source);
+	}
+	else
+	{
+		OutOfServiceSources.Remove(Source);
+	}
+	NotifyIfPowerChanged(bWasPowered);
+}
+
+void APassageBase::NotifyIfPowerChanged(bool bWasPowered)
+{
+	const bool bIsPowered = IsPowered();
+	if (bIsPowered == bWasPowered)
 	{
 		return;
 	}
-	OnPowerChanged(bPowered);
-	BP_OnPowerChanged(bPowered);
+	OnPowerChanged(bIsPowered);
+	BP_OnPowerChanged(bIsPowered);
 	NotifyChanged();
 }
 

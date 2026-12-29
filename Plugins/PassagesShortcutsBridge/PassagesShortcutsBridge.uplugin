@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Passages ↔ Ship Shortcuts (bridge)",
-	"Description": "A grille, hatch or chute with a Link Tag unlocks that shortcut when it opens; a shortcut unlocked elsewhere (mission reward, script) opens the passages carrying its tag.",
+	"Description": "A grille, hatch or chute with a Link Tag unlocks that shortcut when it opens; a shortcut unlocked elsewhere (mission reward, script) opens the passages carrying its tag. An elevator with a Link Tag is out of service until its shortcut is unlocked.",
 	"Category": "Gameplay|Bridges",
 	"CreatedBy": "François",
 	"CanContainContent": false,
@@ -16,6 +16,7 @@
 		}
 	],
 	"Plugins": [
+		{ "Name": "SaveFramework", "Enabled": true },
 		{ "Name": "Passages", "Enabled": true },
 		{ "Name": "ShipShortcuts", "Enabled": true }
 	]

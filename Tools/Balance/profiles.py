@@ -26,6 +26,10 @@ APEX_DAMAGE = 45.0             # attack of DA_Creature_Veilleuse
 APEX_DRIVEN_OFF = 0.35         # power cut or enough bullets, when she did not touch anyone
 WEAPON_WEAR_PER_ROUND = 0.01   # 1 point of 100 per attack
 
+SHORTCUT_SEEN = 0.35           # chance to come across one that opens from the zone the player is in
+SHORTCUT_TOLD = 0.8            # the same, when a team had pointed it out
+SHORTCUT_SECONDS = (20.0, 60.0)
+
 
 class Player:
     def __init__(self):
@@ -193,7 +197,7 @@ class Profile:
     def leave(self, ship, p, what, zone):
         if p.ammo < 10:  # rounds the crew brought back, taken at the control room (Dispatch Supply Locker)
             p.ammo += int(ship.take(ship.stock, "Resource.Ammo", 2.0) * ROUNDS_PER_UNIT)
-        cost = ship.d.zones.get(zone, {}).get("travel", QUARTER_COST)
+        cost = ship.d.zones.get(zone, {}).get("travel", QUARTER_COST) * ship.way_ratio(zone, crew=False)
         work = ship.rng.uniform(*(LOOT_SECONDS if what in ("loot", "eat") else REPAIR_SECONDS))
         p.task, p.met_apex = (what, zone), False
         p.busy_until = ship.elapsed + 2 * cost * WALK_SECONDS_PER_COST + work
@@ -215,6 +219,7 @@ class Profile:
             if rng.random() < DEATH_PER_FIGHT * (1.0 if armed else MELEE_DEATH) * (1.5 - self.skill):
                 self.die(ship, p, "fight")
                 return
+        self.open_shortcut(ship, p, zone)
         p.weapon = min(1.0, p.weapon + 0.15)  # a repair kit or the workbench between two outings
         # Something is always picked up on the way.
         looting = 1.0 if what in ("loot", "eat") else 0.4
@@ -235,6 +240,13 @@ class Profile:
         elif zone in ship.zone_stock and rng.random() < 0.5:
             for r in list(ship.zone_stock[zone]):
                 ship.stock[r] += ship.take(ship.zone_stock[zone], r, 1.0)
+
+    def open_shortcut(self, ship, p, zone):
+        for tag in ship.shut_shortcuts(zone):
+            if ship.rng.random() < (SHORTCUT_TOLD if tag in ship.spotted else SHORTCUT_SEEN):
+                ship.open_shortcut(tag)
+                p.busy_until = ship.elapsed + ship.rng.uniform(*SHORTCUT_SECONDS)
+                return
 
 
 PROFILES = [

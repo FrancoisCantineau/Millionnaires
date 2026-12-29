@@ -7,7 +7,7 @@ When the growth eats a breach open, every link tag of the breach under `Shortcut
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/OrganicGrowthShortcutsBridge`, `Plugins/GameplayCore`, `Plugins/ShipShortcuts`, `Plugins/SaveFramework`, `Plugins/OrganicGrowth`  
+**Copy into another project:** `Plugins/OrganicGrowthShortcutsBridge`, `Plugins/GameplayCore`, `Plugins/ShipShortcuts`, `Plugins/InteractionContracts`, `Plugins/SaveFramework`, `Plugins/OrganicGrowth`  
 **Engine plugins:** EnhancedInput  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 

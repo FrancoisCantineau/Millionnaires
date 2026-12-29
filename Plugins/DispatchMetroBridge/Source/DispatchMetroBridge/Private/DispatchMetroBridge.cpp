@@ -119,7 +119,8 @@ void UDispatchMetroBridge::HandleMissionStateChanged(const FGuid& MissionId, EDi
 			Station = &Entry.Value;
 		}
 	}
-	if (!Station)
+	// A shorter way than the metro (a shortcut): they do not take it.
+	if (!Station || Dispatch->GetTravelTimeMultiplier(Mission.target.Zone) < TravelTimeMultiplier - 0.01f)
 	{
 		return;
 	}

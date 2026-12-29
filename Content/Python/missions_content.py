@@ -248,6 +248,7 @@ def build_control_room():
             entry("", "LIST", cmd=command("Terminal.Command.Dispatch.Urgent")),
             entry("État du vaisseau", "COMMAND", cmd=command("Terminal.Command.Ship.Incidents")),
             entry("Équipage et expéditions", "PAGE", target="crew"),
+            entry("Raccourcis", "PAGE", target="shortcuts"),
             entry("Quitter", "EXIT"),
         ], back=False),
         page("crew", "ÉQUIPAGE ET EXPÉDITIONS", "Ceux qui partent ne reviennent pas toujours.", [
@@ -259,6 +260,9 @@ def build_control_room():
             entry("Armurerie", "PAGE", target="armory"),
             entry("État de l'équipage", "COMMAND", cmd=command("Terminal.Command.Dispatch.Crew")),
             entry("Réserves", "COMMAND", cmd=command("Terminal.Command.Dispatch.Stores")),
+        ]),
+        page("shortcuts", "RACCOURCIS", "Ce qui est ouvert le reste. Le vaisseau en cache d'autres.", [
+            entry("Aucun passage repéré", "LIST", cmd=command("Terminal.Command.Shortcut.List")),
         ]),
         page("offers", "ENVOYER UNE ÉQUIPE", "Ouvrir une fiche pour choisir qui part, et avec quoi.", [
             entry("Aucune expédition proposée", "LIST", cmd=command("Terminal.Command.Dispatch.Offers")),

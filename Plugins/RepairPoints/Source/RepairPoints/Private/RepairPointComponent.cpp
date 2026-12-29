@@ -187,6 +187,8 @@ bool URepairPointComponent::StartRepair(AActor* InWorker)
 		return false;
 	}
 	Worker = InWorker;
+	const APawn* WorkerPawn = Cast<APawn>(InWorker);
+	bWorkerWasControlled = WorkerPawn && WorkerPawn->GetController();
 	NoiseCountdown = 0.f;
 	SetComponentTickEnabled(true);
 	StopLoop();
@@ -355,7 +357,10 @@ void URepairPointComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	FVector Closest;
 	const float Distance = GetClosestPointOnCollision(Hands->GetActorLocation(), Closest);
 	const float Away = Distance >= 0.f ? Distance : FVector::Dist(Hands->GetActorLocation(), GetComponentLocation());
-	if (Away > Reach)
+	// Down for good: the body stays there, another crew member has taken over.
+	const APawn* HandsPawn = Cast<APawn>(Hands);
+	const bool bLeftBehind = bWorkerWasControlled && HandsPawn && !HandsPawn->GetController();
+	if (Away > Reach || bLeftBehind)
 	{
 		StopRepair();
 		return;

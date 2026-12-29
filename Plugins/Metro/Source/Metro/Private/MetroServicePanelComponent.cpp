@@ -1,6 +1,7 @@
 #include "MetroServicePanelComponent.h"
 
 #include "Components/AudioComponent.h"
+#include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "MetroNetworkSubsystem.h"
 #include "MetroSettings.h"
@@ -162,6 +163,8 @@ void UMetroServicePanelComponent::StartRepair(AActor* Interactor)
 		return;
 	}
 	Repairer = Interactor;
+	const APawn* RepairerPawn = Cast<APawn>(Interactor);
+	bWorkerWasControlled = RepairerPawn && RepairerPawn->GetController();
 	NoiseCountdown = 0.f;
 	SetComponentTickEnabled(true);
 
@@ -201,7 +204,10 @@ void UMetroServicePanelComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	UMetroNetworkSubsystem* Metro = UMetroNetworkSubsystem::Get(this);
 	AActor* Worker = Repairer.Get();
 	const FName Target = GetTargetId();
-	if (!Metro || !Worker || !Metro->IsTrainBrokenDown(Target)
+	// Down for good: the body stays there, another crew member has taken over.
+	const APawn* WorkerPawn = Cast<APawn>(Worker);
+	const bool bLeftBehind = bWorkerWasControlled && WorkerPawn && !WorkerPawn->GetController();
+	if (!Metro || !Worker || bLeftBehind || !Metro->IsTrainBrokenDown(Target)
 		|| FVector::Dist(Worker->GetActorLocation(), GetComponentLocation()) > Settings->RepairReach)
 	{
 		// Walked away, or someone else (a Dispatch team) finished it.

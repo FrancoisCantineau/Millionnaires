@@ -325,7 +325,8 @@ public:
 	/**
 	 * Travel time to Zone (and its sub-zones) and back is multiplied by Multiplier, for Source (a
 	 * bridge: "Metro", a shortcut system...). The same Source and Zone replace the old value;
-	 * 1 removes it. Several sources multiply together. Read when a team sets off or turns home.
+	 * 1 removes it. Between several faster ways (below 1) the team takes the best; slowdowns
+	 * (above 1) multiply together. Read when a team sets off or turns home.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	void SetTravelTimeMultiplier(FName Source, FGameplayTag Zone, float Multiplier);
@@ -334,7 +335,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	void ClearTravelTimeMultipliers(FName Source);
 
-	/** Product, over sources, of the most specific multiplier reaching Zone (1 = none). */
+	/** What applies to Zone now, each source counting for its most specific zone that reaches it (1 = none). */
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
 	float GetTravelTimeMultiplier(FGameplayTag Zone) const;
 
