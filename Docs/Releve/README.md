@@ -16,6 +16,12 @@
    retrouve le ramène, et son corps disparaît du niveau (jamais sous les yeux du joueur).
 7. **Plus personne, ou hors mission** : réveil à l'infirmerie, six heures plus tard.
 
+**Tomber sur le chemin du retour, réparation finie.** La réparation tient, mais son relevé est resté sur le
+corps : la relève va le chercher (s'approcher suffit), puis rentre, et la mission est réussie. L'objectif et la
+carte y mènent. Jamais de blocage : si le corps a disparu, ou après 15 minutes de jeu, MERIDIAN s'en passe.
+Pour revenir à la réussite immédiate : Project Settings > Game > Repair Log, décocher **Log Stays On Body**,
+ou désactiver `PlayerRecoveryMissionBridge`.
+
 Qui prend la relève : le joueur choisit parmi ceux qui peuvent partir (`CrewRelayChoice`, `Docs/Talents`). S'il ne reste qu'une personne, si
 rien n'est choisi en 25 secondes ou sans ce plugin, c'est l'équipier le plus en forme (vie d'abord, calme ensuite).
 Tomber en se servant d'un terminal ou de l'établi ferme leur écran (`ExitOnEvents`, `CloseOnEvents`).
@@ -43,6 +49,7 @@ du joueur.
 | Choix de la relève | `CrewRelayChoice` |
 | Fouiller | `LootSystem` (Lootable Body) |
 | Carte | `DeckMapPlayerRecoveryBridge` |
+| Relevé de réparation à récupérer | `PlayerRecoveryMissionBridge` |
 | Sous-titres | `PlayerRecoveryDialogueBridge` |
 | Sauvegarde des corps et de l'équipier joué | `PlayerRecoverySaveBridge` |
 | Sauvegarde des inventaires | `InventorySaveBridge` |
@@ -54,8 +61,6 @@ Désactiver un de ces plugins retire son morceau et rien d'autre.
 - Les armes tenues en main ne passent pas par l'inventaire : elles sont fouillées et sauvegardées par `WeaponSystem` et
   `WeaponSaveBridge` (`Docs/Armes`). Ramener un corps sans l'avoir fouillé fait perdre ses armes comme ses poches.
 - Le nouvel équipier part avec l'équipement de départ du Blueprint du joueur, à chaque relève.
-- Tomber sur le chemin du retour, objectifs remplis : la relève apparaît près de la zone de retour, et la
-  mission peut réussir aussitôt.
 - Sauvegarder en portant un corps : au chargement, il est posé aux pieds du joueur.
 - Pas de corps visible sur l'épaule, pas de voix.
 - Des paris à régler en jouant : 6 h perdues au réveil, vitesse 55 % en portant, 20 % de vie au retour.

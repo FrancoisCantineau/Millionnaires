@@ -89,6 +89,10 @@ struct SHIPMISSION_API FMissionRunSaveData
 
 	UPROPERTY(SaveGame)
 	bool bLeftStartArea = false;
+
+	/** Who has what must still be brought back (see SetReturnHolder). */
+	UPROPERTY(SaveGame)
+	FName ReturnHolder;
 };
 
 /** Something another system adds to a mission on the dashboard: parts to bring, time left... Not saved. */
@@ -114,6 +118,17 @@ struct SHIPMISSION_API FMissionNote
 	bool bHelpOnTheWay = false;
 };
 
+/** Something to fetch before coming back ends the mission. */
+struct FMissionReturnHold
+{
+	/** What to do ("Get the repair log from Mara"). */
+	FText Text;
+	/** Where, when it is known. */
+	TOptional<FVector> Location;
+};
+
+/** False = nothing holds the mission any more. */
+DECLARE_DELEGATE_RetVal_TwoParams(bool, FDescribeReturnHold, FName /*Holder*/, FMissionReturnHold& /*OutHold*/);
 DECLARE_MULTICAST_DELEGATE(FOnMissionObjectivesPlaced);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnEditMissionCue, const UMissionDefinition* /*Mission*/, FMissionCue& /*Cue*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionStateChanged, UMissionDefinition*, Mission, EMissionRunState, NewState);
@@ -269,6 +284,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Mission")
 	bool IsPlayerHome() const { return AreasInside.Contains(GetReturnArea()); }
 
+	/** The repair is done, but something stayed with Holder: coming back does not end the mission before it is
+	 *  fetched. None = nothing left to fetch (ends the mission if the player is home). Only while Returning.
+	 *  Saved, and without effect if nobody answers DescribeReturnHold: a disabled plugin blocks nothing. */
+	void SetReturnHolder(FName Holder);
+	FName GetReturnHolder() const { return ReturnHolder; }
+
+	/** What must be fetched before coming back. False = just come back. */
+	bool GetReturnHold(FMissionReturnHold& OutHold) const;
+
+	/** Bound by the system that calls SetReturnHolder. */
+	FDescribeReturnHold DescribeReturnHold;
+
 	/** Moves the ship clock forward (debug, or an event that costs time). */
 	UFUNCTION(BlueprintCallable, Category = "Mission")
 	void AdvanceClock(float Seconds);
@@ -327,7 +354,7 @@ private:
 	void SetState(EMissionRunState NewState);
 	void TickMission();
 	void FinishMission(EMissionRunState FinalState);
-	/** Returning + player inside the return area = Succeeded. */
+	/** Returning + player inside the return area + nothing left to fetch = Succeeded. */
 	void TrySucceed();
 
 	/** Fires every cue of this trigger not fired yet. Filter = AreaTag / ObjectiveTag when relevant. */
@@ -376,6 +403,7 @@ private:
 	double ClockOffset = 0.0;
 	int32 PressureLevel = 0;
 	bool bLeftStartArea = false;
+	FName ReturnHolder;
 	/** Areas the player is inside right now (volumes can overlap). */
 	TMap<FGameplayTag, int32> AreasInside;
 

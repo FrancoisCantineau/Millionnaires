@@ -178,7 +178,12 @@ FTerminalCommandResult UTerminalMissionHandler::Execute_Implementation(const FTe
 			? FText::Format(LOCTEXT("ObjectiveCount", "{0} {1} ({2}/{3})"), Mark, Running->GetObjectiveText(Objective), FText::AsNumber(Current), FText::AsNumber(Target))
 			: FText::Format(LOCTEXT("ObjectiveLine", "{0} {1}"), Mark, Running->GetObjectiveText(Objective)));
 	}
-	if (Missions->GetState() == EMissionRunState::Returning)
+	FMissionReturnHold Hold;
+	if (Missions->GetReturnHold(Hold))
+	{
+		Result.Lines.Add(FText::Format(LOCTEXT("ObjectiveLine", "{0} {1}"), LOCTEXT("MarkTodo", "[ ]"), Hold.Text));
+	}
+	else if (Missions->GetState() == EMissionRunState::Returning)
 	{
 		Result.Lines.Add(Txt(TEXT("TerminalsMission.ComeBack"), LOCTEXT("ComeBack", "ALL DONE. COME BACK TO THE CONTROL ROOM.")));
 	}

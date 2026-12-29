@@ -401,7 +401,8 @@ void UMissionRunSubsystem::TickMission()
 
 void UMissionRunSubsystem::TrySucceed()
 {
-	if (State == EMissionRunState::Returning && AreasInside.Contains(GetReturnArea()))
+	FMissionReturnHold Hold;
+	if (State == EMissionRunState::Returning && AreasInside.Contains(GetReturnArea()) && !GetReturnHold(Hold))
 	{
 		UE_LOG(LogShipMission, Log, TEXT("Mission %s succeeded after %.0f s."),
 			ActiveMission ? *ActiveMission->GetName() : TEXT("?"), GetElapsedTime());
@@ -412,8 +413,24 @@ void UMissionRunSubsystem::TrySucceed()
 	}
 }
 
+void UMissionRunSubsystem::SetReturnHolder(FName Holder)
+{
+	if (State == EMissionRunState::Returning)
+	{
+		ReturnHolder = Holder;
+		TrySucceed();
+	}
+}
+
+bool UMissionRunSubsystem::GetReturnHold(FMissionReturnHold& OutHold) const
+{
+	return State == EMissionRunState::Returning && !ReturnHolder.IsNone()
+		&& DescribeReturnHold.IsBound() && DescribeReturnHold.Execute(ReturnHolder, OutHold);
+}
+
 void UMissionRunSubsystem::FinishMission(EMissionRunState FinalState)
 {
+	ReturnHolder = NAME_None;
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().ClearTimer(TickHandle);
@@ -802,6 +819,7 @@ FMissionRunSaveData UMissionRunSubsystem::GetSaveData() const
 		Data.State = State;
 		Data.Running = ToSaveData(MakeProgress(), Time);
 		Data.bLeftStartArea = bLeftStartArea;
+		Data.ReturnHolder = ReturnHolder;
 	}
 	return Data;
 }
@@ -823,6 +841,7 @@ void UMissionRunSubsystem::RestoreSaveData(const FMissionRunSaveData& Data)
 	World->GetTimerManager().ClearTimer(TickHandle);
 	UnsubscribeEventObjectives();
 	ActiveMission = nullptr;
+	ReturnHolder = NAME_None;
 	SetState(EMissionRunState::None);
 
 	Offers.Reset();
@@ -846,6 +865,7 @@ void UMissionRunSubsystem::RestoreSaveData(const FMissionRunSaveData& Data)
 		CompletedObjectives = Running.CompletedObjectives;
 		EventObjectiveCounts = Running.EventCounts;
 		bLeftStartArea = Data.bLeftStartArea;
+		ReturnHolder = Data.ReturnHolder;
 
 		World->GetTimerManager().SetTimer(TickHandle, this, &UMissionRunSubsystem::TickMission, ShipMission::TickInterval, true);
 		SubscribeEventObjectives();

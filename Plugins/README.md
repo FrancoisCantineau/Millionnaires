@@ -168,6 +168,7 @@ Rules:
 | PlayerRecoveryInteractionBridge | Crew relay and interaction: carry a body, put it down, lay it on an infirmary bed with the interact key. |
 | PlayerRecoverySaveBridge | Saves the crew relay: who the player controls, the bodies of each level and what they carry. |
 | PlayerRecoveryDialogueBridge | Crew relay and dialogue: subtitles when someone goes down, takes over, is saved. |
+| PlayerRecoveryMissionBridge | The crew relay and missions: when the player falls on the way back with the repair done, the repair log stays on the body and must be fetched before the mission ends. |
 | InventorySaveBridge | Saves the inventories of the persistent actors (player, bodies) and the placed item containers. |
 | ItemSaveBridge | Saves the items lying in the levels: picked up, half-taken, dropped. |
 | CombatSaveBridge | Saves the health (and other listed attributes) of the persistent actors; no save while the player is dying. |
