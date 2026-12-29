@@ -32,8 +32,10 @@ void UCommsSubtitleWidget::SetLines_Implementation(const TArray<FCommsSubtitleLi
 	{
 		return;
 	}
-	const int32 FontSize = GetDefault<UCommsSubtitleSettings>()->FontSize;
-	auto AddText = [this](const FText& Text, const FLinearColor& Color, const TCHAR* Typeface, int32 Size, float SpaceBelow)
+	const UCommsSubtitlePreferences* Preferences = GetDefault<UCommsSubtitlePreferences>();
+	const int32 FontSize = FMath::RoundToInt(GetDefault<UCommsSubtitleSettings>()->FontSize * FMath::Clamp(Preferences->Scale, 0.5f, 3.f));
+	const float Background = FMath::Clamp(Preferences->BackgroundOpacity, 0.f, 1.f);
+	auto AddText = [this, Background](const FText& Text, const FLinearColor& Color, const TCHAR* Typeface, int32 Size, float SpaceBelow)
 	{
 		UTextBlock* Block = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 		Block->SetText(Text);
@@ -43,7 +45,17 @@ void UCommsSubtitleWidget::SetLines_Implementation(const TArray<FCommsSubtitleLi
 		Block->SetAutoWrapText(true);
 		Block->SetShadowOffset(FVector2D(1.5, 1.5));
 		Block->SetShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.9f));
-		if (UVerticalBoxSlot* BoxSlot = LineBox->AddChildToVerticalBox(Block))
+		UWidget* Shown = Block;
+		if (Background > 0.f)
+		{
+			UBorder* Plate = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
+			Plate->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, Background));
+			Plate->SetPadding(FMargin(14.f, 3.f, 14.f, 3.f));
+			Plate->SetContent(Block);
+			Shown = Plate;
+			SpaceBelow = 0.f; // the plates of one line touch
+		}
+		if (UVerticalBoxSlot* BoxSlot = LineBox->AddChildToVerticalBox(Shown))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Fill);
 			BoxSlot->SetPadding(FMargin(0.f, 0.f, 0.f, SpaceBelow));

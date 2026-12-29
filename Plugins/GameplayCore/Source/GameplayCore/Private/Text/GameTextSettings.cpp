@@ -25,16 +25,27 @@ const FText* UGameTextSettings::Find(FName Key) const
 	return nullptr;
 }
 
+static bool GUseGameTextOverrides = true;
+
+void GameText::UseOverrides(bool bUse)
+{
+	GUseGameTextOverrides = bUse;
+}
+
 FText GameText::Get(FName Key, const FText& Default)
 {
 	const UGameTextSettings* Settings = GetDefault<UGameTextSettings>();
-	const FText* Found = Settings ? Settings->Find(Key) : nullptr;
+	const FText* Found = Settings && GUseGameTextOverrides ? Settings->Find(Key) : nullptr;
 	return (Found && !Found->IsEmpty()) ? *Found : Default;
 }
 
 TArray<FText> GameText::GetAll(const FString& KeyPrefix)
 {
 	TArray<FText> Result;
+	if (!GUseGameTextOverrides)
+	{
+		return Result;
+	}
 	for (const FGameTextOverride& Override : GetDefault<UGameTextSettings>()->Overrides)
 	{
 		if (!Override.Text.IsEmpty() && Override.Key.ToString().StartsWith(KeyPrefix))

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pause Menu ↔ Player HUD (bridge)",
+	"Description": "HUD options in the pause menu (shown, size, opacity, background), and its check keys among the keys to change.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PauseMenuPlayerHUDBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PauseMenu", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "PlayerHUD", "Enabled": true }
+	]
+}

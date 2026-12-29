@@ -844,6 +844,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PauseMenu",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuPlayerHUDBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuCameraFeelBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},

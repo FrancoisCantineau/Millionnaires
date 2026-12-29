@@ -56,6 +56,7 @@ Rules:
 | InventoryWeapons | Weapons as items: each found worn and different, with a few rounds; ammo items the weapons reload from. | InventorySystem, WeaponSystem |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
 | PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
+| PauseMenu | Pause menu (resume, save, load, options, quit) and the player's options, all in C++, no asset to edit: look sensitivity and inversion, keys to change in any Enhanced Input context, volumes, field of view, brightness, window, quality, language. Kept in GameUserSettings. Bridges add the save and their own options. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
@@ -218,6 +219,10 @@ Rules:
 | PlayerHUDShortcutsBridge | HUD and shortcuts: a bar while the player opens one. |
 | PlayerHUDRepairBridge | A bar for the repair in progress, another for a point that only holds for a moment. PlayerHUD + RepairPoints. |
 | PlayerHUDDialogueBridge | The last radio messages, shown with the check key. The subtitle of the line being said stays that of DialogueSystem. PlayerHUD + DialogueSystem. |
+| PauseMenuShipWorldBridge | Save, Load, Save and quit in the pause menu, on the game's save slot. PauseMenu + ShipWorld. |
+| PauseMenuDialogueBridge | Subtitles in the options (shown, size, background), with an example on screen. PauseMenu + DialogueSystem. |
+| PauseMenuPlayerHUDBridge | The HUD in the options (shown, size, opacity, background) and its check keys in the list of keys. PauseMenu + PlayerHUD. |
+| PauseMenuCameraFeelBridge | An option to stop the camera from swaying. PauseMenu + CameraFeel. |
 | PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget. PlayerHUD + Onboarding. |
 | SurvivorsDialogueBridge | What barricaded survivors say, as subtitles. Without it, debug text only. Survivors + DialogueSystem. |
 | CrewRescueDialogueBridge | What lost crewmates say, as subtitles, if they are close enough to be heard. Without it, debug text only. CrewRescue + DialogueSystem. |
