@@ -96,6 +96,7 @@ Rules:
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
 | ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
 | RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
+| StoryArchive | A story told in fragments, as data: what was found (read, noticed, heard), leads to what was not, questions the player puts together, a page on screen to read. Saved. | GameplayCore, SaveFramework |
 | CrewVoices | What the characters say and when: a book of lines as data, chosen by the moment, who is there, their stress and who the player is; never the same twice in a row, silences, small talk. Text first, recorded voices later. Saved. | GameplayCore, SaveFramework |
 
 ## Features specific to this game
@@ -216,6 +217,10 @@ Rules:
 | PlayerHUDMissionBridge | The running mission: steps to do and done, way back, parts to bring. The time left is the word of the dashboard notes, never a countdown. PlayerHUD + ShipMission. |
 | PlayerHUDInteractionBridge | What the player can do with what they look at, with its key, in place of the prompt widget of the Interaction component. Disable it and that widget comes back. Choose the input action in Project Settings > Game > Player HUD Interaction. PlayerHUD + InteractionSystem. |
 | PlayerHUDShortcutsBridge | HUD and shortcuts: a bar while the player opens one. |
+| PlayerHUDStoryBridge | A line on the HUD when a fragment joins the file, or when a question can be answered. PlayerHUD + StoryArchive. |
+| StoryShipLifeBridge | Story and ship life: notes and recorders open on the page of the story reader; Story Document, a note whose words come from the archive. |
+| StoryTerminalsBridge | Story and terminals: the file (questions, leads, timeline, putting the pieces together). |
+| StoryDialogueBridge | Story and dialogue: fragments that are heard, on the radio with subtitles. |
 | PlayerHUDRepairBridge | A bar for the repair in progress, another for a point that only holds for a moment. PlayerHUD + RepairPoints. |
 | PlayerHUDDialogueBridge | The last radio messages, shown with the check key. The subtitle of the line being said stays that of DialogueSystem. PlayerHUD + DialogueSystem. |
 | PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget. PlayerHUD + Onboarding. |

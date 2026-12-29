@@ -132,4 +132,9 @@ TU = {
     "Nadia: Dehors, il fait moins cent quatre-vingts. Il y a la largeur d'une main entre vous et ça. Je dis ça pour l'ambiance.": "Nadia: Dehors, il fait moins cent quatre-vingts. Il y a la largeur d'une main entre toi et ça. Je dis ça pour l'ambiance.",
     "Ilya: Je vais vous dire une chose que je ne dis pas. Si ça tourne mal, je viens. Voilà. Terminé.": "Ilya: Je vais te dire une chose que je ne dis pas. Si ça tourne mal, je viens. Voilà. Terminé.",
     "Mara: J'ai un schéma du moteur sur les genoux et mon café froid dessus. Demandez ce que vous voulez.": "Mara: J'ai un schéma du moteur sur les genoux et mon café froid dessus. Demande ce que tu veux.",
+
+    # The story
+    "Ilya: On lira au retour. Gardez la pièce, gardez les yeux ouverts.": "Ilya: On lira au retour. Garde la pièce, garde les yeux ouverts.",
+    "Ilya: Donc le noir la fait partir, et il la fait partir ailleurs. Retenez les deux moitiés de la phrase.": "Ilya: Donc le noir la fait partir, et il la fait partir ailleurs. Retiens les deux moitiés de la phrase.",
+    "Sofia: Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demandez pas tout de suite.": "Sofia: Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demande pas tout de suite.",
 }

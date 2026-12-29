@@ -914,6 +914,26 @@
 		{
 			"Name": "CrewVoicesPlayerRecoveryBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "StoryArchive",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryShipLifeBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryTerminalsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDStoryBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

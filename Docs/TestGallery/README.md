@@ -18,7 +18,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 
 ## Plan
 
-Un couloir central (10 m de large) avec 15 baies au nord (le vaisseau) et 15 au sud (les systèmes).
+Un couloir central (10 m de large) avec 16 baies au nord (le vaisseau) et 15 au sud (les systèmes).
 Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<Baie>` : n'importe quel
 `ship.powercut Zone.Test.<Baie>` ou incident peut la viser sans toucher au reste.
 
@@ -39,6 +39,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Nids de créatures | Vaisseau organique |
 | Missions qui s'enchaînent | La Veilleuse (créature signature) |
 | Raccourcis à ouvrir | Armes |
+| Histoire du vaisseau | |
 
 ## Quoi vérifier, baie par baie
 
@@ -67,6 +68,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   bout d'une minute. `campaign.status`, `campaign.lose Hold`, `mission.status`, `repair.list`.
 - **Raccourcis** : porte barrée côté fond (contourner), échelle à décrocher de la mezzanine, deux caisses à dégager,
   ascenseur hors service jusqu'à la réparation du relais. `shortcut.list`, `shortcut.reset`, `shortcut.way`.
+- **Histoire** : lire les quatre pages (une page à l'écran, elle se repose en s'éloignant ou en réutilisant l'objet), puis le poste de
+  sécurité, puis « Dossier de bord » sur le second terminal. `story.find all`, recouper les sept questions. Détails : `Docs/Histoire/README.md`.
 - **Infirmerie** : `crew.allow 1`, `test.damage 200` (un autre équipier reprend), fouiller puis porter le
   corps avec la touche d'interaction, l'allonger sur le lit (l'équipier est sauvé). `crew.wakeup`.
   Détails : `Docs/Releve/README.md`.

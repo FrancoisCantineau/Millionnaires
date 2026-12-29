@@ -37,6 +37,7 @@ Commandes disponibles :
 | `Terminal.Command.Ship.Door.Open` / `Close` | Porte du vaisseau liée |
 | `Terminal.Command.Ship.Incidents` | Liste des incidents |
 | `Terminal.Command.Mission.List` (entrée **List**) / `Take` / `Report` | Missions en attente et en cours, en prendre une, lire ses objectifs |
+| `Terminal.Command.Story.Threads` / `Timeline` (entrées **List**) | Le dossier de bord : questions, pistes, chronologie (`Docs/Histoire`) |
 | `Terminal.Command.Dispatch.Offers` / `Teams` / `Request` (entrées **List**) | Expéditions proposées avec la meilleure équipe, équipes dehors, ressources à chercher |
 | `Terminal.Command.Dispatch.Crew` / `Stores` | État de l'équipage, réserves |
 | `Terminal.Command.Access.Unlock` / `Lock` | Serrure d'accès liée (`UAccessLockComponent`) |

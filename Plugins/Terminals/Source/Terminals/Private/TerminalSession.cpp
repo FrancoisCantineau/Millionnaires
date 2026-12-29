@@ -1298,6 +1298,14 @@ void UTerminalSession::RunCommand(const FTerminalCommand& Command)
 		UTerminalSubsystem* Subsystem = GetTerminalSubsystem();
 		FTerminalCommandResult Result = Subsystem ? Subsystem->ExecuteCommand(MakeCommandContext(Command)) : FTerminalCommandResult::Fail();
 		OnSound.Broadcast(Result.bSuccess ? ETerminalSound::Accept : ETerminalSound::Deny);
+		if (Result.bSuccess && Result.bOpenDocument)
+		{
+			OpenDocumentId = NAME_None;
+			LiveDocument = Result.Document;
+			DocumentScroll = 0;
+			SetMode(ETerminalMode::Document);
+			return;
+		}
 		TArray<FString> Lines;
 		if (Result.Lines.Num() == 0)
 		{

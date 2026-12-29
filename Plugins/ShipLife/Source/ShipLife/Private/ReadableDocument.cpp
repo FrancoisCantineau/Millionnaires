@@ -83,6 +83,7 @@ void AReadableDocument::Open(AActor* Reader)
 	if (UGameplayEventBus* Bus = GI ? GI->GetSubsystem<UGameplayEventBus>() : nullptr)
 	{
 		FEventContext Context = FEventContext::Make(ShipLifeTags::Event_Document_Read, this, Reader);
+		Context.Name = GetDocumentId();
 		Context.AdditionalTags = KnowledgeTags;
 		Context.Payload = this;
 		Bus->Broadcast(ShipLifeTags::Event_Document_Read, Context);

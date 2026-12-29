@@ -28,6 +28,7 @@ SCRIPTS = [
     ("player_recovery_setup", "Mort, corps et relève d'équipage"),
     ("remote_operation_setup", "Drone et postes de télépilotage"),
     ("terminals_content", "Terminaux et BP_Terminal"),
+    ("story_content", "Histoire du vaisseau : fragments, dossier de bord, cinq terminaux"),
     ("missions_content", "Mission sous-station B, tableau de bord"),
     ("campaign_content", "Les neuf missions suivantes et leur enchaînement"),
     ("shortcuts_content", "Raccourcis du vaisseau"),

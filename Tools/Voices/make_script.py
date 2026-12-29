@@ -30,6 +30,7 @@ MOMENTS = {
     "Growth.Heart": "Un cœur organique est détruit", "Growth.Breach": "Une cloison rongée", "Apex.Stirring": "La lumière rôde, loin",
     "Apex.Near": "La lumière approche", "Apex.Manifested": "La lumière est là", "Apex.Touched": "La lumière a touché le joueur",
     "Apex.Drank": "La lumière boit une lampe", "Apex.Left": "La lumière est partie", "Flashlight.Low": "La lampe faiblit", "Weapon.Broken": "L'arme casse",
+    "Story.Found": "Un fragment de l'histoire rejoint le dossier", "Story.Deduced": "Le joueur a recoupé les pièces d'une question",
     "Idle": "Un long silence à la radio",
     "Dispatch.Departure": "En équipe : départ", "Dispatch.Arrival": "En équipe : arrivée", "Dispatch.WorkSuccess": "En équipe : réussite",
     "Dispatch.WorkPartial": "En équipe : réussite partielle", "Dispatch.WorkFailure": "En équipe : échec", "Dispatch.ZoneEmpty": "En équipe : zone vidée",

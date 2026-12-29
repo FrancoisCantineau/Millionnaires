@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player HUD ↔ Story Archive (bridge)",
+	"Description": "A line on the HUD when a fragment joins the file, and when a question can be answered.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerHUDStoryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerHUD", "Enabled": true },
+		{ "Name": "StoryArchive", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -2,7 +2,7 @@
 
 Agent de sécurité, ancien militaire. Donne des consignes, compte, économise ses mots. Humour noir sans sourire. Quand il va mal, il devient encore plus bref.
 
-155 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+169 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -334,6 +334,30 @@ Agent de sécurité, ancien militaire. Donne des consignes, compte, économise s
 | --- | --- | --- |
 | Arme hors service. Dommage. Les jambes, elles, marchent encore. |  | `VO_Weapon_Broken_8bff6932_1` |
 | Cassée. Évidemment. Tout casse. | à bout | `VO_Weapon_Broken_5cb031f5_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Tout ce qui est écrit va au dossier. Les gens mentent, les papiers aussi, mais moins vite. |  | `VO_Story_Found_4a6e317c_1` |
+| On lira au retour. Gardez la pièce, gardez les yeux ouverts. | tendu | `VO_Story_Found_3ae9d07f_1` |
+| On lira au retour. Garde la pièce, garde les yeux ouverts. | tendu | `VO_Story_Found_4f308054_1` |
+| Un vote. On nous a dit que tout le monde était d'accord. On ne nous a pas dit qui était tout le monde. | Story.Thread.Vote | `VO_Story_Found_0b16af0a_1` |
+| Cinq cents à la porte, compteur en main. C'est la dernière fois que ce chiffre a voulu dire quelque chose. | Story.Thread.Count | `VO_Story_Found_2725cfb8_1` |
+| Tout le monde a une bonne raison sur ce vaisseau. C'est bien le problème. | Story.Thread.Reasons | `VO_Story_Found_9383e9a0_1` |
+| Quatre jours sans secours. Soit on nous croit morts, soit on nous croit bien. Je ne sais pas ce qui est pire. | Story.Thread.Call | `VO_Story_Found_33d915a7_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Voilà. Ça ne répare rien, mais on sait où on met les pieds. |  | `VO_Story_Deduced_1f81a45d_1` |
+| Donc le noir la fait partir, et il la fait partir ailleurs. Retenez les deux moitiés de la phrase. | Story.Thread.Substation | `VO_Story_Deduced_aecba4be_1` |
+| Donc le noir la fait partir, et il la fait partir ailleurs. Retiens les deux moitiés de la phrase. | Story.Thread.Substation | `VO_Story_Deduced_1fd91153_1` |
+| Quatre contre trois. J'ai connu des guerres décidées avec plus de marge. | Story.Thread.Vote | `VO_Story_Deduced_e3a8b944_1` |
+| Alors quand elle dit qu'il ne manque personne... Je vais dormir le dos au mur, ce soir. | Story.Thread.Count | `VO_Story_Deduced_95c40b35_1` |
+| Six raisons, zéro preuve. On reprend par les traces : l'heure, l'endroit, ce qu'il a laissé derrière. | Story.Thread.Reasons | `VO_Story_Deduced_ee716085_1` |
+| S'ils viennent, ils ouvrent la porte. S'ils ne viennent pas, on finit ici. Je n'ai pas de consigne pour ça. | Story.Thread.Call | `VO_Story_Deduced_4b82d4be_1` |
 
 ## Un long silence à la radio
 

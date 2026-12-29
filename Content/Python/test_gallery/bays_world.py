@@ -401,6 +401,34 @@ def infirmary(bay):
     ])
 
 
+def story(bay):
+    """The story in fragments: pages to read, a terminal of the story, and the file that puts them together."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    for i, key in enumerate(("v_brochure", "b_notebook", "g_speech", "k_last")):
+        page = P.native("StoryShipLifeBridge", "StoryDocument", bay.L(-450 + i * 300, 350, 100), bay.yaw_to_hub, "Page_" + key,
+                        props={"FragmentId": unreal.Name(key)})
+        mesh = page.get_editor_property("mesh") if page else None
+        if mesh:
+            mesh.set_static_mesh(P.cube)
+            mesh.set_editor_property("relative_scale3d", unreal.Vector(0.3, 0.2, 0.03))
+    cls = util.bp_class("/Game/20-Blueprints/Terminals/BP_Terminal") or util.native_class("Terminals", "TerminalActor")
+    for name, dx in (("Security", -350), ("ControlRoom", 350)):
+        definition = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_" + name)
+        term = P.spawn(cls, bay.L(dx, 850, 0), bay.yaw_to_hub, "Terminal_" + name,
+                       props={"Zone": zone, "TerminalId": unreal.Name("TG_Story_" + name)})
+        if term and definition:
+            util.setp(term, "Definition", definition)
+        elif not definition:
+            util.note(bay.name, "warn", "DA_Terminal_%s missing: run py story_content.py and missions_content.py first" % name)
+    bay.sign([
+        "Lire les pages : reutiliser ou s'eloigner pour les reposer. A gauche le poste de securite, a droite le dossier de bord.",
+        "story.status | story.find all | story.deduce all | story.reset",
+        "La brochure donne le mot de passe du capitaine. Chaque page ouvre une piste au dossier.",
+    ], z=480.0)
+
+
 def terminals(bay):
     """Retro terminal (PR 87) linked to a door, a locked armory and two cameras of the bay."""
     P = bay.P

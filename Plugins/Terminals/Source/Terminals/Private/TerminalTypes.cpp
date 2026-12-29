@@ -22,6 +22,14 @@ FLinearColor FTerminalTheme::GetBackground() const
 	}
 }
 
+FTerminalCommandResult FTerminalCommandResult::Open(const FTerminalDocument& InDocument)
+{
+	FTerminalCommandResult Result;
+	Result.bOpenDocument = true;
+	Result.Document = InDocument;
+	return Result;
+}
+
 FTerminalCommandResult FTerminalCommandResult::Ok(const FText& Line)
 {
 	FTerminalCommandResult Result;

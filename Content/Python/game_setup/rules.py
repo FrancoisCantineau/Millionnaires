@@ -11,6 +11,8 @@ except stay_loaded(), called by check_level.py --fix-streaming.
 """
 import unreal
 
+from ship_story import table as story_table, terminals as story_terminals
+
 from .level import asset_name, blueprint_components, has_mesh, prop, tables, tag, tags, text, under
 
 PLAYER_BP = "/Game/20-Blueprints/Player/BP_MillionnairePlayerBase"
@@ -495,6 +497,44 @@ def sabotage(level, book):
         book.ok("Enquête de sabotage")
 
 
+def story(level, book):
+    """Pages and terminals of the story (ship_story/table.py)."""
+    pages = level.find("StoryDocument")
+    known = {f["id"]: f for f in story_table.FRAGMENTS}
+    to_place = [f for f in story_table.FRAGMENTS if f["kind"] in story_table.PLACED]
+    screens = {asset_name(prop(t, "definition")) for t in level.find("TerminalActor")}
+    # The engineering terminal is part of the story, and of older guides: alone, it does not start this list.
+    stations = ["Engineering"] + [t["id"] for t in story_terminals.TERMINALS]
+    if not pages and not any("DA_Terminal_" + s in screens for s in stations[1:]):
+        book.absent("Histoire du vaisseau", "Poser des Story Document (Fragment Id, un mesh de papier) et les cinq terminaux de l'histoire, zone par zone (Docs/Histoire)")
+        return
+    placed = {}
+    for page in pages:
+        name = text(prop(page, "fragment_id"))
+        if name not in known:
+            book.wrong(page, "Fragment Id inconnu (%s)" % (name or "vide"), "Un identifiant du tableau de Docs/Histoire, ex. b_notebook")
+            continue
+        if known[name]["kind"] not in story_table.PLACED:
+            book.wrong(page, "%s ne se pose pas dans le niveau" % name, "Il se trouve sur un terminal ou vient tout seul : choisir un autre fragment")
+        elif name in placed:
+            book.advice("%s est posé deux fois" % name, "Garder le meilleur endroit", page)
+        placed[name] = page
+        if not has_mesh(prop(page, "mesh")):
+            book.wrong(page, "Pas de mesh : la page est invisible", "Composant Mesh : une feuille, un carnet, un enregistreur")
+    needed = {name for thread in story_table.THREADS for name in thread["must"]}
+    lost = [f["id"] for f in to_place if f["id"] not in placed]
+    vital = [name for name in lost if name in needed]
+    if vital:
+        book.advice("Pages indispensables pas encore posées : %s" % ", ".join(vital), "Sans elles, une question du dossier ne peut pas être conclue (Docs/Histoire)")
+    if len(lost) > len(vital):
+        book.advice("Autres pages à poser : %s" % ", ".join(n for n in lost if n not in needed), "Docs/Histoire dit dans quelle zone")
+    missing = [s for s in stations if "DA_Terminal_" + s not in screens]
+    if missing:
+        book.advice("Terminaux de l'histoire pas encore posés : %s" % ", ".join(missing), "BP_Terminal, Definition = DA_Terminal_<nom>, un Terminal Id à lui")
+    if not lost and not missing:
+        book.ok("Histoire du vaisseau")
+
+
 def people(level, book):
     survivors = level.carriers("SurvivorComponent")
     if not survivors:
@@ -615,5 +655,5 @@ STEPS = [
     (6, "Équiper la salle de commandes", [equipment]),
     (7, "Casiers, créatures, végétation", [loot, creatures, nests, growth]),
     (8, "Gravité et météo", [space]),
-    (9, "Survivants, automates, métro", [sabotage, people, service, metro]),
+    (9, "Survivants, histoire, automates, métro", [sabotage, story, people, service, metro]),
 ]
