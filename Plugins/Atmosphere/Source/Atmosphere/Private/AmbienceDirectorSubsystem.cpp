@@ -4,6 +4,7 @@
 #include "AtmosphereLog.h"
 #include "AtmosphereSettings.h"
 #include "AtmosphereTags.h"
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -20,6 +21,13 @@ namespace
 {
 	constexpr float ZoneCheckInterval = 0.25f;
 	const FName UnpoweredSourceKey(TEXT("UnpoweredZone"));
+
+	/** In the calm after a peak, only the scares made for it are left: no more than the life of the place. */
+	FName ScareBeat(const UObject* WorldContext)
+	{
+		const UTensionSubsystem* Tension = UTensionSubsystem::Get(WorldContext);
+		return Tension && Tension->IsRelaxing() ? FName(TEXT("Life")) : FName(TEXT("Omen"));
+	}
 
 	/** 1 inside [Range.X, Range.Y], fading to 0 over Fade outside. */
 	float TensionWindow(float Tension, const FVector2D& Range, float Fade)
@@ -420,6 +428,12 @@ void UAmbienceDirectorSubsystem::UpdateScares(float DeltaTime)
 	{
 		return;
 	}
+	const float Wait = UGameplayBeatSubsystem::GetWait(this, ScareBeat(this), TEXT("Ambience"));
+	if (Wait > 0.f)
+	{
+		ScareCountdown = Wait;
+		return;
+	}
 	TriggerRandomScare();
 	ScheduleNextScare();
 }
@@ -509,6 +523,7 @@ bool UAmbienceDirectorSubsystem::TriggerRandomScare()
 	}
 	ScareLastPlayed.Add(MakeScareKey(Profile, Index), GetWorld()->GetTimeSeconds());
 	PlayScare(Profile->Scares[Index]);
+	UGameplayBeatSubsystem::Report(this, ScareBeat(this), TEXT("Ambience"));
 	return true;
 }
 

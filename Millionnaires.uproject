@@ -1044,6 +1044,30 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PacingDirector",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingAtmosphereBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingShipLifeBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "CrewTalents",
 			"Enabled": true
 		},

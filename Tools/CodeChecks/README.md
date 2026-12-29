@@ -76,6 +76,8 @@ python3 Tools/CodeChecks/check_all.py
 
 They do not replace a compile: they only read the files.
 
+The pacing of the game has its own check, on the real rules of its plugin: `python3 Tools/Pacing/run_pacing.py --check`.
+
 ## Fake compile
 
 `fake_compile.py` runs clang (18 or later) on every `.cpp` against `FakeEngine/*.stubs`, hand-written

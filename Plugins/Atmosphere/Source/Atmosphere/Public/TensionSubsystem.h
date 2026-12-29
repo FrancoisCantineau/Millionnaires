@@ -78,6 +78,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Atmosphere|Tension")
 	void ForcePhase(EAtmospherePacingPhase Phase);
 
+	/** True: the phases only change through ForcePhase (something else paces the whole game). */
+	UFUNCTION(BlueprintCallable, Category = "Atmosphere|Tension")
+	void SetExternalPacing(bool bExternal) { bExternalPacing = bExternal; }
+
 	// --- Reading -----------------------------------------------------------------------------
 
 	/** Raw tension, 0..1. */
@@ -87,6 +91,10 @@ public:
 	/** Tension smoothed over time (use it for sound and screen). */
 	UFUNCTION(BlueprintPure, Category = "Atmosphere|Tension")
 	float GetSmoothedTension() const { return SmoothedTension; }
+
+	/** What a lasting source adds now (0 if none). */
+	UFUNCTION(BlueprintPure, Category = "Atmosphere|Tension")
+	float GetSustained(FName Key) const { return Sustained.FindRef(Key); }
 
 	UFUNCTION(BlueprintPure, Category = "Atmosphere|Tension")
 	EAtmosphereTensionBand GetBand() const { return Band; }
@@ -141,6 +149,7 @@ private:
 	EAtmospherePacingPhase Phase = EAtmospherePacingPhase::BuildUp;
 	float PhaseTime = 0.f;
 	float RelaxDuration = 0.f;
+	bool bExternalPacing = false;
 
 	void SubscribeToBus();
 	void UnsubscribeFromBus();

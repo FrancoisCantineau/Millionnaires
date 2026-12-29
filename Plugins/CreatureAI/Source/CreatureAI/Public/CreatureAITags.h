@@ -25,6 +25,7 @@ namespace CreatureAITags
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Killed);     // died
 
 	/** Pacing phases published by an ambience director (shared names, declared here too). */
+	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Atmosphere_BuildUp);
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Atmosphere_Lull);
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Atmosphere_Peak);
 

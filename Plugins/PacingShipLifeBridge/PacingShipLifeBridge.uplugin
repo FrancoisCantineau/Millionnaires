@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pacing Director ↔ Ship Life (bridge)",
+	"Description": "When nothing has happened for too long, the ship plays one of its small events.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PacingShipLifeBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PacingDirector", "Enabled": true },
+		{ "Name": "ShipLife", "Enabled": true }
+	]
+}
