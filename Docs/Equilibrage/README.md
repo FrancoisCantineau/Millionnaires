@@ -66,7 +66,8 @@ Premier passage, avant les missions de réparation. La section du 29 décembre l
 ## Avec la serre, l'avarie et la faim (29 décembre, soir)
 
 La simulation joue aussi la serre, le frais qui pourrit, les rations et la faim de l'équipage (`Docs/Vivres`). Cinq objectifs
-étaient manqués au premier essai. **Il n'en reste aucun** sur les 40 parties qui ont servi à régler ; un second lot de parties n'a pas été essayé.
+étaient manqués au premier essai. **Il n'en reste aucun** sur les 40 parties qui ont servi à régler ; sur 40 autres,
+un seul l'est, de peu : le prudent y tire 9,6 balles en moyenne pour 10 attendues.
 
 | | Gestionnaire | Équilibré | Explorateur | Prudent | Téméraire | Débutant |
 |---|---|---|---|---|---|---|
