@@ -1,6 +1,7 @@
 // Ship lamp actor: ambient flicker, emergency mode and power cuts driven by UIncidentManager.
 
 #include "Map/Light/LightBase.h"
+#include "Comfort/PlayerComfort.h"
 #include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -253,7 +254,7 @@ void ALightBase::TriggerFlicker()
 	if (FMath::FRand() < Config.Flicker.FlickerChance)
 	{
 		const float MinIntensity = Intensity * Config.Flicker.FlickerMinIntensityRatio;
-		const float RandomIntensity = FMath::RandRange(MinIntensity, Intensity);
+		const float RandomIntensity = PlayerComfort::SoftenFlash(FMath::RandRange(MinIntensity, Intensity), Intensity);
 
 		if (IsValid(LightComponent))
 			LightComponent->SetIntensity(RandomIntensity);
@@ -312,9 +313,9 @@ void ALightBase::SputterTick()
 	if (IsValid(LightComponent))
 	{
 		LightComponent->SetVisibility(true);
-		LightComponent->SetIntensity(bDim ? 0.f : Intensity);
+		LightComponent->SetIntensity(bDim ? PlayerComfort::SoftenFlash(0.f, Intensity) : Intensity);
 	}
-	SetEmissiveIntensity(bDim ? 0.f : 1.f);
+	SetEmissiveIntensity(bDim ? PlayerComfort::SoftenFlash(0.f, 1.f) : 1.f);
 }
 
 void ALightBase::EndSputter()

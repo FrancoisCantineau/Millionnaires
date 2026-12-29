@@ -625,6 +625,7 @@ void UAmbienceDirectorSubsystem::PublishScare(const FAmbienceScare& Scare, const
 
 	FEventContext Context;
 	Context.Location = Location;
+	Context.Name = Scare.Name;
 	Context.WorldTimeSeconds = GetWorld()->GetTimeSeconds();
 	Context.AdditionalTags = Scare.EventTags;
 	Context.Payload = Scare.EventPayload.Get();

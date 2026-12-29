@@ -1,5 +1,6 @@
 #include "PlanetWeatherRig.h"
 
+#include "Comfort/PlayerComfort.h"
 #include "PlanetWeatherEventDefinition.h"
 #include "PlanetWeatherLog.h"
 #include "PlanetWeatherSettings.h"
@@ -480,7 +481,7 @@ void APlanetWeatherRig::AddStrike(const FVector& LocalDirection, float Strength,
 	LightningColor = Color;
 	// Real lightning flickers: 1 to 3 strokes within half a second.
 	const double Time = GetTimeNow();
-	const int32 Strokes = FMath::RandRange(1, 3);
+	const int32 Strokes = PlayerComfort::GetFlashScale() < 1.f ? 1 : FMath::RandRange(1, 3);
 	for (int32 Index = 0; Index < Strokes; ++Index)
 	{
 		FFlashPulse Pulse;
@@ -507,7 +508,7 @@ void APlanetWeatherRig::UpdateFlash()
 			Flash = FMath::Max(Flash, Pulses[Index].Strength * FMath::Exp(-static_cast<float>(Age) * PlanetWeatherRigPrivate::FlashDecay));
 		}
 	}
-	CurrentFlash = Flash;
+	CurrentFlash = PlayerComfort::SoftenFlash(Flash, 0.f);
 }
 
 // ---------------------------------------------------------------------------------------------

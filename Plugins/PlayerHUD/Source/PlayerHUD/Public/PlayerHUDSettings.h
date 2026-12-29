@@ -149,6 +149,10 @@ public:
 	UPROPERTY(Config)
 	bool bTextBackground = false;
 
+	/** "!" or "!!" next to what is low or critical, for players who do not tell the colours apart. */
+	UPROPERTY(Config)
+	bool bAlertMarks = false;
+
 	/** Wins over the modes of the game. */
 	UPROPERTY(Config)
 	TMap<FName, EHUDVisibility> ElementModes;

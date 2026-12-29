@@ -9,6 +9,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint. Dans l'�
 
 | Page | Réglages | Plugin à désactiver pour la retirer |
 |---|---|---|
+| Accessibilité | couleurs, flashs, secousses, sons écrits, appuyer une fois au lieu de maintenir : [Accessibilité](../Accessibilite/README.md) | `PauseMenuAccessibilityBridge` |
 | Souris et manette | sensibilité, inversion haut/bas, séparément pour la souris et le stick | `PauseMenu` |
 | Touches | toutes les touches de `IMC_Default`, clavier et manette ; une touche déjà prise est échangée | `PauseMenu` |
 | Affichage | champ de vision (70 à 110°), luminosité, fenêtre, résolution, synchronisation, limite d'images | `PauseMenu` |
@@ -16,11 +17,11 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint. Dans l'�
 | Qualité graphique | tout d'un coup ou élément par élément, résolution de rendu | `PauseMenu` |
 | Son | volume général, bruits et ambiance, voix | `PauseMenu` |
 | Sous-titres et informations | sous-titres : affichés, taille, fond, avec un exemple à l'écran | `PauseMenuDialogueBridge` |
-| | HUD : affiché, taille, opacité, fond | `PauseMenuPlayerHUDBridge` |
+| | HUD : affiché, taille, opacité, fond, signes à côté des alertes | `PauseMenuPlayerHUDBridge` |
 | | aide de MERIDIAN (voix et textes, voix seule, aucune), passer l'introduction, réentendre les conseils | `PauseMenuOnboardingBridge` |
 | Langue | français, anglais | `PauseMenu` |
 
-Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses cinq ponts retire tout.
+Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses six ponts retire tout.
 
 Chaque page a sa ligne « Revenir aux réglages d'origine ». Les choix sont gardés dans `GameUserSettings.ini` : ils suivent le
 joueur, pas la partie.

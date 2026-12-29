@@ -1,5 +1,6 @@
 #include "RepairPoint.h"
 
+#include "Comfort/PlayerComfort.h"
 #include "RepairPointComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -42,7 +43,7 @@ void ARepairPoint::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	// Holding: slow at first, up to four times faster when it is about to slip.
 	const float Hold01 = Repair->IsHeld() ? FMath::Clamp(Repair->GetHoldLeft() / FMath::Max(1.f, Repair->HoldSeconds), 0.f, 1.f) : 1.f;
-	BlinkPhase = FMath::Frac(BlinkPhase + DeltaSeconds * FMath::Max(0.f, BlinkRate) * FMath::Lerp(4.f, 1.f, Hold01));
+	BlinkPhase = FMath::Frac(BlinkPhase + DeltaSeconds * PlayerComfort::SoftenBlinkRate(FMath::Max(0.f, BlinkRate) * FMath::Lerp(4.f, 1.f, Hold01)));
 	StatusLight->SetIntensity(BlinkPhase < 0.5f || BlinkRate <= 0.f ? LightIntensity : 0.f);
 }
 

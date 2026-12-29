@@ -464,7 +464,10 @@ void UPauseMenuSubsystem::BuildOptionPage(FName Page, FPauseMenuPageContent& Out
 	TArray<TFunction<void()>> Resets;
 	for (const FPauseMenuRow& Row : All.Rows)
 	{
-		if (Row.Page == Page)
+		// A link to a page whose plugin is absent leads nowhere.
+		const bool bDeadLink = !Row.OpensPage.IsNone() && Row.OpensPage != PauseMenuPage::KeepVideo
+			&& !All.Pages.ContainsByPredicate([&Row](const FPauseMenuPageInfo& Other) { return Other.Id == Row.OpensPage; });
+		if (Row.Page == Page && !bDeadLink)
 		{
 			Out.Rows.Add(Row);
 			if (Row.Reset)

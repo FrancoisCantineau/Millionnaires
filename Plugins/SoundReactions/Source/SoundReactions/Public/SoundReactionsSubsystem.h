@@ -13,6 +13,9 @@ class USceneComponent;
 class USoundBase;
 struct FEventContext;
 
+/** Source may be null. Placed: Location says where it comes from; otherwise it is all around the listener. */
+DECLARE_MULTICAST_DELEGATE_FourParams(FOnSoundHeard, FName /*Id*/, const AActor* /*Source*/, const FVector& /*Location*/, bool /*bPlaced*/);
+
 /**
  * Plays the sets of Project Settings > Sound Reactions in the world:
  *  - events of the bus (FSoundEventReaction);
@@ -60,6 +63,10 @@ public:
 
 	/** Who knows which area a location is in (a bridge to zone volumes, rooms...). Null = nobody. */
 	void SetAreaResolver(TFunction<FGameplayTag(const FVector&)> Resolver);
+
+	/** An event reaction or a voice near the listener has just sounded; again and again while a loop lasts.
+	 *  For what follows sounds without making any: writing them on screen... */
+	FOnSoundHeard OnSoundHeard;
 
 	void LogContents() const;
 
@@ -170,6 +177,8 @@ private:
 	USoundBase* PickSound(const FSoundVariations& Variations);
 	/** b2D: in the listener's ears (the local player's own steps). */
 	UAudioComponent* PlayAttached(const FSoundVariations& Variations, USceneComponent* Parent, float Volume, float Pitch, float ForcedDistance, bool b2D, FName Id);
+	/** Tells OnSoundHeard about a voice. */
+	void ReportVoice(const FSpeaker& Speaker, const FSoundActorVoice& Voice) const;
 	void AddDebugLine(const FString& Line);
 	void DrawDebug() const;
 };
