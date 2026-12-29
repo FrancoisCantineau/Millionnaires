@@ -18,6 +18,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "Dispatch"
 
@@ -29,7 +30,7 @@ bool UDispatchSubsystem::CanAcceptOffer(const FGuid& OfferId, const TArray<FName
 	FDispatchMissionOffer Offer;
 	if (!TryGetOffer(OfferId, Offer) || !Offer.definition)
 	{
-		OutReason = LOCTEXT("OfferGone", "This mission is no longer offered.");
+		OutReason = GameText::Get(TEXT("Dispatch.Why.OfferGone"), LOCTEXT("OfferGone", "This mission is no longer offered."));
 		return false;
 	}
 
@@ -38,7 +39,7 @@ bool UDispatchSubsystem::CanAcceptOffer(const FGuid& OfferId, const TArray<FName
 	const int32 MaxAgents = Offer.missionMode == EDispatchMissionMode::FPS ? 1 : FMath::Max(MinAgents, Model.maxAgents);
 	if (AgentIds.Num() < MinAgents || AgentIds.Num() > MaxAgents)
 	{
-		OutReason = FText::Format(LOCTEXT("TeamSize", "Needs {0} to {1} crew members."), FText::AsNumber(MinAgents), FText::AsNumber(MaxAgents));
+		OutReason = FText::Format(GameText::Get(TEXT("Dispatch.Why.TeamSize"), LOCTEXT("TeamSize", "Needs {0} to {1} crew members.")), FText::AsNumber(MinAgents), FText::AsNumber(MaxAgents));
 		return false;
 	}
 
@@ -47,7 +48,7 @@ bool UDispatchSubsystem::CanAcceptOffer(const FGuid& OfferId, const TArray<FName
 	{
 		if (Seen.Contains(Id))
 		{
-			OutReason = LOCTEXT("Duplicate", "The same crew member is picked twice.");
+			OutReason = GameText::Get(TEXT("Dispatch.Why.Duplicate"), LOCTEXT("Duplicate", "The same crew member is picked twice."));
 			return false;
 		}
 		Seen.Add(Id);

@@ -200,6 +200,12 @@ void UDispatchZoneResourcesService::DiscoverZone_Implementation(FGameplayTag Zon
 	}
 }
 
+bool UDispatchZoneResourcesService::IsZoneKnown_Implementation(FGameplayTag Zone)
+{
+	const UZoneResourceSubsystem* Zones = GetZones();
+	return Zones && Zones->IsZoneKnown(Zone);
+}
+
 void UDispatchZoneResourcesService::OnAgentLost_Implementation(FName AgentId, FGameplayTag Zone, EDispatchAgentStatus Status)
 {
 	UZoneResourceSubsystem* Zones = GetZones();

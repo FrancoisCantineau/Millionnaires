@@ -720,6 +720,14 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DispatchMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchDialogueBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "IntercomDialogueBridge",
 			"Enabled": true
 		},

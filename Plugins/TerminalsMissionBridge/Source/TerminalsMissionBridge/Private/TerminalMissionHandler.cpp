@@ -66,6 +66,18 @@ TArray<FTerminalEntry> UTerminalMissionHandler::GetListEntries_Implementation(co
 		Entry.Label = FText::Format(Txt(TEXT("TerminalsMission.Running"), LOCTEXT("Running", "> {0}")), Running->Title);
 		Entry.Command.Command = TerminalsMissionTags::Terminal_Command_Mission_Report;
 		Entry.Command.Delay = 0.f;
+
+		// Came back without finishing, or something worse turned up: it can wait on the board.
+		if (Missions->GetState() == EMissionRunState::Ready || Missions->GetState() == EMissionRunState::Outbound)
+		{
+			FTerminalEntry& Drop = Entries.AddDefaulted_GetRef();
+			Drop.Kind = ETerminalEntryKind::Command;
+			Drop.Label = Txt(TEXT("TerminalsMission.Drop"), LOCTEXT("Drop", "  Put it off"));
+			Drop.Command.Command = TerminalsMissionTags::Terminal_Command_Mission_Drop;
+			Drop.Command.bShowStatus = false;
+			Drop.Confirm = FText::Format(Txt(TEXT("TerminalsMission.ConfirmDrop"),
+				LOCTEXT("ConfirmDrop", "{0}\n\nPUT IT BACK ON THE BOARD? THE PROBLEM WILL NOT WAIT.")), Running->Title);
+		}
 	}
 	for (const UMissionDefinition* Mission : Missions->GetOfferedMissions())
 	{
@@ -104,6 +116,13 @@ FTerminalCommandResult UTerminalMissionHandler::Execute_Implementation(const FTe
 			return FTerminalCommandResult::Fail(Txt(TEXT("TerminalsMission.Busy"), LOCTEXT("Busy", "ANOTHER MISSION IS UNDER WAY. FINISH IT FIRST.")));
 		}
 		return FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsMission.Taken"), LOCTEXT("Taken", "{0}: MISSION TAKEN.")), Mission->Title));
+	}
+
+	if (Context.Command.Command.MatchesTagExact(TerminalsMissionTags::Terminal_Command_Mission_Drop))
+	{
+		return Missions->PostponeMission()
+			? FTerminalCommandResult::Ok(Txt(TEXT("TerminalsMission.Dropped"), LOCTEXT("Dropped", "BACK ON THE BOARD.")))
+			: FTerminalCommandResult::Fail();
 	}
 
 	// Report (and List used as a plain command).
@@ -146,6 +165,11 @@ FTerminalCommandStatus UTerminalMissionHandler::GetStatus_Implementation(const F
 	if (Context.Command.Command.MatchesTagExact(TerminalsMissionTags::Terminal_Command_Mission_Take))
 	{
 		const UMissionDefinition* Mission = FindOffered(*Missions, Context.Command.Link);
+		const FText Note = Missions->GetMissionNote(Mission);
+		if (!Note.IsEmpty())
+		{
+			return FTerminalCommandStatus::Make(Note);
+		}
 		return Mission ? FTerminalCommandStatus::Make(Since(*Missions, Mission), true) : FTerminalCommandStatus();
 	}
 	if (const UMissionDefinition* Running = Missions->IsMissionRunning() ? Missions->GetActiveMission() : nullptr)

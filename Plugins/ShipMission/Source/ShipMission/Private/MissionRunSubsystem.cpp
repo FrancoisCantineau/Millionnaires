@@ -134,20 +134,53 @@ bool UMissionRunSubsystem::TakeMission(UMissionDefinition* Mission)
 	if (IsMissionRunning())
 	{
 		// Not gone yet: the other problem waits on the dashboard, with the time already lost.
-		const FMissionProgress Previous = MakeProgress();
-		Publish(TAG_Event_Mission_Aborted);
-		FinishMission(EMissionRunState::Aborted);
-		if (FindOffer(Previous.Mission) == INDEX_NONE)
-		{
-			Offers.Add(Previous);
-		}
-		else
-		{
-			Offers[FindOffer(Previous.Mission)] = Previous; // a listener offered it again: keep its clock
-		}
-		OnOffersChanged.Broadcast();
+		MoveRunningToOffers();
 	}
 	return StartMission(Mission);
+}
+
+void UMissionRunSubsystem::MoveRunningToOffers()
+{
+	const FMissionProgress Previous = MakeProgress();
+	Publish(TAG_Event_Mission_Aborted);
+	FinishMission(EMissionRunState::Aborted);
+	const int32 Known = FindOffer(Previous.Mission);
+	if (Known == INDEX_NONE)
+	{
+		Offers.Add(Previous);
+	}
+	else
+	{
+		Offers[Known] = Previous; // a listener offered it again: keep its clock
+	}
+	OnOffersChanged.Broadcast();
+}
+
+bool UMissionRunSubsystem::PostponeMission()
+{
+	if (!ActiveMission || (State != EMissionRunState::Ready && State != EMissionRunState::Outbound))
+	{
+		return false;
+	}
+	MoveRunningToOffers();
+	return true;
+}
+
+void UMissionRunSubsystem::SetMissionNote(UMissionDefinition* Mission, FText Note)
+{
+	if (Mission && !Note.IsEmpty())
+	{
+		Notes.Add(Mission, Note);
+	}
+	else
+	{
+		Notes.Remove(Mission);
+	}
+}
+
+FText UMissionRunSubsystem::GetMissionNote(const UMissionDefinition* Mission) const
+{
+	return Notes.FindRef(Mission);
 }
 
 void UMissionRunSubsystem::ResolveMissionExternally()

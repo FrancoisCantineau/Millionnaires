@@ -140,6 +140,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Mission")
 	bool CanTakeMission(const UMissionDefinition* Mission) const;
 
+	/** Puts the running mission back on the dashboard with everything done so far and its clock running:
+	 *  a team is sent instead, or the player gives it up for now. False once it only remains to come back. */
+	UFUNCTION(BlueprintCallable, Category = "Mission")
+	bool PostponeMission();
+
 	/** The problem was fixed another way: out = the objectives left count as done (come back);
 	 *  still in the start area = the mission is aborted. */
 	UFUNCTION(BlueprintCallable, Category = "Mission")
@@ -179,6 +184,14 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Mission|Offers")
 	bool IsMissionOffered(const UMissionDefinition* Mission) const;
+
+	/** A word next to a mission on the dashboards ("Mara is on it"), set by whoever knows more. Empty
+	 *  removes it. Not saved: the one who sets it sets it again. */
+	UFUNCTION(BlueprintCallable, Category = "Mission|Offers")
+	void SetMissionNote(UMissionDefinition* Mission, FText Note);
+
+	UFUNCTION(BlueprintPure, Category = "Mission|Offers")
+	FText GetMissionNote(const UMissionDefinition* Mission) const;
 
 	UPROPERTY(BlueprintAssignable, Category = "Mission|Offers")
 	FOnMissionOffersChanged OnOffersChanged;
@@ -262,6 +275,9 @@ private:
 	/** Applies the escalation steps whose time passed while the mission waited on the dashboard. */
 	void CatchUpEscalation();
 
+	/** Stops the running mission and keeps it on the dashboard. */
+	void MoveRunningToOffers();
+
 	int32 FindOffer(const UMissionDefinition* Mission) const;
 	/** The running mission as an offer. */
 	FMissionProgress MakeProgress() const;
@@ -304,6 +320,8 @@ private:
 
 	UPROPERTY()
 	TArray<FMissionProgress> Offers;
+
+	TMap<TWeakObjectPtr<const UMissionDefinition>, FText> Notes;
 
 	/** Events counted per event objective (index in EventObjectives). */
 	TMap<int32, int32> EventObjectiveCounts;

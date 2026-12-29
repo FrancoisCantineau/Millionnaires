@@ -68,6 +68,10 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Zones")
 	void OnDaysPassed(float Days);
 
+	/** The crew already knows this place: no need to scout it. Default: no knowledge, so never known. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Zones")
+	bool IsZoneKnown(FGameplayTag Zone);
+
 	virtual bool ResolveTarget_Implementation(UDispatchMissionDefinition* Definition, const TArray<FGameplayTag>& BusyZones, int32 Seed, FDispatchMissionTarget& OutTarget);
 	virtual float CollectResource_Implementation(const FDispatchMissionTarget& Target, FGameplayTag Resource, float Wanted);
 	virtual bool CollectBonusFind_Implementation(const FDispatchMissionTarget& Target, int32 Seed, float Amount, FDispatchHaulEntry& OutHaul);
@@ -77,6 +81,7 @@ public:
 	virtual void OnAgentLost_Implementation(FName AgentId, FGameplayTag Zone, EDispatchAgentStatus Status);
 	virtual bool GetZoneWorldLocation_Implementation(FGameplayTag Zone, FVector& OutLocation);
 	virtual void OnDaysPassed_Implementation(float Days);
+	virtual bool IsZoneKnown_Implementation(FGameplayTag Zone);
 };
 
 /**
@@ -100,6 +105,60 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Gear")
 	void OnGearBroken(FName AgentId, const FDispatchLoadoutEntry& Entry);
 
+	// ---- What the player carries (needs an inventory: the default service has none) ----
+
+	/** The player can hand things to the crew and take some back. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	bool SupportsPlayerItems();
+
+	/** What Player carries that the crew can use. Supplies: Resource and Amount, plus the item they come
+	 *  from. Gear: Item and Count only. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	void GetPlayerItems(AActor* Player, TArray<FDispatchHaulEntry>& OutItems);
+
+	/** Moves every unit of Item from Player to the control room. False = nothing moved. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	bool DepositPlayerItem(AActor* Player, const TSoftObjectPtr<UObject>& Item, FDispatchHaulEntry& OutDeposited);
+
+	/** The player can carry this piece of the armory (a real weapon, not a Dispatch-only asset). */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	bool CanPlayerCarry(const TSoftObjectPtr<UObject>& Item);
+
+	/** Hands one unit of the armory line StockpileIndex to Player. False = no room, or not for them. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	bool GivePlayerItem(AActor* Player, int32 StockpileIndex);
+
+	virtual bool SupportsPlayerItems_Implementation() { return false; }
+	virtual void GetPlayerItems_Implementation(AActor* Player, TArray<FDispatchHaulEntry>& OutItems) {}
+	virtual bool DepositPlayerItem_Implementation(AActor* Player, const TSoftObjectPtr<UObject>& Item, FDispatchHaulEntry& OutDeposited) { return false; }
+	virtual bool CanPlayerCarry_Implementation(const TSoftObjectPtr<UObject>& Item) { return false; }
+	virtual bool GivePlayerItem_Implementation(AActor* Player, int32 StockpileIndex) { return false; }
+
 	virtual bool GetGearStats_Implementation(const TSoftObjectPtr<UObject>& Item, FDispatchGearStats& OutStats);
 	virtual void OnGearBroken_Implementation(FName AgentId, const FDispatchLoadoutEntry& Entry);
+};
+
+/**
+ * How the player takes an offer in person instead of sending a team. The Dispatch has no first person
+ * game: by default nothing can be taken. A bridge replaces it (UDispatchSubsystem::SetPlayerService).
+ */
+UCLASS(Blueprintable)
+class DISPATCH_API UDispatchPlayerService : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Dispatch|Player")
+	TObjectPtr<UDispatchSubsystem> Dispatch = nullptr;
+
+	/** False with a reason: shown, but refused for now. False without a reason: not a job for the player. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	bool CanTakeOffer(const FDispatchMissionOffer& Offer, FText& OutReason);
+
+	/** The player goes. OutMessage is shown to them. The service declines the offer if no team can go any more. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	bool TakeOffer(const FDispatchMissionOffer& Offer, FText& OutMessage);
+
+	virtual bool CanTakeOffer_Implementation(const FDispatchMissionOffer& Offer, FText& OutReason) { return false; }
+	virtual bool TakeOffer_Implementation(const FDispatchMissionOffer& Offer, FText& OutMessage) { return false; }
 };
