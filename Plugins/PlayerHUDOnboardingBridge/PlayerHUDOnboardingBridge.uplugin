@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player HUD ↔ Onboarding (bridge)",
+	"Description": "Shows the on-screen hints of the tutorial as HUD notices, in place of debug text.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerHUDOnboardingBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerHUD", "Enabled": true },
+		{ "Name": "Onboarding", "Enabled": true }
+	]
+}

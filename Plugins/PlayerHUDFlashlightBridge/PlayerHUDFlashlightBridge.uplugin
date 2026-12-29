@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player HUD ↔ Flashlight (bridge)",
+	"Description": "Shows the battery of the flashlight on the HUD.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerHUDFlashlightBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerHUD", "Enabled": true },
+		{ "Name": "Flashlight", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

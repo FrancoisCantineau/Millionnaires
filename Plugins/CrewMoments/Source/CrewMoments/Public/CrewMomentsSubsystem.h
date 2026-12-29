@@ -8,6 +8,10 @@
 
 class UCrewConversationSet;
 class UItemDefinition;
+class AActor;
+class USoundBase;
+
+DECLARE_MULTICAST_DELEGATE_FourParams(FOnAnyCrewMomentLine, const FText& /*Speaker*/, const FText& /*Text*/, USoundBase* /*Voice*/, const AActor* /*Where*/);
 
 USTRUCT()
 struct CREWMOMENTS_API FCrewMomentsSaveData
@@ -87,6 +91,9 @@ public:
 	TArray<UItemDefinition*> GetRecords() const;
 
 	void AddRecord(UItemDefinition* Record);
+
+	/** Every line said, whoever says it (a subtitle bridge). Bound = no debug text. */
+	FOnAnyCrewMomentLine OnAnyLineSpoken;
 
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;

@@ -6,6 +6,7 @@
 #include "SurvivorTypes.h"
 #include "SurvivorsSubsystem.generated.h"
 
+class USoundBase;
 class USurvivorComponent;
 
 /** What the save keeps of one survivor. */
@@ -49,6 +50,7 @@ struct SURVIVORS_API FSurvivorsSaveData
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnSurvivorRegistered, USurvivorComponent*);
+DECLARE_MULTICAST_DELEGATE_FourParams(FOnAnySurvivorLine, const FText& /*Speaker*/, const FText& /*Text*/, USoundBase* /*Voice*/, const AActor* /*Where*/);
 
 /** Every survivor's state (saved, global record "Survivors") and the survivors loaded now. */
 UCLASS()
@@ -84,6 +86,9 @@ public:
 
 	/** A survivor was loaded (bridges attach to it). */
 	FOnSurvivorRegistered OnSurvivorRegistered;
+
+	/** Every line said, whoever says it (a subtitle bridge). Bound = no debug text. */
+	FOnAnySurvivorLine OnAnyLineSpoken;
 
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;

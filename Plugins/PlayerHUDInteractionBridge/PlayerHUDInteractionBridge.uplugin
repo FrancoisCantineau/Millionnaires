@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player HUD ↔ Interaction (bridge)",
+	"Description": "Shows what the player can do with what they look at, with the key, in place of the prompt widget of the Interaction component.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerHUDInteractionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerHUD", "Enabled": true },
+		{ "Name": "InteractionSystem", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

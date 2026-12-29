@@ -155,6 +155,18 @@ class UVerticalBoxSlot : public UPanelSlot { public: static UClass* StaticClass(
 #pragma once
 #include "Components/PanelWidget.h"
 class UVerticalBoxSlot; class UVerticalBox : public UPanelWidget { public: static UClass* StaticClass(); UVerticalBoxSlot* AddChildToVerticalBox(UWidget*); };
+//@file Components/OverlaySlot.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UOverlaySlot : public UPanelSlot { public: static UClass* StaticClass(); void SetPadding(FMargin); void SetHorizontalAlignment(EHorizontalAlignment); void SetVerticalAlignment(EVerticalAlignment); };
+//@file Components/Overlay.h
+#pragma once
+#include "Components/PanelWidget.h"
+class UOverlaySlot; class UOverlay : public UPanelWidget { public: static UClass* StaticClass(); UOverlaySlot* AddChildToOverlay(UWidget*); };
+//@file Components/SizeBox.h
+#pragma once
+#include "Components/ContentWidget.h"
+class USizeBox : public UContentWidget { public: static UClass* StaticClass(); void SetWidthOverride(float); void ClearWidthOverride(); void SetHeightOverride(float); void ClearHeightOverride(); void SetMinDesiredWidth(float); void SetMaxDesiredWidth(float); };
 //@file Components/ScrollBoxSlot.h
 #pragma once
 #include "Components/PanelWidget.h"

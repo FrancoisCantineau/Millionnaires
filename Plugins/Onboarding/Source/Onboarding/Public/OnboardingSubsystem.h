@@ -160,6 +160,10 @@ public:
 	/** The hint currently shown, if any (for a widget created late). */
 	bool GetScreenHint(FOnboardingScreenHint& OutHint) const;
 
+	/** A bridge draws the hints (a HUD reading GetScreenHint): no debug text without a hint widget. */
+	void SetScreenHintsDrawnElsewhere(bool bElsewhere) { bHintsDrawnElsewhere = bElsewhere; }
+	bool AreScreenHintsDrawnElsewhere() const { return bHintsDrawnElsewhere; }
+
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;
 	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
@@ -171,6 +175,8 @@ public:
 	void DumpToLog() const;
 
 private:
+	bool bHintsDrawnElsewhere = false;
+
 	enum class ETriggerRole : uint8 { Opportunity, Proof, Struggle, Close, Beat };
 
 	struct FOpenLesson
