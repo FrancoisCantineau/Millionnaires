@@ -273,6 +273,48 @@ def mission(bay):
     ])
 
 
+def repair(bay):
+    """Missions that follow each other: valves to hold together, then a repair in two steps with parts."""
+    P = bay.P
+    bay.shell()
+    P.native("ShipMission", "MissionAreaVolume", bay.L(-450, 250, 150), label="Area", scale=(2.5, 2.5, 3),
+             props={"AreaTag": util.tag("Area.Test.Repair")})
+    zone = util.tag(bay.zone)
+    points = (("ValveA", -550), ("ValveB", 550), ("Purge", -150), ("Module", 150))
+    for name, dx in points:
+        # As in a real level: the tag of the repair on both components, the recipe does the rest.
+        actor = P.native("RepairPoints", "RepairPoint", bay.L(dx, 1100, 50), bay.yaw_to_hub, name)
+        if not actor:
+            continue
+        util.setp(actor.get_editor_property("mesh"), "StaticMesh", util.asset(util.CUBE))
+        point = actor.get_editor_property("repair")
+        util.setp(point, "RepairTag", util.tag("Objective.Test." + name))
+        util.setp(point, "Zone", zone)
+        objective = util.add_component(actor, "MissionObjectiveComponent", "Objective", bay.name)
+        if objective:
+            util.setp(objective, "ObjectiveTag", util.tag("Objective.Test." + name))
+    item_cls = util.native_class("ItemSystem", "ItemActor")
+    for i, key in enumerate(("Tape", "PowerCell")):
+        mat = util.asset("/Game/30-Game_Settings/Data/Upgrades/Materials/DA_Mat_" + key)
+        item = P.spawn(item_cls, bay.L(100 + i * 100, 700, 60), label="Part_" + key)
+        if item and mat:
+            util.setp(item, "Item", mat)
+            util.setp(item, "StackAmount", 1)
+    terminal = P.native("Terminals", "TerminalActor", bay.L(-450, 500, 0), bay.yaw_to_hub, "Dashboard",
+                        props={"TerminalId": unreal.Name("TG_RepairBoard"), "bNeedsPower": False})
+    dashboard = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_ControlRoom")
+    if terminal and dashboard:
+        util.setp(terminal, "Definition", dashboard)
+    if not util.asset("/Game/30-Game_Settings/Data/Campaigns/DA_Campaign_Test"):
+        util.note(bay.name, "warn", "DA_Campaign_Test missing: run py campaign_content.py first, then rebuild")
+    bay.sign([
+        "campaign.start DA_Campaign_Test : deux vannes (murs gauche et droit) a bloquer en moins de 20 s, 90 s en tout.",
+        "Ne rien faire = perdue, puis mission en deux etapes : purger, changer le module (pieces au sol).",
+        "Sans les pieces : bricoler, plus long, et la panne revient au bout d'une minute.",
+        "campaign.status | campaign.lose Hold | mission.status | repair.list | campaign.stop",
+    ])
+
+
 def infirmary(bay):
     P = bay.P
     bay.shell()
@@ -281,8 +323,9 @@ def infirmary(bay):
     P.native("PlayerRecovery", "CrewRelayStart", bay.L(400, 300, 50), bay.yaw_to_hub, "RelayStart")
     P.box(bay.L(-300, 1000, 40), (200, 90, 80), "Bed")
     bay.sign([
-        "crew.allow 1 puis crew.down : un autre equipier reprend (lecon 'Prendre le relais').",
-        "crew.carry / crew.drop pres de l'infirmerie : l'equipier est sauve | crew.wakeup | test.damage 200",
+        "crew.allow 1 puis test.damage 200 (ou crew.down) : un autre equipier reprend a l'entree.",
+        "Interagir avec le corps : fouiller, puis porter. Interagir pres du lit : l'equipier est sauve.",
+        "Sans crew.allow : reveil ici, 6 h plus tard | crew.carry, crew.drop, crew.wakeup",
     ])
 
 

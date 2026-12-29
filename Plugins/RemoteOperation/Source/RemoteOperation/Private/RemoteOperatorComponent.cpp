@@ -226,6 +226,7 @@ void URemoteOperatorComponent::EndLink(ERemoteUnlinkReason Reason, bool bKeepInp
 
 	if (!bKeepInput)
 	{
+		APlayerController* PC = InputController.Get();
 		StopFeed();
 		PopInput();
 		DestroyHeldController();
@@ -236,7 +237,8 @@ void URemoteOperatorComponent::EndLink(ERemoteUnlinkReason Reason, bool bKeepInp
 				Owner->Tags.Remove(Tag);
 			}
 		}
-		if (APlayerController* PC = GetPlayerController())
+		// A player who left this body already looks through another one.
+		if (PC && PC == GetPlayerController())
 		{
 			if (PC->GetViewTarget() != GetOwner())
 			{
@@ -511,11 +513,13 @@ void URemoteOperatorComponent::PushInput()
 	DriveInput = NewObject<UEnhancedInputComponent>(GetOwner());
 	DriveInput->Priority = InputPriority;
 	PC->PushInputComponent(DriveInput);
+	InputController = PC;
 }
 
 void URemoteOperatorComponent::PopInput()
 {
-	APlayerController* PC = GetPlayerController();
+	APlayerController* PC = InputController.Get();
+	InputController.Reset();
 	if (DriveInput)
 	{
 		DriveInput->ClearActionBindings();
@@ -751,7 +755,7 @@ void URemoteOperatorComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		}
 		return;
 	}
-	if (M->GetState() != ERemoteMachineState::Linked)
+	if (M->GetState() != ERemoteMachineState::Linked || (InputController.IsValid() && GetPlayerController() != InputController.Get()))
 	{
 		Unplug(ERemoteUnlinkReason::Forced);
 		return;

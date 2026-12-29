@@ -156,6 +156,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Growth")
 	FOnGrowthObjectRegrown OnRegrown;
 
+	/** A save was loaded (or a new game started) in this level and the component shows it. For its actor. */
+	FSimpleMulticastDelegate OnStateRestoredNative;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -164,6 +167,13 @@ protected:
 private:
 	UFUNCTION()
 	void HandleGrowthChanged();
+
+	/** A save loaded without leaving the level: what was cleared or grown since is forgotten. */
+	UFUNCTION()
+	void HandleGrowthRestored();
+
+	/** Cleared or not, as recorded, at full health and already in place. */
+	void ReadRecordedState();
 
 	/** Cleared growth checks every step whether its time is over (levels may not move). */
 	UFUNCTION()

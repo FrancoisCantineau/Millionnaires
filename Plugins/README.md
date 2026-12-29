@@ -93,14 +93,15 @@ Rules:
 | CreatureNests | Nests that grow and spread through zones on the game clock (seed, growing, mature) and weigh on their zone (pressure). Abstract in zones, shown on sites placed by hand when the level is loaded; let creatures out; destroyed by fire, explosives, light or bullets with resistances per kind; hazard component; abstract purge; saved. | GameplayCore, SaveFramework |
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
 | ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
-| RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
+| RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
 
 ## Features specific to this game
 
 | Plugin | Role | Depends on |
 |---|---|---|
 | ShipWorld | The ship: rooms, lights, broadcast, incidents, world state save. | SaveFramework |
-| ShipMission | A mission run with the ship clock and escalation cues. | GameplayCore |
+| ShipMission | A mission run with the ship clock and escalation cues: ordered steps, event objectives, offers on a dashboard with notes from other plugins, missions lost without a game over. | GameplayCore |
+| MissionCampaign | Which mission comes next: problems that open one after the other, nearest first, a limited window each without a countdown, a lasting cost and an aftermath further away when lost, patched-up repairs that give way, returns with less time. Effects brought by bridges. Saved. | GameplayCore, ShipMission, SaveFramework |
 | ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
 | CrewRescue | Lost crewmates to hire: rescue sites in locked rooms, hidden keys, distress calls, requirements, return to the control room. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShipLife | Living ship: data-driven small events at hand-placed markers filtered by ship state; readable documents and audio logs. | GameplayCore, InteractionContracts, SaveFramework |
@@ -117,7 +118,11 @@ Rules:
 | MissionSaveBridge | Saves the mission dashboard and the running mission. |
 | MissionDialogueBridge | Missions and dialogue: the lines of the mission cues on the radio, with who speaks. |
 | MissionShopBridge | Missions and money: the reward of a mission goes into the player's wallet. |
-| RepairPointsMissionBridge | Repairs and missions: a repair point with a Mission Objective breaks for the mission and completes it. |
+| MissionCampaignShipWorldBridge | The campaign and the ship: its problems start and end incidents; random incidents wait while it keeps the player busy. |
+| MissionCampaignZoneBridge | The campaign and zones: stocks lost or found, danger, zones put on the map. |
+| RepairPointsMissionBridge | Repairs and missions: a repair point with a Mission Objective breaks for the mission and completes it; the parts to bring are on the dashboard. |
+| RepairPointsInventoryBridge | Repairs and the inventory: the parts of a repair are counted and taken in the inventories of the player. |
+| RepairPointsZoneBridge | Repairs, missions and zones: the dashboard says which known zones still have the parts. |
 | RepairPointsShipWorldBridge | Repairs and the ship: a repair point breaks with the incidents of its zone and ends them once repaired. |
 | AtmosphereShipWorldBridge | Atmosphere and the ship: lamps sputter / black out / cascade on scares, darkness feeds tension, intercom voices on speakers. |
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
@@ -129,6 +134,11 @@ Rules:
 | MetroCreatureBridge | Creatures and the metro: a train stopped dead in a creature territory wakes its creatures, makes lights sputter and raises aggression. |
 | DeckMapShipWorldBridge | Deck maps and the ship: power cuts darken their zone, other incidents pulse red. |
 | DeckMapShipMissionBridge | Deck maps and missions: pending objectives as markers, route to the nearest one, then to the return area. |
+| DeckMapPlayerRecoveryBridge | Deck maps and the crew relay: downed crew members as markers, route to the nearest one, to an infirmary bed while carrying. |
+| PlayerRecoveryInteractionBridge | Crew relay and interaction: carry a body, put it down, lay it on an infirmary bed with the interact key. |
+| PlayerRecoverySaveBridge | Saves the crew relay: who the player controls, the bodies of each level and what they carry. |
+| PlayerRecoveryDialogueBridge | Crew relay and dialogue: subtitles when someone goes down, takes over, is saved. |
+| InventorySaveBridge | Saves the inventories of the actors with a Persistent Actor component (player, bodies). |
 | DispatchDeckMapBridge | Dispatch and deck maps: offers, teams out and missing crew on their zone; clicking one opens its Dispatch details. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
@@ -144,6 +154,8 @@ Rules:
 | DispatchInventoryBridge | Dispatch and inventory: items with a Dispatch Gear fragment equip crew members, Dispatch Supply items become control room stores, armory deposit / withdraw. |
 | ZoneLootBridge | Zone resources and loot: containers draw their items from the zone's finite stocks (Zone Loot item fragment). |
 | DispatchZoneBridge | Dispatch and zone resources: missions go to the most logical known zone that still has the resource, hauls deplete that zone, reported danger and lost crew raise a zone's danger. |
+| DispatchMissionBridge | Dispatch and missions: one problem, two ways. A team sent sets the matching mission aside, a team that fails gives it back; supply runs and scouting can be done in person. |
+| DispatchDialogueBridge | Dispatch and dialogue: the crew sent out is heard on the radio, with subtitles, wherever the player is. |
 | DispatchShipWorldBridge | Dispatch and the ship's incidents: incidents on the dispatch log, teams out where an incident starts lose success chance and gain stress, power / fire / hull / gravity incidents become repair offers in their zone, a successful repair resolves them. |
 | PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
 | PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. |
@@ -184,7 +196,7 @@ Rules:
 | OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |
 | TerminalsShipWorldBridge | Terminals and the ship: cut, restore, toggle or reroute power per zone (a reroute takes it from another zone), open and close ship doors, incident dashboard; terminals go dark in a power cut and blur during chosen incidents. |
 | TerminalsMissionBridge | Terminals and missions: the control room dashboard (missions waiting, take one, objectives). |
-| TerminalsDispatchBridge | Terminals and Dispatch: send the best team, call it back, ask for a resource, crew and stores. |
+| TerminalsDispatchBridge | Terminals and Dispatch: a sheet per offer (who goes, with what gear, what it changes), reports, call a team back, ask for a resource, hand supplies over, armory. |
 | TerminalsAccessBridge | Terminals and access control: release or engage access locks remotely, key badges in the inventory log in, codes learned by Access count on terminals. |
 | TerminalsZeroGravityBridge | Terminals and zero gravity: switch an area's gravity off, unstable or back (saved); a failing generator still wins. |
 | TerminalsPassagesBridge | Terminals and passages: call elevators, seal or unseal a zone's bulkheads, override a bulkhead, open a passage. |

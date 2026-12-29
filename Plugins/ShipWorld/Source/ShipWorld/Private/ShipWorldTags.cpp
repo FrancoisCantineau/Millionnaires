@@ -15,4 +15,6 @@ namespace ShipWorldTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Incident_Triggered, "Event.Incident.Triggered", "An incident started (tag, zone, severity in AdditionalTags).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Incident_Escalated, "Event.Incident.Escalated", "An incident got worse.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Incident_Resolved, "Event.Incident.Resolved", "An incident was resolved.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Incident_Query, "Event.Incident.Query", "Request: publish Event.Incident.Active for every running incident.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Incident_Active, "Event.Incident.Active", "An incident is running (answer to Query, or save restored). Same context as Triggered.");
 }

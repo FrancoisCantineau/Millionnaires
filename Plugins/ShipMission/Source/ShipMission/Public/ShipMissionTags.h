@@ -16,5 +16,7 @@ SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Cue);          
 SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Offered);        // put on the dashboard; the definition is the Payload
 SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Reward);         // success reward: money in Magnitude, reward tags in AdditionalTags
 
+SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Event_Mission_Lost);           // a mission waiting on the dashboard was lost; the definition is the Payload
+
 /** Default area tag of the control room (start and return point of every mission). */
 SHIPMISSION_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Area_ControlRoom);

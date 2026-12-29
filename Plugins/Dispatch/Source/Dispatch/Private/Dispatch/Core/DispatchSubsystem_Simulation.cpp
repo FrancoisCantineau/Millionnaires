@@ -539,6 +539,10 @@ void UDispatchSubsystem::FinishMission(const FGuid& MissionId)
 	Report.AgentIds = M->agentIds;
 	Report.Haul = Outcome == EDispatchMissionOutcome::Wipeout ? TArray<FDispatchHaulEntry>() : M->haul;
 	Report.FinishedTime = ElapsedSeconds;
+	for (int32 i = FMath::Max(0, M->log.Num() - DispatchPrivate::MaxReportLog); i < M->log.Num(); ++i)
+	{
+		Report.Log.Add(M->log[i]);
+	}
 	const TArray<FName> Returning = M->activeAgentIds;
 	const UDispatchMissionDefinition* Def = M->definition;
 	const FGameplayTag Zone = M->target.Zone;

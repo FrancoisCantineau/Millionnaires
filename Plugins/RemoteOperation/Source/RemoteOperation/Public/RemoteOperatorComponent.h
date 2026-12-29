@@ -248,6 +248,9 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UEnhancedInputComponent> DriveInput;
 
+	/** Player whose input and view we changed: the body may lose its controller (death, crew change) while driving. */
+	TWeakObjectPtr<APlayerController> InputController;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> RuntimeScreenMapping;
 

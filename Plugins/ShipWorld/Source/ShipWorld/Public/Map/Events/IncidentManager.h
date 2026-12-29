@@ -294,6 +294,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Incidents")
 	bool IsSystemAffected(FGameplayTag System, FGameplayTag Zone, int32 Floor = -1) const;
 
+	/**
+	 * True while a save is being loaded: the current incidents are resolved and the saved ones
+	 * triggered again, so that lamps and doors follow. Nothing was repaired and nothing new broke:
+	 * a listener with a one-time effect (damage, reward, log line) must ignore these calls and
+	 * catch up in OnIncidentsRestored.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Incidents")
+	bool IsRestoring() const { return bRestoring; }
+
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;
 	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
@@ -316,6 +325,8 @@ private:
 
 	void Announce(USoundBase* Sound, const FGameplayTag& Zone) const;
 	void Publish(const FGameplayTag& EventTag, const FShipIncident& Incident) const;
+	/** Tells the bus which incidents are running, for systems that know them only by the bus. */
+	void PublishActiveIncidents() const;
 
 	UFUNCTION()
 	void HandleClockRebased(double Delta);
@@ -325,4 +336,8 @@ private:
 	/** Ship clock handles per incident (auto resolve, next escalation). */
 	TMap<FGuid, int32> DurationHandles;
 	TMap<FGuid, int32> EscalationHandles;
+
+	FDelegateHandle QueryHandle;
+
+	bool bRestoring = false;
 };

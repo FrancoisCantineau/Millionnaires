@@ -31,6 +31,7 @@ void ARepairPoint::BeginPlay()
 {
 	// Before Super: the component's own BeginPlay may already break it.
 	Repair->OnBrokenChanged.AddDynamic(this, &ARepairPoint::HandleBrokenChanged);
+	Repair->OnHeldChanged.AddDynamic(this, &ARepairPoint::HandleHeldChanged);
 	Repair->OnRepairProgress.AddDynamic(this, &ARepairPoint::HandleProgress);
 	Super::BeginPlay();
 	RefreshLight();
@@ -39,11 +40,18 @@ void ARepairPoint::BeginPlay()
 void ARepairPoint::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	const float Phase = FMath::Frac(GetWorld()->GetTimeSeconds() * FMath::Max(0.f, BlinkRate));
-	StatusLight->SetIntensity(Phase < 0.5f || BlinkRate <= 0.f ? LightIntensity : 0.f);
+	// Holding: slow at first, up to four times faster when it is about to slip.
+	const float Hold01 = Repair->IsHeld() ? FMath::Clamp(Repair->GetHoldLeft() / FMath::Max(1.f, Repair->HoldSeconds), 0.f, 1.f) : 1.f;
+	BlinkPhase = FMath::Frac(BlinkPhase + DeltaSeconds * FMath::Max(0.f, BlinkRate) * FMath::Lerp(4.f, 1.f, Hold01));
+	StatusLight->SetIntensity(BlinkPhase < 0.5f || BlinkRate <= 0.f ? LightIntensity : 0.f);
 }
 
 void ARepairPoint::HandleBrokenChanged(bool /*bBroken*/)
+{
+	RefreshLight();
+}
+
+void ARepairPoint::HandleHeldChanged(bool /*bHeld*/)
 {
 	RefreshLight();
 }
@@ -63,5 +71,5 @@ void ARepairPoint::RefreshLight()
 	const bool bBlink = Repair->IsBroken() && !bWorking;
 	SetActorTickEnabled(bBlink);
 	StatusLight->SetIntensity(LightIntensity);
-	StatusLight->SetLightColor(bWorking ? WorkingColor : (Repair->IsBroken() ? BrokenColor : FineColor));
+	StatusLight->SetLightColor(bWorking || Repair->IsHeld() ? WorkingColor : (Repair->IsBroken() ? BrokenColor : FineColor));
 }

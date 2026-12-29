@@ -24,7 +24,10 @@ class PLAYERRECOVERY_API ICrewRosterProvider
 	GENERATED_BODY()
 
 public:
-	/** Next crew member able to take over (not ExcludedCrewId). False = nobody left. */
+	/**
+	 * Next crew member able to take over (not ExcludedCrewId). False = nobody left.
+	 * OutPawnClass may stay empty: the pawn class of the one who went down is used again.
+	 */
 	UFUNCTION(BlueprintNativeEvent, Category = "Crew Relay")
 	bool GetNextRelayMember(FName ExcludedCrewId, FName& OutCrewId, TSubclassOf<APawn>& OutPawnClass, FText& OutDisplayName);
 
@@ -35,6 +38,10 @@ public:
 	/** A downed crew member was brought back to a recovery point (infirmary): saved but hurt. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Crew Relay")
 	void NotifyMemberRecovered(FName CrewId);
+
+	/** Health of a crew member, 0..1 (a hurt one takes over hurt). */
+	UFUNCTION(BlueprintNativeEvent, Category = "Crew Relay")
+	float GetMemberHealth01(FName CrewId);
 
 	/** The crew member now controlled by the player. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Crew Relay")

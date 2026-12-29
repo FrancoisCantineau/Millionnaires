@@ -998,7 +998,8 @@ void UCreatureNestSubsystem::NotifyCreatureSpawned(ACreatureNestActor* Nest, APa
 
 void UCreatureNestSubsystem::Notify(const FCreatureNestState& Nest, const FGameplayTag& EventTag, float Magnitude, FName Name, AActor* Instigator, FGameplayTag ExtraTag)
 {
-	if (EventTag != CreatureNestsTags::Event_Nest_Destroyed)
+	// A dead nest keeps its actor until ClearNest plays its death (also when the blow that found it killed it).
+	if (Nest.IsAlive())
 	{
 		SyncNestVisual(Nest);
 	}

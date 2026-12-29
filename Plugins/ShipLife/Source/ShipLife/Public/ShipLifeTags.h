@@ -12,7 +12,7 @@
  * codes from its AdditionalTags), looked up at runtime.
  * Listened to (looked up at runtime, all optional) to keep the ship's state tags up to date:
  * Event.Atmosphere.TensionChanged (band in AdditionalTags), Event.Atmosphere.Peak / BuildUp /
- * Lull (phase), Event.Incident.Triggered / Resolved (incident, zone, severity, systems).
+ * Lull (phase), Event.Incident.Triggered / Escalated / Active / Resolved (incident, zone, severity, systems).
  *
  * Marker kinds (examples, add your own under ShipLife.Marker).
  */

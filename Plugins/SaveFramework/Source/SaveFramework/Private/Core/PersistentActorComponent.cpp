@@ -53,6 +53,33 @@ void UPersistentActorComponent::BeginPlay()
 	}
 }
 
+bool UPersistentActorComponent::IsRegisteredInSave() const
+{
+	const UGlobalSaveableRegistrySubsystem* Registry = GetGlobalRegistry(this);
+	const TWeakObjectPtr<UObject>* Current = Registry ? Registry->GetRegistered().Find(GetGlobalKey()) : nullptr;
+	return Current && Current->Get() == this;
+}
+
+void UPersistentActorComponent::SetPersistentKey(FName NewKey)
+{
+	if (NewKey.IsNone() || NewKey == PersistentKey)
+	{
+		return;
+	}
+	// Not registered yet (just spawned): BeginPlay will do it with the new key.
+	const bool bWasRegistered = IsRegisteredInSave();
+	UGlobalSaveableRegistrySubsystem* Registry = GetGlobalRegistry(this);
+	if (bWasRegistered)
+	{
+		Registry->UnregisterGlobalSaveable(GetGlobalKey());
+	}
+	PersistentKey = NewKey;
+	if (bWasRegistered)
+	{
+		Registry->RegisterGlobalSaveable(GetGlobalKey(), this);
+	}
+}
+
 void UPersistentActorComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (UGlobalSaveableRegistrySubsystem* Registry = GetGlobalRegistry(this))

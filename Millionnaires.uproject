@@ -396,6 +396,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DeckMapPlayerRecoveryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryInteractionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoverySaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "InventorySaveBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "DispatchDeckMapBridge",
 			"Enabled": true
 		},
@@ -712,6 +732,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "RepairPointsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaign",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaignShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaignZoneBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "MissionSaveBridge",
 			"Enabled": true
 		},
@@ -729,6 +769,14 @@
 		},
 		{
 			"Name": "TerminalsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchDialogueBridge",
 			"Enabled": true
 		},
 		{

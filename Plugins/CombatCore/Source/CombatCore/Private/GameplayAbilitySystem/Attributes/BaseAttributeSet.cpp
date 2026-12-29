@@ -67,7 +67,12 @@ void UBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attribute,
 	{
 		FGameplayTagContainer DeathAbilityTagContainer;
 		DeathAbilityTagContainer.AddTag(CombatCoreTags::GameplayAbility_Death);
-		ASC->TryActivateAbilitiesByTag(DeathAbilityTagContainer);
+		const bool bActivated = ASC->TryActivateAbilitiesByTag(DeathAbilityTagContainer);
+		// A character without a death ability still dies: its death handler listens to this tag.
+		if (!bActivated && Max > 0.f && OldValue > 0.f && !ASC->HasMatchingGameplayTag(CombatCoreTags::State_Dead))
+		{
+			ASC->SetLooseGameplayTagCount(CombatCoreTags::State_Dead, 1);
+		}
 	}
 }
 #pragma endregion BaseAttributeSet

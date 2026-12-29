@@ -1,5 +1,6 @@
 #include "RecoveryComponent.h"
 
+#include "BodyCarrierComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "Event/GameplayEventBus.h"
@@ -30,6 +31,21 @@ void URecoveryComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+URecoveryComponent* URecoveryComponent::FindOrAdd(AActor* Actor)
+{
+	if (!Actor)
+	{
+		return nullptr;
+	}
+	URecoveryComponent* Recovery = Actor->FindComponentByClass<URecoveryComponent>();
+	if (!Recovery)
+	{
+		Recovery = NewObject<URecoveryComponent>(Actor, TEXT("RecoveryAuto"));
+		Recovery->RegisterComponent();
+	}
+	return Recovery;
+}
+
 void URecoveryComponent::StartRecovery()
 {
 	UWorld* World = GetWorld();
@@ -41,6 +57,11 @@ void URecoveryComponent::StartRecovery()
 	++KnockOutCount;
 	UE_LOG(LogPlayerRecovery, Log, TEXT("%s knocked out (%d)."), *GetOwner()->GetName(), KnockOutCount);
 
+	// Waking up at the infirmary does not bring the carried crew member along.
+	if (UBodyCarrierComponent* Carrier = GetOwner()->FindComponentByClass<UBodyCarrierComponent>())
+	{
+		Carrier->ReleaseBody();
+	}
 	SetInputBlocked(true);
 	Fade(0.f, 1.f, FadeOutTime, true);
 	OnKnockedOut.Broadcast();
@@ -139,10 +160,12 @@ void URecoveryComponent::SetInputBlocked(bool bBlocked)
 	if (bBlocked)
 	{
 		Pawn->DisableInput(PC);
+		PC->DisableInput(PC); // the controller may read the input itself
 	}
 	else
 	{
 		Pawn->EnableInput(PC);
+		PC->EnableInput(PC);
 	}
 }
 

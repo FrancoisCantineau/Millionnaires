@@ -14,6 +14,7 @@ class UDispatchMissionDefinition;
 class UDispatchAgentProfile;
 class UDispatchZoneService;
 class UDispatchLoadoutService;
+class UDispatchPlayerService;
 class UDispatchRadioLines;
 class UDispatchMissionEvent;
 class APawn;
@@ -259,6 +260,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
 	FGuid RequestMissionForResource(FGameplayTag Resource, FText& OutReason);
 
+	/**
+	 * Nothing left within reach: offers to scout the nearest place nobody knows yet (a mission of type
+	 * Dispatch.Mission.Explore). Returns the one already offered if there is one. Invalid guid if
+	 * everything is known or every scout is out (OutReason says why).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
+	FGuid RequestExploration(FText& OutReason);
+
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
 	bool DeclineOffer(const FGuid& OfferId);
 
@@ -290,6 +299,10 @@ public:
 	/** Radio order: the team comes back now (a mission not yet done fails). */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	bool RecallMission(const FGuid& MissionId);
+
+	/** The work was done by someone else (the player): a team not done yet turns around, with a success. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
+	bool FinishWorkEarly(const FGuid& MissionId);
 
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
 	TArray<FDispatchActiveMission> GetActiveMissions() const { return Missions; }
@@ -330,8 +343,8 @@ public:
 	FDispatchActiveMission* FindMissionMutable(const FGuid& MissionId);
 	/** Hurts an agent on a mission (toughness and armour applied). Takes him down at 0. */
 	void DamageAgent(FName AgentId, float Damage01, const FGuid& MissionId, FGameplayTag Condition, bool bCanTakeDown = true);
-	/** Takes an agent out of a mission: missing or dead. */
-	void LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead);
+	/** Takes an agent out of a mission: missing or dead. KnownZone = where, for a loss outside any mission. */
+	void LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead, FGameplayTag KnownZone = FGameplayTag());
 	void DelayMission(const FGuid& MissionId, float Seconds);
 	void AddMissionSuccessModifier(const FGuid& MissionId, float Delta01);
 	/** Rolls a reward entry and adds it to a mission's haul. */
@@ -355,6 +368,30 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Services")
 	void SetLoadoutService(UDispatchLoadoutService* Service);
+
+	/** Plugs the first person game: the player can take offers in person. Null = back to the default (no). */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Services")
+	void SetPlayerService(UDispatchPlayerService* Service);
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
+	UDispatchPlayerService* GetPlayerService() const { return PlayerService; }
+
+	// =========================================================================================
+	// The player
+
+	/** True if the player can do this offer in person now. False without a reason = never. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Player")
+	bool CanPlayerTakeOffer(const FGuid& OfferId, FText& OutReason) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Player")
+	bool PlayerTakeOffer(const FGuid& OfferId, FText& OutMessage);
+
+	/**
+	 * The player hands over what they carry: Item, or every supply when Item is empty (gear is kept
+	 * unless named). Returns what moved. Publishes Event.Dispatch.Supply.Deposited per resource.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Player")
+	TArray<FDispatchHaulEntry> DepositFromPlayer(AActor* Player, const TSoftObjectPtr<UObject>& Item);
 
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
 	UDispatchZoneService* GetZoneService() const { return ZoneService; }
@@ -410,6 +447,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchStockpileEvent OnStockpileChanged;
 
+	/** The player gave units of a resource to the control room (not the hauls of the teams). */
+	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
+	FDispatchStockpileEvent OnPlayerDeposited;
+
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchStockpileItemsEvent OnStockpileItemsChanged;
 
@@ -434,6 +475,8 @@ private:
 	void CheckLowSupplies();
 
 	void GenerateOffer();
+	/** An exploration of a place that is already known. */
+	bool IsScoutingKnownPlace(const UDispatchMissionDefinition* Definition) const;
 	bool BuildOffer(UDispatchMissionDefinition* Definition, int32 Seed, bool bRequestedByPlayer, FDispatchMissionOffer& OutOffer, FText* OutReason = nullptr);
 	TArray<FGameplayTag> GetBusyZones() const;
 	float GetOfferWeight(const UDispatchMissionDefinition* Definition) const;
@@ -513,6 +556,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UDispatchLoadoutService> LoadoutService;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UDispatchPlayerService> PlayerService;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UDispatchRadioLines> RadioLines;

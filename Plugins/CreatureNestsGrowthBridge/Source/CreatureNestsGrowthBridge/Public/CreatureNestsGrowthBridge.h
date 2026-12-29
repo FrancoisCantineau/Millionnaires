@@ -52,6 +52,10 @@ public:
 	/** Burns that remove less than this leave nests alone (one membrane burnt with a torch). */
 	UPROPERTY(Config, EditAnywhere, Category = "Fire", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float MinLevelBurnt = 0.1f;
+
+	/** Fire damage of the growth torch on a nest it touches, per point of its burn damage. 0 = none. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fire", meta = (ClampMin = "0.0"))
+	float TorchDamageScale = 0.5f;
 };
 
 /**
@@ -59,6 +63,7 @@ public:
  *  - Nests grow faster in infested zones, and a zone that gets consumed hatches a nest.
  *  - Nests speed the growth of their zone up; mature ones bring spores to clean zones (stains only).
  *  - A zone burnt back (Event.Growth.Scorched) burns its nests.
+ *  - The growth torch burns the nests its flame touches.
  * Nests only act on areas the growth already knows (Project Settings > Organic Growth).
  * Disable this plugin and nests and growth ignore each other.
  */
@@ -85,6 +90,7 @@ private:
 	void HandleStageChanged(FGameplayTag Area, EGrowthStage NewStage, EGrowthStage OldStage);
 
 	void HandleScorched(const FEventContext& Context);
+	void HandleTorchTouched(AActor* TorchOwner, AActor* Target, float Damage);
 
 	/** Growth level -> speed of the nests of each area. */
 	void RefreshNestSpeed();
@@ -98,6 +104,7 @@ private:
 	TWeakObjectPtr<UCreatureNestSubsystem> BoundNests;
 	TWeakObjectPtr<UOrganicGrowthSubsystem> BoundGrowth;
 	FDelegateHandle ScorchedHandle;
+	FDelegateHandle TorchHandle;
 
 	/** Areas whose nests got a speed modifier. */
 	TSet<FGameplayTag> SpedAreas;

@@ -37,6 +37,9 @@ void UDispatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	LoadoutService = NewObject<UDispatchLoadoutService>(this);
 	LoadoutService->Dispatch = this;
 
+	PlayerService = NewObject<UDispatchPlayerService>(this);
+	PlayerService->Dispatch = this;
+
 	LoadSettingsContent();
 	StartNewRun();
 

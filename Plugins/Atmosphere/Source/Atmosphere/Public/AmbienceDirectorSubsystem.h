@@ -117,7 +117,8 @@ private:
 	float SilenceLeft = 0.f;
 	float SilenceFadeRate = 3.f;
 
-	TMap<FGameplayTag, int32> UnpoweredZones;
+	/** Zones each running incident leaves without power (incident id = FEventContext::Name). */
+	TMap<FName, FGameplayTagContainer> UnpoweredZones;
 	TArray<TPair<FGameplayTag, FDelegateHandle>> BusHandles;
 
 	TMap<FName, double> ScareLastPlayed;
@@ -133,7 +134,7 @@ private:
 	bool PickScare(const UAmbienceProfile* Profile, bool bRespectRules, FName OnlyName, int32& OutIndex) const;
 	FName MakeScareKey(const UAmbienceProfile* Profile, int32 Index) const;
 	bool ComputeScareLocation(const FAmbienceScare& Scare, FVector& OutLocation) const;
-	void HandleIncident(const FEventContext& Context, bool bStarted);
+	void HandleIncident(const FEventContext& Context, bool bActive);
 	void PublishScare(const FAmbienceScare& Scare, const FVector& Location) const;
 	void DrawDebug() const;
 };

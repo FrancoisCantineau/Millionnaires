@@ -117,9 +117,11 @@ def kind(name):
     return getattr(unreal.TerminalEntryKind, name)
 
 
-def command(cmd):
+def command(cmd, link=None):
     c = unreal.TerminalCommand()
     setp(c, "Command", tag(cmd))
+    if link:
+        setp(c, "Link", link)
     return c
 
 
@@ -240,8 +242,10 @@ def build_control_room():
     ])
     setp(asset, "StartPage", "main")
     setp(asset, "Pages", [
-        page("main", "TABLEAU DE BORD", "Problèmes à régler sur place :", [
-            entry("Aucun pour l'instant", "LIST", cmd=command("Terminal.Command.Mission.List")),
+        page("main", "TABLEAU DE BORD", "Y aller soi-même, ou envoyer l'équipage. Rien n'attend.", [
+            entry("", "LIST", cmd=command("Terminal.Command.Dispatch.News", link="reports")),
+            entry("Aucun problème pour l'instant", "LIST", cmd=command("Terminal.Command.Mission.List")),
+            entry("", "LIST", cmd=command("Terminal.Command.Dispatch.Urgent")),
             entry("État du vaisseau", "COMMAND", cmd=command("Terminal.Command.Ship.Incidents")),
             entry("Équipage et expéditions", "PAGE", target="crew"),
             entry("Quitter", "EXIT"),
@@ -249,17 +253,29 @@ def build_control_room():
         page("crew", "ÉQUIPAGE ET EXPÉDITIONS", "Ceux qui partent ne reviennent pas toujours.", [
             entry("Envoyer une équipe", "PAGE", target="offers"),
             entry("Équipes dehors", "PAGE", target="teams"),
+            entry("Comptes rendus", "PAGE", target="reports"),
             entry("Chercher une ressource", "PAGE", target="request"),
+            entry("Déposer ce que je porte", "PAGE", target="deposit"),
+            entry("Armurerie", "PAGE", target="armory"),
             entry("État de l'équipage", "COMMAND", cmd=command("Terminal.Command.Dispatch.Crew")),
             entry("Réserves", "COMMAND", cmd=command("Terminal.Command.Dispatch.Stores")),
         ]),
-        page("offers", "ENVOYER UNE ÉQUIPE", "Meilleure équipe disponible et chances de réussite.", [
+        page("offers", "ENVOYER UNE ÉQUIPE", "Ouvrir une fiche pour choisir qui part, et avec quoi.", [
             entry("Aucune expédition proposée", "LIST", cmd=command("Terminal.Command.Dispatch.Offers")),
         ]),
         page("teams", "ÉQUIPES DEHORS", "Choisir une équipe pour la rappeler.", [
             entry("Tout le monde est à bord", "LIST", cmd=command("Terminal.Command.Dispatch.Teams")),
         ]),
-        page("request", "CHERCHER UNE RESSOURCE", "Ajoute une expédition au tableau.", [
+        page("reports", "COMPTES RENDUS", "Ce qu'ils ont ramené, et dans quel état.", [
+            entry("Personne n'est encore rentré", "LIST", cmd=command("Terminal.Command.Dispatch.Reports")),
+        ]),
+        page("deposit", "DÉPOSER CE QUE JE PORTE", "Les vivres nourrissent l'équipage. Les armes partent avec lui.", [
+            entry("Rien d'utile dans vos poches", "LIST", cmd=command("Terminal.Command.Dispatch.Deposit")),
+        ]),
+        page("armory", "ARMURERIE", "Ce que vous pouvez reprendre. Une arme ici est une arme en moins pour eux.", [
+            entry("Rien pour vous", "LIST", cmd=command("Terminal.Command.Dispatch.Take")),
+        ]),
+        page("request", "CHERCHER UNE RESSOURCE", "Ajoute une expédition au tableau. S'il n'en reste plus près d'ici, il faudra aller plus loin.", [
             entry("Aucune réserve connue", "LIST", cmd=command("Terminal.Command.Dispatch.Request")),
         ]),
     ])

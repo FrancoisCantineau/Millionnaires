@@ -50,17 +50,47 @@ void AGrowthHeart::BeginPlay()
 {
 	// The heart must exist before its component reads the area (it makes the area grow).
 	UOrganicGrowthSubsystem* GrowthSubsystem = UOrganicGrowthSubsystem::Get(this);
-	const bool bAlive = GrowthSubsystem && GrowthSubsystem->RegisterHeart(GetHeartId(), Growth->GetArea());
+	if (GrowthSubsystem)
+	{
+		GrowthSubsystem->RegisterHeart(GetHeartId(), Growth->GetArea());
+	}
 
 	// The heart's death is its own record: its component never regrows and needs no cleared record.
 	Growth->GrowthId = FName(*FString::Printf(TEXT("Heart.%s"), *GetHeartId().ToString()));
 	Growth->OnCleared.AddDynamic(this, &AGrowthHeart::HandleCleared);
+	Growth->OnStateRestoredNative.AddUObject(this, &AGrowthHeart::HandleStateRestored);
 
 	Super::BeginPlay();
 
-	if (!bAlive && GrowthSubsystem)
+	ShowRecordedLife();
+}
+
+void AGrowthHeart::HandleStateRestored()
+{
+	ShowRecordedLife();
+}
+
+void AGrowthHeart::ShowRecordedLife()
+{
+	UOrganicGrowthSubsystem* GrowthSubsystem = UOrganicGrowthSubsystem::Get(this);
+	if (!GrowthSubsystem)
 	{
-		Growth->SetClearedSilently();
+		return;
+	}
+	// Registered again: a save made before this level was visited does not know the heart.
+	if (GrowthSubsystem->RegisterHeart(GetHeartId(), Growth->GetArea()))
+	{
+		if (bShownDead)
+		{
+			bShownDead = false;
+			BP_OnHeartBack();
+		}
+		return;
+	}
+	Growth->SetClearedSilently();
+	if (!bShownDead)
+	{
+		bShownDead = true;
 		BP_OnHeartDied(true);
 	}
 }
@@ -86,5 +116,6 @@ void AGrowthHeart::HandleCleared(FGameplayTag Kind, AActor* ClearInstigator)
 		}
 		Bus->Broadcast(OrganicGrowthTags::Event_Growth_HeartDestroyed, Context);
 	}
+	bShownDead = true;
 	BP_OnHeartDied(false);
 }

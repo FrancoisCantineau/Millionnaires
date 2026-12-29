@@ -18,11 +18,11 @@ Tout se retire en désactivant un plugin : `CreatureNests` (le cœur) et sept po
 | Dispatch | `CreatureNestsDispatchBridge` | Une équipe dehors là où un nid grossit perd des chances et prend du stress (ligne radio). Une équipe qui revient d'une zone signale ses nids. Une infestation connue assez lourde devient une offre « Purger les nids » ; une purge réussie brûle jusqu'à 2 nids. |
 | Créatures | `CreatureNestsCreatureBridge` | Les créatures qui sortent d'un nid vivent dans le territoire autour. Un nid attaqué crie : les créatures à 35 m accourent. Les nids du territoire où se trouve le joueur augmentent l'agressivité. |
 | Lumière | `CreatureNestsLightSenseBridge` | Un nid trop éclairé (lampes, torche, fusée) perd de la vie et pousse moins vite. Rallumer une salle ou tenir la torche dessus est une arme. |
-| Végétation | `CreatureNestsGrowthBridge` | Les nids poussent jusqu'à 1,4 fois plus vite dans une zone envahie. Leur pression accélère la végétation (+15 % par point, 40 % au plus) et un nid mature apporte des spores dans une zone saine (des taches, pas plus). Une zone engloutie fait éclore un nid. Brûler la zone brûle ses nids. |
+| Végétation | `CreatureNestsGrowthBridge` | Les nids poussent jusqu'à 1,4 fois plus vite dans une zone envahie. Leur pression accélère la végétation (+15 % par point, 40 % au plus) et un nid mature apporte des spores dans une zone saine (des taches, pas plus). Une zone engloutie fait éclore un nid. Brûler la zone brûle ses nids. Le chalumeau brûle le nid que touche sa flamme (`TorchDamageScale`). |
 | Armes | `CreatureNestsCombatBridge` | Balles et coups : peu efficaces (x0,15 à x0,4). Une arme déclarée `Damage.Kind.Fire` compte aussi comme du feu. Explosions : tous les nids dans le rayon (x2 à x2,5). |
 | Incidents | `CreatureNestsShipWorldBridge` | Zone dans le noir (coupure) : les nids poussent 1,6 fois plus vite. Incendie : brûle les nids de la zone chaque heure. On peut laisser brûler exprès. |
 
-Le feu n'existe pas encore comme arme : n'importe quel acteur avec un composant **Creature Nest
+Le chalumeau de la végétation (touche T) est le premier feu du joueur. En plus de lui, n'importe quel acteur avec un composant **Creature Nest
 Hazard** (type `Nest.Damage.Fire`) brûle les nids autour de lui (lance-flammes, cocktail, flaque de
 carburant). Même chose pour une fusée éclairante (`Nest.Damage.Light`) ou une charge (`Burst`).
 

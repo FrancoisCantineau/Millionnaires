@@ -1,109 +1,86 @@
 #include "TerminalDispatchHandler.h"
 
-#include "Dispatch/Core/DispatchRadioLines.h"
-#include "Dispatch/Core/DispatchSettings.h"
+#include "Dispatch/Core/DispatchServices.h"
 #include "Dispatch/Core/DispatchSubsystem.h"
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
 #include "GameFramework/Actor.h"
 #include "HAL/PlatformTime.h"
+#include "TerminalActor.h"
+#include "TerminalDispatchFile.h"
+#include "TerminalSubsystem.h"
 #include "TerminalsDispatchTags.h"
-#include "Text/GameTextSettings.h"
+#include "TerminalsDispatchText.h"
 
 #define LOCTEXT_NAMESPACE "TerminalsDispatch"
 
+using namespace TerminalsDispatchText;
+
 namespace TerminalsDispatchPrivate
 {
-	static FText Txt(const TCHAR* Key, const FText& Default)
-	{
-		return GameText::Get(FName(Key), Default);
-	}
-
-	static FText Percent(float Value01)
-	{
-		return FText::AsNumber(FMath::RoundToInt(FMath::Clamp(Value01, 0.f, 1.f) * 100.f));
-	}
-
-	static FText ResourceName(const FGameplayTag& Resource)
-	{
-		if (const UDispatchRadioLines* Lines = GetDefault<UDispatchSettings>()->RadioLines.LoadSynchronous())
-		{
-			return Lines->GetResourceName(Resource);
-		}
-		FString Name = Resource.ToString();
-		int32 Dot = INDEX_NONE;
-		if (Name.FindLastChar(TEXT('.'), Dot))
-		{
-			Name.RightChopInline(Dot + 1);
-		}
-		return FText::FromString(Name);
-	}
-
-	static FText Names(const UDispatchSubsystem& Dispatch, const TArray<FName>& Agents)
-	{
-		TArray<FText> Parts;
-		for (const FName& Id : Agents)
-		{
-			Parts.Add(Dispatch.GetAgentDisplayName(Id));
-		}
-		return FText::Join(FText::FromString(TEXT(", ")), Parts);
-	}
-
-	static FText OfferName(const FDispatchMissionOffer& Offer)
-	{
-		return Offer.target.ZoneName.IsEmpty()
-			? Offer.definition->title
-			: FText::Format(LOCTEXT("OfferName", "{0} - {1}"), Offer.definition->title, Offer.target.ZoneName);
-	}
-
-	static FText AgentStatus(EDispatchAgentStatus Status)
-	{
-		switch (Status)
-		{
-		case EDispatchAgentStatus::Available: return Txt(TEXT("TerminalsDispatch.Agent.Available"), LOCTEXT("AgentAvailable", "READY"));
-		case EDispatchAgentStatus::OnMission: return Txt(TEXT("TerminalsDispatch.Agent.OnMission"), LOCTEXT("AgentOnMission", "OUT"));
-		case EDispatchAgentStatus::Recovering: return Txt(TEXT("TerminalsDispatch.Agent.Recovering"), LOCTEXT("AgentRecovering", "IN CARE"));
-		case EDispatchAgentStatus::Missing: return Txt(TEXT("TerminalsDispatch.Agent.Missing"), LOCTEXT("AgentMissing", "NO SIGNAL"));
-		case EDispatchAgentStatus::Dead: return Txt(TEXT("TerminalsDispatch.Agent.Dead"), LOCTEXT("AgentDead", "DEAD"));
-		case EDispatchAgentStatus::Resting: return Txt(TEXT("TerminalsDispatch.Agent.Resting"), LOCTEXT("AgentResting", "ASLEEP"));
-		default: return FText::GetEmpty();
-		}
-	}
-
-	static FText MissionStage(EDispatchMissionState State)
-	{
-		switch (State)
-		{
-		case EDispatchMissionState::Accepted:
-		case EDispatchMissionState::Traveling: return Txt(TEXT("TerminalsDispatch.Stage.Going"), LOCTEXT("StageGoing", "ON THE WAY"));
-		case EDispatchMissionState::Working: return Txt(TEXT("TerminalsDispatch.Stage.Working"), LOCTEXT("StageWorking", "AT WORK"));
-		case EDispatchMissionState::Returning: return Txt(TEXT("TerminalsDispatch.Stage.Returning"), LOCTEXT("StageReturning", "COMING BACK"));
-		default: return FText::GetEmpty();
-		}
-	}
-
-	/** Resources of the stockpile, always in the same order. */
-	static TArray<FGameplayTag> SortedResources(const UDispatchSubsystem& Dispatch)
-	{
-		TArray<FGameplayTag> Resources;
-		Dispatch.GetStockpile().GetKeys(Resources);
-		Resources.Sort([](const FGameplayTag& A, const FGameplayTag& B) { return A.ToString() < B.ToString(); });
-		return Resources;
-	}
-
-	static FText StoreText(const UDispatchSubsystem& Dispatch, const FGameplayTag& Resource)
-	{
-		const FText Amount = FText::AsNumber(FMath::RoundToInt(Dispatch.GetStockpileAmount(Resource)));
-		const float Days = Dispatch.GetDaysOfSupply(Resource);
-		if (Days < 0.f)
-		{
-			return Amount; // nobody consumes it
-		}
-		FNumberFormattingOptions Format;
-		Format.MaximumFractionalDigits = 1;
-		return FText::Format(Txt(TEXT("TerminalsDispatch.Days"), LOCTEXT("Days", "{0} ({1} DAYS)")), Amount, FText::AsNumber(Days, &Format));
-	}
-
 	static const TCHAR* AgentSeparator = TEXT("|");
+	static const TCHAR* ReadPrefix = TEXT("Dispatch.Read.");
+	/** Radio lines quoted in a report. */
+	static constexpr int32 QuotedLines = 4;
+
+	static FName ReadKey(const FGuid& MissionId)
+	{
+		return FName(*(ReadPrefix + MissionId.ToString()));
+	}
+
+	static bool IsRead(const UObject* WorldContext, const FGuid& MissionId)
+	{
+		const UTerminalSubsystem* Terminals = UTerminalSubsystem::Get(WorldContext);
+		int32 Value = 0;
+		return Terminals && Terminals->GetValue(ReadKey(MissionId), Value);
+	}
+
+	/** Remembers that the report was read, forgets the reports the Dispatch no longer keeps. */
+	static void MarkRead(const UObject* WorldContext, const UDispatchSubsystem& Dispatch, const FGuid& MissionId)
+	{
+		UTerminalSubsystem* Terminals = UTerminalSubsystem::Get(WorldContext);
+		if (!Terminals)
+		{
+			return;
+		}
+		TSet<FName> Kept;
+		for (const FDispatchMissionReport& Report : Dispatch.GetReports())
+		{
+			Kept.Add(ReadKey(Report.MissionId));
+		}
+		TArray<FName> Old;
+		for (const TPair<FName, int32>& Pair : Terminals->GetValues())
+		{
+			if (Pair.Key.ToString().StartsWith(ReadPrefix) && !Kept.Contains(Pair.Key))
+			{
+				Old.Add(Pair.Key);
+			}
+		}
+		for (const FName& Key : Old)
+		{
+			Terminals->ClearValue(Key);
+		}
+		Terminals->SetValue(ReadKey(MissionId), 1);
+	}
+
+	static const FDispatchMissionReport* FindReport(const TArray<FDispatchMissionReport>& Reports, const FName& Link)
+	{
+		FGuid MissionId;
+		return FGuid::Parse(Link.ToString(), MissionId)
+			? Reports.FindByPredicate([&MissionId](const FDispatchMissionReport& Report) { return Report.MissionId == MissionId; })
+			: nullptr;
+	}
+
+	static FText ReportName(const FDispatchMissionReport& Report)
+	{
+		const UDispatchMissionDefinition* Definition = Report.Definition.LoadSynchronous();
+		const FText Title = Definition ? Definition->title : FText::GetEmpty();
+		return Report.Target.ZoneName.IsEmpty() ? Title : FText::Format(LOCTEXT("OfferName", "{0} - {1}"), Title, Report.Target.ZoneName);
+	}
+
+	static TSoftObjectPtr<UObject> ItemFromLink(const FName& Link)
+	{
+		return Link.IsNone() ? TSoftObjectPtr<UObject>() : TSoftObjectPtr<UObject>(FSoftObjectPath(Link.ToString()));
+	}
 }
 
 using namespace TerminalsDispatchPrivate;
@@ -126,41 +103,7 @@ UTerminalDispatchHandler::FTeamPick UTerminalDispatchHandler::PickTeam(const UDi
 
 	FTeamPick Pick;
 	Pick.PickedAt = Time;
-	const FDispatchMissionSuccessModel& Model = Offer.definition->successModel;
-	const int32 MinAgents = FMath::Max(1, Model.minAgents);
-	const int32 MaxAgents = FMath::Max(MinAgents, Model.maxAgents);
-	TArray<FName> Pool = Dispatch.GetAvailableAgents();
-	while (Pool.Num() > 0 && Pick.Agents.Num() < MaxAgents)
-	{
-		int32 Best = INDEX_NONE;
-		float BestChance = -1.f;
-		for (int32 Index = 0; Index < Pool.Num(); ++Index)
-		{
-			TArray<FName> Team = Pick.Agents;
-			Team.Add(Pool[Index]);
-			float Chance = 0.f;
-			FDispatchMissionSuccessBreakdown Breakdown;
-			if (Dispatch.ComputeOfferSuccessChance(Offer.offerId, Team, Chance, Breakdown) && Chance > BestChance)
-			{
-				BestChance = Chance;
-				Best = Index;
-			}
-		}
-		// Past the minimum, one more person at risk must be worth it.
-		const float MinGain01 = 0.03f;
-		if (Best == INDEX_NONE || (Pick.Agents.Num() >= MinAgents && BestChance < Pick.Chance01 + MinGain01))
-		{
-			break;
-		}
-		Pick.Agents.Add(Pool[Best]);
-		Pick.Chance01 = BestChance;
-		Pool.RemoveAt(Best);
-	}
-	if (Pick.Agents.Num() < MinAgents)
-	{
-		Pick.Agents.Reset();
-		Pick.Chance01 = 0.f;
-	}
+	Pick.Agents = PickBestTeam(Dispatch, Offer, Pick.Chance01);
 
 	// Forget the offers that are gone.
 	for (auto It = Picks.CreateIterator(); It; ++It)
@@ -174,32 +117,45 @@ UTerminalDispatchHandler::FTeamPick UTerminalDispatchHandler::PickTeam(const UDi
 	return Pick;
 }
 
-void UTerminalDispatchHandler::ListOffers(const UDispatchSubsystem& Dispatch, TArray<FTerminalEntry>& Out) const
+void UTerminalDispatchHandler::ListOffers(const UDispatchSubsystem& Dispatch, bool bUrgentOnly, TArray<FTerminalEntry>& Out) const
 {
+	TSet<FGuid> Current;
 	for (const FDispatchMissionOffer& Offer : Dispatch.GetOffers())
 	{
-		// FPS offers are for the player, not for a team sent from here.
-		if (!Offer.definition || Offer.missionMode == EDispatchMissionMode::FPS)
+		Current.Add(Offer.offerId);
+		if (!Offer.definition || (bUrgentOnly && !Offer.definition->bScriptOnly))
 		{
 			continue;
 		}
-		const FTeamPick Pick = PickTeam(Dispatch, Offer);
+		if (Offer.missionMode == EDispatchMissionMode::FPS)
+		{
+			// Not for a team: only shown if the player can do something about it.
+			FText Reason;
+			if (!Dispatch.CanPlayerTakeOffer(Offer.offerId, Reason) && Reason.IsEmpty())
+			{
+				continue;
+			}
+		}
+		TObjectPtr<UTerminalStep_DispatchFile>& Sheet = Sheets.FindOrAdd(Offer.offerId);
+		if (!Sheet)
+		{
+			Sheet = NewObject<UTerminalStep_DispatchFile>(const_cast<UTerminalDispatchHandler*>(this));
+			Sheet->OfferId = Offer.offerId;
+		}
 		FTerminalEntry& Entry = Out.AddDefaulted_GetRef();
 		Entry.Kind = ETerminalEntryKind::Command;
-		Entry.Label = OfferName(Offer);
+		Entry.Label = bUrgentOnly
+			? FText::Format(Txt(TEXT("TerminalsDispatch.Urgent"), LOCTEXT("Urgent", "CREW: {0}")), OfferName(Offer))
+			: OfferName(Offer);
 		Entry.Command.Command = TerminalsDispatchTags::Terminal_Command_Dispatch_Send;
 		Entry.Command.Link = FName(*Offer.offerId.ToString());
-		if (Pick.Agents.Num() > 0)
+		Entry.Step = Sheet;
+	}
+	for (auto It = Sheets.CreateIterator(); It; ++It)
+	{
+		if (!Current.Contains(It.Key()))
 		{
-			// The team named in the question is the one sent, even if the crew changes meanwhile.
-			TArray<FString> Ids;
-			for (const FName& Id : Pick.Agents)
-			{
-				Ids.Add(Id.ToString());
-			}
-			Entry.Command.Function = FName(*FString::Join(Ids, AgentSeparator));
-			Entry.Confirm = FText::Format(Txt(TEXT("TerminalsDispatch.Confirm"), LOCTEXT("Confirm", "{0}\n\nTEAM: {1}\nCHANCE: {2} %\n\nSEND THEM?")),
-				Offer.definition->description.IsEmpty() ? OfferName(Offer) : Offer.definition->description, Names(Dispatch, Pick.Agents), Percent(Pick.Chance01));
+			It.RemoveCurrent();
 		}
 	}
 }
@@ -233,6 +189,81 @@ void UTerminalDispatchHandler::ListResources(const UDispatchSubsystem& Dispatch,
 	}
 }
 
+int32 UTerminalDispatchHandler::CountUnread(const UObject* WorldContext, const UDispatchSubsystem& Dispatch) const
+{
+	int32 Unread = 0;
+	for (const FDispatchMissionReport& Report : Dispatch.GetReports())
+	{
+		Unread += IsRead(WorldContext, Report.MissionId) ? 0 : 1;
+	}
+	return Unread;
+}
+
+void UTerminalDispatchHandler::ListReports(const UDispatchSubsystem& Dispatch, TArray<FTerminalEntry>& Out) const
+{
+	const TArray<FDispatchMissionReport> Reports = Dispatch.GetReports();
+	for (int32 Index = Reports.Num() - 1; Index >= 0; --Index)
+	{
+		FTerminalEntry& Entry = Out.AddDefaulted_GetRef();
+		Entry.Kind = ETerminalEntryKind::Command;
+		Entry.Label = ReportName(Reports[Index]);
+		Entry.Command.Command = TerminalsDispatchTags::Terminal_Command_Dispatch_Report;
+		Entry.Command.Link = FName(*Reports[Index].MissionId.ToString());
+		Entry.Command.Delay = 0.f;
+	}
+}
+
+void UTerminalDispatchHandler::ListDeposit(const UDispatchSubsystem& Dispatch, AActor* User, TArray<FTerminalEntry>& Out) const
+{
+	UDispatchLoadoutService* Loadout = Dispatch.GetLoadoutService();
+	if (!Loadout || !User)
+	{
+		return;
+	}
+	TArray<FDispatchHaulEntry> Carried;
+	Loadout->GetPlayerItems(User, Carried);
+	const auto AddLine = [&Out](const FText& Label, const FName& Link)
+	{
+		FTerminalEntry& Entry = Out.AddDefaulted_GetRef();
+		Entry.Kind = ETerminalEntryKind::Command;
+		Entry.Label = Label;
+		Entry.Command.Command = TerminalsDispatchTags::Terminal_Command_Dispatch_Deposit;
+		Entry.Command.Link = Link;
+	};
+	int32 Supplies = 0;
+	for (const FDispatchHaulEntry& Line : Carried)
+	{
+		Supplies += Line.IsResource() ? 1 : 0;
+	}
+	if (Supplies > 1)
+	{
+		AddLine(Txt(TEXT("TerminalsDispatch.DepositAll"), LOCTEXT("DepositAll", "ALL THE SUPPLIES")), NAME_None);
+	}
+	for (const FDispatchHaulEntry& Line : Carried)
+	{
+		AddLine(HaulLine(Dispatch, Line), FName(*Line.Item.ToString()));
+	}
+}
+
+void UTerminalDispatchHandler::ListArmory(const UDispatchSubsystem& Dispatch, TArray<FTerminalEntry>& Out) const
+{
+	UDispatchLoadoutService* Loadout = Dispatch.GetLoadoutService();
+	const TArray<FDispatchStockpileItem> Items = Dispatch.GetStockpileItems();
+	for (int32 Index = 0; Loadout && Index < Items.Num(); ++Index)
+	{
+		if (!Loadout->CanPlayerCarry(Items[Index].Item))
+		{
+			continue;
+		}
+		FTerminalEntry& Entry = Out.AddDefaulted_GetRef();
+		Entry.Kind = ETerminalEntryKind::Command;
+		Entry.Label = ItemName(Dispatch, Items[Index].Item);
+		Entry.Command.Command = TerminalsDispatchTags::Terminal_Command_Dispatch_Take;
+		Entry.Command.Link = FName(*Items[Index].Item.ToString());
+		Entry.Command.Value = static_cast<float>(Index);
+	}
+}
+
 TArray<FTerminalEntry> UTerminalDispatchHandler::GetListEntries_Implementation(const FTerminalCommandContext& Context) const
 {
 	TArray<FTerminalEntry> Entries;
@@ -244,7 +275,34 @@ TArray<FTerminalEntry> UTerminalDispatchHandler::GetListEntries_Implementation(c
 	const FGameplayTag& Tag = Context.Command.Command;
 	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Offers))
 	{
-		ListOffers(*Dispatch, Entries);
+		ListOffers(*Dispatch, false, Entries);
+	}
+	else if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Urgent))
+	{
+		ListOffers(*Dispatch, true, Entries);
+	}
+	else if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Reports))
+	{
+		ListReports(*Dispatch, Entries);
+	}
+	else if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Deposit))
+	{
+		ListDeposit(*Dispatch, Context.User, Entries);
+	}
+	else if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Take))
+	{
+		ListArmory(*Dispatch, Entries);
+	}
+	else if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_News))
+	{
+		const int32 Unread = CountUnread(Context.Terminal, *Dispatch);
+		if (Unread > 0)
+		{
+			FTerminalEntry& Entry = Entries.AddDefaulted_GetRef();
+			Entry.Kind = ETerminalEntryKind::Page;
+			Entry.Target = Context.Command.Link;
+			Entry.Label = FText::Format(Txt(TEXT("TerminalsDispatch.News"), LOCTEXT("News", ">> {0} NEW REPORT(S) FROM THE CREW")), FText::AsNumber(Unread));
+		}
 	}
 	else if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Teams))
 	{
@@ -294,6 +352,108 @@ FTerminalCommandResult UTerminalDispatchHandler::Send(UDispatchSubsystem& Dispat
 		return FTerminalCommandResult::Fail(Txt(TEXT("TerminalsDispatch.Refused"), LOCTEXT("Refused", "THE TEAM REFUSES TO GO.")));
 	}
 	return FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsDispatch.Sent"), LOCTEXT("Sent", "TEAM ON ITS WAY: {0}.")), Names(Dispatch, Agents)));
+}
+
+FTerminalCommandResult UTerminalDispatchHandler::ReadReport(const UObject* WorldContext, const UDispatchSubsystem& Dispatch, const FTerminalCommand& Command) const
+{
+	const TArray<FDispatchMissionReport> Reports = Dispatch.GetReports();
+	const FDispatchMissionReport* Report = FindReport(Reports, Command.Link);
+	if (!Report)
+	{
+		return FTerminalCommandResult::Fail();
+	}
+	MarkRead(WorldContext, Dispatch, Report->MissionId);
+
+	FTerminalCommandResult Result;
+	Result.Lines.Add(FText::Format(INVTEXT("{0}: {1}"), ReportName(*Report), Outcome(Report->Outcome)));
+	Result.Lines.Add(FText::Format(Txt(TEXT("TerminalsDispatch.Report.Team"), LOCTEXT("ReportTeam", "TEAM: {0}")), Names(Dispatch, Report->AgentIds)));
+	TArray<FText> Haul;
+	for (const FDispatchHaulEntry& Line : Report->Haul)
+	{
+		if (Line.IsResource() || Line.IsItem())
+		{
+			Haul.Add(HaulLine(Dispatch, Line));
+		}
+	}
+	if (Haul.Num() > 0)
+	{
+		Result.Lines.Add(FText::Format(Txt(TEXT("TerminalsDispatch.Report.Haul"), LOCTEXT("ReportHaul", "BROUGHT BACK: {0}")), FText::Join(FText::FromString(TEXT(", ")), Haul)));
+	}
+	for (const FDispatchCasualty& Casualty : Report->Casualties)
+	{
+		const FText Name = Dispatch.GetAgentDisplayName(Casualty.AgentId);
+		if (Casualty.Status == EDispatchAgentStatus::Missing || Casualty.Status == EDispatchAgentStatus::Dead)
+		{
+			Result.Lines.Add(FText::Format(INVTEXT("{0}: {1}"), Name, AgentStatus(Casualty.Status)));
+		}
+		else if (Casualty.HealthLost01 >= 0.01f)
+		{
+			Result.Lines.Add(FText::Format(Txt(TEXT("TerminalsDispatch.Report.Hurt"), LOCTEXT("ReportHurt", "{0}: HURT, {1} % HEALTH LOST")), Name, Percent(Casualty.HealthLost01)));
+		}
+	}
+	const int32 FirstLine = FMath::Max(0, Report->Log.Num() - QuotedLines);
+	for (int32 Index = FirstLine; Index < Report->Log.Num(); ++Index)
+	{
+		if (Index == FirstLine)
+		{
+			Result.Lines.Add(INVTEXT(" "));
+		}
+		Result.Lines.Add(FText::Format(INVTEXT("- {0}"), Report->Log[Index].Text));
+	}
+	return Result;
+}
+
+FTerminalCommandResult UTerminalDispatchHandler::Deposit(UDispatchSubsystem& Dispatch, AActor* User, const FTerminalCommand& Command) const
+{
+	TArray<FText> Moved;
+	for (const FDispatchHaulEntry& Line : Dispatch.DepositFromPlayer(User, ItemFromLink(Command.Link)))
+	{
+		Moved.Add(HaulLine(Dispatch, Line));
+	}
+	return Moved.Num() > 0
+		? FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsDispatch.Deposited"), LOCTEXT("Deposited", "IN STORE: {0}.")), FText::Join(FText::FromString(TEXT(", ")), Moved)))
+		: FTerminalCommandResult::Fail(Txt(TEXT("TerminalsDispatch.NothingToDeposit"), LOCTEXT("NothingToDeposit", "NOTHING TO HAND OVER.")));
+}
+
+FTerminalCommandResult UTerminalDispatchHandler::TakeGear(UDispatchSubsystem& Dispatch, AActor* User, const FTerminalCommand& Command) const
+{
+	UDispatchLoadoutService* Loadout = Dispatch.GetLoadoutService();
+	const TSoftObjectPtr<UObject> Item = ItemFromLink(Command.Link);
+	const TArray<FDispatchStockpileItem> Items = Dispatch.GetStockpileItems();
+	int32 Index = FMath::RoundToInt(Command.Value);
+	if (!Items.IsValidIndex(Index) || Items[Index].Item != Item)
+	{
+		// The armory moved while the line was on screen.
+		Index = Items.IndexOfByPredicate([&Item](const FDispatchStockpileItem& Line) { return Line.Item == Item; });
+	}
+	if (!Loadout || !User || Index == INDEX_NONE)
+	{
+		return FTerminalCommandResult::Fail(Txt(TEXT("TerminalsDispatch.GearGone"), LOCTEXT("GearGone", "NO LONGER IN THE ARMORY.")));
+	}
+	return Loadout->GivePlayerItem(User, Index)
+		? FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsDispatch.GearTaken"), LOCTEXT("GearTaken", "LOCKER OPEN: {0}.")), ItemName(Dispatch, Item)))
+		: FTerminalCommandResult::Fail(Txt(TEXT("TerminalsDispatch.NoRoom"), LOCTEXT("NoRoom", "NO ROOM IN YOUR POCKETS.")));
+}
+
+FTerminalCommandResult UTerminalDispatchHandler::Request(UDispatchSubsystem& Dispatch, const FTerminalCommand& Command) const
+{
+	FText Reason;
+	FDispatchMissionOffer Offer;
+	FGuid OfferId = Dispatch.RequestMissionForResource(Command.Target, Reason);
+	if (OfferId.IsValid() && Dispatch.TryGetOffer(OfferId, Offer) && Offer.definition)
+	{
+		return FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsDispatch.Found"), LOCTEXT("Found", "ADDED TO THE BOARD: {0}.")), OfferName(Offer)));
+	}
+	// Nothing within reach any more: go farther.
+	FText Unused;
+	OfferId = Dispatch.RequestExploration(Unused);
+	if (OfferId.IsValid() && Dispatch.TryGetOffer(OfferId, Offer) && Offer.definition)
+	{
+		FTerminalCommandResult Result = FTerminalCommandResult::Ok(Reason);
+		Result.Lines.Add(FText::Format(Txt(TEXT("TerminalsDispatch.GoFarther"), LOCTEXT("GoFarther", "WE NEED TO GO FARTHER. ADDED TO THE BOARD: {0}.")), OfferName(Offer)));
+		return Result;
+	}
+	return FTerminalCommandResult::Fail(Reason);
 }
 
 FTerminalCommandResult UTerminalDispatchHandler::ReportCrew(const UDispatchSubsystem& Dispatch) const
@@ -362,12 +522,19 @@ FTerminalCommandResult UTerminalDispatchHandler::Execute_Implementation(const FT
 	}
 	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Request))
 	{
-		FText Reason;
-		const FGuid OfferId = Dispatch->RequestMissionForResource(Command.Target, Reason);
-		FDispatchMissionOffer Offer;
-		return OfferId.IsValid() && Dispatch->TryGetOffer(OfferId, Offer) && Offer.definition
-			? FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsDispatch.Found"), LOCTEXT("Found", "ADDED TO THE BOARD: {0}.")), OfferName(Offer)))
-			: FTerminalCommandResult::Fail(Reason);
+		return Request(*Dispatch, Command);
+	}
+	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Report))
+	{
+		return ReadReport(Context.Terminal, *Dispatch, Command);
+	}
+	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Deposit))
+	{
+		return Deposit(*Dispatch, Context.User, Command);
+	}
+	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Take))
+	{
+		return TakeGear(*Dispatch, Context.User, Command);
 	}
 	return FTerminalCommandResult::Fail();
 }
@@ -390,6 +557,10 @@ FTerminalCommandStatus UTerminalDispatchHandler::GetStatus_Implementation(const 
 		{
 			return FTerminalCommandStatus();
 		}
+		if (Offer.missionMode == EDispatchMissionMode::FPS)
+		{
+			return FTerminalCommandStatus::Make(Txt(TEXT("TerminalsDispatch.Status.ForYou"), LOCTEXT("StatusForYou", "FOR YOU")));
+		}
 		const FTeamPick Pick = PickTeam(*Dispatch, Offer);
 		return Pick.Agents.Num() > 0
 			? FTerminalCommandStatus::Make(FText::Format(LOCTEXT("Chance", "{0} %"), Percent(Pick.Chance01)))
@@ -409,6 +580,18 @@ FTerminalCommandStatus UTerminalDispatchHandler::GetStatus_Implementation(const 
 	{
 		return FTerminalCommandStatus::Make(FText::Format(Txt(TEXT("TerminalsDispatch.Status.Ready"), LOCTEXT("StatusReady", "{0} READY")),
 			FText::AsNumber(Dispatch->GetAvailableAgents().Num())));
+	}
+	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Report))
+	{
+		const TArray<FDispatchMissionReport> Reports = Dispatch->GetReports();
+		const FDispatchMissionReport* Report = FindReport(Reports, Command.Link);
+		return Report ? FTerminalCommandStatus::Make(Outcome(Report->Outcome), !IsRead(Context.Terminal, Report->MissionId)) : FTerminalCommandStatus();
+	}
+	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Take))
+	{
+		const TArray<FDispatchStockpileItem> Items = Dispatch->GetStockpileItems();
+		const int32 Index = FMath::RoundToInt(Command.Value);
+		return Items.IsValidIndex(Index) ? FTerminalCommandStatus::Make(FText::AsNumber(Items[Index].Count)) : FTerminalCommandStatus();
 	}
 	if (Tag.MatchesTagExact(TerminalsDispatchTags::Terminal_Command_Dispatch_Request) && Command.Target.IsValid())
 	{

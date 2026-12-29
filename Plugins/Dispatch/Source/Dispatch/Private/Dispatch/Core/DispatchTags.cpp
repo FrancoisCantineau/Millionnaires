@@ -17,6 +17,7 @@ namespace DispatchTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Dispatch_Agent_Resting, "Event.Dispatch.Agent.Resting", "A crew member was sent to sleep.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Dispatch_Supply_Low, "Event.Dispatch.Supply.Low", "A control room supply runs low (resource in AdditionalTags).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Dispatch_Supply_Out, "Event.Dispatch.Supply.Out", "A control room supply is out: the crew suffers.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Dispatch_Supply_Deposited, "Event.Dispatch.Supply.Deposited", "The player put supplies in the control room stores (resource in AdditionalTags, units in Magnitude).");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Log_Radio, "Dispatch.Log.Radio", "Crew talking on the radio.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Log_Alert, "Dispatch.Log.Alert", "Bad news: injury, loss, shortage.");

@@ -64,8 +64,18 @@ bool UDispatchZoneService::GetZoneWorldLocation_Implementation(FGameplayTag Zone
 	return false;
 }
 
+FGameplayTag UDispatchZoneService::FindZoneAtLocation_Implementation(FVector Location)
+{
+	return FGameplayTag();
+}
+
 void UDispatchZoneService::OnDaysPassed_Implementation(float Days)
 {
+}
+
+bool UDispatchZoneService::IsZoneKnown_Implementation(FGameplayTag Zone)
+{
+	return false;
 }
 
 bool UDispatchLoadoutService::GetGearStats_Implementation(const TSoftObjectPtr<UObject>& Item, FDispatchGearStats& OutStats)

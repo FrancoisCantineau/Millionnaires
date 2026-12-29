@@ -200,6 +200,12 @@ void UDispatchZoneResourcesService::DiscoverZone_Implementation(FGameplayTag Zon
 	}
 }
 
+bool UDispatchZoneResourcesService::IsZoneKnown_Implementation(FGameplayTag Zone)
+{
+	const UZoneResourceSubsystem* Zones = GetZones();
+	return Zones && Zones->IsZoneKnown(Zone);
+}
+
 void UDispatchZoneResourcesService::OnAgentLost_Implementation(FName AgentId, FGameplayTag Zone, EDispatchAgentStatus Status)
 {
 	UZoneResourceSubsystem* Zones = GetZones();
@@ -225,6 +231,12 @@ bool UDispatchZoneResourcesService::GetZoneWorldLocation_Implementation(FGamepla
 		}
 	}
 	return false;
+}
+
+FGameplayTag UDispatchZoneResourcesService::FindZoneAtLocation_Implementation(FVector Location)
+{
+	const UZoneResourceSubsystem* Zones = GetZones();
+	return Zones ? Zones->FindZoneAtLocation(Location) : FGameplayTag();
 }
 
 void UDispatchZoneResourcesService::OnDaysPassed_Implementation(float Days)

@@ -161,6 +161,10 @@ void USabotageShipWorldBridge::ClearAlert()
 
 void USabotageShipWorldBridge::HandleIncidentResolved(const FEventContext& Context)
 {
+	if (const UIncidentManager* Incidents = GetGameInstance()->GetSubsystem<UIncidentManager>(); Incidents && Incidents->IsRestoring())
+	{
+		return; // a save being loaded: nobody repaired it, so nobody found out
+	}
 	FGuid Id;
 	if (!FGuid::Parse(Context.Name.ToString(), Id) || !Data.Sabotaged.Contains(Id))
 	{

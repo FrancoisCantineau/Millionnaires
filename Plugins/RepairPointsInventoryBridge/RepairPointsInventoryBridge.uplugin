@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Repair Points ↔ Inventory (bridge)",
+	"Description": "The parts of a repair are items of the worker's inventories: counted on the prompt, used up when the work ends.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RepairPointsInventoryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RepairPoints", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true }
+	]
+}

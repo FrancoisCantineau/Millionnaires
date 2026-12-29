@@ -21,7 +21,13 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 | Class | |
 |---|---|
-| `ARepairPoint` | A ready-made thing to repair: a mesh, a status light (red and blinking = broken, amber = being repaired, green = fine) and the repair point. |
+| `ARepairPoint` | A ready-made thing to repair: a mesh, a status light (red and blinking = broken, amber = being repaired, amber and blinking faster and faster = holds for now, green = fine) and the repair point. |
+
+### Data assets to create
+
+| Class | |
+|---|---|
+| `URepairRecipe` | How a repair goes, as data: how long, how loud, which parts, whether it can be patched up without them, whether it slips back. |
 
 ### Subsystems (start by themselves)
 
@@ -29,15 +35,21 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `URepairPointsSubsystem` | The repair points of the level, for bridges: which ones exist, when one appears (level streamed in), when one is repaired. |
 
+### Project Settings pages
+
+| Class | |
+|---|---|
+| `URepairPointsSettings` | Project Settings > Game > Repair Points. |
+
 ### Game texts
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Repair.Prompt.Resume`, `Repair.Prompt.Start`, `Repair.Prompt.Stop`
+`Repair.Part`, `Repair.Prompt.Makeshift`, `Repair.Prompt.Missing`, `Repair.Prompt.Resume`, `Repair.Prompt.Start`, `Repair.Prompt.Stop`, `Repair.Prompt.WithParts`
 
 ### Gameplay tags it defines
 
-`Event.Repair.Done`, `Event.Repair.Paused`, `Event.Repair.Started`
+`Event.Repair.Done`, `Event.Repair.Held`, `Event.Repair.Makeshift`, `Event.Repair.Paused`, `Event.Repair.Slipped`, `Event.Repair.Started`
 
 ### Console commands
 

@@ -45,7 +45,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Event.Crew.MemberDown`, `Event.Crew.MemberRecovered`, `Event.Crew.Relay`, `Event.Player.KnockedOut`, `Event.Player.Recovered`
+`Event.Crew.BodyRestored`, `Event.Crew.MemberDown`, `Event.Crew.MemberRecovered`, `Event.Crew.Relay`, `Event.Player.KnockedOut`, `Event.Player.Recovered`
 
 ### Console commands
 

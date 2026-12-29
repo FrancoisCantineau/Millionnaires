@@ -1,6 +1,6 @@
 # CreatureNestsGrowthBridge
 
-Nests and the organic growth feed each other. Nests grow faster in infested zones (up to `NestGrowthAtFull` in a consumed one). Nests speed the growth of their zone up (`GrowthPerPressure`, capped), and a mature nest brings spores to a clean zone, never past `SeedUpToLevel` (stains only: hearts and neighbours do the rest). A zone the growth has just swallowed hatches one nest (`HatchDefinition`) if it has none. Burning a zone back (fire, purge, repair; not a single membrane) burns its nests too.
+Nests and the organic growth feed each other. Nests grow faster in infested zones (up to `NestGrowthAtFull` in a consumed one). Nests speed the growth of their zone up (`GrowthPerPressure`, capped), and a mature nest brings spores to a clean zone, never past `SeedUpToLevel` (stains only: hearts and neighbours do the rest). A zone the growth has just swallowed hatches one nest (`HatchDefinition`) if it has none. Burning a zone back (fire, purge, repair; not a single membrane) burns its nests too. The growth torch burns the nests its flame touches (`TorchDamageScale`).
 
 <!-- BEGIN GENERATED -->
 

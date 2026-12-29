@@ -31,6 +31,31 @@ namespace TerminalsMissionPrivate
 			: FText::Format(Txt(TEXT("TerminalsMission.Since"), LOCTEXT("Since", "FOR {0} MIN")), FText::AsNumber(Minutes));
 	}
 
+	/** "FOR 12 MIN - LESS THAN 5 MIN": the age of the problem, then what other systems say of it. */
+	static FText Status(const UMissionRunSubsystem& Missions, const UMissionDefinition* Mission)
+	{
+		FText Line = Since(Missions, Mission);
+		for (const FMissionNote& Note : Missions.GetMissionNotes(Mission))
+		{
+			if (!Note.Status.IsEmpty())
+			{
+				Line = FText::Format(LOCTEXT("StatusJoin", "{0} - {1}"), Line, Note.Status);
+			}
+		}
+		return Line;
+	}
+
+	/** What it costs to wait, the parts to bring, where to find them... */
+	static TArray<FText> NoteLines(const UMissionRunSubsystem& Missions, const UMissionDefinition* Mission)
+	{
+		TArray<FText> Lines;
+		for (const FMissionNote& Note : Missions.GetMissionNotes(Mission))
+		{
+			Lines.Append(Note.Lines);
+		}
+		return Lines;
+	}
+
 	static UMissionDefinition* FindOffered(const UMissionRunSubsystem& Missions, FName AssetName)
 	{
 		for (UMissionDefinition* Mission : Missions.GetOfferedMissions())
@@ -66,6 +91,18 @@ TArray<FTerminalEntry> UTerminalMissionHandler::GetListEntries_Implementation(co
 		Entry.Label = FText::Format(Txt(TEXT("TerminalsMission.Running"), LOCTEXT("Running", "> {0}")), Running->Title);
 		Entry.Command.Command = TerminalsMissionTags::Terminal_Command_Mission_Report;
 		Entry.Command.Delay = 0.f;
+
+		// Came back without finishing, or something worse turned up: it can wait on the board.
+		if (Missions->GetState() == EMissionRunState::Ready || Missions->GetState() == EMissionRunState::Outbound)
+		{
+			FTerminalEntry& Drop = Entries.AddDefaulted_GetRef();
+			Drop.Kind = ETerminalEntryKind::Command;
+			Drop.Label = Txt(TEXT("TerminalsMission.Drop"), LOCTEXT("Drop", "  Put it off"));
+			Drop.Command.Command = TerminalsMissionTags::Terminal_Command_Mission_Drop;
+			Drop.Command.bShowStatus = false;
+			Drop.Confirm = FText::Format(Txt(TEXT("TerminalsMission.ConfirmDrop"),
+				LOCTEXT("ConfirmDrop", "{0}\n\nPUT IT BACK ON THE BOARD? THE PROBLEM WILL NOT WAIT.")), Running->Title);
+		}
 	}
 	for (const UMissionDefinition* Mission : Missions->GetOfferedMissions())
 	{
@@ -78,8 +115,10 @@ TArray<FTerminalEntry> UTerminalMissionHandler::GetListEntries_Implementation(co
 		Entry.Label = Mission->Title;
 		Entry.Command.Command = TerminalsMissionTags::Terminal_Command_Mission_Take;
 		Entry.Command.Link = Mission->GetFName();
+		TArray<FText> Text = { Mission->Briefing.IsEmpty() ? Mission->Title : Mission->Briefing };
+		Text.Append(NoteLines(*Missions, Mission));
 		Entry.Confirm = FText::Format(Txt(TEXT("TerminalsMission.Confirm"), LOCTEXT("Confirm", "{0}\n\nTAKE THIS MISSION?")),
-			Mission->Briefing.IsEmpty() ? Mission->Title : Mission->Briefing);
+			FText::Join(FText::FromString(TEXT("\n")), Text));
 	}
 	return Entries;
 }
@@ -106,6 +145,13 @@ FTerminalCommandResult UTerminalMissionHandler::Execute_Implementation(const FTe
 		return FTerminalCommandResult::Ok(FText::Format(Txt(TEXT("TerminalsMission.Taken"), LOCTEXT("Taken", "{0}: MISSION TAKEN.")), Mission->Title));
 	}
 
+	if (Context.Command.Command.MatchesTagExact(TerminalsMissionTags::Terminal_Command_Mission_Drop))
+	{
+		return Missions->PostponeMission()
+			? FTerminalCommandResult::Ok(Txt(TEXT("TerminalsMission.Dropped"), LOCTEXT("Dropped", "BACK ON THE BOARD.")))
+			: FTerminalCommandResult::Fail();
+	}
+
 	// Report (and List used as a plain command).
 	const UMissionDefinition* Running = Missions->IsMissionRunning() ? Missions->GetActiveMission() : nullptr;
 	if (!Running)
@@ -114,14 +160,17 @@ FTerminalCommandResult UTerminalMissionHandler::Execute_Implementation(const FTe
 			LOCTEXT("NoneRunning", "NO MISSION UNDER WAY. {0} WAITING.")), FText::AsNumber(Missions->GetOfferedMissions().Num())));
 	}
 	FTerminalCommandResult Result;
-	Result.Lines.Add(FText::Format(LOCTEXT("TitleLine", "{0} - {1}"), Running->Title, Since(*Missions, Running)));
+	Result.Lines.Add(FText::Format(LOCTEXT("TitleLine", "{0} - {1}"), Running->Title, Status(*Missions, Running)));
 	if (!Running->Briefing.IsEmpty())
 	{
 		Result.Lines.Add(Running->Briefing);
 	}
+	Result.Lines.Append(NoteLines(*Missions, Running));
 	for (const FGameplayTag& Objective : Running->GetRequiredObjectives())
 	{
-		const FText Mark = Missions->IsObjectiveCompleted(Objective) ? LOCTEXT("MarkDone", "[X]") : LOCTEXT("MarkTodo", "[ ]");
+		// "[-]": not yet, a step before it is not done.
+		const FText Mark = Missions->IsObjectiveCompleted(Objective) ? LOCTEXT("MarkDone", "[X]")
+			: (Missions->IsObjectivePending(Objective) ? LOCTEXT("MarkTodo", "[ ]") : LOCTEXT("MarkLater", "[-]"));
 		int32 Current = 0;
 		int32 Target = 1;
 		Missions->GetObjectiveProgress(Objective, Current, Target);
@@ -146,11 +195,11 @@ FTerminalCommandStatus UTerminalMissionHandler::GetStatus_Implementation(const F
 	if (Context.Command.Command.MatchesTagExact(TerminalsMissionTags::Terminal_Command_Mission_Take))
 	{
 		const UMissionDefinition* Mission = FindOffered(*Missions, Context.Command.Link);
-		return Mission ? FTerminalCommandStatus::Make(Since(*Missions, Mission), true) : FTerminalCommandStatus();
+		return Mission ? FTerminalCommandStatus::Make(Status(*Missions, Mission), true) : FTerminalCommandStatus();
 	}
 	if (const UMissionDefinition* Running = Missions->IsMissionRunning() ? Missions->GetActiveMission() : nullptr)
 	{
-		return FTerminalCommandStatus::Make(Since(*Missions, Running), Missions->GetPressureLevel() > 0);
+		return FTerminalCommandStatus::Make(Status(*Missions, Running), Missions->GetPressureLevel() > 0);
 	}
 	const int32 Waiting = Missions->GetOfferedMissions().Num();
 	return Waiting > 0

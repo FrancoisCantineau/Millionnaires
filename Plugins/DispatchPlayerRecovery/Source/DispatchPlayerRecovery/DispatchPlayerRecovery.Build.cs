@@ -12,8 +12,8 @@ public class DispatchPlayerRecovery : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"DeveloperSettings",
 			"GameplayTags",
-			"GameplayCore",
 			"Dispatch",
 			"PlayerRecovery"
 		});

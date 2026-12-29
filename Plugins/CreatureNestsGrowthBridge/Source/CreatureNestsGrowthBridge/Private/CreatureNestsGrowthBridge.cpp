@@ -1,15 +1,18 @@
 #include "CreatureNestsGrowthBridge.h"
 
+#include "CreatureNestActor.h"
 #include "CreatureNestDefinition.h"
 #include "CreatureNestSubsystem.h"
 #include "CreatureNestsSettings.h"
 #include "CreatureNestsTags.h"
+#include "GrowthTorchComponent.h"
 #include "OrganicGrowthSubsystem.h"
 #include "OrganicGrowthTags.h"
 
 #include "Event/GameplayEventBus.h"
 
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
 
 const FName UCreatureNestsGrowthBridge::ModifierSource(TEXT("CreatureNestsGrowth"));
 
@@ -33,11 +36,14 @@ void UCreatureNestsGrowthBridge::Initialize(FSubsystemCollectionBase& Collection
 		ScorchedHandle = Bus->SubscribeNative(OrganicGrowthTags::Event_Growth_Scorched, this,
 			[this](const FEventContext& Context) { HandleScorched(Context); });
 	}
+	TorchHandle = UGrowthTorchComponent::OnTorchTouchedNative.AddUObject(this, &UCreatureNestsGrowthBridge::HandleTorchTouched);
 	RefreshNestSpeed();
 }
 
 void UCreatureNestsGrowthBridge::Deinitialize()
 {
+	UGrowthTorchComponent::OnTorchTouchedNative.Remove(TorchHandle);
+	TorchHandle.Reset();
 	if (UGameplayEventBus* Bus = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameplayEventBus>() : nullptr)
 	{
 		Bus->Unsubscribe(OrganicGrowthTags::Event_Growth_Scorched, ScorchedHandle);
@@ -192,4 +198,16 @@ void UCreatureNestsGrowthBridge::HandleScorched(const FEventContext& Context)
 		return;
 	}
 	Nests->DamageNestsInZone(Area, Settings->NestDamagePerLevelBurnt * Context.Magnitude, CreatureNestsTags::Damage_Fire);
+}
+
+void UCreatureNestsGrowthBridge::HandleTorchTouched(AActor* TorchOwner, AActor* Target, float Damage)
+{
+	ACreatureNestActor* Nest = Cast<ACreatureNestActor>(Target);
+	// The delegate is shared by every running game: only ours.
+	const UWorld* World = Nest ? Nest->GetWorld() : nullptr;
+	if (!World || World->GetGameInstance() != GetGameInstance())
+	{
+		return;
+	}
+	Nest->ApplyNestDamage(Damage * GetDefault<UCreatureNestsGrowthSettings>()->TorchDamageScale, CreatureNestsTags::Damage_Fire, TorchOwner);
 }

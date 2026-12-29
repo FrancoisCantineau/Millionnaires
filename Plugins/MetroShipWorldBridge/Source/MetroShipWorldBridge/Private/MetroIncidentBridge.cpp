@@ -58,8 +58,18 @@ void UMetroIncidentBridge::Deinitialize()
 	Super::Deinitialize();
 }
 
+bool UMetroIncidentBridge::IsLoadingSave() const
+{
+	const UIncidentManager* Incidents = BoundIncidents.Get();
+	return Incidents && Incidents->IsRestoring();
+}
+
 void UMetroIncidentBridge::HandleIncidentTriggered(FShipIncident Incident)
 {
+	if (IsLoadingSave())
+	{
+		return; // damages nothing twice: HandleIncidentsRestored catches up
+	}
 	RefreshPowerAndCuts();
 
 	UMetroNetworkSubsystem* Metro = BoundMetro.Get();
@@ -85,6 +95,10 @@ void UMetroIncidentBridge::HandleIncidentTriggered(FShipIncident Incident)
 
 void UMetroIncidentBridge::HandleIncidentResolved(FShipIncident Incident)
 {
+	if (IsLoadingSave())
+	{
+		return; // nobody repaired it
+	}
 	RefreshPowerAndCuts();
 	if (bSyncing)
 	{
@@ -124,7 +138,7 @@ void UMetroIncidentBridge::HandleIncidentsRestored()
 
 void UMetroIncidentBridge::HandleNetworkChanged()
 {
-	if (!bSyncing)
+	if (!bSyncing && !IsLoadingSave())
 	{
 		SyncIncidents();
 	}

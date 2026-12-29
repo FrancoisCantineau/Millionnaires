@@ -6,6 +6,8 @@
 #include "Engine/World.h"
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Perception/AISense_Hearing.h"
 #include "Sound/SoundBase.h"
@@ -36,6 +38,7 @@ URepairPointComponent::URepairPointComponent()
 void URepairPointComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	ApplyRecipe();
 	if (bStartsBroken)
 	{
 		SetNeeded(RepairPointsPrivate::StartsBrokenSource, true);
@@ -44,6 +47,32 @@ void URepairPointComponent::BeginPlay()
 	{
 		Points->RegisterPoint(this);
 	}
+}
+
+void URepairPointComponent::ApplyRecipe()
+{
+	if (!Recipe)
+	{
+		if (const URepairPointsSubsystem* Points = URepairPointsSubsystem::Get(this))
+		{
+			Recipe = Points->FindRecipe(RepairTag);
+		}
+	}
+	if (!Recipe)
+	{
+		return;
+	}
+	if (RepairPrompt.IsEmpty())
+	{
+		RepairPrompt = Recipe->Prompt;
+	}
+	RepairSeconds = Recipe->RepairSeconds;
+	NoiseLoudness = Recipe->NoiseLoudness;
+	Parts = Recipe->Parts;
+	bMakeshiftAllowed = Recipe->bMakeshiftAllowed;
+	MakeshiftTimeFactor = Recipe->MakeshiftTimeFactor;
+	HoldGroup = Recipe->HoldGroup;
+	HoldSeconds = Recipe->HoldSeconds;
 }
 
 void URepairPointComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -76,9 +105,11 @@ void URepairPointComponent::SetNeeded(FName Source, bool bNeeded)
 	{
 		// Fixed another way (a Dispatch team): nothing left to do here.
 		StopRepair();
+		SetHoldLeft(0.f);
 		SetComponentTickEnabled(false);
 	}
 	Progress01 = 0.f;
+	bPartsPaid = false;
 	OnBrokenChanged.Broadcast(IsBroken());
 }
 
@@ -96,7 +127,7 @@ void URepairPointComponent::Interact_Implementation(AActor* Interactor)
 
 FText URepairPointComponent::GetInteractionDisplayName_Implementation() const
 {
-	if (!IsBroken())
+	if (!IsBroken() || IsHeld())
 	{
 		return FText::GetEmpty(); // nothing to do: no prompt
 	}
@@ -106,14 +137,52 @@ FText URepairPointComponent::GetInteractionDisplayName_Implementation() const
 	}
 	const FText Prompt = RepairPrompt.IsEmpty() ? GameText::Get(TEXT("Repair.Prompt.Start"), LOCTEXT("PromptStart", "Repair")) : RepairPrompt;
 	const int32 Percent = FMath::FloorToInt(Progress01 * 100.f);
-	return Percent > 0
+	const FText Line = Percent > 0
 		? FText::Format(GameText::Get(TEXT("Repair.Prompt.Resume"), LOCTEXT("PromptResume", "{0} ({1}%)")), Prompt, FText::AsNumber(Percent))
 		: Prompt;
+
+	const URepairPointsSubsystem* Points = URepairPointsSubsystem::Get(this);
+	if (Parts.IsEmpty() || bPartsPaid || !Points || !Points->ArePartsCounted())
+	{
+		return Line;
+	}
+	// The contract does not say who looks: the local player.
+	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+	const APawn* Player = Controller ? Controller->GetPawn() : nullptr;
+	const bool bHasAll = Points->HasParts(Player, Parts);
+	TArray<FText> Names;
+	for (const FRepairPart& Part : Parts)
+	{
+		const int32 Missing = bHasAll ? Part.Count : Part.Count - Points->GetPartCount(Player, Part);
+		if (Missing > 0)
+		{
+			Names.Add(FText::Format(GameText::Get(TEXT("Repair.Part"), LOCTEXT("Part", "{0} x {1}")), FText::AsNumber(Missing), Part.Name));
+		}
+	}
+	const FText List = FText::Join(LOCTEXT("PartSeparator", ", "), Names);
+	if (bHasAll)
+	{
+		return FText::Format(GameText::Get(TEXT("Repair.Prompt.WithParts"), LOCTEXT("PromptWithParts", "{0} [{1}]")), Line, List);
+	}
+	return bMakeshiftAllowed
+		? FText::Format(GameText::Get(TEXT("Repair.Prompt.Makeshift"), LOCTEXT("PromptMakeshift", "{0}: patch it up, it won't last [missing: {1}]")), Line, List)
+		: FText::Format(GameText::Get(TEXT("Repair.Prompt.Missing"), LOCTEXT("PromptMissing", "{0} [missing: {1}]")), Line, List);
+}
+
+bool URepairPointComponent::WorkerHasParts(const AActor* InWorker) const
+{
+	const URepairPointsSubsystem* Points = URepairPointsSubsystem::Get(this);
+	return Parts.IsEmpty() || bPartsPaid || !Points || Points->HasParts(InWorker, Parts);
 }
 
 bool URepairPointComponent::StartRepair(AActor* InWorker)
 {
-	if (!InWorker || !IsBroken())
+	if (!InWorker || !IsBroken() || IsHeld())
+	{
+		return false;
+	}
+	bMakeshift = !WorkerHasParts(InWorker);
+	if (bMakeshift && !bMakeshiftAllowed)
 	{
 		return false;
 	}
@@ -145,16 +214,101 @@ void URepairPointComponent::StopRepair()
 
 void URepairPointComponent::FinishRepair(AActor* InWorker)
 {
-	if (!IsBroken())
+	if (!IsBroken() || IsHeld())
 	{
 		return;
 	}
+	// The parts go in at the end: letting go halfway costs none. A script (no worker) needs none.
+	URepairPointsSubsystem* Points = URepairPointsSubsystem::Get(this);
+	bMakeshift = false;
+	if (InWorker && Points && !bPartsPaid && !Parts.IsEmpty())
+	{
+		bPartsPaid = Points->UseParts(InWorker, Parts);
+		bMakeshift = !bPartsPaid;
+		if (bMakeshift && !bMakeshiftAllowed)
+		{
+			StopRepair(); // the parts were dropped on the way
+			return;
+		}
+	}
+
+	TArray<URepairPointComponent*> Others;
+	if (HoldSeconds > 0.f && !IsGroupHolding(Others))
+	{
+		Worker.Reset();
+		StopLoop();
+		Progress01 = 1.f;
+		OnRepairProgress.Broadcast(false, 1.f);
+		SetHoldLeft(HoldSeconds);
+		SetComponentTickEnabled(true);
+		Publish(RepairPointsTags::Event_Repair_Held, InWorker);
+		return;
+	}
+	// The last one: they all count now.
+	TArray<TWeakObjectPtr<URepairPointComponent>> Group;
+	Group.Add(this);
+	for (URepairPointComponent* Other : Others)
+	{
+		Group.Add(Other);
+	}
+	for (const TWeakObjectPtr<URepairPointComponent>& Point : Group)
+	{
+		if (Point.IsValid() && Point->IsBroken()) // a listener may have ended it already
+		{
+			Point->CompleteRepair(InWorker);
+		}
+	}
+}
+
+bool URepairPointComponent::IsGroupHolding(TArray<URepairPointComponent*>& OutOthers) const
+{
+	const URepairPointsSubsystem* Points = URepairPointsSubsystem::Get(this);
+	if (!HoldGroup.IsValid() || !Points)
+	{
+		return true;
+	}
+	for (URepairPointComponent* Point : Points->GetPoints())
+	{
+		if (Point == this || Point->HoldGroup != HoldGroup || !Point->IsBroken())
+		{
+			continue;
+		}
+		if (!Point->IsHeld())
+		{
+			return false;
+		}
+		OutOthers.Add(Point);
+	}
+	return true;
+}
+
+void URepairPointComponent::SetHoldLeft(float Seconds)
+{
+	const bool bWasHeld = IsHeld();
+	HoldLeft = FMath::Max(0.f, Seconds);
+	if (bWasHeld != IsHeld())
+	{
+		OnHeldChanged.Broadcast(IsHeld());
+	}
+}
+
+void URepairPointComponent::CompleteRepair(AActor* InWorker)
+{
+	const bool bWasMakeshift = bMakeshift;
 	Worker.Reset();
 	StopLoop();
+	SetHoldLeft(0.f);
 	SetComponentTickEnabled(false);
 	Progress01 = 0.f;
+	bMakeshift = false;
+	bPartsPaid = false;
 	NeededBy.Reset();
 
+	// Before Done: whoever closes the job must know it will not last.
+	if (bWasMakeshift)
+	{
+		Publish(RepairPointsTags::Event_Repair_Makeshift, InWorker);
+	}
 	if (DoneSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, DoneSound, GetComponentLocation());
@@ -172,6 +326,18 @@ void URepairPointComponent::FinishRepair(AActor* InWorker)
 void URepairPointComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	if (IsHeld())
+	{
+		SetHoldLeft(HoldLeft - DeltaTime);
+		if (!IsHeld())
+		{
+			Progress01 = 0.f;
+			SetComponentTickEnabled(false);
+			Publish(RepairPointsTags::Event_Repair_Slipped, nullptr);
+		}
+		return;
+	}
 
 	AActor* Hands = Worker.Get();
 	if (!Hands)
@@ -203,7 +369,7 @@ void URepairPointComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		UAISense_Hearing::ReportNoiseEvent(this, GetComponentLocation(), NoiseLoudness, Hands, 0.f, TEXT("Repair"));
 	}
 
-	Progress01 = FMath::Min(1.f, Progress01 + DeltaTime / FMath::Max(0.1f, RepairSeconds));
+	Progress01 = FMath::Min(1.f, Progress01 + DeltaTime / FMath::Max(0.1f, RepairSeconds * (bMakeshift ? FMath::Max(1.f, MakeshiftTimeFactor) : 1.f)));
 	if (Progress01 >= 1.f)
 	{
 		FinishRepair(Hands);

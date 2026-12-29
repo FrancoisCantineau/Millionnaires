@@ -1,10 +1,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineTypes.h"
 #include "GameFramework/Actor.h"
 #include "GameplayTagContainer.h"
 #include "GrowthBreach.generated.h"
 
+class UPrimitiveComponent;
 class UStaticMeshComponent;
 class UGrowthStageComponent;
 
@@ -61,6 +63,10 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Growth", meta = (DisplayName = "On Breach Opened"))
 	void BP_OnBreachOpened(bool bFromSave);
 
+	/** It was open and a loaded save has it closed: undo what On Breach Opened did. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Growth", meta = (DisplayName = "On Breach Closed"))
+	void BP_OnBreachClosed();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -68,7 +74,14 @@ private:
 	UFUNCTION()
 	void HandleFullyGrown(float Growth01);
 
+	/** A save was loaded without leaving the level. */
+	void HandleStateRestored();
+
 	void HidePanel();
+	void ShowPanel();
 
 	bool bOpen = false;
+
+	/** What Hide Panel hid, with its collision before. */
+	TMap<TWeakObjectPtr<UPrimitiveComponent>, TEnumAsByte<ECollisionEnabled::Type>> HiddenPanels;
 };

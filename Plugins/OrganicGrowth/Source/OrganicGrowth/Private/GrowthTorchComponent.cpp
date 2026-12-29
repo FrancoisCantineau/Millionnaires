@@ -11,6 +11,8 @@
 #include "GameFramework/Actor.h"
 #include "StructUtils/InstancedStruct.h"
 
+UGrowthTorchComponent::FOnTorchTouchedNative UGrowthTorchComponent::OnTorchTouchedNative;
+
 UGrowthTorchComponent::UGrowthTorchComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -126,6 +128,7 @@ void UGrowthTorchComponent::BurnInFront(float DeltaTime)
 		{
 			Growth->ApplyGrowthDamage(BurnPerSecond * DeltaTime, OrganicGrowthTags::Growth_Damage_Burn, Owner);
 		}
+		OnTorchTouchedNative.Broadcast(Owner, HitActor, BurnPerSecond * DeltaTime);
 	}
 }
 

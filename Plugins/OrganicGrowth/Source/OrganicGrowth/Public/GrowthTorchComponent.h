@@ -93,6 +93,13 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Torch")
 	FOnGrowthTorchFuelChanged OnFuelChanged;
 
+	/**
+	 * Every actor a flame touches, each frame, growth or not: torch owner, touched actor, burn damage
+	 * of the frame. For bridges (something else that burns). Shared by all worlds: check yours.
+	 */
+	DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnTorchTouchedNative, AActor* /*TorchOwner*/, AActor* /*Target*/, float /*Damage*/);
+	static FOnTorchTouchedNative OnTorchTouchedNative;
+
 	//~ IInputReceiverInterface
 	virtual void HandleInput_Implementation(FGameplayTag Tag, const FInputActionValue& Value, ETriggerEvent TriggerEvent) override;
 

@@ -76,6 +76,9 @@ private:
 	/** Power of every station and transit cuts of every track, from the active incidents. */
 	void RefreshPowerAndCuts();
 
+	/** The incidents go away and come back because a save is being loaded: nothing broke or was repaired. */
+	bool IsLoadingSave() const;
+
 	/** One incident per broken train / damaged track, no more, no less. */
 	void SyncIncidents();
 

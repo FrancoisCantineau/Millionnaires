@@ -48,10 +48,23 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Growth", meta = (DisplayName = "On Heart Died"))
 	void BP_OnHeartDied(bool bFromSave);
 
+	/** It was dead and a loaded save has it alive: undo what On Heart Died did. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Growth", meta = (DisplayName = "On Heart Back"))
+	void BP_OnHeartBack();
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	UFUNCTION()
 	void HandleCleared(FGameplayTag Kind, AActor* ClearInstigator);
+
+	/** A save was loaded without leaving the level. */
+	void HandleStateRestored();
+
+	/** Tells the subsystem about this heart and shows it dead or alive as recorded. */
+	void ShowRecordedLife();
+
+	/** The death was shown (On Heart Died). */
+	bool bShownDead = false;
 };

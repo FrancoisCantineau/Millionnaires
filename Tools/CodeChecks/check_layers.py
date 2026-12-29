@@ -14,7 +14,7 @@ import json, os, re, sys
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', '..'))
 # Plugins that only make sense in Millionnaires (kept reusable as examples, but nothing generic may need them).
-GAME_LAYER = {'ShipWorld', 'ShipMission', 'ShipShortcuts', 'ShipLife', 'CrewRescue'}
+GAME_LAYER = {'ShipWorld', 'ShipMission', 'MissionCampaign', 'ShipShortcuts', 'ShipLife', 'CrewRescue'}
 
 def read(p):
     with open(p, 'rb') as f:

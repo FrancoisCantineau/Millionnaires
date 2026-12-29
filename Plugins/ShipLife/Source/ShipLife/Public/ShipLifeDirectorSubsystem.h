@@ -77,6 +77,8 @@ private:
 	TArray<TWeakObjectPtr<AShipLifeMarker>> Markers;
 	TMap<FGameplayTag, int32> StateCounts;
 	FGameplayTagContainer StateTags;
+	/** Tags each running incident added (incident id = FEventContext::Name). */
+	TMap<FName, FGameplayTagContainer> IncidentTags;
 	TMap<FName, double> LastPlayed;
 	TArray<TPair<FGameplayTag, FDelegateHandle>> BusHandles;
 
@@ -96,4 +98,5 @@ private:
 	void ScheduleNext();
 	void SetExclusiveState(const FGameplayTag& Group, const FGameplayTag& Value);
 	void SubscribeBus();
+	void SetIncidentTags(FName IncidentId, const FGameplayTagContainer& Tags);
 };

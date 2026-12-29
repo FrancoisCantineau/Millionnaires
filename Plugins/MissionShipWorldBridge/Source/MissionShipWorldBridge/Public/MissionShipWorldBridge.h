@@ -20,7 +20,9 @@
  *   once when none runs (bStartWhenIdle). A mission failed or dropped goes back on the dashboard as
  *   long as its problem lasts. When the incident is resolved another way (a Dispatch team, a power
  *   panel), the offer is withdrawn and a running mission ends (UMissionDefinition::bEndsWithIncident).
- * - Mission success -> the incidents it is linked to are resolved.
+ * - Mission success -> the incidents it is linked to are resolved (as soon as the objectives are done
+ *   with UMissionDefinition::bObjectivesEndIncident).
+ * - A mission whose objectives are not in the level is not offered (bOnlyPlacedMissions).
  *
  * All of this is decided once per frame at most, after the incidents settled: loading a save
  * (which clears and re-adds every incident) or a chain of incidents changes nothing by itself.
@@ -76,6 +78,13 @@ private:
 	/** Needed missions that succeeded without resolving their incident: not offered again for it. */
 	UPROPERTY()
 	TSet<TObjectPtr<UMissionDefinition>> DoneMissions;
+
+	/** Missions already reported as not placed in the level (one warning each). */
+	TSet<TWeakObjectPtr<const UMissionDefinition>> ReportedMissing;
+
+	FDelegateHandle PlacedHandle;
+
+	void ResolveLinkedIncidents(const UMissionDefinition* Mission) const;
 
 	bool bReconcileRequested = false;
 

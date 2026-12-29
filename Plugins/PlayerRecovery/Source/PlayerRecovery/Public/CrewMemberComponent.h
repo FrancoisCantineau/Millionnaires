@@ -42,14 +42,25 @@ public:
 
 	static UCrewMemberComponent* Find(const AActor* Actor);
 
+	/**
+	 * Where the body really is: with its carrier, else where the ragdoll came to rest (it drifts
+	 * away from the actor's root), else the actor.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	FVector GetBodyLocation() const;
+
+	UFUNCTION(BlueprintPure, Category = "Crew")
+	AActor* GetCarrier() const { return Carrier.Get(); }
+
 	// Called by UCrewRelaySubsystem / UBodyCarrierComponent.
 	void MarkDown();
 	void MarkRecovered();
-	void SetBeingCarried(bool bCarried) { bIsBeingCarried = bCarried; }
+	void SetCarrier(AActor* NewCarrier);
 
 private:
 	UPROPERTY(VisibleInstanceOnly, Category = "Crew")
 	bool bIsDown = false;
 
 	bool bIsBeingCarried = false;
+	TWeakObjectPtr<AActor> Carrier;
 };

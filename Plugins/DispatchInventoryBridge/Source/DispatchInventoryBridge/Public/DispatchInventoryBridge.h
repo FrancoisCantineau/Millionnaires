@@ -43,7 +43,8 @@ public:
 	float UnitsPerItem = 1.f;
 };
 
-/** Reads gear stats from inventory items (Dispatch Gear fragment), then from Dispatch gear assets. */
+/** Reads gear stats from inventory items (Dispatch Gear fragment), then from Dispatch gear assets.
+ *  Also moves things between the player's inventories and the control room. */
 UCLASS()
 class DISPATCHINVENTORYBRIDGE_API UDispatchInventoryLoadoutService : public UDispatchLoadoutService
 {
@@ -51,6 +52,11 @@ class DISPATCHINVENTORYBRIDGE_API UDispatchInventoryLoadoutService : public UDis
 
 public:
 	virtual bool GetGearStats_Implementation(const TSoftObjectPtr<UObject>& Item, FDispatchGearStats& OutStats) override;
+	virtual bool SupportsPlayerItems_Implementation() override { return true; }
+	virtual void GetPlayerItems_Implementation(AActor* Player, TArray<FDispatchHaulEntry>& OutItems) override;
+	virtual bool DepositPlayerItem_Implementation(AActor* Player, const TSoftObjectPtr<UObject>& Item, FDispatchHaulEntry& OutDeposited) override;
+	virtual bool CanPlayerCarry_Implementation(const TSoftObjectPtr<UObject>& Item) override;
+	virtual bool GivePlayerItem_Implementation(AActor* Player, int32 StockpileIndex) override;
 };
 
 /** Installs the inventory loadout service in the Dispatch. Nothing to place. */
