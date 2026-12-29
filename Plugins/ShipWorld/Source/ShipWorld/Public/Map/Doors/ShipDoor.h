@@ -7,6 +7,7 @@
 #include "LockableInterface.h"
 #include "ShipDoor.generated.h"
 
+class APawn;
 class AShipDoor;
 class UBoxComponent;
 class UStaticMeshComponent;
@@ -34,6 +35,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnShipDoorEvent, AShipDoor*, Door);
  * Opens when a pawn enters Trigger, closes CloseDelay seconds after the last one left.
  * A power cut (Incident.AffectsSystem.Door on its Zone / Floor) locks it (see PowerCutBehavior).
  * An elevator drives its landing doors with Open / Close and bAutoOpen = false.
+ * It is heard (AI hearing). Pushed by somebody crouched, it slides slowly and almost without a noise.
  * Ticks only while a static leaf slides; otherwise overlaps and timers.
  * Lockable (ILockableInterface): a key reader / keypad component on the door (AccessControl)
  * locks and unlocks it; while locked, the player interacts with that component.
@@ -148,6 +150,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Sound")
 	TObjectPtr<USoundBase> DeniedSound;
 
+	/** How far the AI hears it open or shut (1 = the full hearing range of whoever listens). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Noise", meta = (ClampMin = "0.0"))
+	float NoiseLoudness = 0.55f;
+
+	/** The same, when the last pawn at the door is crouched. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Noise", meta = (ClampMin = "0.0"))
+	float GentleNoiseLoudness = 0.12f;
+
+	/** Speed of the door eased by somebody crouched. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Noise", meta = (ClampMin = "0.1", ClampMax = "1.0"))
+	float GentleSpeed = 0.4f;
+
 	/** Power zone. Hierarchical: a cut on Zone.Quarter also reaches Zone.Quarter.Deck2. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Power")
 	FGameplayTag ZoneType;
@@ -168,7 +182,12 @@ private:
 	bool bWantsOpen = false;
 	bool bLocked = false;
 	bool bPowerCut = false;
+	/** The current move is eased by hand. */
+	bool bGentle = false;
 	int32 PawnsInside = 0;
+	/** The last pawn that came to the door or left it: its noise. */
+	TWeakObjectPtr<APawn> LastPawn;
+	bool bLastPawnCrouched = false;
 	FTimerHandle CloseTimer;
 	FTimerHandle BlockerTimer;
 
@@ -180,6 +199,7 @@ private:
 	float GetOpenedTime() const;
 	void PlayTo(bool bOpen, bool bInstant);
 	bool CountsAsOpener(AActor* Actor) const;
+	void NotePawn(AActor* Actor);
 	void RefreshFromPawns();
 	void ApplyPowerState(bool bNewPowerCut);
 	bool IsAffectedByActiveIncident() const;

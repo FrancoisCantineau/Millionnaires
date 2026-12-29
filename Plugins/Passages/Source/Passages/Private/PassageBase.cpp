@@ -8,7 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "PassageSubsystem.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Text/GameTextSettings.h"
 #include "TimerManager.h"
 
@@ -115,7 +115,7 @@ void APassageBase::ReportNoise(const FVector& Location, float Loudness, float Ra
 	}
 	// The hearing sense wants an instigator; the passage itself stands in when nobody is known.
 	AActor* Source = NoiseInstigator ? NoiseInstigator : const_cast<APassageBase*>(this);
-	UAISense_Hearing::ReportNoiseEvent(GetWorld(), Location, Loudness, Source, Range, Tag);
+	UGameplayNoiseSubsystem::Report(GetWorld(), Location, Loudness, Source, Range, Tag);
 }
 
 void APassageBase::PlaySoundAt(USoundBase* Sound, const FVector& Location) const

@@ -18,10 +18,5 @@ public class Hydroponics : ModuleRules
 			"SaveFramework",
 			"InteractionContracts"
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"
-		});
 	}
 }

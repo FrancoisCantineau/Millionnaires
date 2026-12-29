@@ -4,7 +4,7 @@ Le vaisseau s'entend : les menaces avant qu'on les voie, les trois mondes chacun
 silence quand le courant tombe. Tout ce qui existait déjà envoyait des événements ou laissait des
 emplacements de son vides ; ce chantier branche des sons dessus, presque sans toucher aux autres plugins.
 
-**Les 162 sons (237 fichiers) sont provisoires.** Ils sont fabriqués par calcul (`Tools/Sounds`), donc
+**Les 169 sons (253 fichiers) sont provisoires.** Ils sont fabriqués par calcul (`Tools/Sounds`), donc
 sans licence ni droits. Claude ne peut pas les écouter : niveaux, boucles et silences ont été mesurés,
 mais leur qualité et leur effet restent à juger à l'oreille. Rien n'est encore compilé.
 
@@ -24,7 +24,7 @@ Tout se retire en désactivant un plugin : `SoundReactions` (le cœur), `SoundRe
 | La Veilleuse | Rien d'une créature : le bourdonnement d'une lampe trop forte, à 30 m (`Docs/Veilleuse/README.md`). |
 | Nids | Un battement qui devient plus grave, plus fort et plus rapide à mesure que le nid grandit. |
 | Végétation | Rampement selon la pousse, cœur qui bat à 22 m, chalumeau. |
-| Joueur | Pas selon le sol (tapis, métal, dur, organique) et la vitesse : accroupi, environ trois fois moins fort qu'en courant. Atterrissages, escalade, échelles, lampe. |
+| Joueur | Pas selon le sol (tapis, métal, dur, organique) et la vitesse : accroupi, environ trois fois moins fort qu'en courant. Atterrissages, escalade, échelles, lampe, dynamo, souffle dans une cachette, objets lancés. |
 | Le reste | Gravité, foudre, métro, portes, ascenseurs, casiers, serrures, terminaux, interphone, automates, armes, établi, incidents, sabotage. |
 
 ## Une question ouverte : les nids s'entendent-ils de loin ?

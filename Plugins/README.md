@@ -36,7 +36,7 @@ Rules:
 
 | Plugin | Role |
 |---|---|
-| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random. |
+| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random, one place to report noises (filtered by others, then heard by the AI). |
 | ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
 | SaveFramework | Game-agnostic save and persistence: continue in a fresh level, new game, backup file, placed and dropped actors of any kind. |
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
@@ -60,7 +60,7 @@ Rules:
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
-| Flashlight | Battery flashlight with toggle input. | GameplayCore |
+| Flashlight | Battery flashlight: toggle, dimmed beam, noisy hand crank. | GameplayCore |
 | CameraFeel | Head bob, breathing, sprint FOV. | none |
 | NeedsSystem | Needs on the game clock (stages, decay, modifiers, saved); hunger preset. | GameplayCore, SaveFramework |
 | PlayerRecovery | No game over: during a mission take over the next crew member (body stays, can be carried to an infirmary), otherwise wake up at a recovery point. | GameplayCore |
@@ -101,6 +101,7 @@ Rules:
 | RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
 | StoryArchive | A story told in fragments, as data: what was found (read, noticed, heard), leads to what was not, questions the player puts together, a page on screen to read. Saved. | GameplayCore, SaveFramework |
 | CrewVoices | What the characters say and when: a book of lines as data, chosen by the moment, who is there, their stress and who the player is; never the same twice in a row, silences, small talk. Text first, recorded voices later. Saved. | GameplayCore, SaveFramework |
+| Stealth | Hiding: exposure, noise meter, breath to hold, hiding spots, things to throw as a lure, noisy floors, background hum. Bridges tell the AI. Saved. | GameplayCore, LightSense, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -135,6 +136,11 @@ Rules:
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
 | SoundReactionsZoneBridge | Sound reactions and zones: reverb and default floor follow the zone of the listener. |
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
+| StealthCreatureBridge | Stealth and creatures: the dark shortens their senses, walls muffle, they go to noises and search hiding spots. |
+| StealthShipWorldBridge | Stealth and the ship: the machines of each zone cover quiet noises while they have power. |
+| StealthDialogueBridge | Stealth and dialogue: the player's radio is heard around them. |
+| StealthFlashlightBridge | Stealth and the flashlight: dimmed, it shows less. |
+| PlayerHUDStealthBridge | HUD and stealth: exposure, noise, breath, things to throw. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents; stations dark in power cuts; tracks cut by transit incidents, damaged by hull breaches and fires; broken trains and damaged tracks become dashboard incidents (Dispatch repair offers) and resolving them repairs the metro. |
 | DeckMapMetroBridge | Deck maps and the metro: a pin per station (in service, dark, to restart), broken trains, metro links blocked while their track is closed. |
 | DeckMapShortcutsBridge | Deck maps and shortcuts: routes through the open ones only, a marker on the ones spotted. |

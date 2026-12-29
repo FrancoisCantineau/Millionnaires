@@ -9,7 +9,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "Text/GameTextSettings.h"
 
@@ -403,7 +403,7 @@ void URepairPointComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	if (NoiseCountdown <= 0.f && NoiseLoudness > 0.f)
 	{
 		NoiseCountdown = NoiseInterval;
-		UAISense_Hearing::ReportNoiseEvent(this, GetComponentLocation(), NoiseLoudness, Hands, 0.f, TEXT("Repair"));
+		UGameplayNoiseSubsystem::Report(this, GetComponentLocation(), NoiseLoudness, Hands, 0.f, TEXT("Repair"));
 	}
 
 	Progress01 = FMath::Min(1.f, Progress01 + DeltaTime / FMath::Max(0.1f, RepairSeconds * (bMakeshift ? FMath::Max(1.f, MakeshiftTimeFactor) : 1.f)));

@@ -13,6 +13,9 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint : tout es
 | Coup reçu | `Hurt` | bords de l'écran | assombrissement bref, selon la force du coup | `PlayerHUDCombatBridge` |
 | Faim | `Hunger` | bas gauche | en mangeant, à chaque palier ; reste sous 20 % | `PlayerHUDNeedsBridge` |
 | Lampe | `Flashlight` | bas droite | en l'allumant, tous les quarts de batterie ; reste si elle faiblit | `PlayerHUDFlashlightBridge` |
+| Visible, Bruit | `Exposure`, `Noise` | bas gauche | seulement accroupi ou caché, quand ils changent | `PlayerHUDStealthBridge` |
+| Souffle retenu | `Breath` | sous le centre | tant qu'on retient son souffle | `PlayerHUDStealthBridge` |
+| Objet à lancer | `Throwable` | bas droite | en en ramassant un ; sinon avec V | `PlayerHUDStealthBridge` |
 | Arme tenue | `Weapon` | bas droite | en tirant, en changeant d'arme ; reste si elle est vide, enrayée ou cassée | `PlayerHUDWeaponsBridge` |
 | Mission | `Objective` | haut gauche | nouvelle mission, étape finie, pièce trouvée, situation qui empire | `PlayerHUDMissionBridge` |
 | Interaction | `Prompt` | sous le centre | quand on regarde un objet utilisable, avec la touche | `PlayerHUDInteractionBridge` |
@@ -21,7 +24,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint : tout es
 | Conseils du tutoriel | `Notices` | haut centre | tant que le conseil est utile | `PlayerHUDOnboardingBridge` |
 | Arme trouvée mise dans le dos | `Notices` | haut centre | quand une autre est déjà en main | `PlayerHUDWeaponsBridge` |
 
-Désactiver `PlayerHUD` et ses neuf ponts retire tout : l'ancienne invite d'interaction revient, l'arme
+Désactiver `PlayerHUD` et ses ponts retire tout : l'ancienne invite d'interaction revient, l'arme
 retrouve sa ligne d'état.
 
 **V** (ou croix directionnelle haut) montre tout pendant 5 secondes. Le HUD disparaît devant un terminal, avec le

@@ -16,10 +16,5 @@ public class Passages : ModuleRules
 			"InteractionContracts",  // handles are interactable, hatches are lockable
 			"SaveFramework"          // passages opened for good (ISaveable in a public header)
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"               // noises heard by the AI (AISense_Hearing)
-		});
 	}
 }

@@ -1418,6 +1418,71 @@ def wake_up(s, v):
     return x
 
 
+def breath_air(s, sec, inward):
+    """Air through a mouth, close: brighter coming in than going out."""
+    lo, hi = (900, 5200) if inward else (420, 2600)
+    return s.bp(s.noise(sec, 0.6), lo, hi) * np.sin(np.pi * np.linspace(0, 1, s.n(sec)) ** (1.4 if inward else 0.6)) ** 1.5
+
+
+@sound("Player", "close", 3, peak=-14)
+def breath_hidden(s, v):
+    """Shut in a locker: in, a pause, out."""
+    x = s.silence(2.0)
+    s.put(x, breath_air(s, 0.7, True), 0.0, 0.7)
+    return s.put(x, breath_air(s, 1.0 + 0.1 * v, False), 0.85, 0.9)
+
+
+@sound("Player", "close", 1, peak=-10)
+def breath_held(s, v):
+    return s.put(s.silence(0.5), breath_air(s, 0.4, True), 0.0)
+
+
+@sound("Player", "room", 2, peak=-5)
+def breath_gasp(s, v):
+    """Out of air: it all comes in at once."""
+    x = s.silence(1.5)
+    s.put(x, breath_air(s, 0.45, True) + effort(s, 0.45, 210 + 20 * v) * 0.35, 0.0, 1.3)
+    s.put(x, breath_air(s, 0.4, False), 0.5, 0.8)
+    return s.put(x, breath_air(s, 0.35, True), 0.95, 0.6)
+
+
+@sound("Player", "close", 2, peak=-8)
+def throw_whoosh(s, v):
+    return whoosh(s, 0.32 + 0.04 * v, 400, 3600, 0.35)
+
+
+@sound("Player", "loud", 3)
+def can_impact(s, v):
+    """An empty can on a metal floor: a clank, two bounces, a short roll."""
+    base = (620, 700, 560)[v]
+    x = s.silence(1.3)
+    for at, gain in ((0.0, 1.0), (0.19 + 0.02 * v, 0.55), (0.32 + 0.02 * v, 0.3)):
+        s.put(x, click(s, 1200, 7000, 4) + s.modal(0.5, base * s.rng.uniform(0.97, 1.03), METAL, 0.09), at, gain)
+    s.put(x, scrape(s, 0.7, 700, 3800, 18, base) * s.env(0.7, 0.05, 0.25), 0.42, 0.14)
+    return s.room(x, 1.1, 0.3, 4200)
+
+
+@sound("Player", "loud", 2)
+def glass_break(s, v):
+    x = s.silence(1.4)
+    s.put(x, click(s, 2200, 9000, 9), 0.0, 1.2)
+    for i in range(16):
+        s.put(x, s.modal(0.4, s.rng.uniform(2100, 5200), GLASS, 0.05), abs(s.rng.normal(0, 0.16)), s.rng.uniform(0.1, 0.7))
+    return s.room(x, 0.9, 0.25, 6000)
+
+
+@sound("Player", "room", 3)
+def flashlight_crank(s, v):
+    """One turn of the handle: a ratchet and a small dynamo that whines."""
+    d = 0.8
+    x = s.silence(d)
+    for i in range(7):
+        s.put(x, click(s, 1400, 6500, 3), i * 0.095 + s.rng.uniform(0, 0.012), 0.8)
+    u = np.linspace(0, 1, s.n(d))
+    whine = s.bp(s.tone(210 + 150 * np.sin(np.pi * u) + 12 * v, d, "saw"), 250, 2600)
+    return x + whine * np.sin(np.pi * u) * 0.3
+
+
 # ---- weapons -----------------------------------------------------------------------------------
 
 @sound("Weapons", "far", 3)

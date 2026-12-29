@@ -8,8 +8,10 @@
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
 
@@ -123,7 +125,7 @@ void AShipDoor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const float Target = bWantsOpen ? 1.f : 0.f;
-	LeafAlpha = FMath::FInterpConstantTo(LeafAlpha, Target, DeltaSeconds, 1.f / FMath::Max(SlideDuration, 0.05f));
+	LeafAlpha = FMath::FInterpConstantTo(LeafAlpha, Target, DeltaSeconds, (bGentle ? GentleSpeed : 1.f) / FMath::Max(SlideDuration, 0.05f));
 	Leaf->SetRelativeLocation(LeafClosedLocation + LeafOpenOffset * FMath::InterpEaseInOut(0.f, 1.f, LeafAlpha, 2.f));
 	if (FMath::IsNearlyEqual(LeafAlpha, Target))
 	{
@@ -145,6 +147,9 @@ void AShipDoor::PlayTo(bool bOpen, bool bInstant)
 {
 	const bool bChanged = bWantsOpen != bOpen;
 	bWantsOpen = bOpen;
+	// A power cut or a lock slams it; only a pawn at the door can ease it.
+	bGentle = !bInstant && bLastPawnCrouched && LastPawn.IsValid() && !bLocked;
+	const float Speed = bGentle ? FMath::Clamp(GentleSpeed, 0.1f, 1.f) : 1.f;
 	GetWorldTimerManager().ClearTimer(BlockerTimer);
 
 	const float Target = bOpen ? GetOpenedTime() : 0.f;
@@ -159,7 +164,7 @@ void AShipDoor::PlayTo(bool bOpen, bool bInstant)
 		}
 		else
 		{
-			Duration = FMath::Abs((bOpen ? 1.f : 0.f) - LeafAlpha) * SlideDuration;
+			Duration = FMath::Abs((bOpen ? 1.f : 0.f) - LeafAlpha) * SlideDuration / Speed;
 			SetActorTickEnabled(true);
 		}
 	}
@@ -179,9 +184,9 @@ void AShipDoor::PlayTo(bool bOpen, bool bInstant)
 		else
 		{
 			DoorMesh->SetPosition(From, false);
-			DoorMesh->SetPlayRate(bOpen ? PlayRate : -PlayRate);
+			DoorMesh->SetPlayRate((bOpen ? PlayRate : -PlayRate) * Speed);
 			DoorMesh->Play(false);
-			Duration = FMath::Abs(Target - From) / FMath::Max(PlayRate, 0.1f);
+			Duration = FMath::Abs(Target - From) / FMath::Max(PlayRate * Speed, 0.05f);
 			// Stop exactly on the target pose (the open pose may be mid-animation).
 			FTimerHandle StopTimer;
 			GetWorldTimerManager().SetTimer(StopTimer, FTimerDelegate::CreateWeakLambda(this, [this, Target]()
@@ -221,8 +226,9 @@ void AShipDoor::PlayTo(bool bOpen, bool bInstant)
 	{
 		if (USoundBase* Sound = bOpen ? OpenSound : CloseSound)
 		{
-			UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation());
+			UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation(), bGentle ? 0.3f : 1.f, bGentle ? 0.85f : 1.f);
 		}
+		UGameplayNoiseSubsystem::Report(this, GetActorLocation(), bGentle ? GentleNoiseLoudness : NoiseLoudness, LastPawn.Get(), 0.f, TEXT("Door"));
 		if (bOpen)
 		{
 			OnOpened.Broadcast(this);
@@ -242,6 +248,13 @@ bool AShipDoor::CountsAsOpener(AActor* Actor) const
 		return false;
 	}
 	return !bOnlyPlayers || Pawn->IsPlayerControlled();
+}
+
+void AShipDoor::NotePawn(AActor* Actor)
+{
+	LastPawn = Cast<APawn>(Actor);
+	const ACharacter* Character = Cast<ACharacter>(Actor);
+	bLastPawnCrouched = Character && Character->IsCrouched();
 }
 
 void AShipDoor::RefreshFromPawns()
@@ -275,6 +288,7 @@ void AShipDoor::OnTriggerBegin(UPrimitiveComponent*, AActor* Other, UPrimitiveCo
 		return;
 	}
 	++PawnsInside;
+	NotePawn(Other);
 	OnPawnApproach.Broadcast(this);
 
 	if (bAutoOpen && (bLocked || bPowerCut) && !bWantsOpen && DeniedSound)
@@ -291,6 +305,7 @@ void AShipDoor::OnTriggerEnd(UPrimitiveComponent*, AActor* Other, UPrimitiveComp
 		return;
 	}
 	PawnsInside = FMath::Max(0, PawnsInside - 1);
+	NotePawn(Other);
 	RefreshFromPawns();
 }
 
@@ -303,6 +318,7 @@ void AShipDoor::ApplyPowerState(bool bNewPowerCut)
 	if (bNewPowerCut)
 	{
 		GetWorldTimerManager().ClearTimer(CloseTimer);
+		LastPawn.Reset(); // nobody's hand on it
 		if (PowerCutBehavior == EShipDoorPowerCut::ForceClose)
 		{
 			PlayTo(false, false);

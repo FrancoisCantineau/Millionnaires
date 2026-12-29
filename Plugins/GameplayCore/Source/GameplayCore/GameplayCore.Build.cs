@@ -16,6 +16,7 @@ public class GameplayCore : ModuleRules
 			"DeveloperSettings"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { });
+		// The hearing sense, behind the one way to make a noise (Noise/GameplayNoiseSubsystem).
+		PrivateDependencyModuleNames.AddRange(new string[] { "AIModule" });
 	}
 }

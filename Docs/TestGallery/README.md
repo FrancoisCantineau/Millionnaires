@@ -113,6 +113,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - **Serre et vivres** : relancer au pupitre (20 s, bruyant), `hydro.advance 16`, `hydro.ripen`, récolter ; verser du compost.
   `ship.powercut Zone.Food.Hydroponics` éteint les rampes. `food.status`, `food.rations 2`, `food.hunger 0.8`, `food.spoil 3`.
   Trois bacs sur les six. Détails : `Docs/Vivres/README.md`.
+- **Discrétion** : ouvrir la porte accroupi, puis debout ; lancer une boîte (C) ; se cacher dans le casier et sous la table, retenir son
+  souffle (A) ; tamiser la lampe (W), tourner la dynamo (B). Détails : `Docs/Discretion/README.md`.
 - **Armes** : ramasser deux armes et des balles, tirer, `weapons.wear 0.2` puis tirer jusqu'à l'enrayage (R),
   laisser une arme au râtelier, la reprendre. Détails : `Docs/Armes/README.md`.
 

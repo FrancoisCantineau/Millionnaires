@@ -355,6 +355,49 @@ def farm(bay):
     ], dy=30.0, z=420.0)
 
 
+def stealth(bay):
+    """A locker, the space under a table, cans, a bottle, a grating, and a Listener behind a door."""
+    P = bay.P
+    bay.shell()
+    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
+    # The locker is made of boxes: a scaled Body would scale the spot with it.
+    for dx, size in ((-545, (10, 90, 210)), (-455, (10, 90, 210))):
+        P.box(bay.L(dx, 1100, 105), size, "LockerSide")
+    locker = P.native("Stealth", "HidingSpot", bay.L(-500, 1095, 0), bay.yaw_to_hub, "Locker")
+    door = locker.get_editor_property("door") if locker else None
+    if door and cube:
+        util.setp(door, "static_mesh", cube)
+        util.setp(door, "relative_location", unreal.Vector(50, 0, 105))
+        util.setp(door, "relative_scale3d", unreal.Vector(0.03, 0.8, 2.1))
+    P.box(bay.L(-150, 1100, 100), (200, 100, 8), "TableTop")
+    table = P.native("Stealth", "HidingSpot", bay.L(-150, 1100, 0), bay.yaw_to_hub, "UnderTable")
+    under = util.component(table, "HidingSpotComponent")
+    if under:
+        util.setp(under, "bHidesLight", False)
+        # The eyes stay 60 above the spot: just under the table top.
+        util.setp(under, "relative_location", unreal.Vector(0, 0, 30))
+        util.setp(under, "box_extent", unreal.Vector(55, 100, 30))
+    for index in range(3):
+        P.native("Stealth", "ThrowableProp", bay.L(-650 + index * 25, 500, 10), label="Can%d" % index)
+    bottle = P.native("Stealth", "ThrowableProp", bay.L(-560, 500, 10), label="Bottle")
+    if bottle:
+        kind = bottle.get_editor_property("kind")
+        util.setp(kind, "bBreaks", True)
+        util.setp(kind, "display_name", unreal.Text("bouteille"))
+        util.setp(bottle, "kind", kind)
+    P.native("Stealth", "NoiseSurfaceVolume", bay.L(-300, 300, 50), label="Grating", scale=(2.0, 1.0, 1.0))
+    P.box(bay.L(-300, 300, 1), (400, 200, 2), "GratingFloor")
+    room(bay, 450, 650, 450, 500, "Den")
+    P.native("ShipWorld", "ShipDoor", bay.L(450, 650, 0), 0.0, "DenDoor", props={"bAutoOpen": False})
+    P.bp(CREATURES + "/BP_Creature_Listener", bay.L(450, 950, 100), bay.yaw_to_hub, "Listener")
+    bay.sign([
+        "Ouvrir la porte accroupi (lente, discrete) ou debout. creature.Debug 1 : ce que l'Ecouteur entend.",
+        "Lancer (C) une boite : il va la voir. Se cacher (casier, table), retenir son souffle (A) quand il ecoute.",
+        "Lampe : tamiser (W), dynamo (B). Sous la table, la lampe allumee vous trahit ; dans le casier, non.",
+        "stealth.status | stealth.carry | ship.powercut Zone.Test.Stealth : plus de ronron, tout s'entend",
+    ], dy=30.0, z=420.0)
+
+
 def apex(bay):
     """La Veilleuse, the signature creature: a decoy lamp, a dark room to hide in, lamps for her to drink."""
     P = bay.P

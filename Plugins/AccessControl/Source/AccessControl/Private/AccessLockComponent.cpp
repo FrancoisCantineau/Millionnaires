@@ -14,7 +14,7 @@
 #include "KeyItemFragment.h"
 #include "Kismet/GameplayStatics.h"
 #include "LockableInterface.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "AccessLock"
@@ -234,7 +234,7 @@ void UAccessLockComponent::ForceTick()
 	const bool bNoiseNow = FMath::FloorToInt(ForceElapsed) != FMath::FloorToInt(ForceElapsed + ForceTickSeconds) || ForceElapsed <= 0.f;
 	if (bNoiseNow && ForceNoiseLoudness > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(this, Owner->GetActorLocation(), ForceNoiseLoudness, Who, ForceNoiseRange, TEXT("ForceLock"));
+		UGameplayNoiseSubsystem::Report(this, Owner->GetActorLocation(), ForceNoiseLoudness, Who, ForceNoiseRange, TEXT("ForceLock"));
 	}
 
 	ForceElapsed += ForceTickSeconds;

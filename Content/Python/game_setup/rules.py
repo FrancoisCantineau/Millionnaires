@@ -477,6 +477,26 @@ def farm(level, book):
         book.ok("Serre : %d bacs" % len(beds))
 
 
+def hiding(level, book):
+    spots = level.carriers("HidingSpotComponent")
+    if not spots:
+        book.absent("Cachettes", "Poser un Hiding Spot (casier, dessous de lit) sur le trajet des créatures, deux ou trois par zone (Docs/Discretion)")
+    else:
+        book.ok("Cachettes : %d" % len(spots))
+    for actor, spot in spots:
+        if isinstance(actor, level.cls("HidingSpot")) and not has_mesh(prop(actor, "body")) and not has_mesh(prop(actor, "door")):
+            book.advice("%s est invisible" % name_of(actor), "Composant Body : un casier. Sans mesh, entourer un meuble déjà posé", actor)
+    props = level.find("ThrowableProp")
+    if not props:
+        book.absent("Objets à lancer", "Poser quelques Throwable Prop près des cachettes : des boîtes, une bouteille (Breaks coché)")
+    else:
+        book.ok("Objets à lancer : %d" % len(props))
+    for prop_actor in props:
+        kind = prop(prop_actor, "kind")
+        if kind is not None and prop(kind, "loudness") == 0.0:
+            book.wrong(prop_actor, "Il tombe sans bruit : il n'attire rien", "Kind > Loudness : 0.6")
+
+
 # ---- 8. Space ------------------------------------------------------------------------------------------------------------
 
 def space(level, book):
@@ -687,7 +707,7 @@ STEPS = [
     (4, "Les missions qui s'enchaînent", [campaign]),
     (5, "Raccourcis", [shortcuts]),
     (6, "Équiper la salle de commandes", [equipment]),
-    (7, "Casiers, créatures, végétation, serre", [loot, creatures, nests, growth, farm]),
+    (7, "Casiers, créatures, cachettes, végétation, serre", [loot, creatures, hiding, nests, growth, farm]),
     (8, "Gravité et météo", [space]),
     (9, "Survivants, histoire, automates, métro", [sabotage, story, people, service, metro]),
 ]

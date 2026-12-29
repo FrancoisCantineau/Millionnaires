@@ -32,7 +32,9 @@ for text in sources.values():
     body = re.sub(r'UE_DEFINE_GAMEPLAY_TAG\w*\([^;]*;', '', text)
     for word in set(re.findall(r'\b(?:TAG_)?\w*Event_\w+', body)):
         used[word] = used.get(word, 0) + 1
-scripts = ''.join(read(p) for p in glob.glob(os.path.join(ROOT, 'Content', 'Python', '*.py')))
+# Input actions a script creates: it must run before onboarding_setup, else the hint shows « ? » for its key.
+order = re.findall(r'^    \("(\w+)"', read(os.path.join(ROOT, 'Content', 'Python', 'game_setup', 'order.py')), re.M)
+scripts = ''.join(read(os.path.join(ROOT, 'Content', 'Python', n + '.py')) for n in order[:order.index('onboarding_setup')])
 
 
 def check_tag(where, tag):
@@ -80,7 +82,7 @@ def check_keys(where, text, key):
         elif not any('RegisterTextToken(this, TEXT("%s")' % token in s for s in sources.values()):
             problems.append('%s « %s »: nobody gives {%s}' % (where, text, token))
     if key and not (os.path.exists(os.path.join(ROOT, 'Content/30-Game_Settings/Input/Actions', key + '.uasset')) or '"%s"' % key in scripts):
-        problems.append('%s: no input action %s' % (where, key))
+        problems.append('%s: no input action %s before onboarding_setup (game_setup/order.py)' % (where, key))
 
 
 # --- Lessons ---

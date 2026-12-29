@@ -6,7 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "NeedComponent.h"
 #include "NeedsTags.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "TimerManager.h"
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Event_Need_Growl, "Event.Need.Growl", "A hungry stomach is heard. Magnitude: loudness.");
@@ -85,7 +85,7 @@ void UNeedsNoiseSubsystem::Check()
 		return;
 	}
 	SecondsLeft = FMath::FRandRange(Noise->Interval.X, Noise->Interval.Y);
-	UAISense_Hearing::ReportNoiseEvent(this, Pawn->GetActorLocation(), Noise->Loudness, Pawn, 0.f, TEXT("Stomach"));
+	UGameplayNoiseSubsystem::Report(this, Pawn->GetActorLocation(), Noise->Loudness, Pawn, 0.f, TEXT("Stomach"));
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(Pawn))
 	{
 		Bus->PublishEventWithDetails(TAG_Event_Need_Growl, Pawn, FGameplayTagContainer(), Noise->Loudness, NAME_None, Pawn);

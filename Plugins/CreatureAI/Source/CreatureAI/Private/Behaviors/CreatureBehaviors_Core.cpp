@@ -375,6 +375,10 @@ void UCreatureBehavior_InvestigateNoise::OnThink_Implementation(const FCreatureK
 	}
 	if (LooksDone >= LookArounds)
 	{
+		if (!Knowledge.bTargetKnown)
+		{
+			Brain->RememberSearchedPlace(NoiseGoal); // nothing here: the same trick works less well next time
+		}
 		Finish();
 		return;
 	}

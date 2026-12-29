@@ -6,7 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "ShortcutComponent.h"
 #include "Sound/SoundBase.h"
 #include "Text/GameTextSettings.h"
@@ -155,7 +155,7 @@ void UShortcutHandleComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	if (NoiseCountdown <= 0.f && NoiseLoudness > 0.f)
 	{
 		NoiseCountdown = NoiseInterval;
-		UAISense_Hearing::ReportNoiseEvent(this, GetComponentLocation(), NoiseLoudness, Hands, 0.f, TEXT("Shortcut"));
+		UGameplayNoiseSubsystem::Report(this, GetComponentLocation(), NoiseLoudness, Hands, 0.f, TEXT("Shortcut"));
 	}
 
 	Progress01 = FMath::Min(1.f, Progress01 + DeltaTime / FMath::Max(0.1f, WorkSeconds));

@@ -25,7 +25,5 @@ public class WeaponSystem : ModuleRules
 			"InteractionContracts" // dropped weapons are picked up by interacting
 		});
 
-		// UAISense_Hearing: attacks are heard by the AI (engine module, no game plugin).
-		PrivateDependencyModuleNames.AddRange(new string[] { "AIModule" });
 	}
 }

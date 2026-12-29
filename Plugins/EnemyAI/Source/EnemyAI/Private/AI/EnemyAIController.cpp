@@ -76,10 +76,21 @@ bool AEnemyAIController::IsValidTarget(const AActor* Actor) const
 	return TargetPawn && TargetPawn->IsPlayerControlled();
 }
 
+bool AEnemyAIController::IsValidNoiseSource(const AActor* Actor) const
+{
+	if (!Actor || Actor == GetPawn())
+	{
+		return false;
+	}
+	const APawn* NoisyPawn = Cast<APawn>(Actor);
+	return !NoisyPawn || !Cast<AEnemyAIController>(NoisyPawn->GetController());
+}
+
 void AEnemyAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	UBlackboardComponent* BB = GetBlackboardComponent();
-	if (!BB || !IsValidTarget(Actor))
+	const bool bNoise = Stimulus.Type == UAISense::GetSenseID<UAISense_Hearing>();
+	if (!BB || !(bNoise ? IsValidNoiseSource(Actor) : IsValidTarget(Actor)))
 	{
 		return;
 	}
@@ -100,7 +111,7 @@ void AEnemyAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus St
 			BB->SetValueAsFloat(ConfidenceKeyName, ConfidenceOnSightLoss);
 		}
 	}
-	else if (Stimulus.Type == UAISense::GetSenseID<UAISense_Hearing>())
+	else if (bNoise)
 	{
 		if (Stimulus.WasSuccessfullySensed())
 		{

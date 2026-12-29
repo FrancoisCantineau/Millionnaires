@@ -13,6 +13,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "UObject/ConstructorHelpers.h"
 
 #define LOCTEXT_NAMESPACE "RemoteDrones"
@@ -178,7 +179,7 @@ void ASpiderDrone::HandleFootDown(FVector FootLocation)
 	}
 	if (StepNoiseLoudness > 0.0f)
 	{
-		MakeNoise(StepNoiseLoudness, this, FootLocation, StepNoiseRange);
+		UGameplayNoiseSubsystem::Report(this, FootLocation, StepNoiseLoudness, this, StepNoiseRange, TEXT("DroneStep"));
 	}
 }
 

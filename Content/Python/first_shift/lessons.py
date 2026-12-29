@@ -243,12 +243,26 @@ LESSONS = [
                hint(2, say="Celui-là se cache quand on le regarde. Ne lui tournez pas le dos dans le noir."),)),
 
     lesson("Creature.Listen", "Celui qui écoute",
-           "Un autre n'a pas d'yeux et chasse au bruit. Accroupi, on passe. Immobile aussi. Un objet lancé ailleurs l'attire.",
-           order=33, priority=45, urgent=True, fresh=True,
+           "Un autre n'a pas d'yeux et chasse au bruit. Accroupi, on passe. Immobile aussi. Un objet lancé ailleurs, {Key}, l'attire.",
+           order=33, key="IA_Throw", priority=45, urgent=True, fresh=True,
            when=(event("Event.Threat.Seen", LISTENER), event("Event.Threat.Hunting", LISTENER)), close=(event("Event.Threat.Lost", LISTENER),),
            proof=(pressed("Action.Crouch"),), hints=(
                hint(1.5, say="Celui-là n'a pas d'yeux. Il vous entend. Baissez-vous, et doucement."),
                hint(6, screen="S'accroupir : {Key}", key="IA_Crouch", seconds=6))),
+
+    lesson("Hide", "Se cacher",
+           "Casier, dessous de lit : {Key} pour entrer et sortir. Ce qui vous a vu entrer ouvrira. Le reste écoute devant la porte.",
+           order=56, key="IA_Interact", priority=35, urgent=True,
+           when=(event("Event.Threat.Heard"),), close=(event("Event.Threat.Seen"), event("Event.Threat.Lost")),
+           proof=(event("Event.Stealth.Hid"),), hints=(
+               hint(2, say="Quelque chose vous a entendu. Un casier, un dessous de lit : disparaissez."),
+               hint(8, screen="Se cacher : {Key} devant un casier ou un lit", key="IA_Interact", seconds=6))),
+
+    lesson("Breath", "Retenir son souffle",
+           "Caché, on vous entend encore respirer. Retenir son souffle : {Key} maintenue. Neuf secondes au mieux, moins après une course.",
+           order=57, key="IA_HoldBreath", priority=36, urgent=True,
+           when=(event("Event.Stealth.Hid"),), close=(event("Event.Stealth.Left"),), proof=(event("Event.Stealth.BreathHeld"),), hints=(
+               hint(5, screen="Retenir son souffle : maintenir {Key}", key="IA_HoldBreath", seconds=6),)),
 
     # The crew says it first (Docs/Voix, Apex.*). She is never named.
     lesson("Creature.Watcher", "Quand les lampes brillent trop",
@@ -281,6 +295,14 @@ LESSONS = [
            proof=(event("Event.Flashlight.Recharged"),), hints=(
                hint(9, say="Votre lampe faiblit. Les casiers de service gardent parfois des piles."),
                hint(8, screen="Changer la pile : {Key}", key="IA_UseBattery", seconds=8))),
+
+    lesson("Crank", "La dynamo",
+           "Sans piles, la lampe a une dynamo : {Key} maintenue. Elle rend peu de charge, et son cliquet s'entend.",
+           order=58, key="IA_CrankFlashlight", priority=29,
+           when=(event("Event.Flashlight.BatteryEmpty"),), close=(event("Event.Flashlight.Recharged"),), hold=(WATCHED,), lasts=60,
+           proof=(event("Event.Flashlight.Crank"),), hints=(
+               hint(5, say="Plus de piles. Votre lampe a une dynamo. Elle est lente, et elle s'entend."),
+               hint(6, screen="Dynamo : maintenir {Key}", key="IA_CrankFlashlight", seconds=8))),
 
     lesson("Heal", "Se soigner",
            "Se soigner : {Key}, avec ce qu'on a sur soi. Une blessure ne se referme pas toute seule.",

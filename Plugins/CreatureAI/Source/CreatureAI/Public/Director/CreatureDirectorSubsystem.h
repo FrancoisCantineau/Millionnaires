@@ -8,9 +8,14 @@
 
 class APawn;
 class UCreatureBrainComponent;
+struct FCreatureHeardNoise;
+struct FCreatureTargetView;
 struct FEventContext;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCreatureAggressionChanged, float, NewAggression);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnFilterCreatureNoise, const UCreatureBrainComponent& /*Listener*/, FCreatureHeardNoise& /*Noise*/);
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnFilterCreatureTargetView, const UCreatureBrainComponent& /*Creature*/, const APawn& /*Target*/, FCreatureTargetView& /*View*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnCreatureBrain, UCreatureBrainComponent& /*Brain*/);
 
 /**
  * The threat director: keeps fear paced instead of constant.
@@ -33,6 +38,15 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Creature Director")
 	FOnCreatureAggressionChanged OnAggressionChanged;
+
+	/** A noise reaches a creature: muffle it, or silence it with a loudness of 0. */
+	FOnFilterCreatureNoise OnFilterNoise;
+
+	/** Several times a second per creature: how well it can perceive its target. Lower the scales, never raise them. */
+	FOnFilterCreatureTargetView OnFilterTargetView;
+
+	/** A creature starts thinking (its behaviours are there, others can be added). */
+	FOnCreatureBrain OnBrainStarted;
 
 	//~ UWorldSubsystem
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;

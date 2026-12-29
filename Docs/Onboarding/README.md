@@ -82,11 +82,14 @@ Ce que MERIDIAN a expliqué reste au terminal de la salle de commandes, page **C
 | Le dossier de bord | Ce qu'on trouve s'écrit au dossier de bord. Deux fragments qui se répondent, et l'on comprend quelque chose. |
 | Ceux que la lumière fige | Certains se figent tant que la lumière les touche. Reculez sans les quitter des yeux. La lampe, elle, se vide. |
 | Celui qui se cache | L'un d'eux se cache quand on le regarde, et revient dans l'ombre, derrière. Dos au mur. |
-| Celui qui écoute | Un autre n'a pas d'yeux et chasse au bruit. Accroupi, on passe. Immobile aussi. Un objet lancé ailleurs l'attire. |
+| Celui qui écoute | Un autre n'a pas d'yeux et chasse au bruit. Accroupi, on passe. Immobile aussi. Un objet lancé ailleurs, {Key}, l'attire. |
+| Se cacher | Casier, dessous de lit : {Key} pour entrer et sortir. Ce qui vous a vu entrer ouvrira. Le reste écoute devant la porte. |
+| Retenir son souffle | Caché, on vous entend encore respirer. Retenir son souffle : {Key} maintenue. Neuf secondes au mieux, moins après une course. |
 | Quand les lampes brillent trop | Des lampes qui montent toutes seules annoncent quelque chose qui suit la lumière. Éteignez, attendez dans le noir. Une zone sans courant abrite. |
 | Les nids | Un nid grossit, essaime et mange les réserves. Feu, explosif ou lumière tenue dessus en viennent à bout. Une équipe aussi. |
 | Ce qui pousse | Le vaisseau est envahi zone après zone. La lame coupe, mais ça repousse. Le chalumeau, {Key} maintenue, tient plus longtemps. |
 | Les piles | Changer la pile : {Key}. Une lampe qui faiblit prévient avant de s'éteindre. |
+| La dynamo | Sans piles, la lampe a une dynamo : {Key} maintenue. Elle rend peu de charge, et son cliquet s'entend. |
 | Se soigner | Se soigner : {Key}, avec ce qu'on a sur soi. Une blessure ne se referme pas toute seule. |
 | Manger | Manger : {Key}. La faim affaiblit, et un ventre qui gronde s'entend. |
 | Prendre la relève | Qui tombe en mission est remplacé. Le corps garde ses affaires : on le fouille, on le porte. Un lit d'infirmerie peut encore le sauver. |
