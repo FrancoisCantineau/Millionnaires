@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Mission Campaign ↔ Ship World (bridge)",
+	"Description": "Effect that starts or ends a ship incident when a mission of the campaign opens, succeeds or is lost. Random incidents wait while the campaign already keeps the player busy.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MissionCampaignShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "MissionCampaign", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

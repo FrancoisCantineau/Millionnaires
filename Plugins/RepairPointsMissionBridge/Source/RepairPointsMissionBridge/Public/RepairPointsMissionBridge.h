@@ -14,6 +14,8 @@ class URepairPointComponent;
  * and a Mission Objective component (the objective also gives the ship map its marker and route):
  * - broken while the running mission waits for that objective;
  * - once repaired, the objective is completed.
+ * It also writes on the dashboard what the repairs of each mission use up (recipes whose Repair Tag is
+ * an objective of the mission), and what the player already carries.
  * An actor without the objective component can still be an objective: list Event.Repair.Done with the
  * point's Repair Tag in the mission's Event Objectives.
  * Disable this plugin: call CompleteObjective from the repaired object's Blueprint instead.
@@ -43,6 +45,12 @@ private:
 	void RefreshAll();
 	static void RefreshPoint(URepairPointComponent* Point);
 	static UMissionObjectiveComponent* FindObjective(const URepairPointComponent* Point);
+
+	void RefreshNotes();
+
+	/** Missions with a note of ours. */
+	TSet<TWeakObjectPtr<UMissionDefinition>> Noted;
+	FTimerHandle NotesTimer;
 
 	FDelegateHandle RegisteredHandle;
 	FDelegateHandle RepairedHandle;

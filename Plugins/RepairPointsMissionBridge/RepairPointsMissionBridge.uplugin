@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "RepairPoints", "Enabled": true },
-		{ "Name": "ShipMission", "Enabled": true }
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
 	]
 }

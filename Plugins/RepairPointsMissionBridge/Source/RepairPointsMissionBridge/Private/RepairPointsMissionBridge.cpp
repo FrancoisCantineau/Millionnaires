@@ -3,12 +3,21 @@
 #include "MissionObjectiveComponent.h"
 #include "RepairPointComponent.h"
 #include "RepairPointsSubsystem.h"
+#include "RepairRecipe.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Text/GameTextSettings.h"
+#include "TimerManager.h"
+
+#define LOCTEXT_NAMESPACE "RepairPointsMission"
 
 namespace RepairPointsMissionPrivate
 {
 	static const FName Source(TEXT("Mission"));
+	static const FName NoteSource(TEXT("Parts"));
+	constexpr float NotesSeconds = 2.f;
 }
 
 bool URepairPointsMissionBridge::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -29,11 +38,17 @@ void URepairPointsMissionBridge::OnWorldBeginPlay(UWorld& InWorld)
 		RegisteredHandle = Points->OnPointRegistered.AddUObject(this, &URepairPointsMissionBridge::HandlePointRegistered);
 		RepairedHandle = Points->OnPointRepaired.AddUObject(this, &URepairPointsMissionBridge::HandlePointRepaired);
 	}
+	InWorld.GetTimerManager().SetTimer(NotesTimer, FTimerDelegate::CreateUObject(this, &URepairPointsMissionBridge::RefreshNotes),
+		RepairPointsMissionPrivate::NotesSeconds, true, 0.4f);
 	RefreshAll();
 }
 
 void URepairPointsMissionBridge::Deinitialize()
 {
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().ClearTimer(NotesTimer);
+	}
 	const UWorld* World = GetWorld();
 	if (UMissionRunSubsystem* Missions = World ? World->GetSubsystem<UMissionRunSubsystem>() : nullptr)
 	{
@@ -109,3 +124,65 @@ void URepairPointsMissionBridge::RefreshPoint(URepairPointComponent* Point)
 		Point->SetNeeded(RepairPointsMissionPrivate::Source, Objective->IsPending());
 	}
 }
+
+void URepairPointsMissionBridge::RefreshNotes()
+{
+	UWorld* World = GetWorld();
+	UMissionRunSubsystem* Missions = World ? World->GetSubsystem<UMissionRunSubsystem>() : nullptr;
+	const URepairPointsSubsystem* Points = URepairPointsSubsystem::Get(World);
+	if (!Missions || !Points || !Points->ArePartsCounted())
+	{
+		return;
+	}
+	TArray<UMissionDefinition*> OnBoard = Missions->GetOfferedMissions();
+	if (Missions->IsMissionRunning())
+	{
+		OnBoard.Add(Missions->GetActiveMission());
+	}
+	for (const TWeakObjectPtr<UMissionDefinition>& Old : Noted)
+	{
+		if (Old.IsValid() && !OnBoard.Contains(Old.Get()))
+		{
+			Missions->SetMissionNote(Old.Get(), RepairPointsMissionPrivate::NoteSource, FText::GetEmpty(), {});
+		}
+	}
+	Noted.Reset();
+
+	const APlayerController* Controller = World->GetFirstPlayerController();
+	const APawn* Player = Controller ? Controller->GetPawn() : nullptr;
+	for (UMissionDefinition* Mission : OnBoard)
+	{
+		// The same part may be asked by several repairs: one line with the total.
+		TArray<FRepairPart> Needed;
+		const bool bRunning = Missions->IsMissionRunning() && Missions->GetActiveMission() == Mission;
+		for (const FGameplayTag& Objective : Mission->GetRequiredObjectives())
+		{
+			const URepairRecipe* Recipe = bRunning && Missions->IsObjectiveCompleted(Objective) ? nullptr : Points->FindRecipe(Objective);
+			if (!Recipe)
+			{
+				continue;
+			}
+			for (const FRepairPart& Part : Recipe->Parts)
+			{
+				if (FRepairPart* Same = Needed.FindByPredicate([&Part](const FRepairPart& Other) { return Other.Item == Part.Item; }))
+				{
+					Same->Count += Part.Count;
+				}
+				else
+				{
+					Needed.Add(Part);
+				}
+			}
+		}
+		TArray<FText> Lines;
+		for (const FRepairPart& Part : Needed)
+		{
+			Lines.Add(FText::Format(GameText::Get(TEXT("RepairPointsMission.Bring"), LOCTEXT("Bring", "BRING: {0} x {1} (on you: {2})")),
+				FText::AsNumber(Part.Count), Part.Name, FText::AsNumber(Points->GetPartCount(Player, Part))));
+		}
+		Missions->SetMissionNote(Mission, RepairPointsMissionPrivate::NoteSource, FText::GetEmpty(), Lines);
+		Noted.Add(Mission);
+	}
+}
+
+#undef LOCTEXT_NAMESPACE

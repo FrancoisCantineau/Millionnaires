@@ -16,5 +16,10 @@ public class RepairPointsMissionBridge : ModuleRules
 			"RepairPoints",
 			"ShipMission"
 		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"GameplayCore"
+		});
 	}
 }
