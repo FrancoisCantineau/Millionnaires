@@ -26,6 +26,10 @@ void UHitBoxExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 {
 	Super::ExecuteAttack(ContextStruct);
 
+	if (!Hitbox_Main)
+	{
+		return;
+	}
 	AlreadyHitActors.Empty();
 	Hitbox_Main->SetGenerateOverlapEvents(true);
 	Hitbox_Main->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
@@ -50,5 +54,8 @@ void UHitBoxExecutor::OnOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
 void UHitBoxExecutor::EndAttackExecution()
 {
 	Super::EndAttackExecution();
-	Hitbox_Main->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Hitbox_Main)
+	{
+		Hitbox_Main->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 }

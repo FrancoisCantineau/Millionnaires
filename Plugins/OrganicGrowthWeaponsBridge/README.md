@@ -9,7 +9,7 @@ Disable it and weapons pass through the growth harmlessly; the hand torch still 
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/OrganicGrowthWeaponsBridge`, `Plugins/GameplayCore`, `Plugins/WeaponSystem`, `Plugins/CombatCore`, `Plugins/OrganicGrowth`, `Plugins/SaveFramework`  
+**Copy into another project:** `Plugins/OrganicGrowthWeaponsBridge`, `Plugins/GameplayCore`, `Plugins/WeaponSystem`, `Plugins/InteractionContracts`, `Plugins/CombatCore`, `Plugins/OrganicGrowth`, `Plugins/SaveFramework`  
 **Engine plugins:** EnhancedInput, GameplayAbilities, Niagara  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 

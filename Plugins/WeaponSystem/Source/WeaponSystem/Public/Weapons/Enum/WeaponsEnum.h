@@ -25,3 +25,15 @@ enum class EAttackAreaType : uint8
 	Sphere,
 	Cone
 };
+
+/** How the trigger of a data weapon works (UWeaponData::TriggerMode). */
+UENUM(BlueprintType)
+enum class EWeaponTriggerMode : uint8
+{
+	/** One attack per press (or a stream with Full Auto). */
+	Instant,
+	/** Burst Count attacks per press. */
+	Burst,
+	/** Hold, then release: the longer, the harder. */
+	Charge
+};

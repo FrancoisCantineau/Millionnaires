@@ -75,7 +75,8 @@ Pour tout retirer : vider `RandomIncidents` dans Project Settings > Ship World s
 - **La météo change peu le résultat d'une partie.** Elle sert surtout au rythme et à l'ambiance.
 - **La réussite des missions tourne autour de 40 %** pour les profils actifs (20 % de réussites partielles en plus), un peu sous l'objectif de 45 %.
 - **Le feu ne brûle pas les réserves** : aucun code ne relie `Incident.Fire` aux stocks des zones. Il ne laisse donc pas encore de trace durable.
-- **Faim et munitions du joueur** : à 4 points par heure et 30 points par ration supposés, il mange toutes les 9 minutes environ. À vérifier en jeu avant de toucher à quoi que ce soit.
+- **Munitions** (29 décembre) : le joueur part sans arme et ne trouve que ce que les zones contiennent. Il tire de 30 à 100 balles en 5 h et finit la plupart des combats à l'arme de mêlée (`MELEE_DEATH`, supposé). Si c'est trop dur en jeu : augmenter `Resource.Ammo` dans `dispatch_content.py`.
+- **Faim du joueur** : à 4 points par heure et 30 points par ration supposés, il mange toutes les 9 minutes environ. À vérifier en jeu avant de toucher à quoi que ce soit.
 
 ## Avec la Veilleuse
 

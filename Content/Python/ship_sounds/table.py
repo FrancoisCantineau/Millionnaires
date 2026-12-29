@@ -125,6 +125,8 @@ EVENTS = [
           except_class=APEX),
 
     # La Veilleuse has no throat: only what she does to the current is heard. Near = the omens, no body yet.
+    event("creature_wounded", "Event.Threat.Wounded", "creature_retreat", cooldown=2.0, except_class=APEX),
+    event("creature_killed", "Event.Threat.Killed", "creature_shadowstep", except_class=APEX),
     event("apex_near", "Event.Apex.Near", "apex_surge", place="LISTENER", cooldown=60.0, volume=(0.5, 0.6),
           pitch=(1.0, 1.0)),
     event("apex_drink", "Event.Apex.Drank", "apex_drink", cooldown=3.0, max_distance=6000.0),
@@ -192,6 +194,8 @@ EVENTS = [
     event("land_hard", "Event.Traversal.HardLanding", "land_hard", place="ON_SENDER"),
     event("knocked_out", "Event.Player.KnockedOut", "knocked_out", place="LISTENER"),
     event("wake_up", "Event.Player.Recovered", "wake_up", place="LISTENER", delay=0.5),
+    event("weapon_taken", "Event.Weapon.Taken", "item_take", cooldown=0.3),
+    event("weapon_dropped", "Event.Weapon.Dropped", "machine_drop", cooldown=0.3),
     event("weapon_hit", "Event.Weapon.Hit", "weapon_hit", cooldown=0.03, max_at_once=6),
 
     # Repairs held together (a valve that slips back must be heard from the other one), and the campaign.
@@ -345,4 +349,7 @@ SERVICE_SOUNDS = {"power_down_sound": "power_down", "reboot_sound": "power_up", 
 SERVICE_TASKS = {"ServiceTask_CleanMess": {"scrub_sound": "scrub_loop"}}
 WEAPON_DIR = "/Game/30-Game_Settings/Data/Weapons"
 WEAPON_SOUND = "gun_shot"
-MELEE_SOUND = "melee_swing"      # weapon assets with "Melee" in their name
+MELEE_SOUND = "melee_swing"
+# Weapons made of data alone (Weapons/Arsenal): the other sounds of their asset.
+RANGED_SOUNDS = {"empty_sound": "gun_empty", "reload_sound": "gun_reload", "jam_sound": "gun_jam", "broken_sound": "weapon_break"}
+MELEE_SOUNDS = {"broken_sound": "weapon_break"}

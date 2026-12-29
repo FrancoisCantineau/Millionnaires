@@ -45,9 +45,9 @@ public:
 	UPROPERTY(Config)
 	float RepelDamage = 300.f;
 
-	/** SetByCaller tag holding the weapon's damage in the spec (WeaponSystem: Data.Weapon.Damage). */
+	/** SetByCaller tag holding the weapon's damage in the spec (CombatCore: Damage.Calculation). */
 	UPROPERTY(Config)
-	FName DamageTag = TEXT("Data.Weapon.Damage");
+	FName DamageTag = TEXT("Damage.Calculation");
 
 	/** Used when the spec has no such value. */
 	UPROPERTY(Config)

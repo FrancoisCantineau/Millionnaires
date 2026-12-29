@@ -153,6 +153,29 @@ void UDispatchInventoryBridgeSubsystem::Deinitialize()
 // ---------------------------------------------------------------------------------------------
 // Library
 
+int32 UDispatchInventoryLibrary::CountSuppliesLeft(const UObject* WorldContextObject, const UItemDefinition* Item)
+{
+	const UDispatchSubsystem* Dispatch = UDispatchSubsystem::Get(WorldContextObject);
+	if (!Dispatch || !IsDispatchSupply(Item))
+	{
+		return 0;
+	}
+	const UDispatchSupplyFragment* Supply = Item->FindFragment<UDispatchSupplyFragment>();
+	return FMath::FloorToInt32(Dispatch->GetStockpileAmount(Supply->Resource) / Supply->UnitsPerItem + UE_KINDA_SMALL_NUMBER);
+}
+
+int32 UDispatchInventoryLibrary::TakeSupplies(AActor* Player, UItemDefinition* Item, int32 Count)
+{
+	const int32 Wanted = FMath::Min(Count, CountSuppliesLeft(Player, Item));
+	const int32 Given = Wanted > 0 ? UInventoryFunctionLibrary::AddItemToActor(Player, Item, Wanted) : 0;
+	if (Given > 0)
+	{
+		const UDispatchSupplyFragment* Supply = Item->FindFragment<UDispatchSupplyFragment>();
+		UDispatchSubsystem::Get(Player)->TakeFromStockpile(Supply->Resource, Supply->UnitsPerItem * Given);
+	}
+	return Given;
+}
+
 bool UDispatchInventoryLibrary::IsDispatchGear(const UItemDefinition* Item)
 {
 	return Item && Item->FindFragment<UDispatchGearFragment>() != nullptr;
@@ -206,7 +229,8 @@ int32 UDispatchInventoryLibrary::DepositSlotToDispatch(const UObject* WorldConte
 	}
 	else
 	{
-		Dispatch->AddItemToStockpile(TSoftObjectPtr<UObject>(Item), Moved, 1.f);
+		const float Condition = Dispatch->GetLoadoutService()->GetDepositCondition(TSoftObjectPtr<UObject>(Item));
+		Dispatch->AddItemToStockpile(TSoftObjectPtr<UObject>(Item), Moved, FMath::Clamp(Condition, 0.f, 1.f));
 	}
 	return Moved;
 }

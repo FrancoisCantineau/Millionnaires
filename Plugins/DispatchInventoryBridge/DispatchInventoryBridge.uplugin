@@ -17,6 +17,8 @@
 	],
 	"Plugins": [
 		{ "Name": "Dispatch", "Enabled": true },
-		{ "Name": "InventorySystem", "Enabled": true }
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
 	]
 }

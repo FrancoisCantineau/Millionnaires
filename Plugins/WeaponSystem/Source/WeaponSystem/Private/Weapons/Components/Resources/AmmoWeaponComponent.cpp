@@ -12,6 +12,10 @@
 #include "Weapons/Interfaces/WeaponAmmoSourceInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Engine/World.h"
+#include "Sound/SoundBase.h"
+#include "WeaponSystemTags.h"
+#include "Weapons/WeaponHitEvents.h"
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
 
 UAmmoWeaponComponent::UAmmoWeaponComponent()
@@ -35,6 +39,42 @@ void UAmmoWeaponComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+void UAmmoWeaponComponent::ConfigureFromData(const UWeaponData& Data, float MagazineScale, float ReloadScale)
+{
+	MaxMagazineSize = FMath::Max(1, FMath::RoundToInt(static_cast<float>(Data.MaxAmmo) * MagazineScale));
+	CurrentMagazine = FMath::Clamp(Data.BaseAmmo, 0, MaxMagazineSize);
+	AmmoType = Data.AmmoType;
+	MaxReserveAmmo = Data.SpareAmmo;
+	CurrentReserveAmmo = FMath::Max(Data.SpareAmmo, 0);
+	ReloadTime = FMath::Max(Data.ReloadTime * ReloadScale, 0.f);
+	bLoadsOneByOne = Data.bLoadsOneByOne;
+	bAutoReload = false; // ammo is rare: an empty weapon stays empty until the player decides
+	EmptySound = Data.EmptySound;
+	ReloadSound = Data.ReloadSound;
+}
+
+void UAmmoWeaponComponent::RestoreRounds(int32 Magazine, int32 Reserve)
+{
+	if (Magazine >= 0)
+	{
+		CurrentMagazine = FMath::Min(Magazine, MaxMagazineSize);
+	}
+	if (Reserve >= 0 && MaxReserveAmmo != -1)
+	{
+		CurrentReserveAmmo = Reserve;
+	}
+	Broadcast();
+}
+
+int32 UAmmoWeaponComponent::Unload()
+{
+	CancelReload();
+	const int32 Rounds = CurrentMagazine;
+	CurrentMagazine = 0;
+	Broadcast();
+	return Rounds;
+}
+
 void UAmmoWeaponComponent::Broadcast()
 {
 	ChangesApplied(CurrentMagazine, MaxMagazineSize);
@@ -55,6 +95,7 @@ bool UAmmoWeaponComponent::Consume()
 			{
 				UGameplayStatics::PlaySoundAtLocation(this, EmptySound, OwnerWeapon->GetActorLocation());
 			}
+			WeaponHitEvents::PublishState(OwnerWeapon, WeaponSystemTags::Event_Weapon_Empty, static_cast<float>(FMath::Max(GetReserveAmmo(), -1)));
 			if (bAutoReload && CanReload())
 			{
 				Reload();
@@ -133,6 +174,7 @@ void UAmmoWeaponComponent::Reload()
 		UGameplayStatics::PlaySoundAtLocation(this, ReloadSound, OwnerWeapon->GetActorLocation());
 	}
 	OnReloadStarted.Broadcast();
+	WeaponHitEvents::PublishState(OwnerWeapon, WeaponSystemTags::Event_Weapon_Reload, static_cast<float>(CurrentMagazine));
 
 	const float Duration = GetEffectiveReloadTime();
 	UWorld* World = GetWorld();
@@ -164,7 +206,7 @@ void UAmmoWeaponComponent::CompleteReload()
 {
 	bIsReloading = false;
 
-	const int32 Needed = MaxMagazineSize - CurrentMagazine;
+	const int32 Needed = bLoadsOneByOne ? FMath::Min(1, MaxMagazineSize - CurrentMagazine) : MaxMagazineSize - CurrentMagazine;
 	int32 Loaded = 0;
 	if (UObject* Source = FindAmmoSource())
 	{
@@ -183,6 +225,11 @@ void UAmmoWeaponComponent::CompleteReload()
 
 	UE_LOG(LogWeaponSystem, Verbose, TEXT("Reload complete: %d / %d (reserve %d)"), CurrentMagazine, MaxMagazineSize, GetReserveAmmo());
 	Broadcast();
+	if (bLoadsOneByOne && Loaded > 0 && GetEffectiveReloadTime() > 0.f && CanReload())
+	{
+		Reload(); // next round
+		return;
+	}
 	OnReloadFinished.Broadcast();
 }
 

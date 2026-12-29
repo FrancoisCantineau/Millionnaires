@@ -8,6 +8,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 
 1. Lancer d'abord les scripts de contenu (dans l'éditeur, console `py <script>`), dans cet ordre :
    `incidents_content.py`, `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
+   `weapons_content.py`,
    `upgrades_content.py`, `dispatch_supplies_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
    `organic_growth_setup.py`, `traversal_moves_setup.py`, `player_recovery_setup.py`, `missions_content.py`, `campaign_content.py`, `apex_creature_setup.py`,
@@ -108,6 +109,8 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
   45 s, puis elle arrive par le couloir. Lampe allumée, elle vient ; éteinte dans la pièce noire, elle
   tâtonne puis s'éloigne. La baladeuse (interagir) l'attire et l'occupe. `ship.powercut Zone.Test.Apex` :
   affamée, elle part en 30 s. Détails : `Docs/Veilleuse/README.md`.
+- **Armes** : ramasser deux armes et des balles, tirer, `weapons.wear 0.2` puis tirer jusqu'à l'enrayage (R),
+  laisser une arme au râtelier, la reprendre. Détails : `Docs/Armes/README.md`.
 
 ## Retouches à la main après construction (aussi dans le rapport)
 

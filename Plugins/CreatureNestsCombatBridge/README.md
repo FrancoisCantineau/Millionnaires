@@ -2,7 +2,7 @@
 
 Weapons -> nests: listens to `UDamageStatic::OnDamageApplied` (CombatCore). Impacts on a nest actor are
 `Nest.Damage.Impact`, radial damage hurts every nest in its radius as `Nest.Damage.Explosion`, with the
-weapon's damage (SetByCaller `Data.Weapon.Damage`). Tuning in `DefaultGame.ini`, section
+weapon's damage (SetByCaller `Damage.Calculation`). Tuning in `DefaultGame.ini`, section
 `[/Script/CreatureNestsCombatBridge.CreatureNestsCombatBridge]`.
 
 <!-- BEGIN GENERATED -->

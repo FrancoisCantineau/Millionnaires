@@ -39,6 +39,9 @@ public:
 
 	virtual UWorld* GetWorld() const override;
 
+	/** True when the last attack hit something (melee weapons only wear then). */
+	bool DidLastAttackHit() const { return bLastAttackHit; }
+
 protected:
 	/** Applies the damage of the current attack to the target, then the radial damage if the attack has a radius. */
 	UFUNCTION()
@@ -47,6 +50,14 @@ protected:
 	/** Associated weapon */
 	UPROPERTY()
 	TObjectPtr<AWeaponBase> OwnerWeapon = nullptr;
+
+	/** True for what an attack stops on or hurts: pawns, and anything solid. False for trigger volumes. */
+	static bool IsSolidHit(const FHitResult& Hit);
+
+	/** Scales the damage of CurrentDamageData (several pellets on one target) and gives back the unscaled one. */
+	FGameplayEffectSpecHandle ScaleCurrentDamage(float Scale);
+
+	bool bLastAttackHit = false;
 
 	FWeaponContextStruct CurrentContextStruct;
 	FDamageData CurrentDamageData;
