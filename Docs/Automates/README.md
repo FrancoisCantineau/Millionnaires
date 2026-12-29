@@ -11,7 +11,7 @@ Le paquebot tournait avec des automates : ils servent encore, pour des passagers
 | Groom | Déposer ses objets de valeur au casier, les rapporter | Gestion d'inventaire, aller-retour risqué dans le vaisseau |
 | Hôtesse | Me guider (elle attend si on traîne) | Accompagne vers une destination, s'arrête dans les zones coupées |
 | Room service | Appelé depuis un panneau de cabine, traverse le vaisseau, apporte un plateau | Stocks de nourriture de la zone ; ne vient pas si sa route est coupée |
-| Machine à café, distributeur, pharmacie | Café, en-cas, premiers soins | Gratuits (tout compris) mais limités, et puisent dans les stocks de la zone |
+| Machine à café, distributeur, pharmacie | Café, en-cas, premiers soins | Gratuits (tout compris) mais limités, et puisent dans les stocks de la zone. La pharmacie n'a pas d'autre limite que les médicaments de l'infirmerie |
 
 Sans courant : figés, lumière éteinte, service en cours perdu. Au retour du courant : redémarrage, parfois en panne (voix hachée, refus, mauvaise commande, bruit qui attire les créatures, lumière ambre qui clignote).
 

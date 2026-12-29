@@ -1,13 +1,15 @@
 """A whole game of Millionnaires, without Unreal: every system that runs on time, together.
 
 It mirrors the C++ rules (Dispatch, ShipWorld, CreatureNests, OrganicGrowth, PlanetWeather,
-ApexCreature, ShipShortcuts and their bridges) with the values read by game_data.py. What the code cannot tell, how a person plays in
+ApexCreature, ShipShortcuts, MissionCampaign, PlayerRecovery and their bridges) with the values read by game_data.py. What the code cannot tell, how a person plays in
 first person, is an assumption: see profiles.py. One step is 5 real seconds.
 """
 import heapq
 import math
 import random
 from collections import Counter
+
+from campaign_rules import OTHER_DANGER, Campaign, mission_of
 
 STEP = 5.0
 
@@ -67,6 +69,64 @@ class Apex:
         self.visit, self.stay, self.blackouts = 0.0, 0.0, 0
 
 
+class ShipCampaign(Campaign):
+    """The repair missions of the player, on the incidents, stocks and dangers of the ship."""
+
+    def __init__(self, ship):
+        super().__init__(ship.rng)
+        self.ship = ship
+
+    def note(self, what, name):
+        self.ship.note("campaign_" + what.replace(" ", "_"), name)
+
+    def _team_on(self, node):
+        row = mission_of(node.row)
+        return any(m["zone"] == row["zone"] and self.ship.d.missions[m["name"]].get("script")
+                   and any(self.ship.repair_of(i) == m["name"] for i in self.problems(node)) for m in self.ship.missions)
+
+    def _on_the_way(self, node):
+        return self.ship.player.node is node or self._team_on(node)
+
+    def problems(self, node):
+        """Its incidents. The substation only counts a real blackout (LinkedSystem)."""
+        row = mission_of(node.row)
+        return [i for i in self.ship.incidents if under(i.tag, row["incident"]) and under(i.zone, row["zone"])
+                and (row.get("asset") or "Power" in i.systems)]
+
+    def _effects(self, rows):
+        ship = self.ship
+        for row in rows:
+            if row[0] == "incident":
+                kind = ship.d.incident_kinds[row[1]]
+                if not any(i.tag == kind["tag"] and i.zone == row[2] for i in ship.incidents):
+                    ship.trigger_kind(row[1], row[2])
+            elif row[0] == "end":
+                for i in [i for i in ship.incidents if under(i.tag, row[1]) and under(i.zone, row[2])]:
+                    ship.resolve_incident(i, "campaign")
+            elif row[0] == "stock":
+                store = ship.zone_stock.get(row[1], {})
+                for resource in store:
+                    if under(resource, row[2]):
+                        store[resource] *= 1.0 - row[3]
+                if row[4] and row[2] in store:
+                    store[row[2]] = min(ship.d.zones[row[1]]["stocks"][row[2]][1], store[row[2]] + row[4])
+            elif row[0] == "danger":
+                key = (row[1], "MissionCampaign")
+                ship.danger_mods[key] = min(0.5, max(-0.5, ship.danger_mods.get(key, 0.0) + row[2]))
+                if row[3]:
+                    ship.known.add(row[1])
+
+    def update(self, now):
+        self.now = now
+        for node in self.nodes.values():
+            there = bool(self.problems(node))
+            if node.state != "open" and there:
+                self._open(node, "by itself", effects=False)   # a random incident brought its mission
+            elif node.state == "open" and not there and not node.done:
+                self._end(node, "SUCCEEDED")                   # a team, or something else, fixed it
+        self._tick()
+
+
 class Ship:
     def __init__(self, data, profile, seed):
         self.d, self.profile, self.rng = data, profile, random.Random(seed)
@@ -103,6 +163,8 @@ class Ship:
         self.growth_timer = 0.0
         self.apex = Apex(data.apex.GraceHours * self.hour)
         self.opened, self.spotted, self.ways = set(), set(), {}
+        self.bodies = []     # crew members down in the ship, with what they carried
+        self.campaign = ShipCampaign(self) if data.campaign_on else None
         self.player = profile.start(self)
 
     # ---- helpers ---------------------------------------------------------------------------
@@ -122,8 +184,8 @@ class Ship:
 
     def danger(self, zone, apex=True):
         """apex: counts La Veilleuse. For the player she is not one more fight: she quiets the others."""
-        base = self.d.zones[zone]["danger"] if zone in self.d.zones else 0.0
-        mods = sum(v for (z, _s), v in self.danger_mods.items() if z == zone)
+        base = self.d.zones[zone]["danger"] if zone in self.d.zones else OTHER_DANGER.get(zone, 0.0)
+        mods = sum(v for (z, _s), v in self.danger_mods.items() if under(zone, z))
         nests = min(self.d.nest_zone.MaxDanger, self.d.nest_zone.DangerPerPressure * self.pressure(zone))
         level = self.level.get(zone, 0.0)
         growth = self.d.growth_zone.DangerAtFull * level if level >= 0.2 else 0.0
@@ -208,6 +270,7 @@ class Ship:
             return None
         agent = self.rng.choice(found)
         agent.health = max(agent.health, 0.3)
+        self.bodies = [b for b in self.bodies if b["id"] != agent.id]   # their body leaves the level, with its things
         agent.status = "Recovering" if agent.health < self.d.dispatch.RecoveryHealthThreshold01 else "Available"
         self.crew_stress(-self.d.dispatch.StressReliefOnCrewFound01 if status == "Missing" else 0.0)
         self.note("agent_found", agent.id)
@@ -243,6 +306,29 @@ class Ship:
         a.status, a.rest_until = "Resting", self.elapsed + self.d.dispatch.DefaultRestHours * self.d.dispatch.SecondsPerDay / 24.0
         self.stats["rests"] += 1
 
+    # ---- relay of the player ---------------------------------------------------------------
+    def next_member(self):
+        """DispatchCrewRosterProvider: the fittest of those the Dispatch could send."""
+        free = [a for a in self.agents.values() if self.can_go(a)]
+        return max(free, key=lambda a: a.health * 0.6 + (1 - a.stress) * 0.4, default=None)
+
+    def player_fell(self, crew_id, zone, belongings):
+        if crew_id not in self.agents:
+            self.agents[crew_id] = Agent(self.d.officer)
+        self.lose(self.agents[crew_id], None, "Missing")
+        self.agents[crew_id].missing_zone = zone
+        self.add_danger(zone, "Losses", 0.1)
+        self.bodies.append({"id": crew_id, "zone": zone, "things": belongings})
+
+    def body_saved(self, body):
+        if body not in self.bodies:
+            return
+        self.bodies.remove(body)
+        agent = self.agents[body["id"]]
+        agent.status, agent.health, agent.missing_zone = "Recovering", self.d.saved_health, None
+        self.crew_stress(-self.d.dispatch.StressReliefOnCrewFound01)
+        self.note("body_saved", agent.id)
+
     # ---- offers ----------------------------------------------------------------------------
     def busy_zones(self):
         return {o["zone"] for o in self.offers} | {m["zone"] for m in self.missions}
@@ -253,7 +339,7 @@ class Ship:
         if zone:
             return None if zone in busy else zone
         found = []
-        for z in self.known - busy:
+        for z in sorted(self.known - busy):
             amount = sum(v for r, v in self.zone_stock[z].items() if under(r, definition["haul"]))
             if amount < 2.0:
                 continue
@@ -425,9 +511,10 @@ class Ship:
         elif event == "LuckyFind":
             self.bonus_find(m, 1.0)
         elif event == "Panic":
-            victim = next(a for a in team if "Claustrophobic" in a.traits)
-            self.add_stress(victim, rng.uniform(*e["StressRange"]))
-            if rng.random() < e["Chance01"]:
+            victim = next((a for a in team if "Claustrophobic" in a.traits), None)   # may be lost since the draw
+            if victim:
+                self.add_stress(victim, rng.uniform(*e["StressRange"]))
+            if victim and rng.random() < e["Chance01"]:
                 self.lose(victim, m, "Missing")
         elif event == "Discover":
             self.known.add(m["zone"])
@@ -669,6 +756,9 @@ class Ship:
         if self.clock < self.next_random:
             return
         self.next_random = self._incident_delay()
+        if self.campaign and 0 < self.d.campaign_hold <= len(self.campaign.open_nodes()):
+            self.stats["random_held"] += 1
+            return
         if len(self.incidents) >= self.d.incidents.MaxActiveIncidentsForRandom:
             self.stats["random_blocked"] += 1
             return
@@ -718,7 +808,7 @@ class Ship:
             self.nests.append(n)
             self.stats["nest_spread"] += 1
             self.nest_grew(n)
-        for zone in {n.zone for n in self.nests}:
+        for zone in sorted({n.zone for n in self.nests}):
             for resource, per_day in self.d.nest_drain:
                 lost = self.take(self.zone_stock.get(zone, {}), resource, per_day * self.pressure(zone) * hours / 24.0)
                 if under(resource, "Resource.Food"):
@@ -975,6 +1065,8 @@ class Ship:
         self.clock += dt
         hours = dt / self.hour
         self.tick_incidents()
+        if self.campaign:
+            self.campaign.update(self.clock)
         self.tick_nests(hours)
         self.growth_timer += dt
         if self.growth_timer >= self.d.growth.StepGameSeconds:

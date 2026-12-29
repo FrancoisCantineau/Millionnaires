@@ -1,12 +1,12 @@
 # Équilibrage d'une partie entière
 
-`Tools/Balance` joue des parties entières sans Unreal : horloge, incidents, équipage du Dispatch, réserves des zones, nids, végétation, météo, la Veilleuse, raccourcis, faim, armes et munitions, tout en même temps. **Ce sont des parties simulées, pas le jeu.** Les règles et les chiffres viennent du code et des configs. La façon de jouer est supposée (`Tools/Balance/profiles.py`) et reste à recaler sur de vraies parties.
+`Tools/Balance` joue des parties entières sans Unreal : horloge, incidents, équipage du Dispatch, réserves des zones, nids, végétation, météo, la Veilleuse, raccourcis, faim, missions de réparation à pied, armes et munitions, soins, relève après une mort, tout en même temps. **Ce sont des parties simulées, pas le jeu.** Les règles et les chiffres viennent du code et des configs. La façon de jouer est supposée (`Tools/Balance/profiles.py`) et reste à recaler sur de vraies parties.
 
 ## Lancer
 
 ```
 python3 Tools/Balance/run_balance.py                      # 7 profils, 40 parties de 5 h chacun (moins d'une minute)
-python3 Tools/Balance/run_balance.py --without meteo      # ce qu'un système change vraiment
+python3 Tools/Balance/run_balance.py --without meteo      # ce qu'un système change vraiment (aussi : campagne, releve)
 python3 Tools/Balance/run_balance.py --trace 3 --profile equilibre   # le déroulé d'une partie
 python3 Tools/Balance/run_balance.py --check              # code de sortie 1 si un objectif est manqué
 ```
@@ -40,6 +40,8 @@ Moyennes de 40 parties de 5 heures par profil. « Avant » est la branche de la 
 
 ## Réglages changés
 
+Premier passage, avant les missions de réparation. La section du 29 décembre le complète.
+
 | Sujet | Avant | Après |
 |---|---|---|
 | Incidents aléatoires | aucun | 5 sortes, 4,5 h de jeu en moyenne et 1,5 h au moins entre deux, 7 en cours au plus |
@@ -66,6 +68,7 @@ Moyennes de 40 parties de 5 heures par profil. « Avant » est la branche de la 
 1. `py incidents_content.py` crée les 4 nouveaux incidents (court-circuit, coupure, feu, fuite d'air). `py zero_gravity_setup.py` crée celui de la gravité.
 2. `py dispatch_content.py --overwrite` remet les missions et les zones à jour si elles existent déjà. Cela écrase les retouches faites à la main sur ces assets.
 3. `creature_nests_content.py` et `planet_weather_setup.py` gardent les assets existants. Si les scripts ont déjà tourné, supprimer d'abord `DA_Nest_Spores`, `DA_Nest_Couvee` et `DA_Incident_WeatherSurge`.
+4. De même, `py campaign_content.py --overwrite` pour les délais des missions, et supprimer `DA_Service_Pharmacy` avant `py service_setup.py`. Rien de tout cela si le contenu n'a jamais été créé.
 
 Pour tout retirer : vider `RandomIncidents` dans Project Settings > Ship World suffit à couper les incidents aléatoires.
 
@@ -73,10 +76,9 @@ Pour tout retirer : vider `RandomIncidents` dans Project Settings > Ship World s
 
 - **Au-delà de 5 heures, rester au poste ne suffit plus.** Sur 9 heures, celui qui sort peu finit sans réserves et avec 5 ou 6 zones englouties. Il n'est pas bloqué, mais il doit aller tuer les cœurs lui-même. Cela correspond au principe « le temps avance et les problèmes s'aggravent », donc ce n'est pas corrigé.
 - **La météo change peu le résultat d'une partie.** Elle sert surtout au rythme et à l'ambiance.
-- **La réussite des missions tourne autour de 40 %** pour les profils actifs (20 % de réussites partielles en plus), un peu sous l'objectif de 45 %.
 - **Le feu ne brûle pas les réserves** : aucun code ne relie `Incident.Fire` aux stocks des zones. Il ne laisse donc pas encore de trace durable.
-- **Munitions** (29 décembre) : le joueur part sans arme et ne trouve que ce que les zones contiennent. Il tire de 30 à 100 balles en 5 h et finit la plupart des combats à l'arme de mêlée (`MELEE_DEATH`, supposé). Si c'est trop dur en jeu : augmenter `Resource.Ammo` dans `dispatch_content.py`.
-- **Faim du joueur** : à 4 points par heure et 30 points par ration supposés, il mange toutes les 9 minutes environ. À vérifier en jeu avant de toucher à quoi que ce soit.
+- **Munitions** : le joueur part sans arme et ne trouve que ce que les zones contiennent. Il tire de 15 à 32 balles en 5 h. Si c'est trop dur en jeu : augmenter `Resource.Ammo` dans `dispatch_content.py`.
+- **Faim du joueur** : à 2 points par heure et 30 points par ration, il mange toutes les 19 minutes environ. À vérifier en jeu.
 
 ## Avec la Veilleuse
 
@@ -101,6 +103,53 @@ sont les mêmes, et les parties sans issue restent à 2,8 % au plus.
 - Supposé (`SHORTCUT_*` dans `profiles.py`) : la chance d'en croiser un dans la zone visitée, et le temps pour l'ouvrir.
   Ceux que le joueur ouvre en chemin, dans les zones traversées, ne sont pas comptés, ni les pièces du monte-charge.
 
+## Avec les missions de réparation, les armes et la relève (29 décembre)
+
+La simulation joue maintenant aussi les neuf missions qui s'enchaînent, la fouille des casiers, l'usure et les balles des
+armes, les soins et la relève par un autre membre d'équipage. Moyennes de 40 parties de 5 heures, avant puis après réglage.
+Elle avait 4 objectifs manqués avec les anciennes règles ; en simulant tout, 18 étaient manqués. **Il n'en reste aucun**, et
+aucun non plus sur 40 autres parties qui n'ont pas servi à régler.
+
+| | Gestionnaire | Équilibré | Explorateur | Prudent | Téméraire | Débutant |
+|---|---|---|---|---|---|---|
+| Expéditions réussies (45 % visés, 33 % pour l'explorateur) | 46 → 49 % | 43 → 49 % | 38 → 46 % | 58 → 58 % | 32 → 35 % | 38 → 46 % |
+| Réparations perdues | 35 → 12 % | 22 → 4 % | 16 → 3 % | 46 → 30 % | 17 → 4 % | 72 → 48 % |
+| Problèmes en cours, en moyenne | 7,0 → 5,6 | 7,0 → 5,5 | 6,7 → 5,0 | 7,3 → 5,9 | 9,2 → 7,7 | 10,0 → 8,2 |
+| Jours de vivres à la fin | 0,7 → 2,0 | 1,0 → 1,9 | 1,6 → 3,2 | 0,8 → 1,1 | 2,9 → 2,3 | 0,8 → 1,9 |
+| Fois où le joueur tombe | 3,5 → 1,2 | 3,2 → 1,1 | 1,9 → 1,1 | 3,0 → 2,1 | 5,4 → 3,3 | 5,4 → 2,8 |
+| Balles tirées | 19 → 20 | 25 → 29 | 36 → 32 | 7 → 15 | 22 → 16 | 21 → 32 |
+
+### Chaque réglage, et pourquoi
+
+| Réglage | Avant | Après | Pourquoi |
+|---|---|---|---|
+| Faim du joueur, par heure de jeu (`HungerComponent.cpp`) | 4 | 2 | Il mangeait 26 rations en 5 h, près de trois fois plus qu'un membre d'équipage, et vidait le vaisseau. Il en mange 13 |
+| Pharmacie automatique : utilisations | 3 pour toute la partie | tant qu'il reste des médicaments | Rien ne guérit tout seul : au bout de 3 soins, un joueur blessé n'avait presque plus de recours |
+| Pharmacie : médicaments par soin | 0,2 | 0,25 | Garder un vrai coût, puisque les utilisations ne sont plus comptées |
+| Médicaments de l'infirmerie refaits par jour | 0 | 1,5 | Les équipes vidaient la réserve en une demi-heure, et le joueur n'avait plus rien |
+| Temps avant de perdre une réparation | 9 à 40 min | 11 à 50 min (+25 %) | Aller, fouiller, réparer et revenir prend 5 à 10 min, avec deux missions ouvertes |
+| Fenêtre la plus courte, quand une panne revient | 60 % | 75 % | Les dernières pannes n'étaient plus tenables |
+| Répit après une réparation | 2 à 4 min | 3 à 5 min | Le temps de manger, se soigner, regarder le tableau |
+| Mission suivante sans réparation / au plus tôt | 8 / 4 min | 10 / 6 min | Même raison |
+| Accélération à chaque mission perdue | -8 % | -3 % | Perdre faisait venir plus de missions, donc perdre davantage |
+| Réussite de base des réparations du Dispatch | 0,5 à 0,65 | 0,55 à 0,75 | Courant, feu et végétation +0,1, le reste +0,05 : c'est ce qui laissait traîner les problèmes |
+| Réparation refusée ou ratée, proposée de nouveau après | 60 s | 30 s | Même raison |
+| Brûler la végétation d'une zone | -0,25, tient 4 h | -0,35, tient 6 h | Deux zones à cœur restaient en panne presque sans arrêt |
+| Problèmes en cours au-delà desquels le hasard attend | 7 | 6 | Les missions en ajoutent déjà deux |
+
+Les objectifs d'avant n'ont pas bougé, sauf un : le débutant voit 5 problèmes de hasard au moins au lieu de 10. Le hasard
+attend quand deux missions sont ouvertes, et c'est voulu, puisqu'il est déjà débordé. Les objectifs sur les réparations perdues, la relève et les armes sont
+nouveaux, donc choisis ici : voir `TARGETS` dans `run_balance.py`.
+
+### Ce que cela suppose
+
+- **Deux objets à poser** : une caisse de soins dans la salle de commandes et la pharmacie à l'infirmerie (`Docs/MiseEnPlace`,
+  partie 6). Sans aucune des deux, le joueur tombe deux à trois fois plus et des objectifs sont de nouveau manqués. Avec une seule, le jeu tient à peu près.
+- **Une trousse de soin rend 25 points de vie.** `DA_Health` ne contient aucun chiffre : elle suit le défaut de `HealthEffect.h`.
+- **La visée, l'esquive, le nombre de créatures et la fouille sont supposés** (majuscules de `first_person.py` et `profiles.py`). Ce sont les premiers
+  chiffres à remplacer par des mesures : durée d'une sortie, combats, points de vie perdus, balles tirées.
+- **Quelques objectifs passent de justesse** : problèmes en cours du prudent, parties sans issue du gestionnaire (2 sur 40), réparations perdues du débutant.
+
 ## Limites
 
-Le sabotage, le métro, le télépilotage, les coéquipiers enfermés et les améliorations ne sont pas simulés. Les combats, les trajets à pied et le butin du joueur sont des suppositions. Avec moitié moins ou moitié plus de combats, ou une mortalité doublée, les parties sans issue restent rares (12 % au plus, sur 16 parties par profil, avant le dernier réglage des survivants).
+Le sabotage, le métro, le télépilotage, les coéquipiers enfermés et les améliorations ne sont pas simulés. Les combats, les trajets à pied et le butin du joueur sont des suppositions. Avec moitié moins ou moitié plus de combats, ou une mortalité doublée, les parties sans issue restent rares (12 % au plus, sur 16 parties par profil, mesuré avant le 29 décembre).

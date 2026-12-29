@@ -23,9 +23,10 @@ from ship_sim import STEP, Ship
 QUIET = 300.0
 NOTICED = {"incident", "escalated", "resolved", "agent_missing", "agent_dead", "agent_found", "zone_found", "nest_found",
            "nest_destroyed", "heart_killed", "weather", "hunger", "fight", "player_down", "growth_stage", "apex", "apex_met",
+           "campaign_open", "campaign_lost", "campaign_relapse", "campaign_last_chance", "relay", "hid", "body_saved",
            "mission_success", "mission_partial", "mission_failure", "mission_wipeout"}
 # Problems of the ship itself, whatever the player does.
-PROBLEMS = {"incident", "escalated", "weather", "agent_missing", "agent_dead", "nest_found", "hunger", "growth_stage"}
+PROBLEMS = {"campaign_open", "campaign_lost", "campaign_relapse", "incident", "escalated", "weather", "agent_missing", "agent_dead", "nest_found", "hunger", "growth_stage"}
 
 _data = None
 
@@ -54,6 +55,8 @@ SYSTEMS = {
     "vegetation": _no_growth,
     "veilleuse": lambda data: data.apex_links.clear(),
     "raccourcis": lambda data: data.shortcuts.clear(),
+    "campagne": lambda data: setattr(data, "campaign_on", False),
+    "releve": lambda data: setattr(data, "relay_on", False),
     "hasard": lambda data: data.random_incidents.clear(),
 }
 
@@ -101,9 +104,17 @@ def play(job):
         "repares_dispatch": ship.stats["resolved_by_dispatch"], "repares_joueur": ship.stats["resolved_by_player"],
         "missions": ship.stats["missions"], "reussite_pct": 100 * ship.stats["mission_success"] / max(1, ship.stats["missions"]),
         "sorties": ship.stats["outings"], "joueur_a_terre": ship.stats["player_down"],
+        "rep_ouvertes": ship.stats["campaign_open"] + ship.stats["campaign_relapse"] + ship.stats["campaign_by_itself"],
+        "rep_reussies": ship.stats["campaign_fixed"], "rep_bricolees": ship.stats["campaign_patched"], "rep_perdues": ship.stats["campaign_lost"],
+        "rep_perdues_pct": 100 * ship.stats["campaign_lost"] / max(1, len(ship.campaign.ended) if ship.campaign else 0),
+        "rep_par_joueur": ship.stats["missions_fps"], "releves": ship.stats["relay"], "corps_sauves": ship.stats["body_saved"],
         "raccourcis": ship.stats["shortcuts"],
         "rations_mangees": ship.stats["player_rations"], "affame_min": ship.stats["player_starving_s"] / 60,
-        "combats": ship.stats["fight"], "combats_sans_balles": ship.stats["fights_unarmed"], "balles": ship.stats["rounds_fired"],
+        "combats": ship.stats["fight"], "esquives": ship.stats["hid"], "combats_mains_nues": ship.stats["fights_bare"],
+        "combats_mains_nues_pct": 100 * ship.stats["fights_bare"] / max(1, ship.stats["fight"]),
+        "combats_melee": ship.stats["fights_melee"], "combats_arme_a_feu": ship.stats["fights_gun"], "balles": ship.stats["rounds_fired"],
+        "armes_trouvees": ship.stats["weapons_found"], "rafistolages": ship.stats["patches"], "enrayages": ship.player.jams,
+        "chute_par_combat_pct": 100 * ship.stats["player_down"] / max(1, ship.stats["fight"]),
         "nids_fin": len(ship.nests), "engloutis_fin": sum(v >= 0.8 for v in ship.level.values()),
         "envahis_fin": sum(v >= 0.5 for v in ship.level.values()), "meteo": ship.stats["weather"],
         "veilleuse_visites": sum(k == "apex" and x.startswith("awake") for _t, k, x in ship.log), "veilleuse_rencontres": ship.stats["apex_met"],
@@ -115,11 +126,15 @@ def play(job):
     # Dead end: nobody can go out for most of the last hour, or no food left anywhere for a starving crew.
     result["impasse_pct"] = 100.0 * (result["sans_equipage_fin_pct"] > 60 or (samples[-1]["days"] <= 0 and ship.zone_food() < 4)
                                      or samples[-1]["crew"] < 2)
+    for name, outcome, _makeshift in ship.campaign.ended if ship.campaign else ():
+        ship.stats["%s:%s" % ("perdue" if outcome == "LOST" else "reparee", name)] += 1
     return profile, result, {k: v for k, v in ship.stats.items() if ":" in k or k.startswith("event_")}
 
 
 def sample(ship):
     crew = [a for a in ship.agents.values() if a.in_crew]
+    for i in ship.incidents:
+        ship.stats["actif:" + i.tag.split(".")[1]] += 1 / 300
     return {"free": sum(a.status == "Mission" or ship.can_go(a) for a in crew), "crew": len(crew),
             "days": ship.food() / max(1, len(crew)), "stress": statistics.mean(a.stress for a in crew) if crew else 1.0,
             "danger": statistics.mean(ship.danger(z) for z in ship.d.zones), "incidents": len(ship.incidents)}
@@ -130,11 +145,17 @@ PLAYING = ("gestionnaire", "equilibre", "explorateur", "prudent")
 EVERYBODY_ACTIVE = PLAYING + ("temeraire", "debutant")
 TARGETS = [
     ("impasse_pct", PLAYING, 0, 5), ("impasse_pct", ("temeraire", "debutant"), 0, 35),
-    ("calme_pct", EVERYBODY_ACTIVE, 0, 15), ("incidents_hasard", EVERYBODY_ACTIVE, 10, 50),
+    ("calme_pct", EVERYBODY_ACTIVE, 0, 15), ("incidents_hasard", PLAYING + ("temeraire",), 10, 50),
+    ("incidents_hasard", ("debutant",), 5, 50),   # chance stays away from whoever already has two missions or six problems going
     ("incidents_actifs_moy", PLAYING, 1, 6), ("hasard_bloque", PLAYING, 0, 20),
     ("jours_vivres_fin", PLAYING, 1, 12), ("faim_jours", PLAYING, 0, 2),
     ("equipage_fin", PLAYING, 3, 6), ("perdus", PLAYING, 0.3, 4), ("reussite_pct", ("gestionnaire", "equilibre", "prudent"), 45, 80), ("reussite_pct", ("explorateur",), 33, 80),
     ("engloutis_fin", PLAYING, 0, 4), ("nids_fin", PLAYING, 1, 12),
+    # Repair missions, relay, weapons.
+    ("rep_perdues_pct", ("gestionnaire", "equilibre", "explorateur"), 0, 20), ("rep_perdues_pct", ("prudent",), 0, 35),
+    ("rep_perdues_pct", ("temeraire", "debutant"), 0, 50), ("problemes_max_min", PLAYING, 8, 20),
+    ("releves", PLAYING, 0.2, 3), ("armes_trouvees", PLAYING, 2, 10), ("balles", PLAYING, 10, 120),
+    ("combats_mains_nues_pct", PLAYING, 0, 30),
     ("joueur_a_terre", ("equilibre", "explorateur"), 0.3, 5), ("affame_min", PLAYING, 0, 15),
 ]
 

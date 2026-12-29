@@ -252,6 +252,23 @@ def run(env):
         world, entries = check(lambda w: w.minimum(streams=True), fix_streaming=True)
         expect(not has(entries, checker.WRONG, 'Déchargé'), '--fix-streaming left an actor streamed')
 
+        def care(zone):
+            def build(w):
+                w.minimum()
+                asset = lambda path: env['load_asset']('/Game/30-Game_Settings/Data/' + path)
+                w.add('ADispatchSupplyLocker', 'Medkits', Item=asset('Item/DA_Item_Medkit'))
+                w.volume('AZoneVolume', 'Infirmary', at=(3000, 0, 0), ZoneTag=w.tag('Zone.Medbay'))
+                w.add('AServiceDispenser', 'Pharmacy', (3000, 0, 0) if zone else (9000, 0, 0))
+                w.actors[-1].get_editor_property('service').set_editor_property('profile', asset('Service/DA_Service_Pharmacy'))
+            return build
+        world, entries = check(care(True))
+        expect(has(entries, checker.OK, 'Caisse de soins') and has(entries, checker.OK, 'Pharmacie'), 'medkits and pharmacy in place are not seen')
+        expect(has(entries, checker.ABSENT, 'munitions'), 'a crate of medkits is taken for the one of ammo')
+        world, entries = check(care(False))
+        expect(has(entries, checker.WRONG, "Hors de l'infirmerie", 'Pharmacy'), 'a pharmacy outside the infirmary is not reported')
+        world, entries = check(lambda w: w.minimum())
+        expect(has(entries, checker.ABSENT, 'Caisse de soins') and has(entries, checker.ABSENT, 'Pharmacie'), 'missing medkits and pharmacy are not reported')
+
         # ---- The menu
         said = []
         unreal.EditorDialog = type('Dialog', (), {'show_message': staticmethod(lambda title, text, kind: said.append(text))})

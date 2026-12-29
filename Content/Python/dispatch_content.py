@@ -189,7 +189,7 @@ ZONES = [
      [("Resource.Parts", 4, 4, 0)]),
     ("Zone.Medbay.Pharmacy", "Pharmacie de l'infirmerie", "Armoires à médicaments sous scellés.",
      ["Zone.Trait.Crew", "Zone.Trait.Sealed"], 4, 0.3, True,
-     [("Resource.Medical", 10, 10, 0)]),
+     [("Resource.Medical", 10, 10, 1.5)]),
     ("Zone.Security", "Poste de sécurité", "Armurerie et caméras. Verrouillé depuis l'incident.",
      ["Zone.Trait.Crew", "Zone.Trait.Sealed"], 6, 0.45, False,
      [("Resource.Weapons", 4, 4, 0), ("Resource.Ammo", 14, 14, 0), ("Resource.Information", 2, 2, 0), ("Resource.Power", 2, 2, 0)]),
@@ -478,21 +478,21 @@ EXPLORATIONS = [
 # matching incident and a success resolves it. asset, title, description, skills, agents, base chance
 REPAIRS = [
     ("DA_DM_Repair_Power", "Réparation : courant", "Une sous-station a lâché. Quelqu'un doit aller réarmer les disjoncteurs.",
-     {"Engineering": 0.8, "Security": 0.2}, (1, 2), 0.65),
+     {"Engineering": 0.8, "Security": 0.2}, (1, 2), 0.75),
     ("DA_DM_Repair_Fire", "Intervention : incendie", "Un feu gagne une zone. Extincteurs, portes coupe-feu, et vite.",
-     {"Engineering": 0.5, "Medical": 0.2, "Combat": 0.3}, (2, 3), 0.6),
+     {"Engineering": 0.5, "Medical": 0.2, "Combat": 0.3}, (2, 3), 0.7),
     ("DA_DM_Repair_Hull", "Colmater une brèche", "La coque fuit. Il faut sceller la section avant qu'elle se vide.",
-     {"Engineering": 0.9, "Science": 0.1}, (2, 3), 0.55),
+     {"Engineering": 0.9, "Science": 0.1}, (2, 3), 0.6),
     ("DA_DM_Repair_Gravity", "Relancer la gravité", "Le générateur de gravité de la zone a décroché.",
-     {"Engineering": 0.6, "Science": 0.4}, (1, 2), 0.55),
+     {"Engineering": 0.6, "Science": 0.4}, (1, 2), 0.6),
     # Metro (MetroIncidentBridge raises Incident.Transit.Breakdown / Incident.Transit.TrackDamage)
     ("DA_DM_Repair_MetroTrain", "Dépanner une rame", "Une rame est immobilisée dans le tunnel. Il faut descendre la remettre en marche.",
-     {"Engineering": 0.7, "Combat": 0.3}, (1, 2), 0.55),
+     {"Engineering": 0.7, "Combat": 0.3}, (1, 2), 0.6),
     ("DA_DM_Repair_MetroTrack", "Dégager la voie", "Débris et rail tordu dans le tunnel : la ligne est coupée jusqu'à ce qu'on dégage.",
-     {"Engineering": 0.6, "Combat": 0.2, "Security": 0.2}, (2, 3), 0.5),
+     {"Engineering": 0.6, "Combat": 0.2, "Security": 0.2}, (2, 3), 0.55),
     # Organic growth (OrganicGrowthShipWorldBridge raises Incident.Growth; a repair burns it back a little)
     ("DA_DM_Repair_Growth", "Brûler la végétation", "Ça pousse dans les gaines et ça étouffe les installations. Chalumeaux, gants, et on ne touche à rien.",
-     {"Engineering": 0.4, "Science": 0.3, "Combat": 0.3}, (2, 3), 0.6),
+     {"Engineering": 0.4, "Science": 0.3, "Combat": 0.3}, (2, 3), 0.7),
 ]
 
 
@@ -566,7 +566,7 @@ def build_missions():
     asset = make_asset(MISSION_DIR, "DA_DM_Purge_Nids", unreal.DispatchMissionDefinition)
     if asset:
         setup_mission_common(asset, "Purger les nids", "Des nids grossissent dans la zone. Lance-flammes, charges, et ne rien laisser.",
-                             "Dispatch.Mission.Repair", {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, (2, 3), 0.6)
+                             "Dispatch.Mission.Repair", {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, (2, 3), 0.65)
         setp(asset, "bScriptOnly", True)
         setp(asset, "bRequestable", False)
         setp(asset, "maxConcurrent", 3)

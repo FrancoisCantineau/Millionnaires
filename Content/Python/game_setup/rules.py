@@ -19,6 +19,7 @@ CONTROL_AREA = "Area.ControlRoom"
 CONTROL_ZONE = "Zone.Command.ControlRoom"
 RELAY = "Objective.SubstationB.Relay"
 SUBSTATION = "Zone.Technical.Substation"
+MEDBAY = "Zone.Medbay"      # its medicines are those of Zone.Medbay.Pharmacy, a child zone
 
 # Searched for all over the level by the game: must stay loaded, however far the player is.
 ALWAYS_LOADED = ["RepairPoint", "MissionAreaVolume", "ZoneVolume", "RecoveryPoint", "CrewRelayStart", "PlayerStart", "CreatureNestSite",
@@ -317,15 +318,36 @@ def equipment(level, book):
         placed = level.find(cls)
         if not level.cls(cls):
             continue
-        if placed:
+        # Lockers are told apart by what they hold: one of medkits is not the one of ammo.
+        if [a for a in placed if cls != "DispatchSupplyLocker" or "Ammo" in asset_name(prop(a, "item"))]:
             book.ok(what)
         else:
             book.absent(what, gesture)
         for actor in placed:
             if cls == "DispatchSupplyLocker" and not prop(actor, "item"):
-                book.wrong(actor, "Item est vide", "Item = DA_Ammo_Pistol")
+                book.wrong(actor, "Item est vide", "Item = DA_Ammo_Pistol pour les munitions, DA_Item_Medkit pour les soins")
             if cls != "ShipScreenActor" and not has_mesh(prop(actor, "mesh")):
                 book.wrong(actor, "Pas de mesh : invisible", "Composant Mesh : choisir un mesh")
+
+    # Nothing heals by itself in this game: these two are the player's way back (Docs/Equilibrage).
+    if level.cls("DispatchSupplyLocker"):
+        if any("Medkit" in asset_name(prop(a, "item")) for a in level.find("DispatchSupplyLocker")):
+            book.ok("Caisse de soins")
+        else:
+            book.absent("Caisse de soins", "Poser un second Dispatch Supply Locker, Item = DA_Item_Medkit, Count Per Use = 1")
+    if level.cls("ServiceAutomatonComponent"):
+        machines = [(a, c) for a, c in level.carriers("ServiceAutomatonComponent") if "Pharmacy" in asset_name(prop(c, "profile"))]
+        medbay = [v for v in level.find("ZoneVolume") if under(tag(v, "zone_tag"), MEDBAY)]
+        for actor, part in machines:
+            # Same order as the game: Power Zone first, else the volume it stands in.
+            zone = tag(part, "power_zone")
+            if zone and under(zone, MEDBAY) or not zone and any(level.inside(v, actor) is not False for v in medbay):
+                book.ok("Pharmacie automatique")
+            else:
+                book.wrong(actor, "Hors de l'infirmerie : aucun médicament à donner",
+                           "La mettre dans un Zone Volume %s, ou Composant Service > Power Zone = %s" % (MEDBAY, MEDBAY))
+        if not machines:
+            book.absent("Pharmacie automatique", "Poser un Service Dispenser dans le volume de Zone.Medbay, Profile = DA_Service_Pharmacy")
 
     stations = level.find("IntercomStation")
     if not any(prop(s, "is_console") for s in stations):

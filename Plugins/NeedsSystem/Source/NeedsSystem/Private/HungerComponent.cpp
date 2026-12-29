@@ -7,7 +7,7 @@ UHungerComponent::UHungerComponent()
 {
 	NeedTag = TAG_Need_Hunger;
 	DisplayName = NSLOCTEXT("Needs", "Hunger", "Hunger");
-	DecayPerGameHour = 4.f;
+	DecayPerGameHour = 2.f;
 
 	FNeedStage Hungry;
 	Hungry.StageTag = TAG_Need_Hunger_Hungry;

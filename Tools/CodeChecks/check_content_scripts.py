@@ -461,6 +461,7 @@ def load_asset(path, *a, **k):
         if not does_asset_exist(path):
             return None
         store[package(path)] = Loose(package(path))
+        store[package(path)].__dict__['get_name'] = lambda: package(path).rsplit('/', 1)[1]
     return store[package(path)]
 
 
