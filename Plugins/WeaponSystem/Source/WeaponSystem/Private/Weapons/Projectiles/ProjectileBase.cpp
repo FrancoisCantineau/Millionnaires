@@ -99,7 +99,7 @@ void AProjectileBase::ProcessHit()
 
 	UDamageStatic::ApplyImpactDamageToActor(CurrentDamageData,StoredHit.GetActor(), StoredHit.ImpactPoint);
 	// The weapon that fired it is the projectile's owner (ProjectileExecutor).
-	WeaponHitEvents::PublishHit(Cast<AWeaponBase>(GetOwner()), StoredHit.GetActor(), StoredHit.ImpactPoint);
+	WeaponHitEvents::PublishHit(Cast<AWeaponBase>(GetOwner()), StoredHit.GetActor(), StoredHit.ImpactPoint, UDamageStatic::GetDamageAmount(CurrentDamageData, -1.f));
 	
 	if (CurrentDamageData.Radius > 0.f)
 	{

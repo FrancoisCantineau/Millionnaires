@@ -12,11 +12,13 @@ REPAIR_SECONDS = (60.0, 150.0)
 LOOT_SECONDS = (90.0, 210.0)
 FIGHTS_PER_DANGER = 1.8        # average number of fights in a zone of danger 1
 ROUNDS_PER_FIGHT = (4, 14)
-DEATH_PER_FIGHT = 0.05         # with ammunition; three times more without
-AMMO_FOUND = (0, 12)           # per looted zone
+DEATH_PER_FIGHT = 0.05         # with ammunition
+MELEE_DEATH = 1.7              # times more with a crowbar only, or a broken gun
+AMMO_UNITS_FOUND = (0, 3)      # Resource.Ammo units per looted zone, taken from its stock (the crew draws on it too)
+ROUNDS_PER_UNIT = 5            # 9 mm rounds (weapons_content.py)
 RATIONS_FOUND = (0, 3)         # per looted zone
 RATION_FOOD = 30.0             # hunger given back by one ration (UHungerEffect)
-STARTING_AMMO = 40
+STARTING_AMMO = 0              # nobody starts armed: weapons and rounds are found
 STARTING_RATIONS = 2
 APEX_SECONDS = (60.0, 180.0)   # an outing that meets La Veilleuse: waiting in the dark, going round her
 APEX_CAUGHT = 0.5              # chance that she touches the player, for a skill of 0.5
@@ -189,6 +191,8 @@ class Profile:
         self.leave(ship, p, *ship.rng.choices(targets, weights)[0][1:])
 
     def leave(self, ship, p, what, zone):
+        if p.ammo < 10:  # rounds the crew brought back, taken at the control room (Dispatch Supply Locker)
+            p.ammo += int(ship.take(ship.stock, "Resource.Ammo", 2.0) * ROUNDS_PER_UNIT)
         cost = ship.d.zones.get(zone, {}).get("travel", QUARTER_COST)
         work = ship.rng.uniform(*(LOOT_SECONDS if what in ("loot", "eat") else REPAIR_SECONDS))
         p.task, p.met_apex = (what, zone), False
@@ -208,14 +212,15 @@ class Profile:
             p.weapon = max(0.0, p.weapon - fired * WEAPON_WEAR_PER_ROUND)
             ship.stats["rounds_fired"] += fired
             ship.stats["fights_unarmed"] += not armed
-            if rng.random() < DEATH_PER_FIGHT * (1.0 if armed else 3.0) * (1.5 - self.skill):
+            if rng.random() < DEATH_PER_FIGHT * (1.0 if armed else MELEE_DEATH) * (1.5 - self.skill):
                 self.die(ship, p, "fight")
                 return
         p.weapon = min(1.0, p.weapon + 0.15)  # a repair kit or the workbench between two outings
         # Something is always picked up on the way.
         looting = 1.0 if what in ("loot", "eat") else 0.4
         p.rations += what == "eat"  # someone hungry searches until there is something
-        p.ammo += int(rng.randint(*AMMO_FOUND) * looting)
+        stock = ship.zone_stock.get(zone, {})
+        p.ammo += int(ship.take(stock, "Resource.Ammo", rng.randint(*AMMO_UNITS_FOUND) * looting) * ROUNDS_PER_UNIT)
         p.rations += int(rng.randint(*RATIONS_FOUND) * looting + rng.random() * 0.5)
         if rng.random() > self.skill:
             return

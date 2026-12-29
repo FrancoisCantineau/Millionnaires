@@ -32,6 +32,32 @@ namespace WeaponSystemTags
 	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon_Type_Melee);
 	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Weapon_Type_Ranged);
 
+	/**
+	 * Event bus, life of one weapon: Sender = the weapon, Instigator = its owner, Payload = the weapon,
+	 * Name = the weapon data's name, AdditionalTags = its damage kinds and type.
+	 * Fired: an attack happened (Magnitude = rounds left, -1 without ammo). Empty: the trigger clicked on an
+	 * empty magazine (Magnitude = spare rounds). Reload: a reload, or one round of it, started.
+	 * Jammed / JamCleared / Broken. Worn: it went down to a worse condition (Magnitude = 0 to 1 left).
+	 * Repaired (Magnitude = 0 to 1 left). Taken / Dropped: it entered or left someone's hands.
+	 */
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Fired);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Empty);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Reload);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Jammed);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_JamCleared);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Broken);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Worn);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Repaired);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Taken);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Weapon_Dropped);
+
+	/** Inputs read by UWeaponTriggerComponent. */
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Action_Weapon_Attack);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Action_Weapon_Reload);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Action_Weapon_Next);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Action_Weapon_Holster);
+	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Action_Weapon_Drop);
+
 	/** Damage kinds a weapon can list in its data (DamageKinds). */
 	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Blade);
 	WEAPONSYSTEM_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Kind_Blunt);

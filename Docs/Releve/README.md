@@ -48,7 +48,8 @@ Désactiver un de ces plugins retire son morceau et rien d'autre.
 
 ## Limites connues
 
-- Les armes tenues en main ne passent pas par l'inventaire : ni fouillées, ni sauvegardées ici.
+- Les armes tenues en main ne passent pas par l'inventaire : elles sont fouillées et sauvegardées par `WeaponSystem` et
+  `WeaponSaveBridge` (`Docs/Armes`). Ramener un corps sans l'avoir fouillé fait perdre ses armes comme ses poches.
 - Le nouvel équipier part avec l'équipement de départ du Blueprint du joueur, à chaque relève.
 - Tomber sur le chemin du retour, objectifs remplis : la relève apparaît près de la zone de retour, et la
   mission peut réussir aussitôt.

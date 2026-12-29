@@ -53,6 +53,7 @@ Rules:
 | EnemyAI | One AI controller with sight and hearing, behavior tree nodes, look-at, disappear, camera-frustum visibility, teleport task, player noise emitter. | CombatCore |
 | CreatureAI | Creatures driven by a brain of scored behaviours set in a data asset (archetype): frozen in light, hide when seen and reappear behind, flank, watch, lure, hunt, attack. Shadow spot finder, threat director (aggression, reveal and attack tokens, rare signature creature). | EnemyAI, LightSense, GameplayCore, CombatCore |
 | InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
+| InventoryWeapons | Weapons as items: each found worn and different, with a few rounds; ammo items the weapons reload from. | InventorySystem, WeaponSystem |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
@@ -145,7 +146,6 @@ Rules:
 | OrchestratorSaveBridge | Saves the orchestrator world state. |
 | QuestSaveBridge | Saves the quests. |
 | GameClockSaveBridge | Saves the game clock. |
-| InventoryWeapons | Inventory and weapons: ammo items, weapons reload from the owner's inventories. |
 | NeedsCombat | Needs and health: a need stage drains or restores health. |
 | NeedsMovement | Needs and movement: a need stage slows down, sprinting drains needs faster. |
 | RecoveryCombat | Player recovery and combat: death starts the black-out and revives at the recovery point. |
@@ -181,7 +181,10 @@ Rules:
 | CreatureIntercomBridge | Creatures and intercom: behaviour Fake Intercom Call (the Mimic calls with a stolen voice, then waits in ambush by the box). |
 | DispatchCrewMoments | Dispatch and crew moments: the Dispatch crew, its stress, the control room stores and sleep (RestAgent) are the moments' crew. |
 | FlashlightUpgradesBridge | Upgrades and flashlight: battery, drain, brightness, range, beam, shielding against interference. |
-| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); repair recipes. |
+| WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); recipes that patch up, overhaul or strip a weapon. |
+| DispatchWeaponsBridge | Dispatch and weapons: the player's weapons go to the control room armory and back with their wear; armory rack. |
+| WeaponSaveBridge | Save and weapons: the weapons a character carries, with wear, rounds and quirks. |
+| CreatureCombatBridge | Creatures and combat: armour and weaknesses per kind, stagger, flight, attention to the shooter, brain stopped at death. |
 | ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
 | DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |
 | OnboardingDialogueBridge | Onboarding and dialogue: onboarding lines on the radio (Comms), speakers mapped by id (MERIDIAN the ship AI, Mara). |

@@ -17,8 +17,12 @@ public class WeaponSystem : ModuleRules
 			"GameplayAbilities",
 			"Niagara",
 			"UMG",
+			"SlateCore",
+			"Slate",
+			"EnhancedInput",
 			"CombatCore",
-			"GameplayCore" // event bus (weapons taken from searched bodies)
+			"GameplayCore", // event bus, inputs, game texts
+			"InteractionContracts" // dropped weapons are picked up by interacting
 		});
 
 		// UAISense_Hearing: attacks are heard by the AI (engine module, no game plugin).

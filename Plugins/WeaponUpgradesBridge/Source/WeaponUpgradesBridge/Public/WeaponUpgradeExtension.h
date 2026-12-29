@@ -20,8 +20,12 @@ class UWeaponDurabilityComponent;
  *  Stat.Weapon.JamClearTime   JamClearTime
  *  Stat.Weapon.Spread         MaxSpreadMultiplier (a worn weapon's inaccuracy), at least 1
  * Recipe actions:
- *  Upgrade.Action.RepairWeapon  repairs the most worn weapon the user carries by ActionMagnitude
- *                               durability points (0 = fully)
+ *  Upgrade.Action.RepairWeapon    makeshift repair by ActionMagnitude durability points: each one lowers
+ *                                 what the next can bring the weapon back to (0 = overhaul)
+ *  Upgrade.Action.OverhaulWeapon  as new, jam and past makeshift repairs included
+ *  Upgrade.Action.StripWeapon     destroys a carried weapon: the recipe's outputs are its parts. Broken ones
+ *                                 first, never the weapon in hand unless it is broken or the only one
+ * The weapon repaired is the one in hand if it needs it, else the most worn one carried.
  */
 namespace WeaponUpgradeTags
 {
@@ -34,6 +38,8 @@ namespace WeaponUpgradeTags
 	WEAPONUPGRADESBRIDGE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Stat_Weapon_JamClearTime);
 	WEAPONUPGRADESBRIDGE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Stat_Weapon_Spread);
 	WEAPONUPGRADESBRIDGE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Upgrade_Action_RepairWeapon);
+	WEAPONUPGRADESBRIDGE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Upgrade_Action_OverhaulWeapon);
+	WEAPONUPGRADESBRIDGE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Upgrade_Action_StripWeapon);
 }
 
 /** Applies weapon upgrades to the weapons of an upgrade receiver's UWeaponsManagerComponent, and repairs weapons. */
@@ -57,6 +63,9 @@ private:
 	UFUNCTION()
 	void HandleWeaponEquipped(AWeaponBase* Weapon);
 
-	/** The most worn (not full) weapon Actor carries, or null. */
-	static UWeaponDurabilityComponent* FindMostWorn(const AActor* Actor);
+	/** The weapon in hand if it needs the repair, else the most worn one Actor carries, or null. */
+	static UWeaponDurabilityComponent* FindToRepair(const AActor* Actor, bool bOverhaul);
+
+	/** The weapon Actor can best do without, or null. */
+	static AWeaponBase* FindToStrip(const AActor* Actor);
 };

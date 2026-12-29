@@ -41,7 +41,7 @@ void UDamageCalculation::Execute_Implementation(const FGameplayEffectCustomExecu
         BaseDamage = 10.f; 
     }
 
-    UE_LOG(LogCombatCore, Warning, TEXT("Base Damage: %f"), BaseDamage);
+    UE_LOG(LogCombatCore, Verbose, TEXT("Base Damage: %f"), BaseDamage);
     
     FGameplayTag FrozenTag = CombatCoreTags::State_Freeze_Frozen;
     if (TargetASC->HasMatchingGameplayTag(FrozenTag))

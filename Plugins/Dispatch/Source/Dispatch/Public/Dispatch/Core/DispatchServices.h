@@ -133,6 +133,11 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
 	bool GivePlayerItem(AActor* Player, int32 StockpileIndex);
 
+	/** Condition (0 to 1) of one unit of Item put in the armory from a bag. Default: as new. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Player")
+	float GetDepositCondition(const TSoftObjectPtr<UObject>& Item);
+
+	virtual float GetDepositCondition_Implementation(const TSoftObjectPtr<UObject>& Item) { return 1.f; }
 	virtual bool SupportsPlayerItems_Implementation() { return false; }
 	virtual void GetPlayerItems_Implementation(AActor* Player, TArray<FDispatchHaulEntry>& OutItems) {}
 	virtual bool DepositPlayerItem_Implementation(AActor* Player, const TSoftObjectPtr<UObject>& Item, FDispatchHaulEntry& OutDeposited) { return false; }

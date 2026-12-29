@@ -50,5 +50,20 @@ struct FWeaponContextStruct
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<TSubclassOf<UGameplayEffect>> WeaponEffects;
+
+	/** True = the attack starts at AimStart along AimDirection (the shooter's eyes) instead of the muzzle socket.
+	 *  Set by the native fire of data weapons. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool bUseAim = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FVector AimStart = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FVector AimDirection = FVector::ForwardVector;
+
+	/** Pawns the attack goes through after the first one. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 Penetration = 0;
 	
 };

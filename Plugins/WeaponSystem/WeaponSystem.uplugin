@@ -31,6 +31,14 @@
 		{
 			"Name": "GameplayCore",
 			"Enabled": true
+		},
+		{
+			"Name": "InteractionContracts",
+			"Enabled": true
+		},
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true
 		}
 	]
 }
