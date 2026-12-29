@@ -73,31 +73,17 @@ void USaveFrameworkWorldState::ApplyCustomState(const FGuid& TargetId, const FIn
 
 bool USaveFrameworkWorldState::ClaimState(const FGuid& TargetId, FSaveableGenericState& OutState)
 {
-	if (const FSaveableGenericState* Found = PendingStates.Find(TargetId))
-	{
-		OutState = *Found;
-		return true;
-	}
-	return false;
+	// Removed on claim: a copy left here would overwrite the fresh record of the loaded actor at the next save.
+	return PendingStates.RemoveAndCopyValue(TargetId, OutState);
 }
 
 bool USaveFrameworkWorldState::ClaimCustomState(const FGuid& TargetId, FInstancedStruct& OutState)
 {
+	return PendingCustomStates.RemoveAndCopyValue(TargetId, OutState);
+}
 
-	for (const auto& [Guid, Struct] : PendingCustomStates)
-	{
-		UE_LOG(LogSaveFramework, Warning,
-			TEXT("%s -> %s"),
-			*Guid.ToString(),
-			Struct.GetScriptStruct()
-				? *Struct.GetScriptStruct()->GetName()
-				: TEXT("Invalid"));
-	}
-	
-	if (const FInstancedStruct* Found = PendingCustomStates.Find(TargetId))
-	{
-		OutState = *Found;
-		return true;
-	}
-	return false;
+void USaveFrameworkWorldState::ClearPendingStates()
+{
+	PendingStates.Reset();
+	PendingCustomStates.Reset();
 }

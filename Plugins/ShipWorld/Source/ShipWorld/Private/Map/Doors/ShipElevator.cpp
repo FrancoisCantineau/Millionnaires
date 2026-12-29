@@ -16,6 +16,8 @@ AShipElevator::AShipElevator()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
+	// Nobody is put back here by a save: it will be elsewhere (see UPersistentActorComponent::MovingFloorTag).
+	Tags.Add(TEXT("MovingFloor"));
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;

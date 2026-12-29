@@ -6,6 +6,8 @@ AMetroWagon::AMetroWagon()
 {
 	// No independent Tick — UpdateFollow() is driven explicitly by the head, in chain order.
 	PrimaryActorTick.bCanEverTick = false;
+	// Nobody is put back here by a save: it will be elsewhere (see UPersistentActorComponent::MovingFloorTag).
+	Tags.Add(TEXT("MovingFloor"));
 }
 
 float AMetroWagon::UpdateFollow(float DeltaTime, float PrecedingDistance, USplineComponent* Spline)

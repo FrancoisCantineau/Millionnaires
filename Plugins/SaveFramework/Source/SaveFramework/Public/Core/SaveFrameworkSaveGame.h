@@ -51,6 +51,10 @@ public:
 	UPROPERTY()
 	FDateTime SavedAtUtc;
 
+	/** Level the game was in ("/Game/40-Levels/L_Ship"), empty in older files. */
+	UPROPERTY()
+	FString LevelName;
+
 	UPROPERTY()
 	TMap<FGuid, FSaveFrameworkRecord> Records;
 
