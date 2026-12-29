@@ -339,7 +339,7 @@ class Ship:
         if zone:
             return None if zone in busy else zone
         found = []
-        for z in self.known - busy:
+        for z in sorted(self.known - busy):
             amount = sum(v for r, v in self.zone_stock[z].items() if under(r, definition["haul"]))
             if amount < 2.0:
                 continue
@@ -808,7 +808,7 @@ class Ship:
             self.nests.append(n)
             self.stats["nest_spread"] += 1
             self.nest_grew(n)
-        for zone in {n.zone for n in self.nests}:
+        for zone in sorted({n.zone for n in self.nests}):
             for resource, per_day in self.d.nest_drain:
                 lost = self.take(self.zone_stock.get(zone, {}), resource, per_day * self.pressure(zone) * hours / 24.0)
                 if under(resource, "Resource.Food"):

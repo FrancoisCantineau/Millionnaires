@@ -76,21 +76,21 @@ peut donc poser les missions une par une : l'enchaînement saute celles qui n'y 
 ## Les missions qui s'enchaînent
 
 Neuf missions suivent la sous-station B, de plus en plus loin dans le vaisseau. Le plugin `MissionCampaign`
-choisit laquelle arrive : la plus proche d'abord, deux ouvertes au plus. Après une réparation, 2 à 4 minutes de
-répit. Sans réparation, la suivante arrive quand même après 8 minutes.
+choisit laquelle arrive : la plus proche d'abord, deux ouvertes au plus. Après une réparation, 3 à 5 minutes de
+répit. Sans réparation, la suivante arrive quand même après 10 minutes.
 
 | Mission | Zone | Ce qui la rend différente | Temps | Si personne n'y va |
 |---|---|---|---|---|
-| Sous-station B | Sous-station B | Un relais, dans le noir | 40 min | L'atelier s'éteint aussi, elle reste à faire |
-| Ventilation | Pont technique des quartiers | Trois registres, dans l'ordre qu'on veut | 17 min | Zones plus dangereuses |
-| Feu en cuisine | Cuisines | Le gaz d'abord, puis l'extinction. Très court | 9 min | Vivres brûlés, puis **Suie dans les gaines** |
-| Chambre froide | Chambre froide | Purge bruyante, puis module à changer (pièces) | 18 min | Frais perdu, puis **Congélateur de secours** |
-| Pompes des serres | Serres | Trois vannes à tenir fermées ensemble (45 s) | 18 min | Cultures et eau perdues, puis **Condenseurs** |
-| Fissures dans la soute | Soute cargo | Plaques à souder (ferraille), le travail le plus bruyant | 15 min | La moitié des réserves de la soute |
-| Moteur auxiliaire | Machines | Isoler, changer deux injecteurs (pièces), deux démarreurs ensemble (30 s) | 25 min | Les ponts passagers s'éteignent |
-| *Suie dans les gaines* | Gaines techniques | En rampant, deux filtres (ruban) | 16 min | La moitié des médicaments |
-| *Congélateur de secours* | Soute cargo | Loin, avec des pièces | 20 min | Le reste du frais |
-| *Condenseurs* | Machines | Deux condenseurs (pièces mécaniques) | 20 min | Eau rationnée |
+| Sous-station B | Sous-station B | Un relais, dans le noir | 50 min | L'atelier s'éteint aussi, elle reste à faire |
+| Ventilation | Pont technique des quartiers | Trois registres, dans l'ordre qu'on veut | 21 min | Zones plus dangereuses |
+| Feu en cuisine | Cuisines | Le gaz d'abord, puis l'extinction. Très court | 11 min | Vivres brûlés, puis **Suie dans les gaines** |
+| Chambre froide | Chambre froide | Purge bruyante, puis module à changer (pièces) | 22 min | Frais perdu, puis **Congélateur de secours** |
+| Pompes des serres | Serres | Trois vannes à tenir fermées ensemble (45 s) | 22 min | Cultures et eau perdues, puis **Condenseurs** |
+| Fissures dans la soute | Soute cargo | Plaques à souder (ferraille), le travail le plus bruyant | 19 min | La moitié des réserves de la soute |
+| Moteur auxiliaire | Machines | Isoler, changer deux injecteurs (pièces), deux démarreurs ensemble (30 s) | 31 min | Les ponts passagers s'éteignent |
+| *Suie dans les gaines* | Gaines techniques | En rampant, deux filtres (ruban) | 20 min | La moitié des médicaments |
+| *Congélateur de secours* | Soute cargo | Loin, avec des pièces | 25 min | Le reste du frais |
+| *Condenseurs* | Machines | Deux condenseurs (pièces mécaniques) | 25 min | Eau rationnée |
 
 En italique : elles n'arrivent que si la mission qui les cause a été perdue.
 

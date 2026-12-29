@@ -265,7 +265,7 @@ class Profile:
         return True
 
     def go_out(self, ship, p, hungry=False):
-        preserved = [z for z in ship.known if ship.zone_stock[z].get("Resource.Food.Preserved", 0.0) >= 1.0] if hungry else []
+        preserved = [z for z in sorted(ship.known) if ship.zone_stock[z].get("Resource.Food.Preserved", 0.0) >= 1.0] if hungry else []
         if hungry and preserved:
             self.leave(ship, p, "eat", min(preserved, key=lambda z: ship.d.zones[z]["travel"]))
             return
@@ -366,7 +366,7 @@ class Profile:
             if not missing:
                 return
             stock = PARTS[sorted(missing)[0]][1]
-            zones = [z for z in ship.known if ship.zone_stock[z].get(stock, 0.0) >= 1.0]
+            zones = [z for z in sorted(ship.known) if ship.zone_stock[z].get(stock, 0.0) >= 1.0]
             if not zones:
                 return
             where = min(zones, key=lambda z: ship.d.zones[z]["travel"])

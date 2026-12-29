@@ -127,6 +127,8 @@ Chacun a besoin d'un mesh, sinon il est invisible.
 | `BP_ShipScreen` | Carte du vaisseau | |
 | `Dispatch Armory Rack` | Confier une arme à l'équipage | |
 | `Dispatch Supply Locker` | Reprendre des munitions | Item `DA_Ammo_Pistol` |
+| Un second `Dispatch Supply Locker` | Se soigner avec les trousses que l'équipage rapporte | Item `DA_Item_Medkit`, Count Per Use 1 |
+| `Service Dispenser`, à l'infirmerie | Se soigner : rien ne guérit tout seul dans ce jeu | Profile `DA_Service_Pharmacy`, dans le volume de `Zone.Medbay` |
 | `Upgrade Workbench` | Améliorer lampe, armes, combinaison | |
 | `Intercom Station` | Appels de l'équipage, et de la Mimique | Is Console, et ses `Intercom Button` (`Docs/Equipage`) |
 | Composants `Onboarding Anchor` | Ce que le tutoriel fait clignoter | Anchor Tag, et une petite lampe avec le Component Tag `OnboardingHighlight` (`Docs/Onboarding`) |

@@ -145,14 +145,15 @@ PLAYING = ("gestionnaire", "equilibre", "explorateur", "prudent")
 EVERYBODY_ACTIVE = PLAYING + ("temeraire", "debutant")
 TARGETS = [
     ("impasse_pct", PLAYING, 0, 5), ("impasse_pct", ("temeraire", "debutant"), 0, 35),
-    ("calme_pct", EVERYBODY_ACTIVE, 0, 15), ("incidents_hasard", EVERYBODY_ACTIVE, 10, 50),
+    ("calme_pct", EVERYBODY_ACTIVE, 0, 15), ("incidents_hasard", PLAYING + ("temeraire",), 10, 50),
+    ("incidents_hasard", ("debutant",), 5, 50),   # chance stays away from whoever already has two missions or six problems going
     ("incidents_actifs_moy", PLAYING, 1, 6), ("hasard_bloque", PLAYING, 0, 20),
     ("jours_vivres_fin", PLAYING, 1, 12), ("faim_jours", PLAYING, 0, 2),
     ("equipage_fin", PLAYING, 3, 6), ("perdus", PLAYING, 0.3, 4), ("reussite_pct", ("gestionnaire", "equilibre", "prudent"), 45, 80), ("reussite_pct", ("explorateur",), 33, 80),
     ("engloutis_fin", PLAYING, 0, 4), ("nids_fin", PLAYING, 1, 12),
     # Repair missions, relay, weapons.
     ("rep_perdues_pct", ("gestionnaire", "equilibre", "explorateur"), 0, 20), ("rep_perdues_pct", ("prudent",), 0, 35),
-    ("rep_perdues_pct", ("temeraire", "debutant"), 5, 50), ("problemes_max_min", PLAYING, 8, 20),
+    ("rep_perdues_pct", ("temeraire", "debutant"), 0, 50), ("problemes_max_min", PLAYING, 8, 20),
     ("releves", PLAYING, 0.2, 3), ("armes_trouvees", PLAYING, 2, 10), ("balles", PLAYING, 10, 120),
     ("combats_mains_nues_pct", PLAYING, 0, 30),
     ("joueur_a_terre", ("equilibre", "explorateur"), 0.3, 5), ("affame_min", PLAYING, 0, 15),

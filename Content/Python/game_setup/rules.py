@@ -327,6 +327,18 @@ def equipment(level, book):
             if cls != "ShipScreenActor" and not has_mesh(prop(actor, "mesh")):
                 book.wrong(actor, "Pas de mesh : invisible", "Composant Mesh : choisir un mesh")
 
+    # Nothing heals by itself in this game: these two are the player's way back (Docs/Equilibrage).
+    if level.cls("DispatchSupplyLocker"):
+        if any("Medkit" in asset_name(prop(a, "item")) for a in level.find("DispatchSupplyLocker")):
+            book.ok("Caisse de soins")
+        else:
+            book.absent("Caisse de soins", "Poser un second Dispatch Supply Locker, Item = DA_Item_Medkit, Count Per Use = 1")
+    if level.cls("ServiceAutomatonComponent"):
+        if any("Pharmacy" in asset_name(prop(c, "profile")) for _, c in level.carriers("ServiceAutomatonComponent")):
+            book.ok("Pharmacie automatique")
+        else:
+            book.absent("Pharmacie automatique", "Poser un Service Dispenser dans le volume de Zone.Medbay, Profile = DA_Service_Pharmacy")
+
     stations = level.find("IntercomStation")
     if not any(prop(s, "is_console") for s in stations):
         book.absent("Console d'interphone", "Poser un Intercom Station dans la salle de commandes, Is Console coché, avec ses Intercom Button (Docs/Equipage)")

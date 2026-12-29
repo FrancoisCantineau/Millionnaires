@@ -281,7 +281,7 @@ class GameData:
                                              "zone": "Zone.Passenger.Suites", "survivors": True, "min_day": 2, "weight": 0.8, "work": (20.0, 40.0)}
         for name, _title, _desc, skills, agents, base in script_table(script, "REPAIRS"):
             self.missions[name] = {"skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
-        self.missions["DA_DM_Purge_Nids"] = {"skills": {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, "agents": (2, 3), "base": 0.6,
+        self.missions["DA_DM_Purge_Nids"] = {"skills": {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, "agents": (2, 3), "base": 0.65,
                                              "script": True, "purge": True, "work": (30.0, 60.0)}
 
         self.events = script_events(script)

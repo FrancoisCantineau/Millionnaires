@@ -352,6 +352,11 @@ def build_snacks(a, c):
     })
 
 
+# With ServiceZoneBridge, the medicines of the infirmary are the only limit (they are made again slowly:
+# RegenPerDay in dispatch_content.py). Nothing else heals the player but medkits, so without the bridge: 12.
+MEDICAL_USES = -1 if hasattr(unreal, "ServiceTask_TakeZoneResource") else 12
+
+
 def build_pharmacy(a, c):
     set_props(a, {
         "display_name": "Pharmacie automatique", "roles": tag_container("Service.Role.Medic", "Service.Role.Dispenser"),
@@ -359,11 +364,11 @@ def build_pharmacy(a, c):
             request("Care", "Premiers soins", [
                 say(a, "Analyse en cours. Ne bougez pas."),
                 wait(a, 3.0),
-                zone_resource(a, "Resource.Medical", 0.2, "Stock médical épuisé."),
+                zone_resource(a, "Resource.Medical", 0.25, "Stock médical épuisé."),
                 task(a, "ServiceTask_ApplyConsumable", {"consumable": c.get("DA_ServiceCare"),
                                                         "no_effect_lines": lines("Aucune blessure détectée.")}),
                 say(a, "Soins terminés. Évitez tout effort."),
-            ], max_uses=3, cooldown=60.0, empty=("Stock médical épuisé.",)),
+            ], max_uses=MEDICAL_USES, cooldown=60.0, empty=("Stock médical épuisé.",)),
         ],
         "voice": voice(reboot=("Unité médicale opérationnelle.",),
                        malfunction=("Analyse. Analyse. Aucun signe vital.",)),
