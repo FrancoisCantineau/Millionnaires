@@ -1,6 +1,7 @@
 #include "TerminalDispatchFile.h"
 
 #include "Dispatch/Agents/DispatchAgentProfile.h"
+#include "Dispatch/Core/DispatchServices.h"
 #include "Dispatch/Core/DispatchSubsystem.h"
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
 #include "TerminalActor.h"
@@ -63,6 +64,33 @@ namespace TerminalDispatchFilePrivate
 	static int32 WindowStart(int32 Cursor, int32 Count, int32 Size)
 	{
 		return FMath::Clamp(Cursor - Size / 2, 0, FMath::Max(0, Count - Size));
+	}
+
+	/** "Mechanic, level 2" and how tired they are. */
+	static FTerminalLine AgentTitleLine(const UTerminalSession& Session, const FDispatchAgentState& Agent, const FText& Title)
+	{
+		return MakeLine(Session, Title,
+			FText::Format(Txt(TEXT("TerminalsDispatch.File.Fatigue"), LOCTEXT("Fatigue", "FATIGUE {0}")), Percent(Agent.Fatigue01)),
+			ETerminalLineStyle::Normal, Agent.Fatigue01 >= 0.6f ? ETerminalLineStyle::Alert : ETerminalLineStyle::Normal);
+	}
+
+	static FText TraitName(const FDispatchAgentTrait& Trait)
+	{
+		return FText::Format(INVTEXT("{0} {1}"), FText::FromString(Trait.Good < 0 ? TEXT("-") : TEXT("+")), Trait.Name);
+	}
+
+	/** What matters about this one for this mission, on one line. The job is already in the title. */
+	static FText TraitsThatCount(const TArray<FDispatchAgentTrait>& Traits, const FText& Title)
+	{
+		TArray<FText> Parts;
+		for (const FDispatchAgentTrait& Trait : Traits)
+		{
+			if (Trait.bCountsHere && !Title.ToString().Contains(Trait.Name.ToString()))
+			{
+				Parts.Add(TraitName(Trait));
+			}
+		}
+		return FText::Join(FText::FromString(TEXT("  ")), Parts);
 	}
 
 	static FText Marked(bool bSelected, const FText& Text)
@@ -432,12 +460,14 @@ void UTerminalStep_DispatchFile::BuildTeam(const UTerminalSession& Session, cons
 					Parts.Add(FText::Format(INVTEXT("{0} {1}"), Term.Label, Signed(Points)));
 				}
 			}
-			AddWrapped(Session, FText::Join(FText::FromString(TEXT(", ")), Parts), ETerminalLineStyle::Dim, 2, Terms);
+			AddWrapped(Session, FText::Join(FText::FromString(TEXT(", ")), Parts), ETerminalLineStyle::Dim, 3, Terms);
 		}
 	}
 
 	// What is left on screen goes to the crew list, which scrolls.
-	const int32 Below = Terms.Num() + 1 + (Rows.Num() - NumAgents) + 1;
+	// Under it, two lines about the one under the cursor: always there, so that the sheet does not jump.
+	const int32 NumDetails = NumAgents > 0 ? 2 : 0;
+	const int32 Below = NumDetails + Terms.Num() + 1 + (Rows.Num() - NumAgents) + 1;
 	const int32 Window = FMath::Clamp(Session.GetBodyRows() - Out.Num() - Below, 2, FMath::Max(2, NumAgents));
 	const int32 First = WindowStart(FMath::Min(Selected, FMath::Max(0, NumAgents - 1)), NumAgents, Window);
 	for (int32 Index = First; Index < FMath::Min(NumAgents, First + Window); ++Index)
@@ -453,6 +483,23 @@ void UTerminalStep_DispatchFile::BuildTeam(const UTerminalSession& Session, cons
 				Dispatch.GetAgentDisplayName(Agent.AgentId), GearNames(Dispatch, Agent)),
 			bCanGo ? FText::Format(Txt(TEXT("TerminalsDispatch.File.AgentState"), LOCTEXT("AgentState", "HEALTH {0} STRESS {1}")), Percent(Agent.Health01), Percent(Agent.Stress01)) : Reason,
 			Style, Style));
+	}
+	if (Rows.IsValidIndex(Selected) && Rows[Selected].Kind == ERow::Agent)
+	{
+		FDispatchAgentState Agent;
+		Dispatch.GetAgentState(Rows[Selected].Agent, Agent);
+		FText Title;
+		TArray<FDispatchAgentTrait> Traits;
+		Dispatch.GetCrewService()->DescribeAgent(Agent.AgentId, &Definition, Offer.target, Team, Title, Traits);
+		Out.Add(AgentTitleLine(Session, Agent, Title));
+		Out.Add(FTerminalLine(Session.Display(TraitsThatCount(Traits, Title)).Left(Session.GetColumns()), ETerminalLineStyle::Bright));
+	}
+	else
+	{
+		for (int32 Index = 0; Index < NumDetails; ++Index)
+		{
+			Out.Add(FTerminalLine());
+		}
 	}
 	Out.Append(Terms);
 	Out.Add(FTerminalLine());
@@ -481,6 +528,22 @@ void UTerminalStep_DispatchFile::BuildGear(const UTerminalSession& Session, cons
 	Out.Add(MakeLine(Session, Dispatch.GetAgentDisplayName(GearAgent),
 		FText::Format(Txt(TEXT("TerminalsDispatch.File.Slots"), LOCTEXT("Slots", "CARRIES {0} OF {1}")), FText::AsNumber(Agent.Loadout.Num()), FText::AsNumber(GetSlots(Dispatch, GearAgent))),
 		ETerminalLineStyle::Bright, ETerminalLineStyle::Bright));
+
+	// Their file: what they are good and bad at. Bright = plays a part in this mission.
+	FText Title;
+	TArray<FDispatchAgentTrait> Traits;
+	Dispatch.GetCrewService()->DescribeAgent(GearAgent, Offer.definition, Offer.target, Team, Title, Traits);
+	Out.Add(AgentTitleLine(Session, Agent, Title));
+	const int32 MaxFileLines = FMath::Max(2, Session.GetBodyRows() - 11);
+	for (const FDispatchAgentTrait& Trait : Traits)
+	{
+		if (Out.Num() >= MaxFileLines)
+		{
+			break;
+		}
+		AddWrapped(Session, Trait.Description.IsEmpty() ? TraitName(Trait) : FText::Format(INVTEXT("{0}: {1}"), TraitName(Trait), Trait.Description),
+			Trait.bCountsHere ? ETerminalLineStyle::Bright : ETerminalLineStyle::Dim, FMath::Min(2, MaxFileLines - Out.Num()), Out);
+	}
 	Out.Add(FTerminalLine());
 
 	const TArray<FSheetRow> Rows = GetRows(Dispatch, Offer);
