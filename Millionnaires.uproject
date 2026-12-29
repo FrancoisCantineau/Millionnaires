@@ -572,6 +572,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "OnboardingCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "OnboardingDeckMapBridge",
 			"Enabled": true
 		},
@@ -864,6 +868,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PauseMenuOnboardingBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},
@@ -977,6 +985,10 @@
 		},
 		{
 			"Name": "TerminalsProvisionsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsOnboardingBridge",
 			"Enabled": true
 		},
 		{

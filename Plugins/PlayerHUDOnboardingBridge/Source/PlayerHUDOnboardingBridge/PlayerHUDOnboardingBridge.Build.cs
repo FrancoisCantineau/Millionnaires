@@ -12,11 +12,13 @@ public class PlayerHUDOnboardingBridge : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"GameplayTags",
 			"PlayerHUD"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
+			"GameplayCore",
 			"Onboarding"
 		});
 	}

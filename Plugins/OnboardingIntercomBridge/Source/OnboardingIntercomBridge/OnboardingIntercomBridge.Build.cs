@@ -16,5 +16,10 @@ public class OnboardingIntercomBridge : ModuleRules
 			"Onboarding",
 			"Intercom"
 		});
+
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"GameplayCore"
+		});
 	}
 }

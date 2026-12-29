@@ -366,8 +366,8 @@ def equipment(level, book):
     for actor, anchor in level.carriers("OnboardingAnchorComponent"):
         if not tag(anchor, "anchor_tag"):
             book.wrong(actor, "Anchor Tag est vide", "Composant Onboarding Anchor > Anchor Tag")
-    wanted = [("Console.Main", "le tableau de bord"), ("Console.Intercom", "la console d'interphone"), ("Console.Dispatch", "la table de répartition"),
-              ("Screen.Map", "l'écran de la carte"), ("Mess", "la table du mess"), ("Locker.First", "le premier casier")]
+    wanted = [("Console.Main", "le tableau de bord"), ("Console.Intercom", "la console d'interphone"),
+              ("Screen.Map", "l'écran de la carte"), ("Mess", "la table du mess"), ("Locker.First", "le premier casier"), ("Workbench", "l'établi")]
     lost = [(n, where) for n, where in wanted if "Onboarding.Anchor." + n not in anchors]
     if lost:
         book.absent("Repères du tutoriel : %s" % ", ".join(where for _, where in lost),

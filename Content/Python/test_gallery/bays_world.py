@@ -26,7 +26,7 @@ def hub(bay):
         "Chaque baie a sa zone Zone.Test.<Baie> : ship.powercut Zone.Test.<Baie> la teste",
         "Horloge : clock.status | clock.scale 20 | clock.advancehours 2",
         "Tension : atmo.tension.debug 1 | atmo.scare | atmo.tension.add 0.5",
-        "Tutoriel : onboarding.list | onboarding.reset | onboarding.mode full",
+        "Tutoriel : onboarding.list | onboarding.reset | onboarding.mode full | onboarding.open Dashboard",
         "Sante : test.damage 30 | test.heal 30 | Textes : text.list",
     ], dy=80.0, z=300.0)
 

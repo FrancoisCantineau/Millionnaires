@@ -94,6 +94,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HUD")
 	FText GetKeyText(const UInputAction* Action) const;
 
+	/** Name of the key that shows everything (Check Keys), for the device in the player's hands. */
+	FText GetCheckKeyText() const;
+
+	/** The player pressed one of the Check Keys (once per press). */
+	FSimpleMulticastDelegate OnCheckPressed;
+
 	// ---- The player's choices (saved at once) ----
 
 	UFUNCTION(BlueprintCallable, Category = "HUD|Preferences")
@@ -239,6 +245,7 @@ private:
 	bool bGathering = false;
 	bool bGathered = false;
 	bool bGamepad = false;
+	bool bCheckHeld = false;
 	bool bDemo = false;
 
 	TSet<FName> HiddenBy;
