@@ -99,7 +99,8 @@ void UOnboardingPlayerComponent::HandleScreenHintChanged(bool bVisible, const FO
 			HintWidget->HideHint();
 		}
 	}
-	else if (bVisible && GEngine && GetDefault<UOnboardingSettings>()->bDebugScreenHints)
+	else if (const UOnboardingSubsystem* Onboarding = UOnboardingSubsystem::Get(this); bVisible && GEngine
+		&& GetDefault<UOnboardingSettings>()->bDebugScreenHints && !(Onboarding && Onboarding->AreScreenHintsDrawnElsewhere()))
 	{
 		GEngine->AddOnScreenDebugMessage((uint64)GetTypeHash(Hint.LessonTag), 8.f, FColor::White, Hint.Text.ToString());
 	}

@@ -64,6 +64,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapons|Status")
 	void CheckWeapon();
 
+	/** World time of the last look at the weapon (CheckWeapon), for a HUD that shows it instead of the line. */
+	UFUNCTION(BlueprintPure, Category = "Weapons|Status")
+	double GetLastCheckTime() const { return LastCheckTime; }
+
 	UFUNCTION(BlueprintPure, Category = "Weapons|Status")
 	static FText DescribeWeapon(const AWeaponBase* Weapon);
 
@@ -94,4 +98,5 @@ private:
 	TWeakObjectPtr<AWeaponBase> Triggered;
 	TMap<FGameplayTag, FDelegateHandle> EventHandles;
 	FTimerHandle StatusTimer;
+	double LastCheckTime = 0.0;
 };

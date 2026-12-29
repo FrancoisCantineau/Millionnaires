@@ -810,6 +810,58 @@
 		{
 			"Name": "OnboardingDispatchBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUD",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDNeedsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDFlashlightBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDInteractionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDRepairBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDOnboardingBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurvivorsDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRescueDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewMomentsDialogueBridge",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

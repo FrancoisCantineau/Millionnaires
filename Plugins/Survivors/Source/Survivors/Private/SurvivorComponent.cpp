@@ -111,9 +111,14 @@ void USurvivorComponent::Talk(AActor* Player, AActor* Via)
 	if (bAway || State == ESurvivorState::Gone || State == ESurvivorState::Dead)
 	{
 		Publish(SurvivorsTags::Event_Survivor_NoAnswer, Player);
-		if (bDebugSubtitles && GEngine)
+		const FText NoAnswer = GameText::Get(TEXT("Survivors.NoAnswer"), LOCTEXT("NoAnswer", "(No answer.)"));
+		if (const USurvivorsSubsystem* Survivors = USurvivorsSubsystem::Get(this); Survivors && Survivors->OnAnyLineSpoken.IsBound())
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Silver, GameText::Get(TEXT("Survivors.NoAnswer"), LOCTEXT("NoAnswer", "(No answer.)")).ToString());
+			Survivors->OnAnyLineSpoken.Broadcast(FText::GetEmpty(), NoAnswer, nullptr, Via ? Via : GetOwner());
+		}
+		else if (bDebugSubtitles && GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Silver, NoAnswer.ToString());
 		}
 		return;
 	}
@@ -264,7 +269,11 @@ void USurvivorComponent::Speak(const FSurvivorLine& Line, AActor* Via)
 			: UGameplayStatics::SpawnSoundAttached(Line.Voice, Owner->GetRootComponent());
 	}
 	OnLineSpoken.Broadcast(Line.Subtitle, Line.Voice);
-	if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
+	if (const USurvivorsSubsystem* Survivors = USurvivorsSubsystem::Get(this); Survivors && Survivors->OnAnyLineSpoken.IsBound())
+	{
+		Survivors->OnAnyLineSpoken.Broadcast(GetDisplayName(), Line.Subtitle, Line.Voice, Via ? Via : Owner);
+	}
+	else if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
 	{
 		const FText Name = GetDisplayName();
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::White, FString::Printf(TEXT("%s : %s"), *Name.ToString(), *Line.Subtitle.ToString()));
