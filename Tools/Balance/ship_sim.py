@@ -11,6 +11,7 @@ from collections import Counter
 
 from farm import STARTING, TENDING, Farm, Pantry
 from campaign_rules import OTHER_DANGER, Campaign, mission_of
+from talents import CrewTalents
 
 STEP = 5.0
 
@@ -27,7 +28,7 @@ class Agent:
         self.status = "Available" if data["at_start"] else "NotRecruited"
         self.health, self.stress, self.fatigue = 1.0, 0.0, 0.0
         self.rest_until, self.missing_zone = 0.0, None
-        self.xp = Counter()
+        self.xp, self.mission = Counter(), None
 
     @property
     def in_crew(self):
@@ -137,6 +138,7 @@ class Ship:
         self.dispatch_day = 1
         self.stats, self.food_lost, self.log = Counter(), Counter(), []
         self.agents = {c["id"]: Agent(c) for c in data.crew}
+        self.talents = CrewTalents(data)
         self.stock = Counter(data.stockpile)
         self.armory = [[g, c] for g, c in data.armory]
         self.zone_stock = {z: {r: v[0] for r, v in p["stocks"].items()} for z, p in data.zones.items()}
@@ -237,9 +239,21 @@ class Ship:
             miss *= 1.0 - min(1.0, self.gear_sum(a, "combat"))
         return 1.0 - miss
 
+    def where(self, zone, mission=None):
+        """What the talents look at: the traits of the zone, the kind of mission."""
+        tags = {"Zone.Trait." + t for t in self.d.zones.get(zone, {}).get("traits", ())}
+        return frozenset(tags | {self.d.missions[mission]["type"]} if mission else tags)
+
+    def talent(self, agent, stat):
+        """CrewTalentsDispatchService::GetStatNow."""
+        m = agent.mission
+        if m:
+            return self.talents.stat_in_team(agent.id, stat, self.where(m["zone"], m["name"]), [a.id for a in m["team"]])
+        return self.talents.stat(agent.id, stat)
+
     def add_stress(self, agent, amount):
         if amount > 0:
-            amount *= 1.0 - agent.composure
+            amount *= (1.0 - agent.composure) * self.talent(agent, "StressTaken")
         agent.stress = min(1.0, max(0.0, agent.stress + amount))
 
     def crew_stress(self, amount):
@@ -249,6 +263,7 @@ class Ship:
 
     def damage(self, agent, amount, mission, takedown=True):
         amount *= 1.0 - min(0.9, agent.tough + self.gear_sum(agent, "protection"))
+        amount *= self.talent(agent, "DamageTaken")
         self.add_stress(agent, amount * 0.5)
         agent.health = max(0.0 if takedown else 0.05, agent.health - amount)
         if agent.health <= 0:
@@ -256,7 +271,7 @@ class Ship:
             self.lose(agent, mission, "Missing" if missing else "Dead")
 
     def lose(self, agent, mission, status):
-        agent.status = status
+        agent.status, agent.mission = status, None
         zone = mission["zone"] if mission else None
         agent.missing_zone = zone
         if mission and agent in mission["team"]:
@@ -282,6 +297,7 @@ class Ship:
     def tick_crew(self, dt):
         s = self.d.dispatch
         days = dt / s.SecondsPerDay
+        self.talents.pass_days(days)
         for a in self.agents.values():
             if not a.aboard:
                 continue
@@ -310,10 +326,10 @@ class Ship:
         self.stats["rests"] += 1
 
     # ---- relay of the player ---------------------------------------------------------------
-    def next_member(self):
-        """DispatchCrewRosterProvider: the fittest of those the Dispatch could send."""
+    def next_member(self, worth=lambda agent: 0.0):
+        """DispatchCrewRosterProvider: the fittest of those the Dispatch could send, unless the player picks (worth)."""
         free = [a for a in self.agents.values() if self.can_go(a)]
-        return max(free, key=lambda a: a.health * 0.6 + (1 - a.stress) * 0.4, default=None)
+        return max(free, key=lambda a: a.health * 0.6 + (1 - a.stress) * 0.4 + worth(a), default=None)
 
     def player_fell(self, crew_id, zone, belongings):
         if crew_id not in self.agents:
@@ -331,6 +347,8 @@ class Ship:
         agent.status, agent.health, agent.missing_zone = "Recovering", self.d.saved_health, None
         self.crew_stress(-self.d.dispatch.StressReliefOnCrewFound01)
         self.note("body_saved", agent.id)
+        self.talents.add_bond(agent.id, self.player.crew_id, self.d.rescue_bond)
+        self.talents.injure(agent.id, self.rng)
 
     # ---- offers ----------------------------------------------------------------------------
     def busy_zones(self):
@@ -412,9 +430,12 @@ class Ship:
         value -= (sum(a.stress for a in team) * s.StressPenaltyWeight + sum(a.fatigue for a in team) * s.FatiguePenaltyWeight
                   + sum(1 - a.health for a in team) * s.WoundPenaltyWeight) / n
         value -= self.pantry.malus() if self.pantry else 0.0
+        value += self.talents.chance([a.id for a in team], self.where(offer["zone"], name))
         return min(0.95, max(0.05, value))
 
     def launch(self, offer, team):
+        alone = [self.chance(offer["name"], offer, [a]) for a in self.agents.values() if self.can_go(a)]
+        self.stats["choice"] += max(alone) - min(alone)   # how much it matters who goes
         self.offers.remove(offer)
         for a in team:
             a.status = "Mission"
@@ -425,6 +446,9 @@ class Ship:
             a.gear = [g for g in a.gear if g[1] > 0]
         mission = dict(offer, team=list(team), all=list(team), stage="Travel", outcome=None, haul=Counter(), modifier=0.0,
                        fired=set(), turned=False)
+        mission["health"] = {a.id: a.health for a in team}
+        for a in team:
+            a.mission = mission
         self.missions.append(mission)
         if self.weather and self.weather["active"]:
             self.hit_by_weather(mission)
@@ -444,6 +468,7 @@ class Ship:
             m["length"] = self.travel_time(m)
             if stage == "Return" and m["team"]:
                 m["length"] *= 1 + self.d.dispatch.WoundedReturnSlowdown01 * (1 - min(a.health for a in m["team"]))
+        m["length"] *= self.talents.duration(stage, [a.id for a in m["team"]], self.where(m["zone"], m["name"]))
         m["pending"] = sorted((self.rng.uniform(0.15, 0.85) * m["length"], e) for e in self.roll_events(m))
 
     def roll_events(self, m):
@@ -585,7 +610,7 @@ class Ship:
         share = {"Success": 1.0, "Partial": self.d.dispatch.PartialHaulMultiplier, "Failure": 0.0}[m["outcome"]]
         store = self.zone_stock.get(m["zone"], {})
         if share and definition.get("haul"):
-            wanted = sum(a.carry + self.gear_sum(a, "carry") for a in m["team"]) * share
+            wanted = sum((a.carry + self.gear_sum(a, "carry")) * self.talent(a, "Carry") for a in m["team"]) * share
             for r in [r for r in store if under(r, definition["haul"])]:
                 part = self.take(store, r, wanted)
                 m["haul"][r] += part
@@ -603,6 +628,7 @@ class Ship:
             a.status = "Recovering" if a.health < s.RecoveryHealthThreshold01 else "Available"
             for k, w in definition["skills"].items():
                 a.xp[k] += gain * w
+        self.after_mission(m, outcome, gain)
         if m["team"]:
             self.stock.update(m["haul"])
             self.stats["food_brought"] += sum(v for r, v in m["haul"].items() if under(r, "Resource.Food"))
@@ -624,6 +650,25 @@ class Ship:
                 if n.zone == zone and not n.known:
                     n.known = True
                     self.note("nest_found", zone)
+
+    def after_mission(self, m, outcome, gain):
+        """CrewTalentsDispatchBridge::HandleMissionFinished."""
+        t, s = self.talents, self.d.talent_dispatch
+        for a in m["all"]:
+            a.mission = None if a.mission is m else a.mission
+            if a in m["team"]:
+                self.stats["levels"] += t.add_xp(a.id, self.d.mission_xp * gain)
+                if m["health"][a.id] - a.health >= s.InjuryFromHealthLost01:
+                    self.stats["injuries"] += t.injure(a.id, self.rng)
+                continue
+            for other in self.agents.values():
+                bond = t.bond(other.id, a.id) if other is not a and other.in_crew else 0.0
+                if bond > 0:
+                    self.add_stress(other, bond * s.GriefStress01)
+        change = {"Success": s.BondOnSuccess, "Partial": s.BondOnSuccess * 0.5, "Failure": -s.BondLossOnFailure}.get(outcome, 0.0)
+        for i, a in enumerate(m["team"]):
+            for b in m["team"][i + 1:]:
+                t.add_bond(a.id, b.id, change)
 
     # ---- shortcuts -------------------------------------------------------------------------
     def usable_shortcuts(self, crew):

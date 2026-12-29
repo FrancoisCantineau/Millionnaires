@@ -15,6 +15,7 @@ class UDispatchAgentProfile;
 class UDispatchZoneService;
 class UDispatchLoadoutService;
 class UDispatchPlayerService;
+class UDispatchCrewService;
 class UDispatchRadioLines;
 class UDispatchMissionEvent;
 class APawn;
@@ -425,6 +426,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
 	UDispatchPlayerService* GetPlayerService() const { return PlayerService; }
 
+	/** Plugs what makes each crew member different (talents, fears...). Null = back to the default (nothing). */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Services")
+	void SetCrewService(UDispatchCrewService* Service);
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
+	UDispatchCrewService* GetCrewService() const { return CrewService; }
+
 	// =========================================================================================
 	// The player
 
@@ -612,6 +620,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UDispatchPlayerService> PlayerService;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UDispatchCrewService> CrewService;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UDispatchRadioLines> RadioLines;

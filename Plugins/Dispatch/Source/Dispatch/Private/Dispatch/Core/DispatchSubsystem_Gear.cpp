@@ -207,8 +207,8 @@ float UDispatchSubsystem::GetTeamCarryCapacity(const TArray<FName>& AgentIds) co
 	for (const FName& Id : AgentIds)
 	{
 		const UDispatchAgentProfile* Profile = GetAgentProfile(Id);
-		Total += Profile ? Profile->CarryCapacity : 4.f;
-		Total += GetAgentGearTotals(Id).CarryBonus;
+		const float Carried = (Profile ? Profile->CarryCapacity : 4.f) + GetAgentGearTotals(Id).CarryBonus;
+		Total += Carried * (CrewService ? FMath::Max(0.f, CrewService->GetCarryMultiplier(Id)) : 1.f);
 	}
 	return Total;
 }

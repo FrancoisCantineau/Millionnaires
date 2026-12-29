@@ -25,7 +25,8 @@ ENGINE_PLUGINS = {
 }
 ROOT_LENGTH = 60  # C:\\Users\\<name>\\Desktop\\Millionnaires\\Millionnaires
 PARENS = r'\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)'
-NESTED = re.compile(r'\bT(?:Array|Set|Map)<[^;()]*\bT(?:Array|Set|Map)<')
+# Inside the brackets of the first one: two containers side by side in a parameter list are fine.
+NESTED = re.compile(r'\bT(?:Array|Set|Map)<(?:[^;()<>]|<[^<>]*>)*\bT(?:Array|Set|Map)<')
 problems = []
 
 

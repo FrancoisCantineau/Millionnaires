@@ -176,7 +176,7 @@ void UAmmoWeaponComponent::Reload()
 	OnReloadStarted.Broadcast();
 	WeaponHitEvents::PublishState(OwnerWeapon, WeaponSystemTags::Event_Weapon_Reload, static_cast<float>(CurrentMagazine));
 
-	const float Duration = GetEffectiveReloadTime();
+	const float Duration = GetEffectiveReloadTime() * (OwnerWeapon ? OwnerWeapon->GetHandlingReloadTime() : 1.f);
 	UWorld* World = GetWorld();
 	if (Duration > 0.f && World)
 	{

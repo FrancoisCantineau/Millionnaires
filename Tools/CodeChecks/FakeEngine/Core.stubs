@@ -163,8 +163,8 @@ template<class T, ESPMode M=ESPMode::ThreadSafe> class TSharedPtr { public: TSha
 template<class T, ESPMode M> class TWeakPtr { public: TWeakPtr(std::nullptr_t=nullptr); template<class O> requires std::is_convertible_v<O*,T*> TWeakPtr(const TSharedPtr<O,M>&); template<class O> requires std::is_convertible_v<O*,T*> TWeakPtr(const TSharedRef<O,M>&); TSharedPtr<T,M> Pin() const; bool IsValid() const; void Reset(); };
 template<class T, ESPMode M=ESPMode::ThreadSafe,class... A> TSharedRef<T,M> MakeShared(A&&... a){ new T(Forward<A>(a)...); return TSharedRef<T,M>((T*)nullptr); }
 template<class T> FRawPtrProxyFake<T> MakeShareable(T*);
-template<class To,class From,ESPMode M> TSharedPtr<To,M> StaticCastSharedPtr(const TSharedPtr<From,M>&);
-template<class To,class From,ESPMode M> TSharedRef<To,M> StaticCastSharedRef(const TSharedRef<From,M>&);
+template<class To,class From,ESPMode M> requires requires(From* f){ static_cast<To*>(f); } TSharedPtr<To,M> StaticCastSharedPtr(const TSharedPtr<From,M>&);
+template<class To,class From,ESPMode M> requires requires(From* f){ static_cast<To*>(f); } TSharedRef<To,M> StaticCastSharedRef(const TSharedRef<From,M>&);
 template<class T, ESPMode M=ESPMode::ThreadSafe> class TSharedFromThis { public: TSharedRef<T,M> AsShared(); TSharedRef<const T,M> AsShared() const; protected: TSharedFromThis(); template<class O> static TSharedRef<O,M> SharedThis(O*); };
 template<class T> class TOptional { public: TOptional(); TOptional(FNullOpt); TOptional(const T&); TOptional(T&&); template<class... A> TOptional(EInPlace,A&&...); bool IsSet() const; explicit operator bool() const; T& GetValue(); const T& GetValue() const; const T& Get(const T&) const; T* operator->(); const T* operator->() const; T& operator*(); const T& operator*() const; void Reset(); template<class... A> T& Emplace(A&&...); bool operator==(const TOptional&) const; const T* GetPtrOrNull() const; };
 template<class T> class TAtomic { public: TAtomic(); TAtomic(T); T Load() const; void Store(T); operator T() const; T operator=(T); T operator++(); T operator++(int); };

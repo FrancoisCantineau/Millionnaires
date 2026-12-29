@@ -6,7 +6,7 @@
 
 ```
 python3 Tools/Balance/run_balance.py                      # 7 profils, 40 parties de 5 h chacun (moins d'une minute)
-python3 Tools/Balance/run_balance.py --without meteo      # ce qu'un système change vraiment (aussi : campagne, releve, serres, vivres)
+python3 Tools/Balance/run_balance.py --without meteo      # ce qu'un système change vraiment (aussi : campagne, releve, serres, vivres, talents)
 python3 Tools/Balance/run_balance.py --trace 3 --profile equilibre   # le déroulé d'une partie
 python3 Tools/Balance/run_balance.py --check              # code de sortie 1 si un objectif est manqué
 ```
@@ -174,6 +174,26 @@ nouveaux, donc choisis ici : voir `TARGETS` dans `run_balance.py`.
 - **La visée, l'esquive, le nombre de créatures et la fouille sont supposés** (majuscules de `first_person.py` et `profiles.py`). Ce sont les premiers
   chiffres à remplacer par des mesures : durée d'une sortie, combats, points de vie perdus, balles tirées.
 - **Quelques objectifs passent de justesse** : problèmes en cours du prudent, parties sans issue du gestionnaire (2 sur 40), réparations perdues du débutant.
+
+## Avec les talents de l'équipage
+
+La simulation joue aussi les métiers, talents, peurs, expérience, blessures et affinités (`Docs/Talents`). **Aucun objectif manqué**, sur
+40 et sur 160 parties par profil. Les anciens objectifs n'ont pas bougé. Moyennes de 160 parties, sans puis avec les talents :
+
+| | Gestionnaire | Équilibré | Explorateur | Prudent |
+|---|---|---|---|---|
+| Écart de chances entre le meilleur et le pire choix | 9 puis 12 points | 10 puis 14 | 10 puis 13 | 9 puis 13 |
+| Missions réussies | 49 % puis 53 % | 49 % puis 53 % | 46 % puis 50 % | 60 % puis 63 % |
+
+Le reste (vivres, pannes, pertes) change peu : les talents récompensent surtout ceux qui choisissent bien leur équipe. Trois objectifs sont
+nouveaux, donc choisis ici : cet écart (11 à 20 points), les blessures (3 à 14 par partie) et le niveau moyen à la fin (2 à 4,5).
+
+| Réglage | Premier essai | Retenu | Pourquoi |
+|---|---|---|---|
+| Points par niveau | 3 | 8 | Tout le monde était presque au maximum avant la fin |
+| Vie perdue qui laisse une blessure | 30 % | 40 % | 21 blessures par partie, une corvée. Il en reste 7 à 10 |
+| Lien gagné en réussissant / perdu en ratant | 0,08 / 0,05 | 0,05 / 0,04 | Tout le monde devenait ami |
+| Peurs | -5 à -8 % | -12 à -14 % | Le choix ne pesait que 1 à 2 points de plus que sans talents |
 
 ## Limites
 

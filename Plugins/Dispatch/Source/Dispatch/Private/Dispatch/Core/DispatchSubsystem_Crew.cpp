@@ -219,6 +219,10 @@ void UDispatchSubsystem::AddAgentStress(FName AgentId, float Amount01)
 		{
 			Amount *= 1.f - FMath::Clamp(Profile->Composure01, 0.f, 0.9f);
 		}
+		if (CrewService)
+		{
+			Amount *= FMath::Max(0.f, CrewService->GetStressMultiplier(AgentId));
+		}
 	}
 	Agent->Stress01 = FMath::Clamp(Agent->Stress01 + Amount, 0.f, 1.f);
 	NotifyAgentChanged(AgentId);

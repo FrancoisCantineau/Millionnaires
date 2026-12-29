@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CrewRelaySaveTypes.h"
+#include "CrewRosterProvider.h"
 #include "GameplayTagContainer.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "CrewRelaySubsystem.generated.h"
@@ -14,6 +15,8 @@ class UCrewMemberComponent;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCrewRelay, FName, DownCrewId, FName, NewCrewId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnCrewRelayStarted, FName, DownCrewId, const FText&, DownName, FName, NextCrewId, const FText&, NextName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCrewNobodyLeft, FName, DownCrewId, const FText&, DownName);
+/** Shows the choice of who takes over. True = shown, and ChooseRelay will be called (or time runs out). */
+DECLARE_DELEGATE_RetVal_TwoParams(bool, FShowRelayChoice, const TArray<FCrewRelayCandidate>& /*Candidates*/, float /*Seconds*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnCrewBodyAdded, AActor* /*Body*/, bool /*bRestored*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnCrewBodyRecovered, FName, CrewId, const FText&, DisplayName, ARecoveryPoint*, Point);
 
@@ -62,6 +65,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Crew Relay")
 	bool IsRelayInProgress() const { return bRelayInProgress; }
 
+	/**
+	 * Set by a screen that lets the player choose who takes over (the CrewRelayChoice plugin). Asked once the
+	 * screen is black, when at least two members can go. The ship clock goes on meanwhile.
+	 */
+	FShowRelayChoice ShowChoice;
+
+	/** The player's choice. Ignored when no choice is being made. */
+	UFUNCTION(BlueprintCallable, Category = "Crew Relay")
+	void ChooseRelay(FName CrewId);
+
+	UFUNCTION(BlueprintPure, Category = "Crew Relay")
+	bool IsChoosingRelay() const { return bChoosing; }
+
 	/** Bodies of downed crew members still in the level. */
 	UFUNCTION(BlueprintPure, Category = "Crew Relay")
 	TArray<AActor*> GetDownedBodies() const;
@@ -90,7 +106,7 @@ public:
 	/** Puts the bodies of this level back (spawned if missing) and removes those the save does not have. */
 	void RestoreSaveData(const FCrewRelaySaveData& Data);
 
-	/** Someone went down and the next one takes over: the screen fades to black. */
+	/** Someone went down and the next one takes over: the screen fades to black (after the choice, if there is one). */
 	UPROPERTY(BlueprintAssignable, Category = "Crew Relay")
 	FOnCrewRelayStarted OnRelayStarted;
 
@@ -116,6 +132,10 @@ protected:
 private:
 	bool PickNextMember(FName ExcludedCrewId, FName& OutCrewId, TSubclassOf<APawn>& OutPawnClass, FText& OutDisplayName) const;
 	bool IsRelayAllowed() const;
+	/** The screen is black: asks who goes, or goes on with the one already picked. */
+	void OfferChoice();
+	/** Black screen with the name, then the new one. */
+	void AnnounceRelay(float Seconds);
 	void FinishRelay();
 	/** Leaves only the body: no more needs, senses, prompts or screen effects on it. */
 	void StopBody(AActor* Body) const;
@@ -141,6 +161,8 @@ private:
 
 	// Relay in progress.
 	bool bRelayInProgress = false;
+	bool bChoosing = false;
+	FText RelayDownName;
 	TWeakObjectPtr<APlayerController> RelayController;
 	FName RelayCrewId;
 	FName RelayDownCrewId;

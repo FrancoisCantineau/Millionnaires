@@ -71,6 +71,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "0.0", Units = "s"))
 	float RelayBlackScreenTime = 2.f;
 
+	/** Time to choose who takes over, when something shows the choice (CrewRelayChoice). Then the best one goes. */
+	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "1.0", Units = "s"))
+	float RelayChoiceTime = 25.f;
+
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "0.0", Units = "s"))
 	float RelayFadeInTime = 2.f;
 

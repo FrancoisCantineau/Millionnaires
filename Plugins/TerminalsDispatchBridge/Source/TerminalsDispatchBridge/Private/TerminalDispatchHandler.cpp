@@ -473,6 +473,21 @@ FTerminalCommandResult UTerminalDispatchHandler::ReportCrew(const UDispatchSubsy
 			? FText::Format(Txt(TEXT("TerminalsDispatch.CrewLine"), LOCTEXT("CrewLine", "{0} - {1} - HEALTH {2} % - STRESS {3} %")),
 				Dispatch.GetAgentDisplayName(Agent.AgentId), AgentStatus(Agent.Status), Percent(Agent.Health01), Percent(Agent.Stress01))
 			: FText::Format(LOCTEXT("CrewLostLine", "{0} - {1}"), Dispatch.GetAgentDisplayName(Agent.AgentId), AgentStatus(Agent.Status)));
+		if (Agent.IsInCrew())
+		{
+			FText Title;
+			TArray<FDispatchAgentTrait> Traits;
+			Dispatch.GetCrewService()->DescribeAgent(Agent.AgentId, nullptr, FDispatchMissionTarget(), TArray<FName>(), Title, Traits);
+			TArray<FText> Parts = { Title };
+			for (const FDispatchAgentTrait& Trait : Traits)
+			{
+				if (!Title.ToString().Contains(Trait.Name.ToString()))
+				{
+					Parts.Add(FText::Format(INVTEXT("{0} {1}"), FText::FromString(Trait.Good < 0 ? TEXT("-") : TEXT("+")), Trait.Name));
+				}
+			}
+			Result.Lines.Add(FText::Format(INVTEXT("   {0}"), FText::Join(FText::FromString(TEXT("  ")), Parts)));
+		}
 	}
 	if (Result.Lines.Num() == 0)
 	{

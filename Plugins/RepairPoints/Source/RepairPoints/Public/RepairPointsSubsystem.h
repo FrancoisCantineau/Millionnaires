@@ -15,6 +15,9 @@ DECLARE_DELEGATE_RetVal_TwoParams(int32, FCountRepairParts, const AActor* /*Work
 /** Takes that many from the worker. False (and nothing taken) if there are not enough. */
 DECLARE_DELEGATE_RetVal_ThreeParams(bool, FTakeRepairParts, AActor* /*Worker*/, UPrimaryDataAsset* /*Item*/, int32 /*Count*/);
 
+/** How fast this worker works (1 = the time of the repair, 2 = twice as fast). */
+DECLARE_DELEGATE_RetVal_OneParam(float, FRepairWorkSpeed, const AActor* /*Worker*/);
+
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnRepairPointRegistered, URepairPointComponent*);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnRepairPointRepaired, URepairPointComponent*, AActor*);
 
@@ -43,6 +46,11 @@ public:
 	/** Set by whoever knows what the worker carries (a bridge). Without it, repairs cost no part. */
 	FCountRepairParts CountParts;
 	FTakeRepairParts TakeParts;
+
+	/** Set by whoever knows how good the worker is (a bridge). Without it, everybody is as fast. */
+	FRepairWorkSpeed WorkSpeed;
+
+	float GetWorkSpeed(const AActor* Worker) const { return WorkSpeed.IsBound() ? FMath::Clamp(WorkSpeed.Execute(Worker), 0.1f, 10.f) : 1.f; }
 
 	bool ArePartsCounted() const { return CountParts.IsBound() && TakeParts.IsBound(); }
 
