@@ -5,10 +5,9 @@
     python3 Tools/Balance/campaign_sim.py --check       # exit code 1 when a rule below is broken
 
 Reads the tables of Content/Python/campaign_content.py and the zones of dispatch_content.py: run it again
-after any change there. The rules of MissionCampaignSubsystem.cpp are copied here (_tick, _open, _end,
-_lose): change both together. Travel, fights and searches are assumptions, not measures: nobody has
-played these missions yet. The levels do not exist either, so the way to a zone comes from its travel
-cost. Only the campaign is simulated: random incidents, Dispatch teams and shared stocks are not.
+after any change there. The rules of MissionCampaignSubsystem.cpp are copied in campaign_rules.py. Travel, fights
+and searches are assumptions, not measures: nobody has played these missions yet. The levels do not exist either, so the way to a zone comes from its travel
+cost. Only the campaign is simulated here, to see its own pace. run_balance.py plays it with everything else.
 """
 import argparse
 import random
@@ -16,27 +15,18 @@ import statistics
 import sys
 from multiprocessing import Pool
 
+from campaign_rules import MISSIONS, NODES, OTHER_COSTS, OTHER_DANGER, PACE, PARTS, REPAIRS, SCRIPT, SUBSTATION, Campaign, mission_of
 from game_data import script_table
 
-SCRIPT = "campaign_content.py"
-NODES = script_table(SCRIPT, "NODES")
-PACE = script_table(SCRIPT, "PACE")
-PARTS = script_table(SCRIPT, "PARTS")
-# script_table gives lists, never tuples.
-MISSIONS = {m["asset"]: m for m in script_table(SCRIPT, "MISSIONS")}
-REPAIRS = {r["tag"]: r for r in script_table(SCRIPT, "REPAIRS")}
 ZONES = {z[0]: z for z in script_table("dispatch_content.py", "ZONES")}
 
 # ---- Assumptions --------------------------------------------------------------------------------
 WALK_PER_COST = 9.0                       # seconds one way per point of travel cost (same as profiles.py)
-OTHER_COSTS = {"Zone.Quarter.Tech": 4, "Zone.Engine": 14}   # no Zone Definition
-OTHER_DANGER = {"Zone.Quarter.Tech": 0.3, "Zone.Engine": 0.7}
 BETWEEN_POINTS = 12.0                     # seconds of walk between two points of a mission
 SEARCH_SECONDS = 70.0                     # to search a zone on the way
 FOUND_PER_SEARCH = (1, 3)                 # parts of one stock found by a search
 UNITS_PER_ITEM = 1.0                      # taken from the stock of the zone for each
 FIGHT_SECONDS = (15.0, 60.0)              # fight, hide or wait
-SUBSTATION = {"zone": "Zone.Technical.Substation", "steps": [["relay"]], "seconds": 20.0}
 
 # name: (seconds before leaving, speed, share of the free time spent searching for parts, searches on the way if parts miss)
 PLAYERS = {
@@ -56,99 +46,22 @@ def zone_danger(zone):
     return ZONES[zone][5] if zone in ZONES else OTHER_DANGER[zone]
 
 
-def mission_of(node):
-    return MISSIONS.get(node["mission"], SUBSTATION)
-
-
-class Node:
-    def __init__(self, row):
-        self.row, self.state, self.outcome = row, "locked", None
-        self.since, self.opened, self.last_chance = 0.0, 0, None
-        self.relapse, self.makeshift = None, False
-
-
-class Game:
+class Game(Campaign):
     def __init__(self, seed, player):
-        self.rng, self.now, self.player = random.Random(seed), 0.0, PLAYERS[player]
-        self.nodes = {row["id"]: Node(row) for row in NODES}
-        self.next_open, self.losses, self.log = PACE["FirstDelaySeconds"], 0, []
+        super().__init__(random.Random(seed))
+        self.player, self.log = PLAYERS[player], []
         self.stock = {z: {line[0]: float(line[1]) for line in row[7]} for z, row in ZONES.items()}
         self.known = {z for z, row in ZONES.items() if row[6]} | set(OTHER_COSTS)
         self.bag = {k: 0 for k in PARTS}
         self.bag["Scrap"] = self.bag["Tape"] = 1
-        self.job, self.free_at, self.ended = None, 0.0, []
+        self.job, self.free_at = None, 0.0
         self.open_seconds = self.quiet = self.longest_quiet = 0.0
 
     def note(self, what, name):
         self.log.append((self.now, what, name))
 
-    # ---- Same rules as MissionCampaignSubsystem.cpp ---------------------------------------------
-    def _links_met(self, node):
-        return all(self.nodes[i].outcome and (o == "ANY" or o == self.nodes[i].outcome) for i, o in node.row["after"])
-
-    def _is_aftermath(self, node):
-        return any(o == "LOST" for _i, o in node.row["after"])
-
-    def _aftermath_left(self, node):
-        name = node.row["id"]
-        return node.outcome == "LOST" and any([name, "LOST"] in o.row["after"] and not (o.state == "ended" and o.outcome == "SUCCEEDED")
-                                              for o in self.nodes.values())
-
-    def _window(self, node):
-        share = max(PACE["MinWindowShare"], PACE["WindowFactorPerReturn"] ** max(0, node.opened - 1))
-        return node.row["window"] * share
-
-    def _open(self, node, why="open"):
-        node.state, node.since = "open", self.now
-        node.opened += 1
-        node.relapse, node.makeshift, node.last_chance = None, False, None
-        self.next_open = self.now + max(PACE["MinIntervalSeconds"], PACE["IntervalSeconds"] * PACE["IntervalFactorPerLoss"] ** self.losses)
-        self.note(why, node.row["id"])
-        self._effects(node.row["opened"])
-
-    def _end(self, node, outcome):
-        node.state, node.outcome, node.since = "ended", outcome, self.now
-        node.relapse = self.now + self.rng.uniform(*PACE["MakeshiftHoldSeconds"]) if outcome == "SUCCEEDED" and node.makeshift else None
-        self.next_open = min(self.next_open, self.now + self.rng.uniform(*PACE["BreathSeconds"]))
-        self.next_open = max(self.next_open, self.now + PACE["AftermathSeconds"])
-        self.note("lost" if outcome == "LOST" else "patched" if node.makeshift else "fixed", node.row["id"])
-        self.ended.append((node.row["id"], outcome, node.makeshift))
-        self._effects(node.row["lost" if outcome == "LOST" else "succeeded"])
-
-    def _lose(self, node):
-        self.losses += 1
-        self._end(node, "LOST")
-        for other in self.nodes.values():
-            if [node.row["id"], "LOST"] in other.row["after"] and other.state != "open" and self._links_met(other):
-                other.state, other.since = "waiting", self.now
-                self.next_open = min(self.next_open, self.now + PACE["AftermathSeconds"])
-        # Its incident is still there: the mission comes straight back (substation B).
-        if not any(e[0] == "end" for e in node.row["lost"]):
-            self._open(node, "still there")
-
-    def _tick(self):
-        for node in self.nodes.values():
-            if node.state == "open":
-                left = node.last_chance - self.now if node.last_chance else self._window(node) - (self.now - node.since)
-                if node.row["window"] and not node.done and left <= 0:
-                    if self.job and self.job["node"] is node and not node.last_chance:
-                        node.last_chance = self.now + PACE["LastChanceSeconds"]
-                        self.note("last chance", node.row["id"])
-                    else:
-                        self._lose(node)
-            elif node.state == "locked":
-                if self._links_met(node):
-                    node.state, node.since = "waiting", self.now
-            elif node.state == "ended":
-                if node.relapse is not None and self.now >= node.relapse:
-                    self._open(node, "relapse")
-                elif node.relapse is None and node.row["repeat"] and self.now - node.since >= node.row["repeat"] and not self._aftermath_left(node):
-                    if not self._is_aftermath(node) or node.outcome == "LOST":
-                        node.state, node.since = "waiting", self.now
-        if self.now >= self.next_open and sum(n.state == "open" for n in self.nodes.values()) < PACE["MaxOpen"]:
-            ready = [n for n in self.nodes.values() if n.state == "waiting" and self.now - n.since >= n.row["delay"]]
-            if ready:
-                self._open(min(ready, key=lambda n: (not self._is_aftermath(n), min(n.opened, 99), n.row["depth"])))
+    def _on_the_way(self, node):
+        return bool(self.job) and self.job["node"] is node
 
     def _effects(self, rows):
         for row in rows:
@@ -240,14 +153,8 @@ class Game:
             self._take_job()
 
     def run(self, seconds):
-        for node in self.nodes.values():
-            node.done = False
         while self.now < seconds:
-            before = {n: n.opened for n in self.nodes.values()}
             self._tick()
-            for node, opened in before.items():
-                if node.opened != opened:
-                    node.done = False
             self._play()
             is_open = any(n.state == "open" for n in self.nodes.values())
             self.open_seconds += is_open

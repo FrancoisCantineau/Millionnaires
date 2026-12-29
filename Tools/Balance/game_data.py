@@ -35,6 +35,14 @@ def cpp_default(path, name):
     return parse_value(match.group(1))
 
 
+def cpp_assigned(path, name):
+    """Value given to an inherited property in a constructor (`Name = 4.f;`)."""
+    match = re.search(r"\b%s\s*=\s*([^;]+);" % re.escape(name), _header(path))
+    if not match:
+        raise KeyError("%s does not set %s" % (path, name))
+    return parse_value(match.group(1))
+
+
 def parse_value(text):
     text = text.strip()
     if text.lower() in ("true", "false"):
@@ -145,6 +153,22 @@ def script_table(script, name):
     raise KeyError("%s has no table %s" % (script, name))
 
 
+def script_dict_calls(script, name, shared):
+    """A table whose rows hold `dict(COMMON, Key=value...)`; shared gives the COMMON dicts by name."""
+    tree = ast.parse((SCRIPTS / script).read_text(encoding="utf-8"))
+    rows = next(n.value for n in tree.body if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == name for t in n.targets))
+    found = []
+    for row in rows.elts:
+        out = {}
+        for key, value in zip(row.keys, row.values):
+            if isinstance(value, ast.Call) and getattr(value.func, "id", "") == "dict":
+                out[_evaluate(key)] = dict(shared[value.args[0].id], **{k.arg: _evaluate(k.value) for k in value.keywords})
+            else:
+                out[_evaluate(key)] = _evaluate(value)
+        found.append(out)
+    return found
+
+
 def script_props(script, variable):
     """The dict of `set_props(variable, {...})`."""
     for node in ast.walk(ast.parse((SCRIPTS / script).read_text(encoding="utf-8"))):
@@ -193,6 +217,12 @@ class GameData:
         self._load_weather()
         self._load_apex()
         self._load_shortcuts()
+        self._load_loot()
+        self._load_weapons()
+        self._load_creatures()
+        self._load_campaign()
+        self._load_relay()
+        self._load_care()
 
     def _settings(self, section, header):
         return Settings(self.ini, "/Script/" + section, header)
@@ -221,7 +251,8 @@ class GameData:
         self.pick_among_best = int(cpp_default("DispatchZoneBridge/Source/DispatchZoneBridge/Public/DispatchZoneResourcesService.h", "PickAmongBest"))
         self.meal_ration = cpp_default("CrewMoments/Source/CrewMoments/Public/CrewMomentActivity.h", "AmountPerPerson")
         self.hours_lost = cpp_default("PlayerRecovery/Source/PlayerRecovery/Public/RecoveryComponent.h", "HoursLost")
-        self.hunger_per_hour = cpp_default("NeedsSystem/Source/NeedsSystem/Public/NeedComponent.h", "DecayPerGameHour")
+        self.hunger_per_hour = cpp_assigned("NeedsSystem/Source/NeedsSystem/Private/HungerComponent.cpp", "DecayPerGameHour")
+        self.ration_hunger = cpp_default("NeedsConsumables/Source/NeedsConsumables/Public/HungerEffect.h", "HungerAmount")
         self.starving_per_hour = cpp_default("NeedsCombat/Source/NeedsCombat/Public/NeedHealthEffectComponent.h", "HealthPerGameHour")
 
     def _load_dispatch(self):
@@ -374,6 +405,128 @@ class GameData:
                           for tag, kind, _name, a, b, minutes, crew, _links, _hint, _line in script_table(script, "SHORTCUTS")}
         self.shortcut_dispatch = self._settings("DispatchShortcutsBridge.DispatchShortcutsBridge",
                                                 "DispatchShortcutsBridge/Source/DispatchShortcutsBridge/Public/DispatchShortcutsBridge.h")
+
+    def _load_loot(self):
+        """What a container can hold: item -> stock, units per item, weight, quantity, containers, traits (ZoneLootBridge)."""
+        self.loot = {}
+
+        def add(item, kind, stock, units, weight, low, high, containers, traits):
+            self.loot[item] = {"kind": kind, "stock": stock, "units": units, "weight": weight, "count": (low, high),
+                               "containers": set(containers), "traits": {t.rsplit(".", 1)[1] for t in traits}}
+        for path, stock, (weight, most, containers) in script_table("dispatch_supplies_content.py", "SUPPLIES"):
+            name = path if isinstance(path, str) else None
+            # The path is an expression (ITEM_DIR + "/DA_Item_X"): the stock tells which item it is.
+            name = name or {"Resource.Food.Preserved": "Ration", "Resource.Medical": "Medkit", "Resource.Power": "Battery"}[stock]
+            add(name, "supply", stock, 1.0, weight, 1, most, containers, ())
+        for row in script_table("dispatch_supplies_content.py", "CREW_GEAR"):
+            name, skills, protection, combat, wear, wear_fight, brk, (stock, weight, containers) = row[0], *row[4:]
+            add(name, "crew_gear", stock, 1.0, weight, 1, 1, containers, ())
+            self.gear[name] = {"skills": {k.title(): v for k, v in skills.items()}, "success": 0.0, "protection": protection,
+                               "combat": combat, "carry": 0, "wear": wear, "wear_fight": wear_fight, "break": brk}
+        for key, _name, _desc, _rarity, _stack, _sell, loot, _stock in script_table("upgrades_content.py", "MATERIAL_TABLE"):
+            if loot:
+                add(key, "material", loot[0], 1.0, *loot[1:])
+        for key, _name, _desc, _schematics, (stock, weight, containers) in script_table("upgrades_content.py", "PLAN_TABLE"):
+            add(key, "plan", stock, 1.0, weight, 1, 1, containers, ())
+        for key, _tag, _name, _desc, _stack, _price, units, stock, weight, low, high, containers, traits in script_table("weapons_content.py", "AMMO_TABLE"):
+            add(key, "ammo", stock, units, weight, low, high, containers, traits)
+        header = "LootSystem/Source/LootSystem/Public/LootContainer.h"
+        self.container_rolls = tuple(int(v) for v in cpp_default(header, "ZoneRolls"))
+        self.container_empty = cpp_default(header, "EmptyChance")
+        self.loot_min_weight = cpp_default("ZoneLootBridge/Source/ZoneLootBridge/Public/ZoneLootBridge.h", "MinWeightScale")
+
+    def _load_weapons(self):
+        script, header = "weapons_content.py", "WeaponSystem/Source/WeaponSystem/Public/Weapons/Data/WeaponData.h"
+        common = {"BaseDamage", "AttackRate", "ReloadTime", "MaxDurability", "WearPerAttack", "JamThreshold", "MaxJamChance",
+                  "JamClearTime", "WornDamageShare", "BrokenDamageShare", "ProjectilesPerShot", "BurstCount", "ChargeTime"}
+        defaults = {name: cpp_default(header, name) for name in common}
+        shared = {"COMMON_MELEE": script_table(script, "COMMON_MELEE"), "COMMON_RANGED": script_table(script, "COMMON_RANGED")}
+        self.weapons = {}
+        for row in script_dict_calls(script, "WEAPON_TABLE", shared):
+            stats = dict(defaults, **row["data"])
+            stats["kinds"], stats["ammo"] = row["kinds"], row.get("ammo")
+            self.weapons[row["key"]] = stats
+            stock, units, weight, containers, traits = row["loot"]
+            self.loot[row["key"]] = {"kind": "weapon", "stock": stock, "units": units, "weight": weight, "count": (1, 1),
+                                     "containers": set(containers), "traits": {t.rsplit(".", 1)[1] for t in traits}}
+            skills, combat, wear, wear_fight, brk = row["gear"]
+            self.gear[row["key"]] = {"skills": skills, "success": 0.0, "protection": 0.0, "combat": combat, "carry": 0,
+                                     "wear": wear, "wear_fight": wear_fight, "break": brk}
+        self.quirks = [{"weight": weight, "melee": melee, "ranged": ranged, "stats": stats}
+                       for _key, _name, weight, melee, ranged, stats in script_table(script, "QUIRK_TABLE")]
+        # Written in build_weapon_item, outside any table.
+        code = (SCRIPTS / script).read_text(encoding="utf-8")
+        melee, ranged = re.search(r'"ConditionRange", unreal\.Vector2D\(([^)]+)\) if melee else unreal\.Vector2D\(([^)]+)\)', code).groups()
+        self.condition_range = {True: tuple(map(float, melee.split(","))), False: tuple(map(float, ranged.split(",")))}
+        self.magazine_range = tuple(map(float, re.search(r'"MagazineRange", unreal\.Vector2D\(([^)]+)\)', code).group(1).split(",")))
+        self.quirk_chance = float(re.search(r'"QuirkChance", ([\d.]+)', code).group(1))
+        durability = "WeaponSystem/Source/WeaponSystem/Public/Weapons/Components/WeaponDurabilityComponent.h"
+        self.patch = {"amount": next(r[8] if isinstance(r[8], float) else r[9] for r in script_table("upgrades_content.py", "RECIPE_TABLE")
+                                     if r[0] == "DA_Rec_RepairWeapon"),
+                      "cost": next(r[6] for r in script_table("upgrades_content.py", "RECIPE_TABLE") if r[0] == "DA_Rec_RepairWeapon"),
+                      "ceiling_loss": cpp_default(durability, "CeilingLossPerPatch"), "min_ceiling": cpp_default(durability, "MinRepairCeiling")}
+
+    def _load_creatures(self):
+        """The ordinary creatures: their attack (creature_setup.py) and how they take hits (CreatureCombatBridge.cpp)."""
+        header = "CreatureAI/Source/CreatureAI/Public/CreatureTypes.h"
+        attack = {"damage": cpp_default(header, "Damage"), "windup_time": cpp_default(header, "WindupTime"),
+                  "recovery_time": cpp_default(header, "RecoveryTime"), "cooldown": cpp_default(header, "Cooldown")}
+        rule_header = "CreatureCombatBridge/Source/CreatureCombatBridge/Public/CreatureCombatBridge.h"
+        rule = {k: cpp_default(rule_header, k) for k in ("StaggerDamage", "StaggerTime", "StaggerCooldown", "FleeHealth01")}
+        code = _header("CreatureCombatBridge/Source/CreatureCombatBridge/Private/CreatureCombatBridge.cpp")
+        tree = ast.parse((SCRIPTS / "creature_setup.py").read_text(encoding="utf-8"))
+        self.creatures = {}
+        for name in ("Lightbound", "Stalker", "Listener", "Mimic"):
+            build = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build_" + name.lower())
+            own = next((_evaluate(n.args[2]) for n in ast.walk(build) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "struct"
+                        and _evaluate(n.args[1]) == "attack"), {})
+            row = dict(attack, **own)
+            row.update(rule)
+            row["kinds"], row["frozen"] = {}, {}
+            for prop, value in re.findall(r"\b%s\.(\w+) = ([^;]+);" % name, code):
+                if prop in ("DamageKinds", "FrozenDamageKinds"):
+                    pairs = {k: float(v) for k, v in re.findall(r"\{(\w+), ([\d.]+)f?\}", value)}
+                    row["kinds" if prop == "DamageKinds" else "frozen"] = pairs
+                else:
+                    row[prop] = parse_value(value)
+            self.creatures[name] = row
+
+    def _load_campaign(self):
+        for row in script_table("campaign_content.py", "INCIDENTS"):
+            stages = [dict(st, severity=SEVERITY[st["severity"]]) for st in row.get("escalation", ())]
+            self.incident_kinds[row["asset"]] = dict(row, severity=SEVERITY[row["severity"]], escalation=stages)
+        self.campaign_hold = self._settings("MissionCampaignShipWorldBridge.MissionCampaignIncidentSettings",
+                                            "MissionCampaignShipWorldBridge/Source/MissionCampaignShipWorldBridge/Public/MissionCampaignShipWorldBridge.h").HoldRandomIncidentsAt
+        self.campaign_on = True
+
+    def _load_relay(self):
+        """The Officer, met by the Dispatch once down, and what being down costs."""
+        code = (SCRIPTS / "dispatch_content.py").read_text(encoding="utf-8")
+        body = code[code.index("def build_player_profile"):]
+        skills = ast.literal_eval(re.search(r'"SkillRatings10", \{skill\(k\): v for k, v in (\{[^}]*\})', body).group(1))
+        number = lambda name: float(re.search(r'"%s", ([\d.]+)' % name, body).group(1))
+        self.officer = {"id": "Officer", "skills": skills, "traits": set(), "carry": number("CarryCapacity"), "tough": number("Toughness01"),
+                        "composure": number("Composure01"), "gear": [], "at_start": False}
+        self.relay_on = parse_value(self.ini.get("/Script/PlayerRecovery.PlayerRecoverySettings", "bCrewRelayEnabled", "True"))
+        self.relay_min_health = cpp_default("RecoveryCombat/Source/RecoveryCombat/Public/CrewRelayHealth.h", "MinHealth01")
+        self.wake_health = cpp_default("RecoveryCombat/Source/RecoveryCombat/Public/DeathBehaviorRecover.h", "RecoveredHealthPercent")
+        self.carry_speed = cpp_default("PlayerRecovery/Source/PlayerRecovery/Public/BodyCarrierComponent.h", "CarrySpeedMultiplier")
+        self.saved_health = self._settings("DispatchPlayerRecovery.DispatchPlayerRecoverySettings",
+                                           "DispatchPlayerRecovery/Source/DispatchPlayerRecovery/Public/DispatchPlayerRecoverySettings.h").RecoveredHealth01
+
+    def _load_care(self):
+        """The automatic pharmacy of the infirmary: with the medkits, the only thing that heals the player."""
+        # DA_Item_Medkit uses DA_Health, whose asset stores no amount: it follows the default of the class.
+        self.medkit_health = cpp_default("../Source/Millionnaires/Public/ConsumableEffect/HealthEffect.h", "HealthAmount")
+        self.medkit_units = self.loot["Medkit"]["units"]
+        code = (SCRIPTS / "service_setup.py").read_text(encoding="utf-8")
+        body = code[code.index("def build_pharmacy"):]
+        body = body[:body.index("\ndef ") if "\ndef " in body[1:] else body.index("\nPROFILES")]
+        uses, health = re.search(r"max_uses=(-?\d+)", body), re.search(r'"DA_ServiceCare".*?"health_amount": ([\d.]+)', code)
+        self.care = {"zone": "Zone.Medbay.Pharmacy", "health": float(health.group(1)),
+                     "cost": float(re.search(r'"Resource.Medical", ([\d.]+)', body).group(1)),
+                     "cooldown": float(re.search(r"cooldown=([\d.]+)", body).group(1)),
+                     "uses": int(uses.group(1)) if uses else -1}   # -1: as long as there are medicines
 
 
 SEVERITY = {"Minor": 0, "Major": 1, "Critical": 2}
