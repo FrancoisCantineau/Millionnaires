@@ -34,6 +34,16 @@ void UPlayerHUDFlashlightBridge::GatherHUD(UPlayerHUDSubsystem& HUD, APawn& Pawn
 		Gauge.Alert = EHUDAlert::Low;
 		Gauge.Value = GameText::Get(TEXT("HUD.Flashlight.Low"), LOCTEXT("Low", "Weak"));
 	}
+	else if (Lamp->IsOn() && Lamp->IsDimmed())
+	{
+		Gauge.Value = GameText::Get(TEXT("HUD.Flashlight.Dimmed"), LOCTEXT("Dimmed", "Dimmed"));
+	}
+	if (Lamp->IsCranking())
+	{
+		Gauge.bActive = true;
+		Gauge.Alert = EHUDAlert::Low;
+		Gauge.Value = GameText::Get(TEXT("HUD.Flashlight.Crank"), LOCTEXT("Crank", "Cranking"));
+	}
 	HUD.SetGauge(Gauge);
 }
 

@@ -63,10 +63,11 @@ Puis trois réglages :
 
 **Vérifier** : `py check_level.py`. Quand il dit « Tout ce qu'il faut pour la première boucle est posé », sauver et jouer.
 
-**Ce qui doit se passer.** MERIDIAN et Mara parlent, la salle de commandes s'éteint 45 secondes, puis la sous-station B tombe en
-panne et la mission est au tableau de bord. Sortir, aller au relais, interagir une fois et rester à côté 20 secondes, revenir : la prime tombe.
+**Ce qui doit se passer.** MERIDIAN parle, la salle de commandes s'éteint 45 secondes, Mara appelle, puis la sous-station B tombe
+en panne et la mission est au tableau de bord, une à deux minutes après le réveil. Sortir, aller au relais, interagir une fois et rester à côté 20 secondes, revenir : la prime tombe.
 
-Sans attendre le tutoriel : `onboarding.skip`, puis `ship.powercut Zone.Technical.Substation`.
+Sans attendre le tutoriel : `onboarding.skip`, ou « Passer l'introduction » dans les options. La panne tombe tout de suite. S'il est déjà fini :
+`ship.powercut Zone.Technical.Substation`.
 
 | Ça ne marche pas | Regarder |
 |---|---|
@@ -132,9 +133,9 @@ Chacun a besoin d'un mesh, sinon il est invisible.
 | `Service Dispenser`, à l'infirmerie | Se soigner : rien ne guérit tout seul dans ce jeu | Profile `DA_Service_Pharmacy`, dans le volume de `Zone.Medbay` (elle prend ses médicaments là) |
 | `Upgrade Workbench` | Améliorer lampe, armes, combinaison | |
 | `Intercom Station` | Appels de l'équipage, et de la Mimique | Is Console, et ses `Intercom Button` (`Docs/Equipage`) |
-| Composants `Onboarding Anchor` | Ce que le tutoriel fait clignoter | Anchor Tag, et une petite lampe avec le Component Tag `OnboardingHighlight` (`Docs/Onboarding`) |
+| Composants `Onboarding Anchor` | Ce que le tutoriel fait clignoter (il marche sans) | Anchor Tag, et une petite lampe avec le Component Tag `OnboardingHighlight` (`Docs/Onboarding`) |
 
-## 7. Casiers, créatures, végétation, serre
+## 7. Casiers, créatures, cachettes, végétation, serre
 
 1. **Casiers** : des Blueprints enfants de `Loot Container`, avec leurs meshes, dans chaque zone visitée. Use Zone Distribution coché : le contenu
    vient des réserves de la zone.
@@ -145,6 +146,8 @@ Chacun a besoin d'un mesh, sinon il est invisible.
    panneaux, avec la zone en tag d'acteur (`Docs/Vegetation`).
 5. **Serre** : dans `Zone.Food.Hydroponics`, un `Hydroponic Control Panel` et six `Hydroponic Bed`, Bed Index de 0 à 5, avec leurs meshes
    (`Docs/Vivres`). Sans eux, l'équipage peut quand même s'en occuper depuis le Dispatch.
+6. **Discrétion** : deux ou trois `Hiding Spot` par zone où rôde une créature, quelques `Throwable Prop` à portée, et des
+   `Noise Surface Volume` sur les caillebotis (`Docs/Discretion`).
 
 ## 8. Gravité et météo
 

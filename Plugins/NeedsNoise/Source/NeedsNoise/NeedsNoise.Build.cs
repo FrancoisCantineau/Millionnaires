@@ -17,10 +17,5 @@ public class NeedsNoise : ModuleRules
 			"NeedsSystem",
 			"GameplayCore"
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"
-		});
 	}
 }

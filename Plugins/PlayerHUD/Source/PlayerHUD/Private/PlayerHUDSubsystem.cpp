@@ -415,13 +415,16 @@ bool UPlayerHUDSubsystem::ComputeHidden(const APlayerController& PC) const
 void UPlayerHUDSubsystem::UpdateInput(const APlayerController& PC)
 {
 	const UPlayerHUDSettings* Settings = GetDefault<UPlayerHUDSettings>();
-	for (const FKey& Key : Settings->CheckKeys)
+	const bool bCheck = Settings->CheckKeys.ContainsByPredicate([&PC](const FKey& Key) { return Key.IsValid() && PC.IsInputKeyDown(Key); });
+	if (bCheck)
 	{
-		if (Key.IsValid() && PC.IsInputKeyDown(Key))
+		ShowEverything(Settings->CheckSeconds);
+		if (!bCheckHeld)
 		{
-			ShowEverything(Settings->CheckSeconds);
+			OnCheckPressed.Broadcast();
 		}
 	}
+	bCheckHeld = bCheck;
 
 	// The device in the player's hands, for the key names.
 	double MouseX = 0.0;
@@ -455,6 +458,17 @@ FText UPlayerHUDSubsystem::GetKeyText(const UInputAction* Action) const
 		return FText::GetEmpty();
 	}
 	const TArray<FKey> Keys = Input->QueryKeysMappedToAction(Action);
+	const FKey* Best = Keys.FindByPredicate([this](const FKey& Key) { return Key.IsGamepadKey() == bGamepad; });
+	if (!Best && Keys.Num() > 0)
+	{
+		Best = &Keys[0];
+	}
+	return Best ? Best->GetDisplayName(/*bLongDisplayName*/ false) : FText::GetEmpty();
+}
+
+FText UPlayerHUDSubsystem::GetCheckKeyText() const
+{
+	const TArray<FKey>& Keys = GetDefault<UPlayerHUDSettings>()->CheckKeys;
 	const FKey* Best = Keys.FindByPredicate([this](const FKey& Key) { return Key.IsGamepadKey() == bGamepad; });
 	if (!Best && Keys.Num() > 0)
 	{

@@ -170,8 +170,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Creature|Director")
 	void ReleaseToken(FGameplayTag Token);
 
-	/** Called by the controller when hearing perceives a noise. */
-	void NotifyNoiseHeard(const FVector& Location, float Loudness);
+	/** Called by the controller when hearing perceives a noise. Walls and habit may still silence it. */
+	void NotifyNoiseHeard(const FVector& Location, float Loudness, AActor* Source = nullptr, FName Tag = NAME_None);
+
+	/** It searched around Location and found nothing: for a while, noises from there fool it less. */
+	UFUNCTION(BlueprintCallable, Category = "Creature|Perception")
+	void RememberSearchedPlace(FVector Location);
 
 	/** Something hurt it from Location: whatever its senses, it now knows where to look. */
 	UFUNCTION(BlueprintCallable, Category = "Creature|Perception")
@@ -189,6 +193,8 @@ private:
 	void SwitchTo(UCreatureBehavior* NewBehavior);
 	void RerollMoods();
 	APawn* FindTarget() const;
+	void SetLastNoise(const FVector& Location, float Loudness);
+	bool WasFooledAt(const FVector& Location) const;
 	void DrawDebug() const;
 
 	UPROPERTY(Transient)
@@ -212,6 +218,14 @@ private:
 	float CurrentScore = 0.0f;
 	FVector LastPerceivedLocation = FVector::ZeroVector;
 	bool bHasPerceivedTarget = false;
+
+	struct FSearchedPlace
+	{
+		FVector Location = FVector::ZeroVector;
+		float Time = 0.0f;
+	};
+	TArray<FSearchedPlace> SearchedPlaces;
+	float LastHeardEventTime = -1000.0f;
 
 	bool bPoseFrozen = false;
 	float SavedAnimRate = 1.0f;

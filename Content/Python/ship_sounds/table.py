@@ -199,6 +199,18 @@ EVENTS = [
     event("land_hard", "Event.Traversal.HardLanding", "land_hard", place="ON_SENDER"),
     event("knocked_out", "Event.Player.KnockedOut", "knocked_out", place="LISTENER"),
     event("wake_up", "Event.Player.Recovered", "wake_up", place="LISTENER", delay=0.5),
+    event("flashlight_dimmed", "Event.Flashlight.Dimmed", "flashlight_off", place="ON_SENDER", volume=(0.5, 0.6),
+          pitch=(1.15, 1.25)),
+    event("flashlight_crank", "Event.Flashlight.Crank", "flashlight_crank", place="ON_SENDER", cooldown=0.5),
+    # Hiding: the creatures hear every one of these too (Stealth). The doors of the lockers are in SLOTS.
+    event("stealth_breath", "Event.Stealth.Breath", "breath_hidden", place="ON_SENDER", cooldown=1.0),
+    event("stealth_breath_held", "Event.Stealth.BreathHeld", "breath_held", place="ON_SENDER", cooldown=0.5),
+    event("stealth_gasp", "Event.Stealth.Gasp", "breath_gasp", place="ON_SENDER", cooldown=1.0),
+    event("stealth_thrown", "Event.Stealth.Thrown", "throw_whoosh", place="ON_SENDER"),
+    event("stealth_impact_metal", "Event.Stealth.Impact", "can_impact", required_name="Metal"),
+    event("stealth_impact_glass", "Event.Stealth.Impact", "glass_break", required_name="Glass"),
+    event("stealth_noisy_floor", "Event.Stealth.NoisyFloor", "step_metal", place="ON_SENDER", cooldown=0.3,
+          volume=(0.7, 0.8), pitch=(0.8, 0.9)),
     # Hunger gives the player away: a creature nearby hears it too (NeedsNoise).
     event("stomach_growl", "Event.Need.Growl", "stomach_growl", place="ON_SENDER", cooldown=5.0),
     event("weapon_taken", "Event.Weapon.Taken", "item_take", cooldown=0.3),
@@ -304,6 +316,7 @@ SLOTS = {
     "/Script/LootSystem.LootContainer": {
         "OpenSound": "locker_open", "CloseSound": "locker_close", "SearchSound": "rummage",
         "LockedSound": "lock_rattle", "TakeSound": "item_take"},
+    "/Script/Stealth.HidingSpotComponent": {"EnterSound": "locker_open", "LeaveSound": "locker_close"},
     "/Script/AccessControl.AccessLockComponent": {
         "UnlockSound": "lock_open", "DeniedSound": "door_denied", "ForceSound": "lock_force"},
     "/Script/ServiceAutomata.ServiceRequestButtonComponent": {"PressSound": "button_press"},

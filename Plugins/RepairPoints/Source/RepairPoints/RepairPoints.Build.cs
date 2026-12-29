@@ -17,10 +17,5 @@ public class RepairPoints : ModuleRules
 			"GameplayCore",
 			"InteractionContracts"
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"
-		});
 	}
 }

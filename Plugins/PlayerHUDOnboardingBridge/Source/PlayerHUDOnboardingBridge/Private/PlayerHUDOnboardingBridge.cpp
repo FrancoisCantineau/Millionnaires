@@ -1,11 +1,15 @@
 #include "PlayerHUDOnboardingBridge.h"
 
 #include "Engine/World.h"
+#include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
+#include "NativeGameplayTags.h"
 #include "OnboardingPlayerComponent.h"
 #include "OnboardingSettings.h"
 #include "OnboardingSubsystem.h"
 #include "PlayerHUDSubsystem.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_PlayerHUDOnboarding_Event_Checked, "Event.PlayerHUD.Checked");
 
 void UPlayerHUDOnboardingBridge::OnWorldBeginPlay(UWorld& InWorld)
 {
@@ -13,6 +17,19 @@ void UPlayerHUDOnboardingBridge::OnWorldBeginPlay(UWorld& InWorld)
 	if (UOnboardingSubsystem* Onboarding = UOnboardingSubsystem::Get(this))
 	{
 		Onboarding->SetScreenHintsDrawnElsewhere(true);
+		TWeakObjectPtr<UPlayerHUDSubsystem> WeakHUD = UPlayerHUDSubsystem::Get(this);
+		Onboarding->RegisterTextToken(this, TEXT("HudKey"), [WeakHUD]() { return WeakHUD.IsValid() ? WeakHUD->GetCheckKeyText() : FText::GetEmpty(); });
+		Onboarding->SetKeyNamer(this, [WeakHUD](const UInputAction* Action) { return WeakHUD.IsValid() ? WeakHUD->GetKeyText(Action) : FText::GetEmpty(); });
+	}
+	if (UPlayerHUDSubsystem* HUD = UPlayerHUDSubsystem::Get(this))
+	{
+		HUD->OnCheckPressed.AddWeakLambda(this, [this]()
+		{
+			if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
+			{
+				Bus->PublishEventWithDetails(TAG_PlayerHUDOnboarding_Event_Checked, nullptr, FGameplayTagContainer(), 0.f, NAME_None);
+			}
+		});
 	}
 }
 
@@ -21,6 +38,7 @@ void UPlayerHUDOnboardingBridge::Deinitialize()
 	if (UOnboardingSubsystem* Onboarding = UOnboardingSubsystem::Get(this))
 	{
 		Onboarding->SetScreenHintsDrawnElsewhere(false);
+		Onboarding->UnregisterTextTokens(this);
 	}
 	Super::Deinitialize();
 }

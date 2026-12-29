@@ -15,7 +15,7 @@
 #include "GameFramework/Controller.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 
 namespace TraversalMovesComponentPrivate
@@ -264,7 +264,7 @@ void UTraversalMovesComponent::ReportNoise(float Loudness, const FVector& Locati
 	{
 		return;
 	}
-	UAISense_Hearing::ReportNoiseEvent(World, Location, Loudness, GetOwner(), NoiseRange, TEXT("Traversal"));
+	UGameplayNoiseSubsystem::Report(World, Location, Loudness, GetOwner(), NoiseRange, TEXT("Traversal"));
 }
 
 void UTraversalMovesComponent::PlaySound(USoundBase* Sound) const

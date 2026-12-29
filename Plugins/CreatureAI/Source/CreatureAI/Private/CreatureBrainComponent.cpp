@@ -110,6 +110,8 @@ void UCreatureBrainComponent::StartBrain(UCreatureArchetype* InArchetype)
 	MoodTimer = 0.0f;
 	TargetLightTimer = 0.0f;
 	bHasPerceivedTarget = false;
+	SearchedPlaces.Reset();
+	LastHeardEventTime = -1000.0f;
 
 	Behaviors.Reset();
 	for (const UCreatureBehavior* Template : Archetype->Behaviors)
@@ -127,6 +129,7 @@ void UCreatureBrainComponent::StartBrain(UCreatureArchetype* InArchetype)
 	if (UCreatureDirectorSubsystem* Director = UCreatureDirectorSubsystem::Get(this))
 	{
 		Director->RegisterBrain(this);
+		Director->OnBrainStarted.Broadcast(*this);
 	}
 
 	SetComponentTickEnabled(true);
@@ -317,6 +320,14 @@ void UCreatureBrainComponent::UpdateKnowledge(float DeltaTime)
 		Knowledge.bTargetCarriesLight = UCreaturePerceptionLibrary::DoesActorCarryLight(Target);
 	}
 
+	FCreatureTargetView View;
+	if (const UCreatureDirectorSubsystem* Director = UCreatureDirectorSubsystem::Get(this))
+	{
+		Director->OnFilterTargetView.Broadcast(*this, *Target, View);
+	}
+	Knowledge.TargetGlow = View.GlowScale;
+	Knowledge.bTargetConcealed = View.bConcealed;
+
 	// --- Does the creature see the player? ---
 	bool bSight = false;
 	if (Senses.bUseSight)
@@ -330,9 +341,10 @@ void UCreatureBrainComponent::UpdateKnowledge(float DeltaTime)
 		if (bSight && Senses.bSightNeedsLight)
 		{
 			bSight = Knowledge.TargetIlluminance >= Senses.NoticeIlluminance
-				|| (Senses.bSeesCarriedLights && Knowledge.bTargetCarriesLight)
-				|| Distance <= Senses.DarkSightRange;
+				|| (Senses.bSeesCarriedLights && Knowledge.bTargetCarriesLight && Distance <= Senses.SightRadius * View.GlowScale)
+				|| Distance <= Senses.DarkSightRange * View.SightScale;
 		}
+		bSight = bSight && !View.bConcealed && (View.SightScale >= 1.0f || Distance <= Senses.SightRadius * View.SightScale);
 	}
 	Knowledge.bCanSeeTarget = bSight;
 	if (bSight)
@@ -346,15 +358,15 @@ void UCreatureBrainComponent::UpdateKnowledge(float DeltaTime)
 	bool bKnown = false;
 	FVector BelievedLocation = LastPerceivedLocation;
 	const bool bAwakened = StateTags.HasTag(CreatureAITags::State_Awakened);
-	const float FeelRadius = Senses.OmniscientRadius * (bAwakened ? 2.0f : 1.0f);
-	const bool bFelt = Senses.Tracking == ECreatureTracking::Omniscient
-		|| ((Senses.Tracking == ECreatureTracking::Sense || bAwakened) && Distance <= FeelRadius);
+	const float FeelRadius = Senses.OmniscientRadius * (bAwakened ? 2.0f : 1.0f) * View.FeelScale;
+	const bool bFelt = !View.bConcealed && (Senses.Tracking == ECreatureTracking::Omniscient
+		|| ((Senses.Tracking == ECreatureTracking::Sense || bAwakened) && Distance <= FeelRadius));
 	if (bFelt || bSight)
 	{
 		bKnown = true;
 		BelievedLocation = TargetLocation;
 	}
-	else if (bHasPerceivedTarget && Knowledge.TimeSinceTargetPerceived <= Senses.MemoryDuration)
+	else if (!View.bConcealed && bHasPerceivedTarget && Knowledge.TimeSinceTargetPerceived <= Senses.MemoryDuration)
 	{
 		bKnown = true;
 	}
@@ -404,7 +416,76 @@ void UCreatureBrainComponent::UpdateKnowledge(float DeltaTime)
 	}
 }
 
-void UCreatureBrainComponent::NotifyNoiseHeard(const FVector& Location, float Loudness)
+void UCreatureBrainComponent::NotifyNoiseHeard(const FVector& Location, float Loudness, AActor* Source, FName Tag)
+{
+	const APawn* Self = GetPawn();
+	if (!Archetype || !Self)
+	{
+		return;
+	}
+	FCreatureHeardNoise Noise;
+	Noise.Location = Location;
+	Noise.Loudness = Loudness;
+	Noise.Source = Source;
+	Noise.Tag = Tag;
+	if (const UCreatureDirectorSubsystem* Director = UCreatureDirectorSubsystem::Get(this))
+	{
+		Director->OnFilterNoise.Broadcast(*this, Noise);
+	}
+	if (WasFooledAt(Noise.Location))
+	{
+		Noise.Loudness *= Archetype->Senses.FooledNoiseScale;
+	}
+	if (Noise.Loudness <= 0.0f)
+	{
+		return;
+	}
+	// Hearing let it through at its full loudness: once muffled, does it still carry this far?
+	if (Noise.Loudness < Loudness && FVector::Dist(Self->GetActorLocation(), Location) > Archetype->Senses.HearingRange * Noise.Loudness)
+	{
+		return;
+	}
+	SetLastNoise(Noise.Location, Noise.Loudness);
+
+	const float Time = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+	if (Source && Source == Knowledge.Target && !Knowledge.bTargetKnown && Time - LastHeardEventTime > 6.0f)
+	{
+		// The player gets a warning: something out there raised its head.
+		LastHeardEventTime = Time;
+		PlayCreatureSound(Archetype->Sounds.Notice, 0.5f);
+		PublishThreatEvent(CreatureAITags::Event_Threat_Heard);
+	}
+}
+
+void UCreatureBrainComponent::RememberSearchedPlace(FVector Location)
+{
+	const UWorld* World = GetWorld();
+	if (!World || !Archetype || Archetype->Senses.FooledSeconds <= 0.0f)
+	{
+		return;
+	}
+	const float Time = World->GetTimeSeconds();
+	SearchedPlaces.RemoveAll([this, Time](const FSearchedPlace& Place) { return Time - Place.Time > Archetype->Senses.FooledSeconds; });
+	FSearchedPlace& Place = SearchedPlaces.AddDefaulted_GetRef();
+	Place.Location = Location;
+	Place.Time = Time;
+}
+
+bool UCreatureBrainComponent::WasFooledAt(const FVector& Location) const
+{
+	const UWorld* World = GetWorld();
+	if (!World || !Archetype)
+	{
+		return false;
+	}
+	const float Time = World->GetTimeSeconds();
+	return SearchedPlaces.ContainsByPredicate([this, Time, &Location](const FSearchedPlace& Place)
+	{
+		return Time - Place.Time <= Archetype->Senses.FooledSeconds && FVector::DistSquared(Place.Location, Location) <= FMath::Square(350.0f);
+	});
+}
+
+void UCreatureBrainComponent::SetLastNoise(const FVector& Location, float Loudness)
 {
 	// Keep the loudest of recent noises.
 	if (Knowledge.TimeSinceNoise > 1.0f || Loudness >= Knowledge.NoiseLoudness)
@@ -420,7 +501,7 @@ void UCreatureBrainComponent::NotifyAttackedFrom(FVector Location)
 	LastPerceivedLocation = Location;
 	bHasPerceivedTarget = true;
 	Knowledge.TimeSinceTargetPerceived = 0.0f;
-	NotifyNoiseHeard(Location, 1.0f);
+	SetLastNoise(Location, 1.0f);
 }
 
 void UCreatureBrainComponent::SelectBehavior()

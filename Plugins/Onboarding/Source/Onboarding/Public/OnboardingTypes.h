@@ -242,6 +242,22 @@ struct ONBOARDING_API FOnboardingSaveData
 	UPROPERTY()
 	int32 BeatIndex = 0;
 
+	/** The current beat already ran its start actions: on load, or in another body, it goes on instead of starting over. */
+	UPROPERTY()
+	bool bBeatBegun = false;
+
+	/** Play seconds when the current beat began. */
+	UPROPERTY()
+	double BeatStartedAt = 0.0;
+
+	/** What the current beat waits for already happened. */
+	UPROPERTY()
+	bool bBeatTriggerFired = false;
+
+	/** Play seconds of the last time each watched bus event happened (condition Between Events). */
+	UPROPERTY()
+	TMap<FGameplayTag, double> EventTimes;
+
 	/** Scenarios finished or skipped (asset paths): never auto-started again. */
 	UPROPERTY()
 	TArray<FSoftObjectPath> FinishedScenarios;

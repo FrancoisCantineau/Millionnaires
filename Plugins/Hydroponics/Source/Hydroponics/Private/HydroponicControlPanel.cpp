@@ -7,7 +7,7 @@
 #include "HydroponicsSettings.h"
 #include "HydroponicsSubsystem.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Text/GameTextSettings.h"
 #include "TimerManager.h"
 
@@ -124,7 +124,7 @@ void AHydroponicControlPanel::TickStart()
 	}
 	if (StartLoudness > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(this, GetActorLocation(), StartLoudness, Cast<APawn>(Starter.Get()), 0.f, TEXT("Pumps"));
+		UGameplayNoiseSubsystem::Report(this, GetActorLocation(), StartLoudness, Cast<APawn>(Starter.Get()), 0.f, TEXT("Pumps"));
 	}
 	SecondsLeft -= FMath::Min(NoiseStep, FMath::Max(0.1f, StartSeconds));
 	if (SecondsLeft <= 0.f)

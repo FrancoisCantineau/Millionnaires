@@ -36,7 +36,7 @@ Rules:
 
 | Plugin | Role |
 |---|---|
-| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random. |
+| GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random, one place to report noises (filtered by others, then heard by the AI). |
 | ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
 | SaveFramework | Game-agnostic save and persistence: continue in a fresh level, new game, backup file, placed and dropped actors of any kind. |
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
@@ -60,7 +60,7 @@ Rules:
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
-| Flashlight | Battery flashlight with toggle input. | GameplayCore |
+| Flashlight | Battery flashlight: toggle, dimmed beam, noisy hand crank. | GameplayCore |
 | CameraFeel | Head bob, breathing, sprint FOV. | none |
 | NeedsSystem | Needs on the game clock (stages, decay, modifiers, saved); hunger preset. | GameplayCore, SaveFramework |
 | PlayerRecovery | No game over: during a mission take over the next crew member (body stays, can be carried to an infirmary), otherwise wake up at a recovery point. | GameplayCore |
@@ -95,7 +95,7 @@ Rules:
 | Intercom | Two-way intercom: boxes in the rooms, calls ringing at consoles, physical buttons (answer, questions, hang up), rings again then missed, caller profiles as data. Impostor calls (a stolen voice) can only replay heard lines and have no breath on the line; rationed. Heard voices saved. | GameplayCore, InteractionContracts, SaveFramework |
 | CrewMoments | Moments with the crew in a hub (shared meal, records, keepsakes given back, sleep): lower stress and play short scenes where the crew confides (codes, clues, knowledge). Crew comes from a provider interface. Saved. | GameplayCore, InteractionContracts, InventorySystem, SaveFramework |
 | Upgrades | Progression with scavenged materials: data-driven upgrade trees (material costs, stat modifiers, work hours on the game clock, prerequisites, schematics to find), crafting recipes, salvage, workbench with a built-in screen, saved. Applied to gear by extensions that bridges provide. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
-| Onboarding | Teach the game without help screens: lessons as data (right moment, proof, hint ladder from a voice line to a blinking console to a discreet text), learned alone = never taught, scenario of the opening hour, hint mode setting (full, diegetic, off). Saved. | GameplayCore, SaveFramework |
+| Onboarding | Teach the game without help screens: lessons as data (right moment, proof, hint ladder from a voice line to a blinking console to a discreet text), learned alone = never taught, scenario of the opening hour, wrong moments (a lesson waits while the player is away), hint mode setting (full, diegetic, off). Saved. | GameplayCore, SaveFramework |
 | Terminals | Retro CRT control terminals, keyboard only: pages, mails and files, folders and files locked by passwords the player finds in the world (Tab types a learned code), accounts and badges with rights, lockout and alarm, live camera feeds, commands sent to handlers (lock, function, bus event, learn), signal loss and power, saved. Extension slot for future in-terminal steps. | GameplayCore, ContextFramework, InteractionContracts, SaveFramework |
 | CreatureNests | Nests that grow and spread through zones on the game clock (seed, growing, mature) and weigh on their zone (pressure). Abstract in zones, shown on sites placed by hand when the level is loaded; let creatures out; destroyed by fire, explosives, light or bullets with resistances per kind; hazard component; abstract purge; saved. | GameplayCore, SaveFramework |
 | OrganicGrowth | A living growth that spreads through areas with game time: hearts make an area grow, overgrown areas feed their neighbours, stages (spores, creeping, overgrown, consumed) read by placed growth (veins, obstructions closing doorways, breaches eating through panels to open new paths). Cut it (regrows) or burn it (hand torch, fire; stays away longer), kill its hearts. Saved. | GameplayCore, SaveFramework |
@@ -103,6 +103,7 @@ Rules:
 | RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
 | StoryArchive | A story told in fragments, as data: what was found (read, noticed, heard), leads to what was not, questions the player puts together, a page on screen to read. Saved. | GameplayCore, SaveFramework |
 | CrewVoices | What the characters say and when: a book of lines as data, chosen by the moment, who is there, their stress and who the player is; never the same twice in a row, silences, small talk. Text first, recorded voices later. Saved. | GameplayCore, SaveFramework |
+| Stealth | Hiding: exposure, noise meter, breath to hold, hiding spots, things to throw as a lure, noisy floors, background hum. Bridges tell the AI. Saved. | GameplayCore, LightSense, InteractionContracts, SaveFramework |
 
 ## Features specific to this game
 
@@ -137,6 +138,11 @@ Rules:
 | AtmosphereZoneBridge | Atmosphere and zones: every zone volume gets the ambience its zone has in the config, with another one without power. |
 | SoundReactionsZoneBridge | Sound reactions and zones: reverb and default floor follow the zone of the listener. |
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
+| StealthCreatureBridge | Stealth and creatures: the dark shortens their senses, walls muffle, they go to noises and search hiding spots. |
+| StealthShipWorldBridge | Stealth and the ship: the machines of each zone cover quiet noises while they have power. |
+| StealthDialogueBridge | Stealth and dialogue: the player's radio is heard around them. |
+| StealthFlashlightBridge | Stealth and the flashlight: dimmed, it shows less. |
+| PlayerHUDStealthBridge | HUD and stealth: exposure, noise, breath, things to throw. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents; stations dark in power cuts; tracks cut by transit incidents, damaged by hull breaches and fires; broken trains and damaged tracks become dashboard incidents (Dispatch repair offers) and resolving them repairs the metro. |
 | DeckMapMetroBridge | Deck maps and the metro: a pin per station (in service, dark, to restart), broken trains, metro links blocked while their track is closed. |
 | DeckMapShortcutsBridge | Deck maps and shortcuts: routes through the open ones only, a marker on the ones spotted. |
@@ -232,12 +238,15 @@ Rules:
 | PauseMenuDialogueBridge | Subtitles in the options (shown, size, background), with an example on screen. PauseMenu + DialogueSystem. |
 | PauseMenuPlayerHUDBridge | The HUD in the options (shown, size, opacity, background) and its check keys in the list of keys. PauseMenu + PlayerHUD. |
 | PauseMenuCameraFeelBridge | An option to stop the camera from swaying. PauseMenu + CameraFeel. |
-| PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget. PlayerHUD + Onboarding. |
+| PauseMenuOnboardingBridge | The tutorial in the options: how much help, skip the opening, be told again; pages shown published on the bus. PauseMenu + Onboarding. |
+| PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget; key names for the device in use; the check key as a lesson. PlayerHUD + Onboarding. |
 | SurvivorsDialogueBridge | What barricaded survivors say, as subtitles. Without it, debug text only. Survivors + DialogueSystem. |
 | CrewRescueDialogueBridge | What lost crewmates say, as subtitles, if they are close enough to be heard. Without it, debug text only. CrewRescue + DialogueSystem. |
 | CrewMomentsDialogueBridge | The lines of the shared crew moments, as subtitles. Without it, debug text only. CrewMoments + DialogueSystem. |
 | OnboardingIntercomBridge | Onboarding and intercom: action Intercom Call (a crewmate calls the control room, answering it is the lesson). |
 | OnboardingDeckMapBridge | Onboarding and deck maps: actions Map Route / Map Marker; map clicks published on the bus (Event.DeckMap.*). |
+| OnboardingCombatBridge | Onboarding and health: condition Player Health Below (the moment to teach healing). |
+| TerminalsOnboardingBridge | Terminals and onboarding: a page that keeps every advice the player has met. |
 | OnboardingLightSenseBridge | Onboarding and light sense: condition Player In Darkness (the moment for the flashlight). |
 | TerminalsShipWorldBridge | Terminals and the ship: cut, restore, toggle or reroute power per zone (a reroute takes it from another zone), open and close ship doors, incident dashboard; terminals go dark in a power cut and blur during chosen incidents. |
 | TerminalsMissionBridge | Terminals and missions: the control room dashboard (missions waiting, take one, objectives). |

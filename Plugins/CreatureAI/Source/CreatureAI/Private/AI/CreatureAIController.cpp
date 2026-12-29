@@ -88,8 +88,8 @@ void ACreatureAIController::HandleCreaturePerception(AActor* Actor, FAIStimulus 
 	{
 		return;
 	}
-	if (Stimulus.Type == UAISense::GetSenseID<UAISense_Hearing>() && IsValidTarget(Actor))
+	if (Stimulus.Type == UAISense::GetSenseID<UAISense_Hearing>() && IsValidNoiseSource(Actor))
 	{
-		Brain->NotifyNoiseHeard(Stimulus.StimulusLocation, Stimulus.Strength);
+		Brain->NotifyNoiseHeard(Stimulus.StimulusLocation, Stimulus.Strength, Actor, Stimulus.Tag);
 	}
 }

@@ -33,6 +33,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "General", meta = (ClampMin = "0.0", Units = "s"))
 	float MinSecondsBetweenLines = 6.f;
 
+	/** Breathing space: the first hint of a lesson that opened by itself waits this long after a hint of another lesson. Urgent lessons (Ignore Quiet) do not wait. */
+	UPROPERTY(Config, EditAnywhere, Category = "General", meta = (ClampMin = "0.0", Units = "s"))
+	float MinSecondsBetweenLessons = 0.f;
+
 	/** A struggle never gives two steps closer than this. */
 	UPROPERTY(Config, EditAnywhere, Category = "General", meta = (ClampMin = "0.0", Units = "s"))
 	float MinSecondsBetweenStruggleSteps = 4.f;

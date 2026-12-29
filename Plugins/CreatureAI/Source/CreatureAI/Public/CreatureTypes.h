@@ -99,6 +99,14 @@ struct CREATUREAI_API FCreatureSenses
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Senses", meta = (ClampMin = "0.0", EditCondition = "bUseHearing"))
 	float HearingRange = 2000.0f;
 
+	/** A noise from a place it searched for nothing seems this much quieter (1 = it falls for it every time). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Senses", meta = (ClampMin = "0.0", ClampMax = "1.0", EditCondition = "bUseHearing"))
+	float FooledNoiseScale = 0.4f;
+
+	/** Seconds it stays wary of such a place. 0 = never. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Senses", meta = (ClampMin = "0.0", EditCondition = "bUseHearing"))
+	float FooledSeconds = 45.0f;
+
 	/** Seconds the creature remembers where it last perceived the player (Perception tracking). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Senses", meta = (ClampMin = "0.0"))
 	float MemoryDuration = 12.0f;
@@ -187,6 +195,29 @@ struct CREATUREAI_API FCreatureAttack
 	TObjectPtr<UAnimMontage> Montage = nullptr;
 };
 
+/** A noise reaching one creature. Bridges may muffle it (a wall in between). */
+struct CREATUREAI_API FCreatureHeardNoise
+{
+	FVector Location = FVector::ZeroVector;
+	float Loudness = 0.0f;
+	/** Who made it. May be null. */
+	TWeakObjectPtr<AActor> Source;
+	FName Tag;
+};
+
+/** How well one creature can perceive its target now. Bridges lower it (crouched in the dark, hidden). */
+struct CREATUREAI_API FCreatureTargetView
+{
+	/** Scale of the distance it feels the target from (OmniscientRadius). */
+	float FeelScale = 1.0f;
+	/** Scale of the distance it sees the target from. */
+	float SightScale = 1.0f;
+	/** How much the light the target carries shows. */
+	float GlowScale = 1.0f;
+	/** In a hiding spot: neither seen nor felt. */
+	bool bConcealed = false;
+};
+
 /** What the creature knows this instant. Updated by the brain every think. */
 USTRUCT(BlueprintType)
 struct CREATUREAI_API FCreatureKnowledge
@@ -244,6 +275,14 @@ struct CREATUREAI_API FCreatureKnowledge
 	/** The target carries a lit light (flashlight on). */
 	UPROPERTY(BlueprintReadOnly, Category = "Knowledge")
 	bool bTargetCarriesLight = false;
+
+	/** How much of that light shows: 1 = full beam, less when it is dimmed or covered. */
+	UPROPERTY(BlueprintReadOnly, Category = "Knowledge")
+	float TargetGlow = 1.0f;
+
+	/** The target is out of sight in a hiding spot: neither seen nor felt, whatever the senses. */
+	UPROPERTY(BlueprintReadOnly, Category = "Knowledge")
+	bool bTargetConcealed = false;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Knowledge")
 	FVector NoiseLocation = FVector::ZeroVector;

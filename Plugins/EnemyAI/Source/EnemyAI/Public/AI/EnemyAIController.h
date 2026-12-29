@@ -16,7 +16,8 @@ struct FAIStimulus;
  *    through IAIBehaviorTreeSource.
  *  - Perceives with sight and hearing and writes what it knows to the blackboard
  *    (target, last known location, visible, confidence). Key names are editable.
- *  - Only reacts to pawns controlled by a player, unless bOnlyPerceivePlayers is off.
+ *  - Only hunts pawns controlled by a player, unless bOnlyPerceivePlayers is off. Noises are heard
+ *    whoever made them, except other enemies.
  */
 UCLASS()
 class ENEMYAI_API AEnemyAIController : public AAIController
@@ -35,6 +36,10 @@ protected:
 
 	/** True if this actor is something the enemy should hunt. */
 	bool IsValidTarget(const AActor* Actor) const;
+
+	/** True if a noise made by this actor is worth a look: anything but itself and its own kind. A slammed
+	 *  door or a thrown can counts, whoever is behind it. */
+	bool IsValidNoiseSource(const AActor* Actor) const;
 
 	/** Behavior tree to run for InPawn (this controller's, else the pawn's). Subclasses driven by
 	 *  something else (e.g. a creature brain) return null to run none. */

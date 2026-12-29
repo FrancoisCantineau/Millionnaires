@@ -47,5 +47,16 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Call")
 	bool bSkipIfLive = true;
 
+	/** No working console or box in this level: this is said on the radio instead... */
+	UPROPERTY(EditAnywhere, Category = "No Call")
+	FOnboardingLine RadioLine;
+
+	/** ... and this cue is published (Event.Onboarding.Cue, Name), for the beat that waits for the end of the call. */
+	UPROPERTY(EditAnywhere, Category = "No Call")
+	FName NoCallCue;
+
 	virtual void Execute_Implementation(const FOnboardingContext& Context) const override;
+
+private:
+	void GiveUp(const FOnboardingContext& Context) const;
 };

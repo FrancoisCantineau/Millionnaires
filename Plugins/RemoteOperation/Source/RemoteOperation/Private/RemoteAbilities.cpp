@@ -15,7 +15,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "RemoteOperation"
@@ -428,7 +428,7 @@ void URemoteAbility_Lure::OnPressed()
 		return;
 	}
 	const FVector Location = Pawn->GetActorLocation();
-	UAISense_Hearing::ReportNoiseEvent(World, Location, Loudness, Pawn, MaxRange, NoiseTag);
+	UGameplayNoiseSubsystem::Report(World, Location, Loudness, Pawn, MaxRange, NoiseTag);
 	if (Sound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, Location);

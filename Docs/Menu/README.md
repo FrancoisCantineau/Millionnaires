@@ -17,9 +17,10 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint. Dans l'�
 | Son | volume général, bruits et ambiance, voix | `PauseMenu` |
 | Sous-titres et informations | sous-titres : affichés, taille, fond, avec un exemple à l'écran | `PauseMenuDialogueBridge` |
 | | HUD : affiché, taille, opacité, fond | `PauseMenuPlayerHUDBridge` |
+| | aide de MERIDIAN (voix et textes, voix seule, aucune), passer l'introduction, réentendre les conseils | `PauseMenuOnboardingBridge` |
 | Langue | français, anglais partiel | `PauseMenu` |
 
-Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses quatre ponts retire tout.
+Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses cinq ponts retire tout.
 
 Chaque page a sa ligne « Revenir aux réglages d'origine ». Les choix sont gardés dans `GameUserSettings.ini` : ils suivent le
 joueur, pas la partie.

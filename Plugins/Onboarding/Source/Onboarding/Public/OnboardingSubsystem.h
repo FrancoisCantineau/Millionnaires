@@ -8,6 +8,7 @@
 #include "Tickable.h"
 #include "OnboardingSubsystem.generated.h"
 
+class UInputAction;
 class UOnboardingAction;
 class UOnboardingAnchorComponent;
 class UOnboardingLesson;
@@ -94,7 +95,23 @@ public:
 
 	const UOnboardingLesson* FindLesson(FGameplayTag LessonTag) const;
 
-	/** Every lesson found, for a "what I know" page. */
+	/** Opened, proven or learned at least once: the player has met it. */
+	UFUNCTION(BlueprintPure, Category = "Onboarding", meta = (Categories = "Onboarding.Lesson"))
+	bool IsLessonMet(FGameplayTag LessonTag) const;
+
+	/** The lessons met so far that have a Summary, by Guide Order: a "what I know" page. */
+	UFUNCTION(BlueprintPure, Category = "Onboarding")
+	TArray<UOnboardingLesson*> GetGuideLessons() const;
+
+	/** Summary with its key names filled in. */
+	UFUNCTION(BlueprintPure, Category = "Onboarding")
+	FText GetGuideText(const UOnboardingLesson* Lesson) const;
+
+	/** The player wants to be told again: every lesson is forgotten and comes back at its moment. The scenario is left alone. */
+	UFUNCTION(BlueprintCallable, Category = "Onboarding")
+	void RepeatLessons();
+
+	/** Every lesson found. */
 	UFUNCTION(BlueprintPure, Category = "Onboarding")
 	TArray<UOnboardingLesson*> GetLessons() const;
 
@@ -119,6 +136,25 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Onboarding")
 	bool IsScenarioRunning() const;
+
+	/** False only while a scenario that has this beat is running and has not come to it yet. */
+	UFUNCTION(BlueprintPure, Category = "Onboarding")
+	bool HasReachedBeat(FName BeatId) const;
+
+	/** Play seconds when a watched bus event last happened (see UOnboardingCondition::GetWatchedEvents), or -1. */
+	double GetLastEventTime(FGameplayTag EventTag) const;
+
+	// --- Key names ---
+
+	/**
+	 * Another {Token} of the hint and guide texts, for keys that are not input actions: a bridge gives
+	 * {HudKey}, {MenuKey}... Asked each time a text is made. Bound to Owner's lifetime.
+	 */
+	void RegisterTextToken(const UObject* Owner, const FString& Token, TFunction<FText()> Provider);
+	/** Another way to name the key of an input action (the gamepad in the player's hands). An empty answer = the built-in way. */
+	void SetKeyNamer(const UObject* Owner, TFunction<FText(const UInputAction*)> Namer);
+	/** Tokens and key namer. */
+	void UnregisterTextTokens(const UObject* Owner);
 
 	// --- Lines ---
 
@@ -185,6 +221,10 @@ private:
 		double NextStepAt = 0.0;
 		int32 Repeats = 0;
 		int32 HintsThisOpening = 0;
+		/** A beat, an action or a request asked for it. */
+		bool bForced = false;
+		/** Hold While is met: hints wait, the screen hint is hidden. */
+		bool bHeld = false;
 		double LastStruggleAt = -1.0e9;
 		/** A short-lived reminder on a learned lesson (no ladder). */
 		bool bReminder = false;
@@ -200,6 +240,21 @@ private:
 	{
 		TWeakObjectPtr<const UObject> Owner;
 		TFunction<bool(const FOnboardingLine&)> Route;
+	};
+
+	struct FTextToken
+	{
+		TWeakObjectPtr<const UObject> Owner;
+		FString Token;
+		TFunction<FText()> Provider;
+	};
+
+	enum class EOpenResult : uint8
+	{
+		Opened,
+		Refused,
+		/** Its moment came too early (held, or a prerequisite not learned yet). */
+		NotYet
 	};
 
 	struct FConditionWatch
@@ -218,13 +273,20 @@ private:
 	void FlushPending();
 	/** A trigger of Lesson (or of the current beat, Lesson null) fired. */
 	void OnTriggerFired(UOnboardingLesson* Lesson, ETriggerRole Role);
+	/** A moment to teach Lesson came. False if it must wait: a condition that is still met then asks again. */
+	bool OnOpportunity(UOnboardingLesson* Lesson, bool bFromCondition);
 
 	void LoadAssets();
 	UOnboardingLesson* FindLessonMutable(FGameplayTag LessonTag) const;
 	FOnboardingLessonRecord& GetRecord(FGameplayTag LessonTag);
 	const FOnboardingLessonRecord* FindRecord(FGameplayTag LessonTag) const;
 
-	bool TryOpen(UOnboardingLesson* Lesson, bool bForced);
+	EOpenResult TryOpen(UOnboardingLesson* Lesson, bool bForced);
+	bool IsHeld(const UOnboardingLesson* Lesson) const;
+	/** Held lessons: opens those whose moment is still good, hides or shows the hints of the open ones. */
+	void UpdateHeldLessons();
+	void GatherWatchedEvents();
+	void NoteEvent(FGameplayTag EventTag);
 	void AddProof(UOnboardingLesson* Lesson);
 	void Learn(UOnboardingLesson* Lesson, bool bForced);
 	void Close(UOnboardingLesson* Lesson, bool bPublish);
@@ -239,9 +301,13 @@ private:
 	FText FormatHintText(const FText& Text, const UInputAction* Action) const;
 	bool IsQuiet(const UOnboardingLesson* Lesson) const;
 
-	void RunActions(const TArray<TObjectPtr<UOnboardingAction>>& Actions, const FOnboardingContext& Context, bool bSkipping = false) const;
+	enum class ERunFor : uint8 { Play, Skip, Resume };
+	void RunActions(const TArray<TObjectPtr<UOnboardingAction>>& Actions, const FOnboardingContext& Context, ERunFor RunFor = ERunFor::Play) const;
 
 	void StartBeat(int32 Index);
+	/** Starts the current beat, or goes on with it if it had begun (a load, another body). */
+	void StartOrResumeBeat();
+	void OpenBeatLessons();
 	void TickScenario();
 	void CompleteBeat(bool bGaveUp);
 	void CompleteScenario(bool bSkipped);
@@ -269,6 +335,12 @@ private:
 	TMap<FGameplayTag, TArray<TWeakObjectPtr<UOnboardingAnchorComponent>>> Anchors;
 	TMap<FGameplayTag, TSet<FName>> HighlightOwners;
 	TArray<FLineRouter> Routers;
+	TArray<FTextToken> TextTokens;
+	TWeakObjectPtr<const UObject> KeyNamerOwner;
+	TFunction<FText(const UInputAction*)> KeyNamer;
+	TSet<FGameplayTag> WatchedEvents;
+	/** Held lessons whose opportunity event came: until when it counts (play seconds). */
+	TMap<FGameplayTag, double> WaitingLessons;
 	TArray<FEventContext> PendingEvents;
 	TArray<FGameplayTag> PendingInputs;
 
@@ -279,12 +351,12 @@ private:
 	EOnboardingHintMode HintMode = EOnboardingHintMode::Full;
 	double QuietUntil = -1.0;
 	double LastLineAt = -1.0e9;
+	double LastHintAt = -1.0e9;
+	FGameplayTag LastHintLesson;
 	double NextPollAt = 0.0;
 	double FirstPlayCheckAt = -1.0;
-	double BeatStartedAt = 0.0;
 	double NextBeatAt = -1.0;
 	bool bBeatActive = false;
-	bool bBeatTriggerFired = false;
 	bool bProcessing = false;
 	bool bInitialized = false;
 };

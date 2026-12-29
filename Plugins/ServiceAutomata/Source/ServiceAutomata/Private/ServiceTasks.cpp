@@ -6,7 +6,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "ServiceAutomatonComponent.h"
 #include "ServiceSpot.h"
 #include "ServiceSubsystem.h"
@@ -311,7 +311,7 @@ EServiceTaskStatus UServiceTask_MakeNoise::StartTask_Implementation(UServiceAuto
 	}
 	if (Loudness > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(Automaton, Location, Loudness, Automaton->GetOwner(), Range, NoiseTag);
+		UGameplayNoiseSubsystem::Report(Automaton, Location, Loudness, Automaton->GetOwner(), Range, NoiseTag);
 	}
 	return EServiceTaskStatus::Succeeded;
 }

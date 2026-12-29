@@ -1,6 +1,6 @@
 # Flashlight
 
-Battery-powered flashlight component: spot light attached to the owner's camera, battery drain and recharge, toggle input. Add it to a character in Blueprint.
+Battery-powered flashlight component: spot light attached to the owner's camera, battery drain and recharge, toggle input, a dimmed beam that lasts longer, a noisy hand crank for when the battery is low. Add it to a character in Blueprint.
 
 <!-- BEGIN GENERATED -->
 
@@ -19,6 +19,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Action.Flashlight.Toggle`, `Event.Flashlight.BatteryEmpty`, `Event.Flashlight.BatteryLow`, `Event.Flashlight.Off`, `Event.Flashlight.On`, `Event.Flashlight.Recharged`, `Event.Threat.Disturb`
+`Action.Flashlight.Crank`, `Action.Flashlight.Dim`, `Action.Flashlight.Toggle`, `Event.Flashlight.BatteryEmpty`, `Event.Flashlight.BatteryLow`, `Event.Flashlight.Crank`, `Event.Flashlight.Dimmed`, `Event.Flashlight.Off`, `Event.Flashlight.On`, `Event.Flashlight.Recharged`, `Event.Threat.Disturb`
 
 <!-- END GENERATED -->

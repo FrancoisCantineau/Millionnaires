@@ -114,6 +114,7 @@ SOUTH = [
     ("Apex", "LA VEILLEUSE (CREATURE SIGNATURE)", bays_systems.apex),
     ("Farm", "SERRE ET VIVRES", bays_systems.farm),
     ("Weapons", "ARMES, USURE ET RATELIER", bays_systems.weapons),
+    ("Stealth", "DISCRETION", bays_systems.stealth),
 ]
 
 

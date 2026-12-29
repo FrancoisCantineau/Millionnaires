@@ -31,12 +31,21 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson", meta = (Categories = "Onboarding.Lesson"))
 	FGameplayTag LessonTag;
 
-	/** For logs and an optional "what I know" page. */
+	/** For logs and a "what I know" page. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson")
 	FText Title;
 
+	/** What to remember, for a "what I know" page (UOnboardingSubsystem::GetGuideLessons). Empty = not on that page. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson", meta = (MultiLine = true))
 	FText Summary;
+
+	/** The key named by {Key} in Summary. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson")
+	TSoftObjectPtr<UInputAction> SummaryAction;
+
+	/** Place on the "what I know" page (low first). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson")
+	int32 GuideOrder = 0;
 
 	/** When two lessons are open, the higher one owns the screen hint and talks first. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson")
@@ -59,6 +68,17 @@ public:
 	/** The moment passed (any of them): back to dormant, hints stop. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
 	TArray<FOnboardingTrigger> CloseWhen;
+
+	/**
+	 * The wrong moment, as long as any of these is met (away from home, the creature that hates the
+	 * lamp is near): the lesson does not open by itself, and once open its hints wait, unseen.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Instanced, Category = "When")
+	TArray<TObjectPtr<UOnboardingCondition>> HoldWhile;
+
+	/** An opportunity event that comes while the lesson is held still counts for this long. 0 = lost. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When", meta = (ClampMin = "0.0", Units = "s"))
+	float OpportunityLastsSeconds = 0.f;
 
 	/** Signs the player is stuck (any of them): next hint step now. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")

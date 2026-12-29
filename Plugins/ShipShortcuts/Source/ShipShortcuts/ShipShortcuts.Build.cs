@@ -17,10 +17,5 @@ public class ShipShortcuts : ModuleRules
 			"GameplayCore",          // Event.Shortcut.* on the event bus, game texts
 			"InteractionContracts"   // what the player aims at, lockable doors
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"               // noises heard by the creatures
-		});
 	}
 }

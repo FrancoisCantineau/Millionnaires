@@ -16,7 +16,8 @@ public class EnemyAI : ModuleRules
 			"NavigationSystem",
 			"GameplayTags",
 			"GameplayAbilities",
-			"CombatCore"
+			"CombatCore",
+			"GameplayCore"            // noises (Noise/GameplayNoiseSubsystem)
 		});
 	}
 }

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Stealth ↔ Ship World (bridge)",
+	"Description": "The hum of the machines covers the quiet noises in the zones that have power. During a power cut, everything is heard.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "StealthShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "Stealth", "Enabled": true },
+		{ "Name": "ZoneResources", "Enabled": true }
+	]
+}
