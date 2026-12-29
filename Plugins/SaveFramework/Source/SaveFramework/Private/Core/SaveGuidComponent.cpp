@@ -5,6 +5,7 @@
 #include "Runtime/SaveFrameworkWorldState.h"
 #include "GameFramework/Actor.h"
 #include "Engine/GameInstance.h"
+#include "UObject/Package.h"
 
 USaveGuidComponent::USaveGuidComponent()
 {

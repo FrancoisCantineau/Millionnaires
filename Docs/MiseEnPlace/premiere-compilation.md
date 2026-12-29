@@ -9,10 +9,9 @@ Le code écrit depuis le 6 décembre 2026 n'a jamais été compilé dans Unreal 
 | 2 | `DeckMap`, `Terminals`, `PlayerHUD` (Slate) | Conversions entre `FVector2D` et `FVector2f` (`GetLocalSize`, `GetSize`, `GetScreenSpacePosition`) : le vrai type de retour est particulier. | Convertir explicitement : `FVector2D(...)` ou `FVector2f(...)`. |
 | 3 | Modules à beaucoup de fichiers | Unreal colle les `.cpp` d'un module ensemble. Le découpage réel peut différer, et MSVC est plus strict que clang sur certaines ambiguïtés. | « redefinition » ou « ambiguous call » : renommer ou partager la fonction dans un en-tête privé. |
 | 4 | `CreatureAI`, `ApexCreature` (perception, EQS, arbres de comportement) | API peu documentée, fonctions surchargées appelées par le moteur. | « did not override » : recopier la signature du header du moteur. |
-| 5 | Six `.cpp` avec `TInlineComponentArray` et quelques `UPackage` | L'en-tête n'est pas inclus directement ; il arrive par l'en-tête précompilé. | Ajouter `GameFramework/Actor.h` ou `UObject/Package.h`. |
-| 6 | Chemins longs | Le plus long chemin généré approche la limite de 260 caractères de Windows. | Déplacer le projet dans un dossier plus court. |
-| 7 | `PauseMenu` | Touches changées en mémoire (`UInputMappingContext::GetMapping`), modificateur ajouté aux actions de regard, réglages vidéo (`UGameUserSettings`) : signatures lues dans la documentation en ligne, parfois celle d'une version voisine de la 5.7. | Corriger l'appel. En attendant, le plugin et ses cinq ponts se désactivent sans rien casser d'autre. |
-| 8 | `CrewRelayChoice` | Écran construit en C++ (UMG), touches lues dans `NativeOnKeyDown`, mode d'entrée changé puis rendu : signatures écrites sans le moteur. | Corriger l'appel. En attendant, désactiver ce plugin seul : la relève se fait sans choix, comme avant. |
+| 5 | `PauseMenu` | Touches changées en mémoire, réglages vidéo : les fonctions les plus douteuses ont été retrouvées dans la documentation d'Epic, mais celle-ci décrit maintenant une version plus récente que la 5.7. | Corriger l'appel. En attendant, le plugin et ses cinq ponts se désactivent sans rien casser d'autre. |
+| 6 | `CrewRelayChoice` | Écran construit en C++ (UMG), touches lues dans `NativeOnKeyDown`, mode d'entrée changé puis rendu : signatures écrites sans le moteur. | Corriger l'appel. En attendant, désactiver ce plugin seul : la relève se fait sans choix, comme avant. |
+| 7 | Chemins longs | Le plus long chemin généré approche la limite de 260 caractères de Windows. | Déplacer le projet dans un dossier plus court. |
 
 Les avertissements de fonctions dépréciées n'arrêtent pas la compilation : les noter et les traiter après.
 
