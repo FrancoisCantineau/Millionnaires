@@ -76,7 +76,7 @@ void UDispatchSubsystem::DamageAgent(FName AgentId, float Damage01, const FGuid&
 	}
 }
 
-void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead)
+void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead, FGameplayTag KnownZone)
 {
 	FDispatchAgentState* Agent = FindAgent(AgentId);
 	if (!Agent || !Agent->IsAlive() || Agent->Status == EDispatchAgentStatus::Missing)
@@ -85,7 +85,7 @@ void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool b
 	}
 	const UDispatchSettings* Settings = GetDefault<UDispatchSettings>();
 
-	FGameplayTag Zone;
+	FGameplayTag Zone = KnownZone;
 	TArray<FName> Others;
 	if (FDispatchActiveMission* M = FindMissionMutable(MissionId))
 	{

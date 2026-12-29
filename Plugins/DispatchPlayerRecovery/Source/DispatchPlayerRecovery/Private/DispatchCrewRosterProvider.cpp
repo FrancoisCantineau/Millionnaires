@@ -3,10 +3,10 @@
 #include "CrewRelaySubsystem.h"
 #include "Dispatch/Agents/DispatchAgentProfile.h"
 #include "Dispatch/Core/DispatchCrewTypes.h"
+#include "Dispatch/Core/DispatchServices.h"
 #include "Dispatch/Core/DispatchSubsystem.h"
-#include "Engine/GameInstance.h"
+#include "DispatchPlayerRecoverySettings.h"
 #include "Engine/World.h"
-#include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 
 bool UDispatchCrewRosterProvider::ShouldCreateSubsystem(UObject* Outer) const
@@ -24,36 +24,20 @@ void UDispatchCrewRosterProvider::OnWorldBeginPlay(UWorld& InWorld)
 		Relay->SetRosterProvider(this);
 	}
 
-	UGameInstance* GI = InWorld.GetGameInstance();
-	UGameplayEventBus* Bus = GI ? GI->GetSubsystem<UGameplayEventBus>() : nullptr;
-	if (!Bus)
+	if (UDispatchSubsystem* Dispatch = GetDispatch())
 	{
-		return;
-	}
-	// Names, not native tags: ShipMission is not a dependency of this bridge.
-	static const FName MissionEnds[] = { TEXT("Event.Mission.Succeeded"), TEXT("Event.Mission.Failed"), TEXT("Event.Mission.Aborted") };
-	for (const FName& Name : MissionEnds)
-	{
-		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, /*ErrorIfNotFound*/ false);
-		if (!Tag.IsValid())
-		{
-			continue;
-		}
-		TWeakObjectPtr<UDispatchCrewRosterProvider> WeakThis(this);
-		Bus->SubscribeNative(Tag, this, [WeakThis](const FEventContext&)
-		{
-			if (UDispatchCrewRosterProvider* Self = WeakThis.Get())
-			{
-				Self->ReleaseFieldMembers();
-			}
-		});
+		Dispatch->OnAgentChanged.AddUniqueDynamic(this, &UDispatchCrewRosterProvider::HandleAgentChanged);
 	}
 }
 
 void UDispatchCrewRosterProvider::Deinitialize()
 {
+	if (UDispatchSubsystem* Dispatch = GetDispatch())
+	{
+		Dispatch->OnAgentChanged.RemoveDynamic(this, &UDispatchCrewRosterProvider::HandleAgentChanged);
+	}
 	// Leaving the level: whoever the player controlled walks back in (the Dispatch outlives the world).
-	ReleaseFieldMembers();
+	ReleaseFieldMember();
 	Super::Deinitialize();
 }
 
@@ -62,16 +46,26 @@ UDispatchSubsystem* UDispatchCrewRosterProvider::GetDispatch() const
 	return UDispatchSubsystem::Get(GetWorld());
 }
 
-void UDispatchCrewRosterProvider::ReleaseFieldMembers()
+void UDispatchCrewRosterProvider::ReleaseFieldMember()
 {
-	if (UDispatchSubsystem* Dispatch = GetDispatch())
+	UDispatchSubsystem* Dispatch = GetDispatch();
+	if (Dispatch && !FieldMember.IsNone())
 	{
-		for (const FName& Id : FieldMembers)
-		{
-			Dispatch->SetAgentInField(Id, false);
-		}
+		Dispatch->SetAgentInField(FieldMember, false);
 	}
-	FieldMembers.Reset();
+	FieldMember = NAME_None;
+}
+
+void UDispatchCrewRosterProvider::HandleAgentChanged(FName AgentId)
+{
+	// A rescue team brought someone back while their body still lies in the level.
+	const UDispatchSubsystem* Dispatch = GetDispatch();
+	UCrewRelaySubsystem* Relay = UCrewRelaySubsystem::Get(GetWorld());
+	FDispatchAgentState State;
+	if (Dispatch && Relay && AgentId != FieldMember && Dispatch->GetAgentState(AgentId, State) && State.IsInCrew())
+	{
+		Relay->ForgetBody(AgentId);
+	}
 }
 
 bool UDispatchCrewRosterProvider::GetNextRelayMember_Implementation(FName ExcludedCrewId, FName& OutCrewId, TSubclassOf<APawn>& OutPawnClass, FText& OutDisplayName)
@@ -85,6 +79,7 @@ bool UDispatchCrewRosterProvider::GetNextRelayMember_Implementation(FName Exclud
 	{
 		return false;
 	}
+	float BestScore = -1.f;
 	for (const FDispatchAgentState& Agent : Dispatch->GetCrew())
 	{
 		FText Reason;
@@ -93,40 +88,76 @@ bool UDispatchCrewRosterProvider::GetNextRelayMember_Implementation(FName Exclud
 		{
 			continue;
 		}
-		OutCrewId = Agent.AgentId;
-		OutDisplayName = Dispatch->GetAgentDisplayName(Agent.AgentId);
-		if (const UDispatchAgentProfile* Profile = Dispatch->GetAgentProfile(Agent.AgentId))
+		const float Score = Agent.Health01 * 0.6f + (1.f - Agent.Stress01) * 0.4f;
+		if (Score > BestScore)
 		{
-			OutPawnClass = Profile->PlayablePawnClass.LoadSynchronous();
+			BestScore = Score;
+			OutCrewId = Agent.AgentId;
 		}
-		return true;
 	}
-	return false;
+	if (OutCrewId.IsNone())
+	{
+		return false;
+	}
+	OutDisplayName = Dispatch->GetAgentDisplayName(OutCrewId);
+	if (const UDispatchAgentProfile* Profile = Dispatch->GetAgentProfile(OutCrewId))
+	{
+		OutPawnClass = Profile->PlayablePawnClass.LoadSynchronous();
+	}
+	return true;
 }
 
 void UDispatchCrewRosterProvider::NotifyMemberDown_Implementation(FName CrewId, FVector BodyLocation)
 {
-	FieldMembers.Remove(CrewId);
-	if (UDispatchSubsystem* Dispatch = GetDispatch())
+	if (FieldMember == CrewId)
 	{
-		// Missing, not dead: the body can still be brought back.
-		Dispatch->LoseAgent(CrewId, FGuid(), /*bDead*/ false);
+		FieldMember = NAME_None;
 	}
+	UDispatchSubsystem* Dispatch = GetDispatch();
+	if (!Dispatch)
+	{
+		return;
+	}
+	// The character of the first hours: the Dispatch meets them now.
+	FDispatchAgentState State;
+	if (!Dispatch->GetAgentState(CrewId, State))
+	{
+		UDispatchAgentProfile* Profile = GetDefault<UDispatchPlayerRecoverySettings>()->PlayerProfile.LoadSynchronous();
+		if (Profile && Profile->GetAgentIdOrName() == CrewId)
+		{
+			Dispatch->RegisterAgentProfile(Profile, /*bInCrew*/ false);
+		}
+	}
+	UDispatchZoneService* Zones = Dispatch->GetZoneService();
+	const FGameplayTag Zone = Zones ? Zones->FindZoneAtLocation(BodyLocation) : FGameplayTag();
+	// Missing, not dead: the body can still be brought back.
+	Dispatch->LoseAgent(CrewId, FGuid(), /*bDead*/ false, Zone);
 }
 
 void UDispatchCrewRosterProvider::NotifyMemberRecovered_Implementation(FName CrewId)
 {
 	if (UDispatchSubsystem* Dispatch = GetDispatch())
 	{
-		Dispatch->ReturnMissingAgent(CrewId, RecoveredHealth01);
+		Dispatch->ReturnMissingAgent(CrewId, GetDefault<UDispatchPlayerRecoverySettings>()->RecoveredHealth01);
 	}
+}
+
+float UDispatchCrewRosterProvider::GetMemberHealth01_Implementation(FName CrewId)
+{
+	const UDispatchSubsystem* Dispatch = GetDispatch();
+	FDispatchAgentState State;
+	return Dispatch && Dispatch->GetAgentState(CrewId, State) ? State.Health01 : 1.f;
 }
 
 void UDispatchCrewRosterProvider::NotifyMemberTookOver_Implementation(FName CrewId)
 {
+	if (FieldMember != CrewId)
+	{
+		ReleaseFieldMember();
+	}
 	UDispatchSubsystem* Dispatch = GetDispatch();
 	if (Dispatch && Dispatch->SetAgentInField(CrewId, true))
 	{
-		FieldMembers.AddUnique(CrewId);
+		FieldMember = CrewId;
 	}
 }

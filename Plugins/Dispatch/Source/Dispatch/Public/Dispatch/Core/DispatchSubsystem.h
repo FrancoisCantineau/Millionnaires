@@ -330,8 +330,8 @@ public:
 	FDispatchActiveMission* FindMissionMutable(const FGuid& MissionId);
 	/** Hurts an agent on a mission (toughness and armour applied). Takes him down at 0. */
 	void DamageAgent(FName AgentId, float Damage01, const FGuid& MissionId, FGameplayTag Condition, bool bCanTakeDown = true);
-	/** Takes an agent out of a mission: missing or dead. */
-	void LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead);
+	/** Takes an agent out of a mission: missing or dead. KnownZone = where, for a loss outside any mission. */
+	void LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead, FGameplayTag KnownZone = FGameplayTag());
 	void DelayMission(const FGuid& MissionId, float Seconds);
 	void AddMissionSuccessModifier(const FGuid& MissionId, float Delta01);
 	/** Rolls a reward entry and adds it to a mission's haul. */

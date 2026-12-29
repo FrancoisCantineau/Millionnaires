@@ -227,6 +227,12 @@ bool UDispatchZoneResourcesService::GetZoneWorldLocation_Implementation(FGamepla
 	return false;
 }
 
+FGameplayTag UDispatchZoneResourcesService::FindZoneAtLocation_Implementation(FVector Location)
+{
+	const UZoneResourceSubsystem* Zones = GetZones();
+	return Zones ? Zones->FindZoneAtLocation(Location) : FGameplayTag();
+}
+
 void UDispatchZoneResourcesService::OnDaysPassed_Implementation(float Days)
 {
 	if (!bAdvanceZoneStocksWithDispatchDays)

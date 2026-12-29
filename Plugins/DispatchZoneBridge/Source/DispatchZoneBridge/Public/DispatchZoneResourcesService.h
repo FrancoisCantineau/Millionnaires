@@ -44,6 +44,7 @@ public:
 	virtual void DiscoverZone_Implementation(FGameplayTag Zone) override;
 	virtual void OnAgentLost_Implementation(FName AgentId, FGameplayTag Zone, EDispatchAgentStatus Status) override;
 	virtual bool GetZoneWorldLocation_Implementation(FGameplayTag Zone, FVector& OutLocation) override;
+	virtual FGameplayTag FindZoneAtLocation_Implementation(FVector Location) override;
 	virtual void OnDaysPassed_Implementation(float Days) override;
 
 	UZoneResourceSubsystem* GetZones() const;

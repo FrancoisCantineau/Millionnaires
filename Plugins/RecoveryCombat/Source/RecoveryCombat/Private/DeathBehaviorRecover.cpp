@@ -14,21 +14,21 @@
 
 void UDeathBehaviorRecover::Execute()
 {
+	APawn* Pawn = Cast<APawn>(Owner);
+	if (!Pawn || !Pawn->IsPlayerControlled())
+	{
+		return; // a body hit again: nobody is behind these eyes anymore
+	}
 	if (bTryCrewRelay)
 	{
 		UCrewRelaySubsystem* Relay = UCrewRelaySubsystem::Get(Owner);
-		if (Relay && Relay->HandlePlayerDown(Cast<APawn>(Owner)))
+		if (Relay && Relay->HandlePlayerDown(Pawn))
 		{
 			return; // this body stays down; the player continues with another crew member
 		}
 	}
 
-	URecoveryComponent* Recovery = Owner ? Owner->FindComponentByClass<URecoveryComponent>() : nullptr;
-	if (!Recovery)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Wake Up (recovery): %s has no Recovery component, nothing happens."), *GetNameSafe(Owner));
-		return;
-	}
+	URecoveryComponent* Recovery = URecoveryComponent::FindOrAdd(Owner);
 	Recovery->OnWakingUp.AddUniqueDynamic(this, &UDeathBehaviorRecover::HandleWakingUp);
 	Recovery->StartRecovery();
 }
