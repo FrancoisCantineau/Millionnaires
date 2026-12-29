@@ -2,7 +2,7 @@
 
 #include "Components/SceneComponent.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "ShortcutComponent.h"
 #include "ShortcutHandleComponent.h"
 #include "Sound/SoundBase.h"
@@ -68,7 +68,7 @@ void AShortcutActor::Tick(float DeltaSeconds)
 	}
 	if (EndNoiseLoudness > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(this, GetActorLocation(), EndNoiseLoudness, this, EndNoiseRange, TEXT("ShortcutOpened"));
+		UGameplayNoiseSubsystem::Report(this, GetActorLocation(), EndNoiseLoudness, this, EndNoiseRange, TEXT("ShortcutOpened"));
 	}
 }
 

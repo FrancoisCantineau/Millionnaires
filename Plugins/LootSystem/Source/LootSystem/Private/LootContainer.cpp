@@ -13,7 +13,7 @@
 #include "LootSystemLog.h"
 #include "LootTags.h"
 #include "LootZoneProvider.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "LootContainer"
@@ -234,7 +234,7 @@ void ALootContainer::OpenContainer(AActor* Interactor)
 	if (NoiseLoudness > 0.f)
 	{
 		// Rummaging is not silent: creatures with hearing may come and look.
-		UAISense_Hearing::ReportNoiseEvent(this, Location, NoiseLoudness, Interactor, NoiseRange, NoiseTag);
+		UGameplayNoiseSubsystem::Report(this, Location, NoiseLoudness, Interactor, NoiseRange, NoiseTag);
 	}
 
 	Publish(LootTags::Event_Loot_Opened, Interactor);

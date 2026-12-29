@@ -4,7 +4,7 @@
 #include "Components/LightComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "ServiceAutomataLog.h"
 #include "ServiceAutomatonProfile.h"
 #include "ServiceSubsystem.h"
@@ -280,7 +280,7 @@ void UServiceAutomatonComponent::MalfunctionNoise()
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, Profile->MalfunctionSound, Location, FMath::FRandRange(0.8f, 1.f), FMath::FRandRange(0.8f, 1.15f));
 	}
-	UAISense_Hearing::ReportNoiseEvent(this, Location, Profile->NoiseLoudness, GetOwner(), Profile->NoiseRange, Profile->NoiseTag);
+	UGameplayNoiseSubsystem::Report(this, Location, Profile->NoiseLoudness, GetOwner(), Profile->NoiseRange, Profile->NoiseTag);
 }
 
 void UServiceAutomatonComponent::ScheduleMalfunctionRoll()

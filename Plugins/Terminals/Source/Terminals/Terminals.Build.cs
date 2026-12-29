@@ -26,8 +26,7 @@ public class Terminals : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
-			"InputCore",             // keys
-			"AIModule"               // an alarm after too many wrong passwords is heard by the AI
+			"InputCore"             // keys
 		});
 	}
 }

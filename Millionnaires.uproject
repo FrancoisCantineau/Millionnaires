@@ -936,6 +936,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Stealth",
+			"Enabled": true
+		},
+		{
 			"Name": "Hydroponics",
 			"Enabled": true
 		},

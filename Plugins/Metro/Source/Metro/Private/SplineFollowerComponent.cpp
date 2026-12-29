@@ -11,7 +11,7 @@
 #include "MetroTags.h"
 #include "Core/GameplayEventContext.h"
 #include "Event/GameplayEventBus.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 
 USplineFollowerComponent::USplineFollowerComponent()
 {
@@ -257,7 +257,7 @@ void USplineFollowerComponent::ReportNoise(float Loudness) const
 {
 	if (Loudness > 0.f && GetOwner())
 	{
-		UAISense_Hearing::ReportNoiseEvent(GetOwner(), GetOwner()->GetActorLocation(), Loudness, GetOwner(), 0.f, TEXT("Metro"));
+		UGameplayNoiseSubsystem::Report(GetOwner(), GetOwner()->GetActorLocation(), Loudness, GetOwner(), 0.f, TEXT("Metro"));
 	}
 }
 

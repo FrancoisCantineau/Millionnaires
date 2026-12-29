@@ -25,7 +25,7 @@
 #include "Weapons/Components/Executor/AttackExecutorBase.h"
 #include "Weapons/Components/Resources/AmmoWeaponComponent.h"
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "AbilitySystemComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
@@ -494,7 +494,7 @@ void AWeaponBase::ReportAttackNoise() const
 		return;
 	}
 	AActor* Shooter = GetOwner() ? GetOwner() : const_cast<AWeaponBase*>(this);
-	UAISense_Hearing::ReportNoiseEvent(GetWorld(), GetActorLocation(), WeaponData->NoiseLoudness * StatMods.Noise, Shooter, WeaponData->NoiseRange * StatMods.Noise, AttackNoiseTag);
+	UGameplayNoiseSubsystem::Report(GetWorld(), GetActorLocation(), WeaponData->NoiseLoudness * StatMods.Noise, Shooter, WeaponData->NoiseRange * StatMods.Noise, AttackNoiseTag);
 }
 
 void AWeaponBase::RequestReload()

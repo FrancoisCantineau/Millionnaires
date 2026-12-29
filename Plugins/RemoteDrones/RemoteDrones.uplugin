@@ -16,6 +16,7 @@
 		}
 	],
 	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
 		{ "Name": "RemoteOperation", "Enabled": true },
 		{ "Name": "SurfaceCrawler", "Enabled": true }
 	]

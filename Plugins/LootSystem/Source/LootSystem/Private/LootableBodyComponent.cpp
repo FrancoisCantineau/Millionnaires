@@ -11,7 +11,7 @@
 #include "ItemDefinition.h"
 #include "LootSystemLog.h"
 #include "LootTags.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "LootableBody"
@@ -107,7 +107,7 @@ void ULootableBodyComponent::Interact_Implementation(AActor* Interactor)
 	const FVector Location = GetBodyLocation();
 	if (NoiseLoudness > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(this, Location, NoiseLoudness, Interactor, NoiseRange, TEXT("Loot"));
+		UGameplayNoiseSubsystem::Report(this, Location, NoiseLoudness, Interactor, NoiseRange, TEXT("Loot"));
 	}
 	Publish(LootTags::Event_Loot_Opened, Interactor, nullptr);
 

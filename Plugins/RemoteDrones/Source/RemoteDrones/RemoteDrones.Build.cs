@@ -12,6 +12,7 @@ public class RemoteDrones : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"GameplayCore",    // the noise of its feet
 			"RemoteOperation", // operable component, machine interface, abilities
 			"SurfaceCrawler"   // wall and ceiling movement, spider legs
 		});

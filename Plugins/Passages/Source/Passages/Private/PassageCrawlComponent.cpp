@@ -9,7 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "PassageCrawlVolume.h"
 #include "PassagesTags.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 
 UPassageCrawlComponent::UPassageCrawlComponent()
 {
@@ -231,7 +231,7 @@ void UPassageCrawlComponent::Knock()
 	}
 	if (KnockLoudness > 0.f && Multiplier > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(GetWorld(), Where, KnockLoudness * Multiplier, GetOwner(), KnockRange, TEXT("Crawl"));
+		UGameplayNoiseSubsystem::Report(GetWorld(), Where, KnockLoudness * Multiplier, GetOwner(), KnockRange, TEXT("Crawl"));
 	}
 }
 

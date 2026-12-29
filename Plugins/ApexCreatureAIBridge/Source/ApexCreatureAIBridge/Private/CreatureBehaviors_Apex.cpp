@@ -168,10 +168,13 @@ void UCreatureBehavior_SeekLight::ChooseGoal(const FCreatureKnowledge& Knowledge
 	{
 		const FVector Place = Player->GetActorLocation();
 		const float Distance = static_cast<float>(FVector::Dist(Here, Place));
-		const bool bClear = Distance <= SeeLightRange && ApexLight::HasClearLine(*Pawn, Place, Player);
-		if (Knowledge.bTargetCarriesLight && (bClear || Distance <= FeelLightRange))
+		// Behind the door of a locker no light gets out, nor in.
+		const bool bClear = !Knowledge.bTargetConcealed && Distance <= SeeLightRange && ApexLight::HasClearLine(*Pawn, Place, Player);
+		// A dimmed lamp tempts it less, and from less far.
+		const float Glow = FMath::Clamp(Knowledge.TargetGlow, 0.f, 1.f);
+		if (Knowledge.bTargetCarriesLight && ((bClear && Distance <= SeeLightRange * Glow) || Distance <= FeelLightRange * Glow))
 		{
-			Consider(Best, EGoal::Player, Player, Place, CarriedLightValue);
+			Consider(Best, EGoal::Player, Player, Place, CarriedLightValue * Glow);
 		}
 		else if (bClear && ApexLight::MeasureOnPlayer(*Player, Pawn) >= LitThreshold)
 		{
@@ -477,6 +480,10 @@ float UCreatureBehavior_DrainTouch::EvaluateScore_Implementation(const FCreature
 	}
 	const UApexCreatureSubsystem* Apex = UApexCreatureSubsystem::Get(Pawn);
 	if (Apex && Apex->GetPhase() == EApexPhase::Leaving)
+	{
+		return 0.f;
+	}
+	if (Knowledge.bTargetConcealed)
 	{
 		return 0.f;
 	}

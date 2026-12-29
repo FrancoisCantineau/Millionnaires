@@ -6,7 +6,7 @@
 #include "MetroNetworkSubsystem.h"
 #include "MetroSettings.h"
 #include "MetroStation.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "SplineFollowerComponent.h"
 #include "Text/GameTextSettings.h"
@@ -220,7 +220,7 @@ void UMetroServicePanelComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	if (NoiseCountdown <= 0.f && Settings->RepairNoiseLoudness > 0.f)
 	{
 		NoiseCountdown = Settings->RepairNoiseInterval;
-		UAISense_Hearing::ReportNoiseEvent(this, GetComponentLocation(), Settings->RepairNoiseLoudness, Worker, 0.f, TEXT("MetroRepair"));
+		UGameplayNoiseSubsystem::Report(this, GetComponentLocation(), Settings->RepairNoiseLoudness, Worker, 0.f, TEXT("MetroRepair"));
 	}
 
 	const float Progress = Metro->AddRepairProgress(Target, DeltaTime / FMath::Max(1.f, Settings->TrainRepairSeconds), Worker);
