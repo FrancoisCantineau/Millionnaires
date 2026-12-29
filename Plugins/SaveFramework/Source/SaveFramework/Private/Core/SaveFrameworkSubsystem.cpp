@@ -295,8 +295,12 @@ void USaveFrameworkSubsystem::OnWorldActorsInitialized(const UWorld* World)
 
 	if (PendingLoad)
 	{
-		// Once every actor has begun play: systems restore into a level that is already running.
-		GetGameInstance()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this, &USaveFrameworkSubsystem::ApplyPendingLoad));
+		// Systems restore into a level that is already running: the actors begin play first, then the
+		// next tick everything that belongs to the level registers, then comes the save.
+		GetGameInstance()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			GetGameInstance()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this, &USaveFrameworkSubsystem::ApplyPendingLoad));
+		}));
 	}
 }
 

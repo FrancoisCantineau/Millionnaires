@@ -14,6 +14,7 @@ public class ApexCreatureShipWorldBridge : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"ApexCreature",
+			"SaveFramework",
 			"ShipWorld"
 		});
 	}

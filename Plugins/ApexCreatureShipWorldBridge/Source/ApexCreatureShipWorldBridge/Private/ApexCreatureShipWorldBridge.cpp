@@ -1,5 +1,6 @@
 #include "ApexCreatureShipWorldBridge.h"
 
+#include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "ApexCreatureSubsystem.h"
 #include "ShipWorldSettings.h"
 #include "ShipWorldTags.h"
@@ -16,7 +17,12 @@ void UApexCreatureShipWorldBridge::Initialize(FSubsystemCollectionBase& Collecti
 {
 	UApexCreatureSubsystem* Subsystem = Collection.InitializeDependency<UApexCreatureSubsystem>();
 	UIncidentManager* Manager = Collection.InitializeDependency<UIncidentManager>();
+	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	Super::Initialize(Collection);
+	if (Registry)
+	{
+		Registry->RegisterGlobalSaveable(TEXT("ApexBlackouts"), this);
+	}
 
 	Apex = Subsystem;
 	Incidents = Manager;
@@ -35,6 +41,23 @@ void UApexCreatureShipWorldBridge::Initialize(FSubsystemCollectionBase& Collecti
 		Manager->OnIncidentTriggered.AddDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentChanged);
 		Manager->OnIncidentResolved.AddDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentChanged);
 		Manager->OnIncidentsRestored.AddDynamic(this, &UApexCreatureShipWorldBridge::HandleIncidentsRestored);
+	}
+}
+
+FInstancedStruct UApexCreatureShipWorldBridge::CaptureState_Implementation() const
+{
+	FApexBlackoutSaveData Data;
+	Data.Visit = BlackoutVisit;
+	Data.Blackouts = BlackoutsThisVisit;
+	return FInstancedStruct::Make(Data);
+}
+
+void UApexCreatureShipWorldBridge::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	if (const FApexBlackoutSaveData* Data = InState.GetPtr<FApexBlackoutSaveData>())
+	{
+		BlackoutVisit = Data->Visit;
+		BlackoutsThisVisit = Data->Blackouts;
 	}
 }
 

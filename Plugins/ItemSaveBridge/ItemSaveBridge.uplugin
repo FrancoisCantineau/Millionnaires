@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Items ↔ Save (bridge)",
+	"Description": "Saves the items lying in the levels: the ones picked up do not come back after a load, a half-taken stack keeps what is left, what the player dropped is still there.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ItemSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ItemSystem", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

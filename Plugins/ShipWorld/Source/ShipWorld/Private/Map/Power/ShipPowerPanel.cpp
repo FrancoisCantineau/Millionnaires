@@ -39,7 +39,7 @@ void AShipPowerPanel::BeginPlay()
 
 	if (bCutPowerOnBeginPlay)
 	{
-		GetWorldTimerManager().SetTimer(CutTimer, this, &AShipPowerPanel::CutPower, FMath::Max(CutDelay, 0.01f), false);
+		GetWorldTimerManager().SetTimer(CutTimer, this, &AShipPowerPanel::CutPowerAtStart, FMath::Max(CutDelay, 0.01f), false);
 	}
 	RefreshStatus();
 }
@@ -53,6 +53,16 @@ void AShipPowerPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		IM->OnIncidentResolved.RemoveDynamic(this, &AShipPowerPanel::HandleIncidentChanged);
 	}
 	Super::EndPlay(EndPlayReason);
+}
+
+void AShipPowerPanel::CutPowerAtStart()
+{
+	UIncidentManager* IM = GetIncidentManager();
+	// Once per game: a cut already repaired must not come back with a loaded save.
+	if (IM && IM->ClaimStartingProblem(FName(*UWorld::RemovePIEPrefix(GetPathName()))))
+	{
+		CutPower();
+	}
 }
 
 void AShipPowerPanel::CutPower()

@@ -1,6 +1,6 @@
 # WeaponSaveBridge
 
-Bridge: a component that saves the weapons a character carries (wear, repair ceiling, rounds, jam, quirks) with its Persistent Actor component. WeaponSystem + SaveFramework.
+Bridge: saves the weapons a character carries and the ones lying around, each with its wear, repair ceiling, rounds, jam and quirks. WeaponSystem + SaveFramework.
 
 <!-- BEGIN GENERATED -->
 
@@ -16,5 +16,11 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | Class | |
 |---|---|
 | `UWeaponSaveComponent` | Add it to a character with a Weapons Manager and a Persistent Actor component (SaveFramework): the weapons it carries are saved with it, each with its wear, repair ceiling, rounds, jam and quirks. |
+
+### Subsystems (start by themselves)
+
+| Class | |
+|---|---|
+| `UWeaponPickupSaveSubsystem` | Saves the weapons lying around (record "WeaponPickups"): the ones taken do not come back, the ones dropped are where they fell, with their wear, rounds and quirks. |
 
 <!-- END GENERATED -->

@@ -99,6 +99,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Save", meta = (EditCondition = "bAutosave", ClampMin = "0.0"))
 	float AutosaveMinIntervalSeconds = 60.f;
 
+	/** Real minutes between two saves made without any event (0 = only on events). */
+	UPROPERTY(Config, EditAnywhere, Category = "Save", meta = (EditCondition = "bAutosave", ClampMin = "0.0"))
+	float AutosaveEveryMinutes = 5.f;
+
+	/** Resume the saved game when the game is launched, as long as no menu asks. Off: every launch is a new game. */
+	UPROPERTY(Config, EditAnywhere, Category = "Save")
+	bool bContinueOnStart = false;
+
 	/** The zone entry of Zone, or of its closest listed parent. Null if none. */
 	const FShipZoneInfo* FindZone(const FGameplayTag& Zone) const;
 };

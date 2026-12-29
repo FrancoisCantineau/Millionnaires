@@ -6,6 +6,7 @@
 #include "UObject/SoftObjectPtr.h"
 #include "InventorySaveComponent.generated.h"
 
+class UInventoryComponent;
 class UItemDefinition;
 
 /** One slot, by asset path. Item null = empty slot. */
@@ -28,6 +29,9 @@ struct INVENTORYSAVEBRIDGE_API FSavedInventory
 
 	UPROPERTY()
 	TArray<FSavedInventorySlot> Slots;
+
+	void ReadFrom(const UInventoryComponent& Inventory);
+	void WriteTo(UInventoryComponent& Inventory) const;
 };
 
 /** Every inventory of an actor, by component name. */
@@ -42,6 +46,7 @@ struct INVENTORYSAVEBRIDGE_API FInventoriesSaveData
 
 /**
  * Saves every UInventoryComponent of its owner through the owner's UPersistentActorComponent.
+ * Added by itself to every persistent actor that has an inventory; adding it in Blueprint works too.
  * An item whose asset is gone comes back as an empty slot.
  */
 UCLASS(ClassGroup = (Save), meta = (BlueprintSpawnableComponent, DisplayName = "Inventory Save"))

@@ -2,11 +2,30 @@
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
+#include "Core/ISaveable.h"
+#include "Core/WorldSaveable.h"
+#include "StructUtils/InstancedStruct.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "MissionDefinition.h"
 #include "MissionRunSubsystem.h"
 #include "Map/Events/IncidentManager.h"
 #include "MissionShipWorldBridge.generated.h"
+
+/** Where the missions of the running incidents stand. */
+USTRUCT()
+struct MISSIONSHIPWORLDBRIDGE_API FMissionIncidentsSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<TSoftObjectPtr<UMissionDefinition>> Needed;
+
+	UPROPERTY()
+	TArray<TSoftObjectPtr<UMissionDefinition>> Ended;
+
+	UPROPERTY()
+	TArray<TSoftObjectPtr<UMissionDefinition>> Done;
+};
 
 /**
  * PROJECT GLUE between ShipMission and ShipWorld. Listens to the mission cues and:
@@ -26,10 +45,12 @@
  *
  * All of this is decided once per frame at most, after the incidents settled: loading a save
  * (which clears and re-adds every incident) or a chain of incidents changes nothing by itself.
+ * Which missions already ran for the incident in progress is saved ("MissionIncidents"): a mission done
+ * or dropped before the save is not started again after it.
  * Disable this plugin and missions still run, silently, and incidents never offer missions.
  */
 UCLASS()
-class MISSIONSHIPWORLDBRIDGE_API UMissionShipWorldBridge : public UWorldSubsystem
+class MISSIONSHIPWORLDBRIDGE_API UMissionShipWorldBridge : public UWorldSubsystem, public ISaveable
 {
 	GENERATED_BODY()
 
@@ -43,6 +64,10 @@ public:
 
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
+
+	//~ ISaveable
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
 
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
@@ -83,6 +108,7 @@ private:
 	TSet<TWeakObjectPtr<const UMissionDefinition>> ReportedMissing;
 
 	FDelegateHandle PlacedHandle;
+	FWorldSaveable SaveEntry;
 
 	void ResolveLinkedIncidents(const UMissionDefinition* Mission) const;
 

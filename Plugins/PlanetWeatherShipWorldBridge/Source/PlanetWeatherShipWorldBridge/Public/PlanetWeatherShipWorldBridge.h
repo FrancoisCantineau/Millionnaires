@@ -3,6 +3,9 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "GameplayTagContainer.h"
+#include "Core/ISaveable.h"
+#include "Core/WorldSaveable.h"
+#include "StructUtils/InstancedStruct.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "PlanetWeatherSubsystem.h"
 #include "PlanetWeatherShipWorldBridge.generated.h"
@@ -68,13 +71,25 @@ public:
 	TArray<FPlanetWeatherIncidentRule> IncidentRules;
 };
 
+/** The incidents that go away with the weather in progress. */
+USTRUCT()
+struct PLANETWEATHERSHIPWORLDBRIDGE_API FWeatherIncidentsSaveData
+{
+	GENERATED_BODY()
+
+	/** Incident -> weather event it goes away with. */
+	UPROPERTY()
+	TMap<FGuid, FGuid> Incidents;
+};
+
 /**
  * Weather -> ship (both plugins enabled, nothing to place):
  *  - interference bursts (UPlanetWeatherSubsystem::OnGlitch) sputter / blink out the ALightBase lamps near the player;
  *  - weather events start incidents from IncidentRules (Project Settings > Game > Planet Weather - Ship).
+ * The incidents that must end with the weather are saved ("WeatherIncidents").
  */
 UCLASS()
-class PLANETWEATHERSHIPWORLDBRIDGE_API UPlanetWeatherShipWorldBridge : public UWorldSubsystem
+class PLANETWEATHERSHIPWORLDBRIDGE_API UPlanetWeatherShipWorldBridge : public UWorldSubsystem, public ISaveable
 {
 	GENERATED_BODY()
 
@@ -82,6 +97,10 @@ public:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
+
+	//~ ISaveable
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
 
 private:
 	UFUNCTION()
@@ -95,4 +114,5 @@ private:
 	TWeakObjectPtr<UPlanetWeatherSubsystem> Weather;
 	/** Weather event -> incidents it started that go away with it. */
 	TMap<FGuid, TArray<FGuid>> IncidentsToResolve;
+	FWorldSaveable SaveEntry;
 };

@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "Survivors", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
 		{ "Name": "Sabotage", "Enabled": true },
 		{ "Name": "GameplayCore", "Enabled": true }
 	]

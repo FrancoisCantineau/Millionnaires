@@ -15,6 +15,7 @@ public class PlanetWeatherShipWorldBridge : ModuleRules
 			"GameplayTags",
 			"DeveloperSettings",
 			"PlanetWeather",
+			"SaveFramework",
 			"ShipWorld"
 		});
 	}

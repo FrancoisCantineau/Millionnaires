@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Weapons ↔ Save (bridge)",
-	"Description": "Bridge: a component that saves the weapons a character carries (wear, repair ceiling, rounds, jam, quirks) with its Persistent Actor component. WeaponSystem + SaveFramework.",
+	"Description": "Bridge: saves the weapons a character carries and the ones lying around, each with its wear, repair ceiling, rounds, jam and quirks. WeaponSystem + SaveFramework.",
 	"Category": "Gameplay|Bridges",
 	"CreatedBy": "François",
 	"CanContainContent": false,

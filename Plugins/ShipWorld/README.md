@@ -64,6 +64,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Console commands
 
-`ship.escalate`, `ship.incident`, `ship.incidents`, `ship.powercut`, `ship.powerrestore`, `ship.randomincident`
+`ship.escalate`, `ship.incident`, `ship.incidents`, `ship.load`, `ship.newgame`, `ship.powercut`, `ship.powerrestore`, `ship.randomincident`, `ship.save`, `ship.saveinfo`
 
 <!-- END GENERATED -->

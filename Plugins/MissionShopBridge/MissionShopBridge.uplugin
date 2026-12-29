@@ -18,6 +18,7 @@
 	"Plugins": [
 		{ "Name": "ShipMission", "Enabled": true },
 		{ "Name": "ShopSystem", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
 		{ "Name": "InventorySystem", "Enabled": true },
 		{ "Name": "GameplayCore", "Enabled": true }
 	]
