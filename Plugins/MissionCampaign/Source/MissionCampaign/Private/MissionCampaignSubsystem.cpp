@@ -409,7 +409,9 @@ void UMissionCampaignSubsystem::UpdateOpenNode(int32 Index)
 		const double Left = GetTimeLeftOf(Index);
 		if (Left <= 0.0)
 		{
-			const bool bOnTheWay = Run->GetActiveMission() == Mission && Run->GetState() == EMissionRunState::Outbound;
+			// The player, or a team sent for it: lost right under them would be unfair.
+			const bool bPlayerOnTheWay = Run->GetActiveMission() == Mission && Run->GetState() == EMissionRunState::Outbound;
+			const bool bOnTheWay = bPlayerOnTheWay || Run->IsHelpOnTheWay(Mission);
 			if (!bOnTheWay || Status.bLastChance || Campaign->LastChanceSeconds <= 0.f)
 			{
 				Lose(Index);
@@ -418,7 +420,10 @@ void UMissionCampaignSubsystem::UpdateOpenNode(int32 Index)
 			Status.bLastChance = true;
 			Status.bClosingSaid = true;
 			Status.LastChanceEnd = Now() + Campaign->LastChanceSeconds;
-			PlayLine(Index, Campaign->Nodes[Index].LastChanceCue);
+			if (bPlayerOnTheWay)
+			{
+				PlayLine(Index, Campaign->Nodes[Index].LastChanceCue); // "you are nearly there"
+			}
 			Publish(MissionCampaignTags::Event_Campaign_LastChance, Index);
 		}
 		else if (!Status.bClosingSaid && Left <= GetWindow(Index) * Campaign->ClosingShare)

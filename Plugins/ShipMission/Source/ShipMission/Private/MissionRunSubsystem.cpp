@@ -134,20 +134,36 @@ bool UMissionRunSubsystem::TakeMission(UMissionDefinition* Mission)
 	if (IsMissionRunning())
 	{
 		// Not gone yet: the other problem waits on the dashboard, with the time already lost.
-		const FMissionProgress Previous = MakeProgress();
-		Publish(TAG_Event_Mission_Aborted);
-		FinishMission(EMissionRunState::Aborted);
-		if (FindOffer(Previous.Mission) == INDEX_NONE)
-		{
-			Offers.Add(Previous);
-		}
-		else
-		{
-			Offers[FindOffer(Previous.Mission)] = Previous; // a listener offered it again: keep its clock
-		}
-		OnOffersChanged.Broadcast();
+		MoveRunningToOffers();
 	}
 	return StartMission(Mission);
+}
+
+void UMissionRunSubsystem::MoveRunningToOffers()
+{
+	const FMissionProgress Previous = MakeProgress();
+	Publish(TAG_Event_Mission_Aborted);
+	FinishMission(EMissionRunState::Aborted);
+	const int32 Known = FindOffer(Previous.Mission);
+	if (Known == INDEX_NONE)
+	{
+		Offers.Add(Previous);
+	}
+	else
+	{
+		Offers[Known] = Previous; // a listener offered it again: keep its clock
+	}
+	OnOffersChanged.Broadcast();
+}
+
+bool UMissionRunSubsystem::PostponeMission()
+{
+	if (!ActiveMission || (State != EMissionRunState::Ready && State != EMissionRunState::Outbound))
+	{
+		return false;
+	}
+	MoveRunningToOffers();
+	return true;
 }
 
 void UMissionRunSubsystem::ResolveMissionExternally()
@@ -641,7 +657,7 @@ bool UMissionRunSubsystem::IsMissionOffered(const UMissionDefinition* Mission) c
 	return FindOffer(Mission) != INDEX_NONE;
 }
 
-void UMissionRunSubsystem::SetMissionNote(const UMissionDefinition* Mission, FName Source, const FText& Status, const TArray<FText>& Lines)
+void UMissionRunSubsystem::SetMissionNote(const UMissionDefinition* Mission, FName Source, const FText& Status, const TArray<FText>& Lines, bool bHelpOnTheWay)
 {
 	if (!Mission)
 	{
@@ -670,6 +686,13 @@ void UMissionRunSubsystem::SetMissionNote(const UMissionDefinition* Mission, FNa
 	}
 	Note->Status = Status;
 	Note->Lines = Lines;
+	Note->bHelpOnTheWay = bHelpOnTheWay;
+}
+
+bool UMissionRunSubsystem::IsHelpOnTheWay(const UMissionDefinition* Mission) const
+{
+	const TArray<FMissionNote>* Found = Mission ? Notes.Find(Mission) : nullptr;
+	return Found && Found->ContainsByPredicate([](const FMissionNote& Note) { return Note.bHelpOnTheWay; });
 }
 
 TArray<FMissionNote> UMissionRunSubsystem::GetMissionNotes(const UMissionDefinition* Mission) const

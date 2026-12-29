@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Missions (bridge)",
+	"Description": "One problem, two ways: send a team or go in person. A team sent sets the matching mission aside, a team that fails gives it back, and supply runs and scouting can be done by the player on foot.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchMissionBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "ZoneResources", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

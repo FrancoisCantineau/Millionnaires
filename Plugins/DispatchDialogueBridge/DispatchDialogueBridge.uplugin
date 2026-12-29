@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Dialogue (bridge)",
+	"Description": "The crew sent out is heard on the radio (DialogueSystem Comms) wherever the player is: calls, alerts, what they bring back.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "DialogueSystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

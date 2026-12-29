@@ -46,6 +46,7 @@ public:
 	virtual bool GetZoneWorldLocation_Implementation(FGameplayTag Zone, FVector& OutLocation) override;
 	virtual FGameplayTag FindZoneAtLocation_Implementation(FVector Location) override;
 	virtual void OnDaysPassed_Implementation(float Days) override;
+	virtual bool IsZoneKnown_Implementation(FGameplayTag Zone) override;
 
 	UZoneResourceSubsystem* GetZones() const;
 

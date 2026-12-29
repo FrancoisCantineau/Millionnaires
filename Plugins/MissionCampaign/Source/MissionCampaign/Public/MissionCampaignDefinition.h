@@ -152,7 +152,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float ClosingShare = 0.35f;
 
-	/** Respite given once when the window closes on a player who is already on the way. */
+	/** Respite given once when the window closes on a player, or a team, already on the way. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time", meta = (ClampMin = "0.0", Units = "s"))
 	float LastChanceSeconds = 120.f;
 

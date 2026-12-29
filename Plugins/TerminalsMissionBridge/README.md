@@ -19,6 +19,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Terminal.Command.Mission`, `Terminal.Command.Mission.List`, `Terminal.Command.Mission.Report`, `Terminal.Command.Mission.Take`
+`Terminal.Command.Mission`, `Terminal.Command.Mission.Drop`, `Terminal.Command.Mission.List`, `Terminal.Command.Mission.Report`, `Terminal.Command.Mission.Take`
 
 <!-- END GENERATED -->

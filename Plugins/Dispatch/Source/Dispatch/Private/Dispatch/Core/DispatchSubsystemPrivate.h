@@ -15,6 +15,8 @@ namespace DispatchPrivate
 	/** Crew healing / stress recovery is integrated at this step. */
 	inline constexpr float CrewTickStepSec = 1.f;
 	inline constexpr int32 MaxMissionLog = 60;
+	/** Last lines of the mission's log kept in its report (and in the save). */
+	inline constexpr int32 MaxReportLog = 8;
 
 	inline float RandIn(FRandomStream& Rng, float A, float B)
 	{

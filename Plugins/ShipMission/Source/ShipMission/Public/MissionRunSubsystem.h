@@ -108,6 +108,10 @@ struct SHIPMISSION_API FMissionNote
 	/** Under the briefing. Optional. */
 	UPROPERTY(BlueprintReadOnly, Category = "Mission")
 	TArray<FText> Lines;
+
+	/** Somebody else is working on it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Mission")
+	bool bHelpOnTheWay = false;
 };
 
 DECLARE_MULTICAST_DELEGATE(FOnMissionObjectivesPlaced);
@@ -159,6 +163,11 @@ public:
 	/** True if TakeMission would work now. */
 	UFUNCTION(BlueprintPure, Category = "Mission")
 	bool CanTakeMission(const UMissionDefinition* Mission) const;
+
+	/** Puts the running mission back on the dashboard with everything done so far and its clock running:
+	 *  a team is sent instead, or the player gives it up for now. False once it only remains to come back. */
+	UFUNCTION(BlueprintCallable, Category = "Mission")
+	bool PostponeMission();
 
 	/** The problem was fixed another way: out = the objectives left count as done (come back);
 	 *  still in the start area = the mission is aborted. */
@@ -214,9 +223,13 @@ public:
 	FOnMissionOffersChanged OnOffersChanged;
 
 	/** Adds a note to a mission on the dashboard, or replaces the one of this Source. An empty status and
-	 *  no line removes it. */
+	 *  no line removes it. bHelpOnTheWay: somebody else is working on that problem (a Dispatch team). */
 	UFUNCTION(BlueprintCallable, Category = "Mission|Offers")
-	void SetMissionNote(const UMissionDefinition* Mission, FName Source, const FText& Status, const TArray<FText>& Lines);
+	void SetMissionNote(const UMissionDefinition* Mission, FName Source, const FText& Status, const TArray<FText>& Lines, bool bHelpOnTheWay = false);
+
+	/** True if a note says that somebody else is working on it. */
+	UFUNCTION(BlueprintPure, Category = "Mission|Offers")
+	bool IsHelpOnTheWay(const UMissionDefinition* Mission) const;
 
 	UFUNCTION(BlueprintPure, Category = "Mission|Offers")
 	TArray<FMissionNote> GetMissionNotes(const UMissionDefinition* Mission) const;
@@ -314,6 +327,9 @@ private:
 	void FireCue(int32 CueIndex, bool bSilent = false);
 	/** Applies the escalation steps whose time passed while the mission waited on the dashboard. */
 	void CatchUpEscalation();
+
+	/** Stops the running mission and keeps it on the dashboard. */
+	void MoveRunningToOffers();
 
 	int32 FindOffer(const UMissionDefinition* Mission) const;
 	/** The running mission as an offer. */
