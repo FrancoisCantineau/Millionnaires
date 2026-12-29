@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
+#include "Core/ISaveable.h"
+#include "StructUtils/InstancedStruct.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "SurvivorTypes.h"
 #include "SurvivorsSabotageBridge.generated.h"
@@ -26,6 +28,15 @@ public:
 	virtual void Grant_Implementation(USurvivorComponent* Survivor, AActor* Player) override;
 };
 
+USTRUCT()
+struct SURVIVORSSABOTAGEBRIDGE_API FSurvivorsSabotageSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FString> NotedAbsences;
+};
+
 /**
  * PROJECT GLUE between Survivors and Sabotage. A survivor and a suspect with the same id are the
  * same person.
@@ -33,16 +44,21 @@ public:
  *  - A survivor answering its intercom during an act has an alibi; nobody answering is noted.
  *  - Meeting a survivor puts it on the board.
  *  - Rightly accused: detained. Wrongly accused: hostile (no more deals).
+ * The absences already noted are saved (record "SurvivorsSabotage").
  * Disable it and survivors know nothing of the sabotage.
  */
 UCLASS()
-class SURVIVORSSABOTAGEBRIDGE_API USurvivorsSabotageBridge : public UGameInstanceSubsystem
+class SURVIVORSSABOTAGEBRIDGE_API USurvivorsSabotageBridge : public UGameInstanceSubsystem, public ISaveable
 {
 	GENERATED_BODY()
 
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
+
+	//~ ISaveable
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
 
 private:
 	TArray<TPair<FGameplayTag, FDelegateHandle>> Handles;

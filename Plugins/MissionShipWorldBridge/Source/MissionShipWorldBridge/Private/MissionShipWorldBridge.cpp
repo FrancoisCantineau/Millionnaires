@@ -18,6 +18,7 @@ bool UMissionShipWorldBridge::DoesSupportWorldType(const EWorldType::Type WorldT
 void UMissionShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	SaveEntry.Start(*this, TEXT("MissionIncidents"));
 
 	for (const TSoftObjectPtr<UMissionDefinition>& Soft : GetDefault<UMissionShipWorldBridgeSettings>()->IncidentMissions)
 	{
@@ -49,6 +50,7 @@ void UMissionShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 
 void UMissionShipWorldBridge::Deinitialize()
 {
+	SaveEntry.Stop();
 	if (UWorld* World = GetWorld())
 	{
 		if (UMissionRunSubsystem* Missions = World->GetSubsystem<UMissionRunSubsystem>())
@@ -65,6 +67,46 @@ void UMissionShipWorldBridge::Deinitialize()
 		Incidents->OnIncidentResolved.RemoveDynamic(this, &UMissionShipWorldBridge::HandleIncidentResolved);
 	}
 	Super::Deinitialize();
+}
+
+FInstancedStruct UMissionShipWorldBridge::CaptureState_Implementation() const
+{
+	FMissionIncidentsSaveData Data;
+	const auto Write = [](const TSet<TObjectPtr<UMissionDefinition>>& Missions, TArray<TSoftObjectPtr<UMissionDefinition>>& Out)
+	{
+		for (const TObjectPtr<UMissionDefinition>& Mission : Missions)
+		{
+			Out.Add(Mission.Get());
+		}
+	};
+	Write(NeededMissions, Data.Needed);
+	Write(EndedMissions, Data.Ended);
+	Write(DoneMissions, Data.Done);
+	return FInstancedStruct::Make(Data);
+}
+
+void UMissionShipWorldBridge::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	const FMissionIncidentsSaveData* Data = InState.GetPtr<FMissionIncidentsSaveData>();
+	if (!Data)
+	{
+		return;
+	}
+	const auto Read = [](const TArray<TSoftObjectPtr<UMissionDefinition>>& Missions, TSet<TObjectPtr<UMissionDefinition>>& Out)
+	{
+		Out.Reset();
+		for (const TSoftObjectPtr<UMissionDefinition>& Soft : Missions)
+		{
+			if (UMissionDefinition* Mission = Soft.LoadSynchronous())
+			{
+				Out.Add(Mission);
+			}
+		}
+	};
+	Read(Data->Needed, NeededMissions);
+	Read(Data->Ended, EndedMissions);
+	Read(Data->Done, DoneMissions);
+	RequestReconcile();
 }
 
 bool UMissionShipWorldBridge::MissionFixes(const UMissionDefinition* Mission, const FShipIncident& Incident)

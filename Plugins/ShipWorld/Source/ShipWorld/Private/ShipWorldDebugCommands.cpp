@@ -7,12 +7,17 @@
 //   ship.incident <DefinitionPath> <Zone> [floor]   starts an incident from data
 //   ship.escalate                         applies the next escalation step of every incident
 //   ship.randomincident                   the incident director starts a random problem now
+//   ship.save / ship.load                 saves the game / reopens the saved level and puts it back
+//   ship.newgame [level]                  starts from scratch (the save stays until the next one)
+//   ship.saveinfo                         level and date of the save
 
 #include "ShipWorldModule.h"
 #include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Map/Events/IncidentDefinition.h"
 #include "Map/Events/IncidentDirector.h"
+#include "Core/SaveFrameworkSubsystem.h"
+#include "System/MillionnaireSaveManager.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -155,6 +160,78 @@ static FAutoConsoleCommandWithWorldAndArgs GShipRandomIncidentCmd(
 	{
 		UIncidentDirector* Director = World ? World->GetSubsystem<UIncidentDirector>() : nullptr;
 		ShipWorldDebug::Print(Director && Director->TriggerRandomIncident() ? TEXT("Random incident started.") : TEXT("No random incident (list empty, limits or no zone)."));
+	}));
+
+namespace ShipWorldDebug
+{
+	static UMillionnaireSaveManager* GetSaves(UWorld* World)
+	{
+		UGameInstance* GI = World ? World->GetGameInstance() : nullptr;
+		return GI ? GI->GetSubsystem<UMillionnaireSaveManager>() : nullptr;
+	}
+}
+
+static FAutoConsoleCommandWithWorldAndArgs GShipSaveCmd(
+	TEXT("ship.save"),
+	TEXT("Saves the whole game now."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		UMillionnaireSaveManager* Saves = ShipWorldDebug::GetSaves(World);
+		const USaveFrameworkSubsystem* Framework = Saves ? Saves->GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>() : nullptr;
+		if (!Framework)
+		{
+			return;
+		}
+		FString Refusal;
+		if (!Framework->CanSaveNow(Refusal))
+		{
+			ShipWorldDebug::Print(FString::Printf(TEXT("Not saved: %s"), *Refusal));
+			return;
+		}
+		Saves->SaveAll();
+		ShipWorldDebug::Print(TEXT("Saved (details in the log, LogSaveFramework)"));
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipLoadCmd(
+	TEXT("ship.load"),
+	TEXT("Reopens the level of the save and puts the whole game back as it was."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		UMillionnaireSaveManager* Saves = ShipWorldDebug::GetSaves(World);
+		if (Saves && !Saves->ContinueGame())
+		{
+			ShipWorldDebug::Print(TEXT("No save to load"));
+		}
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipNewGameCmd(
+	TEXT("ship.newgame"),
+	TEXT("ship.newgame [level]: starts from scratch in a level (default: this one)."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		if (UMillionnaireSaveManager* Saves = ShipWorldDebug::GetSaves(World))
+		{
+			Saves->NewGame(Args.Num() > 0 ? Args[0] : FString());
+		}
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs GShipSaveInfoCmd(
+	TEXT("ship.saveinfo"),
+	TEXT("Level and date of the save."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const UMillionnaireSaveManager* Saves = ShipWorldDebug::GetSaves(World);
+		const USaveFrameworkSubsystem* Framework = Saves ? Saves->GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>() : nullptr;
+		FString Level;
+		FDateTime Date;
+		if (Framework && Framework->GetSaveInfo(UMillionnaireSaveManager::ShipSlotName, Level, Date))
+		{
+			ShipWorldDebug::Print(FString::Printf(TEXT("Save: %s, %s UTC"), Level.IsEmpty() ? TEXT("unknown level") : *Level, *Date.ToString()));
+		}
+		else
+		{
+			ShipWorldDebug::Print(TEXT("No save"));
+		}
 	}));
 
 #endif

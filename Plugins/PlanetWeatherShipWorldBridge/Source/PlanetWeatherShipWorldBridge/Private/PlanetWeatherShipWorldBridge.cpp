@@ -21,6 +21,7 @@ bool UPlanetWeatherShipWorldBridge::DoesSupportWorldType(const EWorldType::Type 
 void UPlanetWeatherShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	SaveEntry.Start(*this, TEXT("WeatherIncidents"));
 	if (UPlanetWeatherSubsystem* Subsystem = UPlanetWeatherSubsystem::Get(&InWorld))
 	{
 		Weather = Subsystem;
@@ -31,6 +32,7 @@ void UPlanetWeatherShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 
 void UPlanetWeatherShipWorldBridge::Deinitialize()
 {
+	SaveEntry.Stop();
 	if (UPlanetWeatherSubsystem* Subsystem = Weather.Get())
 	{
 		Subsystem->OnEventChanged.RemoveDynamic(this, &UPlanetWeatherShipWorldBridge::HandleEventChanged);
@@ -39,6 +41,31 @@ void UPlanetWeatherShipWorldBridge::Deinitialize()
 	Weather.Reset();
 	IncidentsToResolve.Reset();
 	Super::Deinitialize();
+}
+
+FInstancedStruct UPlanetWeatherShipWorldBridge::CaptureState_Implementation() const
+{
+	FWeatherIncidentsSaveData Data;
+	for (const TPair<FGuid, TArray<FGuid>>& Pair : IncidentsToResolve)
+	{
+		for (const FGuid& Incident : Pair.Value)
+		{
+			Data.Incidents.Add(Incident, Pair.Key);
+		}
+	}
+	return FInstancedStruct::Make(Data);
+}
+
+void UPlanetWeatherShipWorldBridge::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	if (const FWeatherIncidentsSaveData* Data = InState.GetPtr<FWeatherIncidentsSaveData>())
+	{
+		IncidentsToResolve.Reset();
+		for (const TPair<FGuid, FGuid>& Pair : Data->Incidents)
+		{
+			IncidentsToResolve.FindOrAdd(Pair.Value).Add(Pair.Key);
+		}
+	}
 }
 
 void UPlanetWeatherShipWorldBridge::HandleEventChanged(const FPlanetWeatherActiveEvent& Event, EPlanetWeatherPhase NewPhase)

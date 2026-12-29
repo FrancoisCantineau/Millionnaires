@@ -1,10 +1,23 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/ISaveable.h"
+#include "Core/WorldSaveable.h"
+#include "StructUtils/InstancedStruct.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "IncidentDirector.generated.h"
 
 struct FRandomIncidentEntry;
+
+USTRUCT()
+struct SHIPWORLD_API FIncidentDirectorSaveData
+{
+	GENERATED_BODY()
+
+	/** Game seconds before the next attempt. Negative: none planned. */
+	UPROPERTY()
+	double SecondsLeft = -1.0;
+};
 
 /**
  * Makes the ship live on its own: from time to time (ship clock, Project Settings > Ship World >
@@ -13,7 +26,7 @@ struct FRandomIncidentEntry;
  * entries (FromDay). Pause it during scripted sequences with SetPaused.
  */
 UCLASS()
-class SHIPWORLD_API UIncidentDirector : public UWorldSubsystem
+class SHIPWORLD_API UIncidentDirector : public UWorldSubsystem, public ISaveable
 {
 	GENERATED_BODY()
 
@@ -30,7 +43,11 @@ public:
 
 	/** Ship time (game seconds) of the next attempt, or -1. */
 	UFUNCTION(BlueprintPure, Category = "Ship|Incidents")
-	double GetNextAttemptTime() const { return NextAttemptTime; }
+	double GetNextAttemptTime() const;
+
+	//~ ISaveable (record "IncidentDirector")
+	virtual FInstancedStruct CaptureState_Implementation() const override;
+	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
 
 protected:
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
@@ -39,9 +56,11 @@ protected:
 
 private:
 	void ScheduleNext();
+	void ScheduleIn(double GameSeconds);
+	void CancelNext();
 	void HandleAttempt();
 
 	TSet<FName> PauseReasons;
 	int32 ScheduledHandle = 0;
-	double NextAttemptTime = -1.0;
+	FWorldSaveable SaveEntry;
 };

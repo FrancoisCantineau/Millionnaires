@@ -19,10 +19,18 @@ void UIncidentDirector::OnWorldBeginPlay(UWorld& InWorld)
 	if (GetDefault<UShipWorldSettings>()->RandomIncidents.Num() > 0)
 	{
 		ScheduleNext();
+		SaveEntry.Start(*this, TEXT("IncidentDirector"));
 	}
 }
 
 void UIncidentDirector::Deinitialize()
+{
+	SaveEntry.Stop();
+	CancelNext();
+	Super::Deinitialize();
+}
+
+void UIncidentDirector::CancelNext()
 {
 	if (ScheduledHandle > 0)
 	{
@@ -32,7 +40,34 @@ void UIncidentDirector::Deinitialize()
 		}
 		ScheduledHandle = 0;
 	}
-	Super::Deinitialize();
+}
+
+double UIncidentDirector::GetNextAttemptTime() const
+{
+	const UGameClockSubsystem* Clock = UGameClockSubsystem::Get(GetWorld());
+	return Clock && ScheduledHandle > 0 ? Clock->GetScheduledTime(ScheduledHandle) : -1.0;
+}
+
+FInstancedStruct UIncidentDirector::CaptureState_Implementation() const
+{
+	FIncidentDirectorSaveData Data;
+	const UGameClockSubsystem* Clock = UGameClockSubsystem::Get(GetWorld());
+	const double Next = GetNextAttemptTime();
+	if (Clock && Next >= 0.0)
+	{
+		Data.SecondsLeft = FMath::Max(0.0, Next - Clock->GetGameTimeSeconds());
+	}
+	return FInstancedStruct::Make(Data);
+}
+
+void UIncidentDirector::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	const FIncidentDirectorSaveData* Data = InState.GetPtr<FIncidentDirectorSaveData>();
+	if (Data && Data->SecondsLeft >= 0.0)
+	{
+		CancelNext();
+		ScheduleIn(Data->SecondsLeft);
+	}
 }
 
 void UIncidentDirector::SetPaused(FName Reason, bool bPaused)
@@ -59,11 +94,18 @@ void UIncidentDirector::ScheduleNext()
 	const double Mean = FMath::Max(0.1, static_cast<double>(Settings->MeanGameHoursBetweenRandomIncidents));
 	const double Hours = FMath::Max(static_cast<double>(Settings->MinGameHoursBetweenRandomIncidents),
 		-Mean * FMath::Loge(FMath::Max(KINDA_SMALL_NUMBER, 1.0 - FMath::FRand())));
-	const double Delay = Clock->HoursToGameSeconds(static_cast<float>(Hours));
-	NextAttemptTime = Clock->GetGameTimeSeconds() + Delay;
+	ScheduleIn(Clock->HoursToGameSeconds(static_cast<float>(Hours)));
+}
 
+void UIncidentDirector::ScheduleIn(double GameSeconds)
+{
+	UGameClockSubsystem* Clock = UGameClockSubsystem::Get(GetWorld());
+	if (!Clock)
+	{
+		return;
+	}
 	TWeakObjectPtr<UIncidentDirector> WeakThis(this);
-	ScheduledHandle = Clock->ScheduleNativeIn(Delay, this, [WeakThis]()
+	ScheduledHandle = Clock->ScheduleNativeIn(GameSeconds, this, [WeakThis]()
 	{
 		if (UIncidentDirector* Self = WeakThis.Get())
 		{

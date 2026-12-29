@@ -20,6 +20,7 @@ bool UMissionShopBridge::DoesSupportWorldType(const EWorldType::Type WorldType) 
 void UMissionShopBridge::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	SaveEntry.Start(*this, TEXT("MissionPay"));
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(&InWorld))
 	{
 		TWeakObjectPtr<UMissionShopBridge> WeakThis(this);
@@ -38,6 +39,7 @@ void UMissionShopBridge::OnWorldBeginPlay(UWorld& InWorld)
 
 void UMissionShopBridge::Deinitialize()
 {
+	SaveEntry.Stop();
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(GetWorld()))
 	{
 		Bus->Unsubscribe(TAG_Event_Mission_Reward, RewardHandle);
@@ -47,6 +49,30 @@ void UMissionShopBridge::Deinitialize()
 		World->GetTimerManager().ClearTimer(RetryTimer);
 	}
 	Super::Deinitialize();
+}
+
+FInstancedStruct UMissionShopBridge::CaptureState_Implementation() const
+{
+	FMissionPaySaveData Data;
+	Data.Unpaid = Unpaid;
+	return FInstancedStruct::Make(Data);
+}
+
+void UMissionShopBridge::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	const FMissionPaySaveData* Data = InState.GetPtr<FMissionPaySaveData>();
+	UWorld* World = GetWorld();
+	if (!Data || !World)
+	{
+		return;
+	}
+	Unpaid = Data->Unpaid;
+	World->GetTimerManager().ClearTimer(RetryTimer);
+	if (Unpaid > 0)
+	{
+		// Not now: the player's pockets may be restored after this.
+		World->GetTimerManager().SetTimer(RetryTimer, FTimerDelegate::CreateUObject(this, &UMissionShopBridge::PayNow), 3.f, false);
+	}
 }
 
 void UMissionShopBridge::PayNow()

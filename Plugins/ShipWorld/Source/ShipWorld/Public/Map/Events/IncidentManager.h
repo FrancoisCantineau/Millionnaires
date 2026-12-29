@@ -144,6 +144,10 @@ struct SHIPWORLD_API FShipIncidentsSaveData
 
 	UPROPERTY(SaveGame)
 	TArray<FShipIncidentSaveRecord> Incidents;
+
+	/** Problems a level starts with and that already happened (see UIncidentManager::ClaimStartingProblem). */
+	UPROPERTY(SaveGame)
+	TSet<FName> StartingProblems;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnIncidentTriggered, FShipIncident, Incident);
@@ -232,6 +236,12 @@ public:
 	void SetIncidentSeverity(FGuid IncidentID, EShipIncidentSeverity NewSeverity);
 
 	// ---- Power helpers ----
+
+	/**
+	 * For a problem placed in a level (a power panel that starts cut): true the first time in a game,
+	 * false ever after, also after a load or when the player comes back. Id: unique, the actor's path.
+	 */
+	bool ClaimStartingProblem(FName Id);
 
 	/** Cuts the power of Zone / Floor (lights to emergency, speakers, doors, elevators, metro). Uses
 	 *  the Power Cut Definition of Project Settings > Ship World when set. Returns the existing cut's id
@@ -338,6 +348,8 @@ private:
 	TMap<FGuid, int32> EscalationHandles;
 
 	FDelegateHandle QueryHandle;
+
+	TSet<FName> StartingProblems;
 
 	bool bRestoring = false;
 };

@@ -15,6 +15,27 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepairBrokenChanged, bool, bBroke
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepairHeldChanged, bool, bHeld);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRepaired, AActor*, Worker);
 
+/** How far the work on a repair point went. */
+USTRUCT(BlueprintType)
+struct REPAIRPOINTS_API FRepairWorkState
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame)
+	float Progress01 = 0.f;
+
+	UPROPERTY(SaveGame)
+	bool bPartsPaid = false;
+
+	/** Seconds before a held point slips back (0 = not held). */
+	UPROPERTY(SaveGame)
+	float HoldLeft = 0.f;
+
+	/** For a point that starts broken: still not repaired. */
+	UPROPERTY(SaveGame)
+	bool bStartNeeded = false;
+};
+
 /**
  * A thing to repair on site: an invisible box the player uses. Interact once to start working,
  * again to stop. The work takes RepairSeconds, makes a noise the AI hears, pauses when the worker
@@ -148,6 +169,15 @@ public:
 	/** Repaired now, whatever the progress (a script, a test). InWorker may be null. */
 	UFUNCTION(BlueprintCallable, Category = "Repair")
 	void FinishRepair(AActor* InWorker);
+
+	/** For a save system. */
+	FRepairWorkState GetWorkState() const;
+
+	/** A point that starts broken but was already repaired in this game: repaired again, silently. */
+	void RestoreStartNeeded(bool bNeeded);
+
+	/** Puts the work back where it was. Only counts once the point is broken: whoever needs it speaks first. */
+	void RestoreWork(const FRepairWorkState& State);
 
 	UPROPERTY(BlueprintAssignable, Category = "Repair")
 	FOnRepairBrokenChanged OnBrokenChanged;

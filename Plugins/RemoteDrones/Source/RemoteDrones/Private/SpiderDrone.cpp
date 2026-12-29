@@ -189,6 +189,8 @@ void ASpiderDrone::HandleFootDown(FVector FootLocation)
 ARemoteCart::ARemoteCart()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	// Nobody is put back here by a save: it will be elsewhere (see UPersistentActorComponent::MovingFloorTag).
+	Tags.Add(TEXT("MovingFloor"));
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));

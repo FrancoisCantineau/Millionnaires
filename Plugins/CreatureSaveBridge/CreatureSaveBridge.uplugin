@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creatures ↔ Save (bridge)",
+	"Description": "Saves the creatures placed in the levels: a dead one stays dead, a wounded one keeps its wounds, each is where it was. Creatures brought by a nest, a director or an event are not concerned.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "GameplayAbilities", "Enabled": true }
+	]
+}

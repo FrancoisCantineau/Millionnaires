@@ -440,6 +440,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "ItemSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CombatSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsSaveBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "InventorySaveBridge",
 			"Enabled": true
 		},

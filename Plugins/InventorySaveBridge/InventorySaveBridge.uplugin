@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Inventory ↔ Save (bridge)",
-	"Description": "Saves the inventories of an actor (player, body, companion) with its Persistent Actor component: add \"Inventory Save\" next to them. Items are saved by asset path.",
+	"Description": "Saves the inventories of every persistent actor (player, body, companion) and the contents and lock of the placed item containers. Items are saved by asset path.",
 	"Category": "Gameplay|Bridges",
 	"CreatedBy": "François",
 	"CanContainContent": false,

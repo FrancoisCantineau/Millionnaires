@@ -785,9 +785,17 @@ void UIncidentManager::HandleClockRebased(double Delta)
 // Save
 // ---------------------------------------------------------------------------------------------
 
+bool UIncidentManager::ClaimStartingProblem(FName Id)
+{
+	bool bAlreadyHappened = false;
+	StartingProblems.Add(Id, &bAlreadyHappened);
+	return !bAlreadyHappened;
+}
+
 FInstancedStruct UIncidentManager::CaptureState_Implementation() const
 {
 	FShipIncidentsSaveData Data;
+	Data.StartingProblems = StartingProblems;
 	UGameClockSubsystem* Clock = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameClockSubsystem>() : nullptr;
 
 	for (const FShipIncident& Incident : ActiveIncidents)
@@ -817,6 +825,8 @@ void UIncidentManager::RestoreState_Implementation(const FInstancedStruct& InSta
 	{
 		return;
 	}
+
+	StartingProblems = Data->StartingProblems;
 
 	// Receivers must see the current incidents go away before the saved ones come back.
 	bRestoring = true;

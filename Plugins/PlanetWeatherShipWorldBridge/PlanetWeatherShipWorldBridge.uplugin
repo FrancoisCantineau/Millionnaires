@@ -23,6 +23,10 @@
 		{
 			"Name": "ShipWorld",
 			"Enabled": true
+		},
+		{
+			"Name": "SaveFramework",
+			"Enabled": true
 		}
 	]
 }

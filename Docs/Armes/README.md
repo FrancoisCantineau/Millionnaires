@@ -15,7 +15,7 @@ chiffres viennent du simulateur (`Tools/Balance`) et de suppositions.
 | Réparer | `WeaponUpgradesBridge` | À l'établi. **Rafistoler** : +35, mais l'arme remonte un peu moins haut à chaque fois (45 % au plus bas). **Révision complète** : comme neuve, avec le manuel de l'armurier. **Démonter** : sacrifier une arme pour ses pièces. |
 | Équipage | `DispatchWeaponsBridge` | Une arme tenue se donne à l'équipage depuis le terminal du Dispatch ou au râtelier (`DispatchArmoryRack`), et se reprend avec la même usure. Une caisse (`DispatchSupplyLocker`) rend au joueur les balles que l'équipage rapporte. |
 | Corps | `WeaponSystem` | Un équipier tombé garde ses armes. Fouiller son corps les reprend ; celles qui n'ont plus de place tombent à côté. |
-| Sauvegarde | `WeaponSaveBridge` | Les armes portées sont sauvées avec leur usure, leurs balles, leurs défauts. Celles posées par terre ne le sont pas. |
+| Sauvegarde | `WeaponSaveBridge` | Les armes portées sont sauvées avec leur usure, leurs balles, leurs défauts. Celles posées par terre aussi. |
 | Créatures | `CreatureCombatBridge` | Armures et faiblesses par espèce, coups qui font chanceler, fuite, mort. Voir plus bas. |
 | Nids, végétation | `CreatureNestsCombatBridge`, `OrganicGrowthWeaponsBridge` | Les vrais dégâts de l'arme comptent enfin (tout valait 20 avant). Le feu et les charges détruisent un nid, les balles presque pas. Une lame coupe la végétation et s'y émousse. |
 

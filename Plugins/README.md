@@ -38,7 +38,7 @@ Rules:
 |---|---|
 | GameplayCore | Event bus, game clock, game texts (wording overrides), input receiver and action gate contracts, weighted random. |
 | ContextFramework | Context stack per character: input mapping and receiver, camera, blocked actions, state tags. |
-| SaveFramework | Game-agnostic save and persistence. |
+| SaveFramework | Game-agnostic save and persistence: continue in a fresh level, new game, backup file, placed and dropped actors of any kind. |
 | InteractionContracts | `IInteractionInterface`: what can be interacted with. |
 | CharacterContracts | `ICharacterInterface`: state tags on characters. |
 | Consumables | Consumable effects (heal, feed, recharge) and their context. |
@@ -147,7 +147,12 @@ Rules:
 | PlayerRecoveryInteractionBridge | Crew relay and interaction: carry a body, put it down, lay it on an infirmary bed with the interact key. |
 | PlayerRecoverySaveBridge | Saves the crew relay: who the player controls, the bodies of each level and what they carry. |
 | PlayerRecoveryDialogueBridge | Crew relay and dialogue: subtitles when someone goes down, takes over, is saved. |
-| InventorySaveBridge | Saves the inventories of the actors with a Persistent Actor component (player, bodies). |
+| InventorySaveBridge | Saves the inventories of the persistent actors (player, bodies) and the placed item containers. |
+| ItemSaveBridge | Saves the items lying in the levels: picked up, half-taken, dropped. |
+| CombatSaveBridge | Saves the health (and other listed attributes) of the persistent actors; no save while the player is dying. |
+| CreatureSaveBridge | Saves the placed creatures: dead, wounded, where they are. |
+| RemoteOperationSaveBridge | Saves the remote-controlled machines: position, battery, damage, dock. |
+| RepairPointsSaveBridge | Saves the work done on the repair points. |
 | DispatchDeckMapBridge | Dispatch and deck maps: offers, teams out and missing crew on their zone; clicking one opens its Dispatch details. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |
@@ -191,7 +196,7 @@ Rules:
 | FlashlightUpgradesBridge | Upgrades and flashlight: battery, drain, brightness, range, beam, shielding against interference. |
 | WeaponUpgradesBridge | Upgrades and weapons: magazine, reload, reserve, durability, wear, jams, spread (per weapon or all); recipes that patch up, overhaul or strip a weapon. |
 | DispatchWeaponsBridge | Dispatch and weapons: the player's weapons go to the control room armory and back with their wear; armory rack. |
-| WeaponSaveBridge | Save and weapons: the weapons a character carries, with wear, rounds and quirks. |
+| WeaponSaveBridge | Save and weapons: the weapons a character carries and the ones on the floor, with wear, rounds and quirks. |
 | CreatureCombatBridge | Creatures and combat: armour and weaknesses per kind, stagger, flight, attention to the shooter, brain stopped at death. |
 | ShopUpgradesBridge | Upgrades and shop: prices in credits paid from the wallet. |
 | DispatchUpgradesBridge | Upgrades and Dispatch: workbenches use the parts the crew brought back to the control room stores. |

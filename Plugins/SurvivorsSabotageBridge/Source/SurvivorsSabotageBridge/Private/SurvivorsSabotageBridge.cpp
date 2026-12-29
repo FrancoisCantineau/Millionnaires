@@ -1,6 +1,8 @@
 #include "SurvivorsSabotageBridge.h"
 
+#include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "Engine/GameInstance.h"
+#include "TimerManager.h"
 #include "Event/GameplayEventBus.h"
 #include "SabotageCase.h"
 #include "SabotageSubsystem.h"
@@ -44,7 +46,13 @@ void USurvivorsSabotageBridge::Initialize(FSubsystemCollectionBase& Collection)
 	UGameplayEventBus* Bus = Collection.InitializeDependency<UGameplayEventBus>();
 	USurvivorsSubsystem* Survivors = Collection.InitializeDependency<USurvivorsSubsystem>();
 	Collection.InitializeDependency<USabotageSubsystem>();
+	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	Super::Initialize(Collection);
+
+	if (Registry)
+	{
+		Registry->RegisterGlobalSaveable(TEXT("SurvivorsSabotage"), this);
+	}
 
 	if (Survivors)
 	{
@@ -68,6 +76,28 @@ void USurvivorsSabotageBridge::Initialize(FSubsystemCollectionBase& Collection)
 	Listen(SurvivorsTags::Event_Survivor_Met, [this](const FEventContext& Context) { HandleMet(Context); });
 	Listen(SurvivorsTags::Event_Survivor_Answered, [this](const FEventContext& Context) { HandleAnswered(Context); });
 	Listen(SurvivorsTags::Event_Survivor_NoAnswer, [this](const FEventContext& Context) { HandleNoAnswer(Context); });
+}
+
+FInstancedStruct USurvivorsSabotageBridge::CaptureState_Implementation() const
+{
+	FSurvivorsSabotageSaveData Data;
+	Data.NotedAbsences = NotedAbsences.Array();
+	return FInstancedStruct::Make(Data);
+}
+
+void USurvivorsSabotageBridge::RestoreState_Implementation(const FInstancedStruct& InState)
+{
+	const FSurvivorsSabotageSaveData* Data = InState.GetPtr<FSurvivorsSabotageSaveData>();
+	if (!Data)
+	{
+		return;
+	}
+	NotedAbsences = TSet<FString>(Data->NotedAbsences);
+	// Who is out of its hideout depends on the sabotage in progress, which may be restored after this.
+	GetGameInstance()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
+	{
+		UpdateAway();
+	}));
 }
 
 void USurvivorsSabotageBridge::Deinitialize()

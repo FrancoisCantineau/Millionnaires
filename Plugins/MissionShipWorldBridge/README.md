@@ -7,7 +7,7 @@ Plays mission cues in the ship (voice lines on the zone speakers, power cuts and
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/MissionShipWorldBridge`, `Plugins/ShipWorld`, `Plugins/GameplayCore`, `Plugins/InteractionContracts`, `Plugins/SaveFramework`, `Plugins/ShipMission`  
+**Copy into another project:** `Plugins/MissionShipWorldBridge`, `Plugins/SaveFramework`, `Plugins/ShipWorld`, `Plugins/GameplayCore`, `Plugins/InteractionContracts`, `Plugins/ShipMission`  
 **Engine plugins:** EnhancedInput, Niagara  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 

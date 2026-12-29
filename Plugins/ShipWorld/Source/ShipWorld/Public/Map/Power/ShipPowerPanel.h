@@ -59,7 +59,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power")
 	FGameplayTagContainer Zones;
 
-	/** Starts the level with the power of Zones cut. */
+	/** Starts the game with the power of Zones cut (once: a repaired cut stays repaired after a load). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power")
 	bool bCutPowerOnBeginPlay = false;
 
@@ -86,6 +86,8 @@ private:
 	void HandleIncidentChanged(FShipIncident Incident);
 
 	UIncidentManager* GetIncidentManager() const;
+
+	void CutPowerAtStart();
 
 	FTimerHandle CutTimer;
 };

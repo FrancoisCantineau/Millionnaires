@@ -219,7 +219,7 @@ struct FFileHelper { static bool LoadFileToString(FString&,const TCHAR*,int=0,ui
 //@file Misc/PackageName.h
 #pragma once
 #include "UObject/Object.h"
-class FPackageName { public: static FString GetShortName(const FString&); static FString GetShortName(const UPackage*); static FString GetShortName(const FName&); static FString GetShortName(const TCHAR*); static FName GetShortFName(const FName&); static bool DoesPackageExist(const FString&,FString* =nullptr,bool=true); static FString ObjectPathToPackageName(const FString&); };
+class FPackageName { public: static FString GetShortName(const FString&); static FString GetShortName(const UPackage*); static FString GetShortName(const FName&); static FString GetShortName(const TCHAR*); static FName GetShortFName(const FName&); static bool IsValidLongPackageName(const FString&,bool=false,FText* =nullptr); static bool DoesPackageExist(const FString&,FString* =nullptr,bool=true); static FString ObjectPathToPackageName(const FString&); };
 //@file Misc/Paths.h
 #pragma once
 #include "CoreTypes.h"

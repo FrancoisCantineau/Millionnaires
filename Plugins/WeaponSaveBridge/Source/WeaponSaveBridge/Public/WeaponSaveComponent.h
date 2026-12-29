@@ -23,7 +23,8 @@ struct WEAPONSAVEBRIDGE_API FCarriedWeaponsSaveData
 /**
  * Add it to a character with a Weapons Manager and a Persistent Actor component (SaveFramework): the weapons
  * it carries are saved with it, each with its wear, repair ceiling, rounds, jam and quirks. Works for the
- * player, a crew member, a body. Weapons lying on the floor (Weapon Pickup) are not saved.
+ * player, a crew member, a body. Added by itself to every persistent actor with a Weapons Manager.
+ * Weapons lying on the floor: UWeaponPickupSaveSubsystem.
  */
 UCLASS(ClassGroup = (Weapons), meta = (BlueprintSpawnableComponent, DisplayName = "Weapon Save"))
 class WEAPONSAVEBRIDGE_API UWeaponSaveComponent : public UActorComponent, public ISaveable

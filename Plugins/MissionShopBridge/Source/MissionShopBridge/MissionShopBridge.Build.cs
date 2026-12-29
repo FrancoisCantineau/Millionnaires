@@ -15,6 +15,7 @@ public class MissionShopBridge : ModuleRules
 			"GameplayTags",
 			"DeveloperSettings",
 			"ShipMission",
+			"SaveFramework",
 			"ShopSystem",
 			"InventorySystem"
 		});

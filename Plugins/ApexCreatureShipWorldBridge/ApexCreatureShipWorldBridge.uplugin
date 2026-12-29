@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "ApexCreature", "Enabled": true },
-		{ "Name": "ShipWorld", "Enabled": true }
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
 	]
 }

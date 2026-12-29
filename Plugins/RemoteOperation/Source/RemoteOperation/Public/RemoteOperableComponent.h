@@ -208,6 +208,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Remote Machine")
 	void SetDockTransform(const FTransform& NewDock) { DockTransform = NewDock; }
 
+	/** For a save system: battery, integrity, dock and state. */
+	FRemoteMachineSaveData GetSaveData() const;
+
+	/** Unplugs whoever drives it, then puts it back as it was. */
+	void RestoreSaveData(const FRemoteMachineSaveData& Data);
+
 	UPROPERTY(BlueprintAssignable, Category = "Remote Machine")
 	FOnRemoteMachineStateChanged OnStateChanged;
 

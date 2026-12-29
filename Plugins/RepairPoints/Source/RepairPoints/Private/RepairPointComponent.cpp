@@ -113,6 +113,38 @@ void URepairPointComponent::SetNeeded(FName Source, bool bNeeded)
 	OnBrokenChanged.Broadcast(IsBroken());
 }
 
+FRepairWorkState URepairPointComponent::GetWorkState() const
+{
+	FRepairWorkState State;
+	State.Progress01 = Progress01;
+	State.bPartsPaid = bPartsPaid;
+	State.HoldLeft = HoldLeft;
+	State.bStartNeeded = NeededBy.Contains(RepairPointsPrivate::StartsBrokenSource);
+	return State;
+}
+
+void URepairPointComponent::RestoreStartNeeded(bool bNeeded)
+{
+	if (bStartsBroken)
+	{
+		SetNeeded(RepairPointsPrivate::StartsBrokenSource, bNeeded);
+	}
+}
+
+void URepairPointComponent::RestoreWork(const FRepairWorkState& State)
+{
+	if (!IsBroken())
+	{
+		return;
+	}
+	StopRepair();
+	Progress01 = FMath::Clamp(State.Progress01, 0.f, 1.f);
+	bPartsPaid = State.bPartsPaid;
+	SetHoldLeft(State.HoldLeft);
+	SetComponentTickEnabled(IsHeld() || (ProgressLossPerSecond > 0.f && Progress01 > 0.f));
+	OnRepairProgress.Broadcast(false, Progress01);
+}
+
 void URepairPointComponent::Interact_Implementation(AActor* Interactor)
 {
 	if (IsRepairing())
