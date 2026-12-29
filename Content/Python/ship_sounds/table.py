@@ -176,6 +176,11 @@ EVENTS = [
           required_tags=["Incident.AffectsSystem.Power"], required_magnitude=(0.5, 1.5)),
     event("power_back", "Event.Incident.Resolved", "power_back", place="LISTENER", cooldown=4.0,
           required_tags=["Incident.AffectsSystem.Power"]),
+    # Food: the farm coming back is heard on site, what is lost is told where the player is.
+    event("farm_started", "Event.Hydroponics.Started", "power_up", place="ON_SENDER", max_distance=0.0),
+    event("farm_picked", "Event.Hydroponics.Harvested", "rummage", place="ON_SENDER", cooldown=0.3),
+    event("cold_lost", "Event.Provisions.ColdLost", "power_down", place="LISTENER", cooldown=10.0,
+          volume=(0.35, 0.4)),
     event("sabotage_act", "Event.Sabotage.Committed", "sabotage_act", place="DISTANT", cooldown=10.0,
           max_distance=0.0),
     event("sabotage_clue", "Event.Sabotage.Revealed", "clue", place="LISTENER", volume=(0.5, 0.5)),
@@ -194,6 +199,8 @@ EVENTS = [
     event("land_hard", "Event.Traversal.HardLanding", "land_hard", place="ON_SENDER"),
     event("knocked_out", "Event.Player.KnockedOut", "knocked_out", place="LISTENER"),
     event("wake_up", "Event.Player.Recovered", "wake_up", place="LISTENER", delay=0.5),
+    # Hunger gives the player away: a creature nearby hears it too (NeedsNoise).
+    event("stomach_growl", "Event.Need.Growl", "stomach_growl", place="ON_SENDER", cooldown=5.0),
     event("weapon_taken", "Event.Weapon.Taken", "item_take", cooldown=0.3),
     event("weapon_dropped", "Event.Weapon.Dropped", "machine_drop", cooldown=0.3),
     event("weapon_hit", "Event.Weapon.Hit", "weapon_hit", cooldown=0.03, max_at_once=6),
@@ -311,6 +318,8 @@ SLOTS = {
     "/Script/TraversalMoves.TraversalLadderVolume": {"RungSounds": "ladder_rung"},
     "/Script/WeaponSystem.WeaponDurabilityComponent": {
         "JamSound": "gun_jam", "JammedClickSound": "gun_empty", "BrokenSound": "weapon_break"},
+    "/Script/Hydroponics.HydroponicControlPanel": {
+        "StartSound": "repair_done", "PourSound": "rummage", "SelectSound": "button_press", "DeniedSound": "door_denied"},
     "/Script/ShipShortcuts.ShortcutHandleComponent": {"WorkLoopSound": "repair_loop", "DeniedSound": "lock_rattle"},
     "/Script/ShipShortcuts.ShortcutDoor": {"OpenSound": "lock_open", "EndSound": "hatch_open"},
     "/Script/ShipShortcuts.ShortcutLadder": {"OpenSound": "lock_open", "EndSound": "bulkhead_slam"},

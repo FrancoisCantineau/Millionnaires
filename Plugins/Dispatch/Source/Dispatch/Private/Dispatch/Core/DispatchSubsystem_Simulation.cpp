@@ -91,6 +91,20 @@ float UDispatchSubsystem::RollStageDuration(const FDispatchActiveMission& Missio
 	return FMath::Max(0.1f, Duration);
 }
 
+void UDispatchSubsystem::SetCrewSuccessModifier(FName Source, float Delta01, const FText& Label)
+{
+	if (Source.IsNone())
+	{
+		return;
+	}
+	if (FMath::IsNearlyZero(Delta01, 0.001f))
+	{
+		CrewSuccessModifiers.Remove(Source);
+		return;
+	}
+	CrewSuccessModifiers.Add(Source, TPair<FText, float>(Label, Delta01));
+}
+
 void UDispatchSubsystem::SetTravelTimeMultiplier(FName Source, FGameplayTag Zone, float Multiplier)
 {
 	if (Source.IsNone() || !Zone.IsValid())

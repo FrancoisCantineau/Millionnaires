@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Terminals ↔ Hydroponics (bridge)",
+	"Description": "The farms on the ship terminals: what grows, what is missing, and what to plant next.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TerminalsHydroponicsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Terminals", "Enabled": true },
+		{ "Name": "Hydroponics", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

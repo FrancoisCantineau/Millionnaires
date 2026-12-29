@@ -494,10 +494,25 @@ void UOrganicGrowthSubsystem::Seed(FGameplayTag Area, float Amount)
 
 void UOrganicGrowthSubsystem::Scorch(FGameplayTag Area, float Amount, float Hours, AActor* Instigator)
 {
-	if (!Area.IsValid())
+	if (Area.IsValid())
 	{
-		return;
+		const float Removed = CutBack(Area, Amount, Hours);
+		Publish(OrganicGrowthTags::Event_Growth_Scorched, Area, Removed, Instigator);
+		OnGrowthChanged.Broadcast();
 	}
+}
+
+void UOrganicGrowthSubsystem::Weed(FGameplayTag Area, float Amount, float Hours)
+{
+	if (Area.IsValid())
+	{
+		CutBack(Area, Amount, Hours);
+		OnGrowthChanged.Broadcast();
+	}
+}
+
+float UOrganicGrowthSubsystem::CutBack(const FGameplayTag& Area, float Amount, float Hours)
+{
 	FArea& Found = FindOrAddArea(Area);
 	const float Before = Found.Level;
 	const float Duration = Hours < 0.f ? UOrganicGrowthSettings::Get()->ScorchHours : Hours;
@@ -505,8 +520,7 @@ void UOrganicGrowthSubsystem::Scorch(FGameplayTag Area, float Amount, float Hour
 	Found.Level = FMath::Clamp(Found.Level - FMath::Max(0.f, Amount), 0.f, Found.MaxLevel);
 	const float Removed = Before - Found.Level;
 	UpdateStage(Area, Found, true); // listeners may add areas: Found is not used after this
-	Publish(OrganicGrowthTags::Event_Growth_Scorched, Area, Removed, Instigator);
-	OnGrowthChanged.Broadcast();
+	return Removed;
 }
 
 void UOrganicGrowthSubsystem::SetRateModifier(FGameplayTag Area, FName Source, float Multiplier)

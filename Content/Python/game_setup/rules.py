@@ -21,6 +21,8 @@ CONTROL_AREA = "Area.ControlRoom"
 CONTROL_ZONE = "Zone.Command.ControlRoom"
 RELAY = "Objective.SubstationB.Relay"
 SUBSTATION = "Zone.Technical.Substation"
+FARM = "Zone.Food.Hydroponics"
+FARM_BEDS = 6               # Farms > Beds, Project Settings > Hydroponics
 MEDBAY = "Zone.Medbay"      # its medicines are those of Zone.Medbay.Pharmacy, a child zone
 
 # Searched for all over the level by the game: must stay loaded, however far the player is.
@@ -443,6 +445,38 @@ def growth(level, book):
             book.advice("%s ne mène nulle part" % name_of(breach), "Link Tags : celui de la trappe derrière, ou un tag Shortcut.*", breach)
 
 
+def farm(level, book):
+    beds, panels = level.find("HydroponicBed"), level.find("HydroponicControlPanel")
+    if not beds and not panels:
+        book.absent("Serre", "Dans la zone %s : un Hydroponic Control Panel et %d Hydroponic Bed, Bed Index de 0 à %d (Docs/Vivres)" % (FARM, FARM_BEDS, FARM_BEDS - 1))
+        return
+    if not panels:
+        book.lacks("Pupitre de la serre", "Poser un Hydroponic Control Panel, Zone = %s : sans lui, seule une équipe peut la relancer" % FARM)
+    for actor in beds + panels:
+        if zone_field(book, actor, actor, example=FARM) and not under(tag(actor, "zone"), FARM):
+            book.wrong(actor, "Aucune serre dans %s" % tag(actor, "zone"), "Zone : %s, ou ajouter une ferme dans Project Settings > Hydroponics" % FARM)
+    for panel in panels:
+        if not has_mesh(prop(panel, "mesh")):
+            book.wrong(panel, "Pas de mesh : invisible", "Composant Mesh : un pupitre ou une armoire")
+    seen = {}
+    for bed in beds:
+        index = prop(bed, "bed_index")
+        if not has_mesh(prop(bed, "tray")) or not has_mesh(prop(bed, "plants")):
+            book.wrong(bed, "Bac ou plantes sans mesh", "Composants Tray (le bac) et Plants (les plantes, à leur taille mûre)")
+        if index is None:
+            continue
+        if not 0 <= index < FARM_BEDS:
+            book.wrong(bed, "Bed Index %s n'existe pas" % index, "Bed Index : de 0 à %d" % (FARM_BEDS - 1))
+        elif index in seen:
+            book.wrong(bed, "Même Bed Index que %s : ils montrent le même bac" % name_of(seen[index]), "Donner à chacun son numéro, de 0 à %d" % (FARM_BEDS - 1))
+        else:
+            seen[index] = bed
+    if beds and len(seen) < FARM_BEDS:
+        book.advice("%d bacs posés sur %d" % (len(seen), FARM_BEDS), "Les autres poussent quand même, mais seule une équipe peut les récolter")
+    if beds and panels:
+        book.ok("Serre : %d bacs" % len(beds))
+
+
 # ---- 8. Space ------------------------------------------------------------------------------------------------------------
 
 def space(level, book):
@@ -653,7 +687,7 @@ STEPS = [
     (4, "Les missions qui s'enchaînent", [campaign]),
     (5, "Raccourcis", [shortcuts]),
     (6, "Équiper la salle de commandes", [equipment]),
-    (7, "Casiers, créatures, végétation", [loot, creatures, nests, growth]),
+    (7, "Casiers, créatures, végétation, serre", [loot, creatures, nests, growth, farm]),
     (8, "Gravité et météo", [space]),
     (9, "Survivants, histoire, automates, métro", [sabotage, story, people, service, metro]),
 ]

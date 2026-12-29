@@ -607,6 +607,32 @@ FGameplayTagContainer UZoneResourceSubsystem::GetAllKnownResources() const
 	return Result;
 }
 
+void UZoneResourceSubsystem::SetRegenMultiplier(FGameplayTag Zone, FGameplayTag Resource, FName Source, float Multiplier)
+{
+	RegenMultipliers.RemoveAll([&](const FRegenMultiplier& M) { return M.Zone == Zone && M.Resource == Resource && M.Source == Source; });
+	if (Zone.IsValid() && Resource.IsValid() && !FMath::IsNearlyEqual(Multiplier, 1.f))
+	{
+		FRegenMultiplier& Added = RegenMultipliers.AddDefaulted_GetRef();
+		Added.Zone = Zone;
+		Added.Resource = Resource;
+		Added.Source = Source;
+		Added.Value = FMath::Max(0.f, Multiplier);
+	}
+}
+
+float UZoneResourceSubsystem::GetRegenMultiplier(FGameplayTag Zone, FGameplayTag Resource) const
+{
+	float Total = 1.f;
+	for (const FRegenMultiplier& M : RegenMultipliers)
+	{
+		if (Zone.MatchesTag(M.Zone) && Resource.MatchesTag(M.Resource))
+		{
+			Total *= M.Value;
+		}
+	}
+	return Total;
+}
+
 void UZoneResourceSubsystem::AdvanceDays(float Days)
 {
 	if (Days <= 0.f)
@@ -625,7 +651,7 @@ void UZoneResourceSubsystem::AdvanceDays(float Days)
 			{
 				continue;
 			}
-			float Delta = Line.RegenPerDay * Days;
+			float Delta = Line.RegenPerDay * Days * GetRegenMultiplier(Line.Zone, Line.Resource);
 			if (Line.MaxAmount > 0.f)
 			{
 				Delta = FMath::Clamp(Line.MaxAmount - Line.Amount, 0.f, Delta);

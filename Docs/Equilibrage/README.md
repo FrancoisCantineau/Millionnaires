@@ -6,7 +6,7 @@
 
 ```
 python3 Tools/Balance/run_balance.py                      # 7 profils, 40 parties de 5 h chacun (moins d'une minute)
-python3 Tools/Balance/run_balance.py --without meteo      # ce qu'un système change vraiment (aussi : campagne, releve)
+python3 Tools/Balance/run_balance.py --without meteo      # ce qu'un système change vraiment (aussi : campagne, releve, serres, vivres)
 python3 Tools/Balance/run_balance.py --trace 3 --profile equilibre   # le déroulé d'une partie
 python3 Tools/Balance/run_balance.py --check              # code de sortie 1 si un objectif est manqué
 ```
@@ -62,6 +62,31 @@ Premier passage, avant les missions de réparation. La section du 29 décembre l
 | Serres : repousse par jour / maximum | 3 / 15 | 5 / 20 |
 | Conserves au départ | 8 | 12 |
 | Repas partagé, par personne | 1 ration | une demi-ration |
+
+## Avec la serre, l'avarie et la faim (29 décembre, soir)
+
+La simulation joue aussi la serre, le frais qui pourrit, les rations et la faim de l'équipage (`Docs/Vivres`). Cinq objectifs
+étaient manqués au premier essai. **Il n'en reste aucun** sur les 40 parties qui ont servi à régler, ni sur 40 autres.
+Désherber la serre ne brûle pas les nids qui s'y trouvent : seul le feu le fait.
+
+| | Gestionnaire | Équilibré | Explorateur | Prudent | Téméraire | Débutant |
+|---|---|---|---|---|---|---|
+| Serre relancée | 100 % | 100 % | 100 % | 100 % | 85 % | 53 % |
+| Rations poussées en 5 h | 39 | 42 | 39 | 33 | 17 | 8 |
+| Rations avariées (réserves et zones) | 11 | 11 | 15 | 10 | 11 | 9 |
+| Jours de vivres à la fin | 1,8 | 2,7 | 4,8 | 1,9 | 1,8 | 1,6 |
+| Jours où l'équipage a faim | 0,1 | 0 | 0 | 0,1 | 0,4 | 1,3 |
+
+| Réglage | Avant | Après | Pourquoi |
+|---|---|---|---|
+| Végétation dans la serre : vitesse | 1,5 | 1 | Elle étouffait la serre avant la deuxième récolte |
+| Végétation dans la serre : maximum | 1 | 0,7 | Au-delà, elle coupait le courant de la serre et plus rien ne pouvait y repartir |
+| Réserve de la serre qui repousse seule | 5 par jour, 20 au plus | plus du tout | Ce sont les bacs qui produisent. Sans le pont `HydroponicsZoneBridge`, l'ancienne règle revient |
+| Bacs plantés ensemble | | décalés jusqu'à une demi-pousse | Six récoltes mûres le même jour, c'était trop, puis plus rien |
+| Salades mûres avant de mourir | | 48 h de jeu | À moins, l'équipe arrivait souvent trop tard |
+
+Supposé (`profiles.py`) : qui relance et entretient la serre, et quand le joueur choisit de rationner.
+`--without serres` rend l'ancienne réserve, `--without vivres` retire l'avarie et la faim de l'équipage.
 
 ## Mise en place dans l'éditeur
 

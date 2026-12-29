@@ -134,7 +134,7 @@ Chacun a besoin d'un mesh, sinon il est invisible.
 | `Intercom Station` | Appels de l'équipage, et de la Mimique | Is Console, et ses `Intercom Button` (`Docs/Equipage`) |
 | Composants `Onboarding Anchor` | Ce que le tutoriel fait clignoter | Anchor Tag, et une petite lampe avec le Component Tag `OnboardingHighlight` (`Docs/Onboarding`) |
 
-## 7. Casiers, créatures, végétation
+## 7. Casiers, créatures, végétation, serre
 
 1. **Casiers** : des Blueprints enfants de `Loot Container`, avec leurs meshes, dans chaque zone visitée. Use Zone Distribution coché : le contenu
    vient des réserves de la zone.
@@ -143,6 +143,8 @@ Chacun a besoin d'un mesh, sinon il est invisible.
 3. **Nids** : des `Creature Nest Site` dans les coins sombres (`Docs/Nids`).
 4. **Végétation** : `BP_GrowthHeart` dans les gaines (Heart Id `Heart.Ducts`), puis `BP_GrowthObstruction` dans des portes et `BP_GrowthBreach` sur des
    panneaux, avec la zone en tag d'acteur (`Docs/Vegetation`).
+5. **Serre** : dans `Zone.Food.Hydroponics`, un `Hydroponic Control Panel` et six `Hydroponic Bed`, Bed Index de 0 à 5, avec leurs meshes
+   (`Docs/Vivres`). Sans eux, l'équipage peut quand même s'en occuper depuis le Dispatch.
 
 ## 8. Gravité et météo
 

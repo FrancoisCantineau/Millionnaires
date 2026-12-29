@@ -53,6 +53,18 @@ TRIGGERS = [
     ("Event.Dispatch.Mission.Completed", "Team.Back", None, 0.4, False, 240, 12.0, 25),
     ("Event.Dispatch.Supply.Low", "Supply.Low", None, 0.6, False, 300, 10.0, 25),
     ("Event.Dispatch.Supply.Out", "Supply.Out", None, 0.9, False, 300, 10.0, 35),
+
+    # Food (Docs/Vivres)
+    ("Event.Hydroponics.Started", "Farm.Started", None, 1.0, False, 300, 8.0, 40),
+    ("Event.Hydroponics.Trouble", "Farm.Trouble", None, 0.5, True, 600, 10.0, 28),
+    ("Event.Hydroponics.Ripe", "Farm.Ripe", None, 0.4, True, 900, 8.0, 25),
+    ("Event.Provisions.ColdLost", "Cold.Lost", None, 0.6, True, 600, 12.0, 30),
+    ("Event.Provisions.RationsChanged", "Rations.Changed", None, 0.8, False, 120, 4.0, 30),
+    ("Event.Provisions.CrewHungry", "Crew.Hungry", None, 0.9, False, 600, 14.0, 32),
+    ("Event.Provisions.CrewStarving", "Crew.Starving", None, 1.0, False, 600, 14.0, 38),
+    ("Event.Provisions.CrewFed", "Crew.Fed", None, 0.9, False, 600, 8.0, 28),
+    ("Event.Need.Growl", "Stomach.Growl", "Away", 0.25, True, 900, 3.0, 25),
+
     ("Event.Crew.Taken", "Agent.Taken", None, 1.0, False, 0, 6.0, 48),
     ("Event.Intercom.Call.Missed", "Intercom.Missed", "Away", 0.6, False, 300, 5.0, 25),
 

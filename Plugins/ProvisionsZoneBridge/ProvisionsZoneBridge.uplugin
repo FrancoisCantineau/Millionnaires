@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Provisions ↔ Zone Resources (bridge)",
+	"Description": "The food left in the zones goes bad too: slowly in the cold rooms that still have power, fast elsewhere.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ProvisionsZoneBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Provisions", "Enabled": true },
+		{ "Name": "ZoneResources", "Enabled": true }
+	]
+}

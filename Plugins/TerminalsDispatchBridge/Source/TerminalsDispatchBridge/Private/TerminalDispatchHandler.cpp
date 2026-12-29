@@ -181,6 +181,10 @@ void UTerminalDispatchHandler::ListResources(const UDispatchSubsystem& Dispatch,
 {
 	for (const FGameplayTag& Resource : SortedResources(Dispatch))
 	{
+		if (!Dispatch.CanRequestResource(Resource))
+		{
+			continue; // stored, but no mission brings it back
+		}
 		FTerminalEntry& Entry = Out.AddDefaulted_GetRef();
 		Entry.Kind = ETerminalEntryKind::Command;
 		Entry.Label = ResourceName(Resource);

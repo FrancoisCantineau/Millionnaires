@@ -57,6 +57,8 @@ SYSTEMS = {
     "raccourcis": lambda data: data.shortcuts.clear(),
     "campagne": lambda data: setattr(data, "campaign_on", False),
     "releve": lambda data: setattr(data, "relay_on", False),
+    "serres": lambda data: data.farms.clear(),
+    "vivres": lambda data: setattr(data, "food_on", False),
     "hasard": lambda data: data.random_incidents.clear(),
 }
 
@@ -95,6 +97,11 @@ def play(job):
         "jours_vivres_fin": samples[-1]["days"], "faim_jours": ship.stats["hunger"],
         "vivres_zones_fin": ship.zone_food(), "vivres_rapportes": ship.stats["food_brought"],
         "vivres_vegetation": ship.food_lost["growth"], "vivres_nids": ship.food_lost["nests"],
+        "vivres_avaries_reserves": ship.food_lost["stores"], "vivres_avaries_zones": ship.food_lost["zones"],
+        "serre_relancee_pct": 100.0 * any(f.running for f in ship.farms.values()), "serre_pousse": ship.stats["farm_grown"],
+        "serre_cueilli_joueur": ship.stats["farm_picked"], "serre_perdu": ship.stats["farm_wasted"], "serre_bacs_morts": ship.stats["farm_beds_lost"],
+        "serre_entretiens_equipe": ship.stats["farm_tended"],
+        "equipage_faim_jours": ship.stats["hungry_days"], "jours_frais": ship.stats["treats"],
         "stress_moy": statistics.mean(s["stress"] for s in samples), "danger_fin": samples[-1]["danger"],
         "danger_moy": statistics.mean(s["danger"] for s in samples),
         "incidents": ship.stats["incident"], "incidents_hasard": ship.stats["random_incidents"],

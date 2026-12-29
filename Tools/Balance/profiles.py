@@ -3,9 +3,11 @@
 A profile looks at the Dispatch board every so often, picks teams its own way, and goes out in first
 person for the rest of the time. Replace the numbers with measured ones after the first play tests.
 """
+import math
 from collections import Counter
 
 from campaign_rules import PARTS, REPAIRS, SUBSTATION, mission_of
+from farm import PICKING, STARTING, TENDING
 from first_person import Weapon, meet_creature, open_container, patch_up
 from ship_sim import poisson, under
 
@@ -14,6 +16,7 @@ WALK_SECONDS_PER_COST = 9.0    # one way, on foot, per point of a zone's travel 
 QUARTER_COST = 3               # the crew quarters have no Dispatch travel cost: next door
 OTHER_COSTS = {"Zone.Quarter.Tech": 4, "Zone.Engine": 14}
 REPAIR_SECONDS = (60.0, 150.0) # any other problem: find it, fix it
+SICK_DECAY, SICK_HOURS = 2.5, 5.0   # SpoiledFoodEffect.h
 BETWEEN_POINTS = 12.0          # between two repair points of a mission
 CONTAINERS_SEARCHED = (3, 7)   # by someone who came for that
 CONTAINERS_ON_THE_WAY = (0, 2)
@@ -26,6 +29,7 @@ WOUNDED = 45.0                 # under this nobody leaves for a mission, as long
 BARELY_ALIVE = 25.0            # under this nobody does: nothing heals by itself, they look for medkits instead
 CARE_SECONDS = 8.0             # analysis, injection
 STARTING_RATIONS = 2
+FARM_TASKS = {"start": 20.0, "bed": 4.0, "pour": 3.0}   # seconds by hand in the greenhouse
 KEPT_RATIONS = 3               # the rest goes to the crew's stores (Dispatch terminal)
 APEX_SECONDS = (60.0, 180.0)   # an outing that meets La Veilleuse: waiting in the dark, going round her
 APEX_CAUGHT = 0.5              # chance that she touches the player, for a skill of 0.5
@@ -38,7 +42,7 @@ SHORTCUT_SEEN = 0.35           # chance to come across one that opens from the z
 SHORTCUT_TOLD = 0.8            # the same, when a team had pointed it out
 SHORTCUT_SECONDS = (20.0, 60.0)
 
-BELONGINGS = ("weapons", "ammo", "bag", "rations", "medkits")
+BELONGINGS = ("weapons", "ammo", "bag", "rations", "medkits", "snacks")
 
 
 class Player:
@@ -48,11 +52,13 @@ class Player:
         self.next_look, self.next_meal = 0.0, 0.0
         self.jams, self.fired = 0, 0
         self.met_apex, self.carried = False, None
+        self.sick_until = 0.0
         self.new_pockets(STARTING_RATIONS)
         self.hunger, self.health = 100.0, 100.0
 
     def new_pockets(self, rations=0):
         self.weapons, self.ammo, self.bag, self.rations, self.medkits = [], Counter(), Counter(), rations, 0
+        self.snacks = Counter()   # every food but the ration
 
 
 class Down(Exception):
@@ -129,11 +135,22 @@ class Profile:
 
     # ---- body --------------------------------------------------------------------------------
     def live_body(self, ship, p):
-        p.hunger = max(0.0, p.hunger - ship.d.hunger_per_hour * 5.0 / ship.hour)
+        sick = SICK_DECAY if ship.clock < p.sick_until else 1.0
+        p.hunger = max(0.0, p.hunger - sick * ship.d.hunger_per_hour * 5.0 / ship.hour)
+        snack = next((k for k in ("Vegetables", "EnergyBar", "LuxuryCan") if p.snacks[k]), None)
+        if p.hunger < 45.0 and snack:
+            p.snacks[snack] -= 1
+            p.hunger = min(100.0, p.hunger + ship.d.meals[snack])
+            ship.stats["player_snacks"] += 1
         if p.hunger < 45.0 and p.rations > 0:
             p.rations -= 1
             p.hunger = min(100.0, p.hunger + ship.d.ration_hunger)
             ship.stats["player_rations"] += 1
+        if p.hunger < 5.0 and p.snacks["SpoiledRation"]:   # nothing else
+            p.snacks["SpoiledRation"] -= 1
+            p.hunger += ship.d.meals["SpoiledRation"]
+            p.sick_until = ship.clock + SICK_HOURS * ship.hour
+            ship.stats["player_spoiled"] += 1
         if p.hunger <= 0:
             ship.stats["player_starving_s"] += 5
             p.health += ship.d.starving_per_hour * 5.0 / ship.hour
@@ -196,6 +213,9 @@ class Profile:
             if a.status == "Available" and a.stress >= self.rest_at:
                 ship.rest(a)
         self.hand_out_gear(ship)
+        if self.best_team and ship.pantry:   # portions, on the terminal of the control room
+            days = ship.food() / max(1, ship.mouths())
+            ship.pantry.portion = ship.d.provisions.ReducedPortion if days < (2.0 if self.care else 1.0) else 1.0
         if self.care and ship.elapsed >= p.next_meal and ship.food() > 4 * ship.mouths():
             home = [a for a in ship.agents.values() if a.aboard]
             if len(home) >= 2 and max(a.stress for a in home) > 0.3:
@@ -226,6 +246,8 @@ class Profile:
         m = ship.d.missions[offer["name"]]
         if not self.best_team:
             return ship.rng.random()
+        if offer["name"] in (STARTING, TENDING, PICKING):   # tomorrow's meals, before a problem that can wait
+            return 3.5 if ship.food() < 4 * ship.mouths() else 2.5
         if m.get("script"):
             return 3.0
         if m.get("haul") == "Resource.Food":
@@ -280,6 +302,14 @@ class Profile:
         if self.care:
             targets += [(6.0, "body", b["zone"]) for b in ship.bodies]
         targets += [(0.8, "scout", z) for z in sorted(set(ship.d.zones) - ship.known)]
+        for zone, farm in ship.farms.items():
+            if zone not in ship.known:
+                continue
+            if not farm.running:
+                if farm.powered():
+                    targets.append((3.0 if self.best_team else 1.0, "farm", zone))
+            elif farm.ripe_units() >= 2 or farm.needs_hands():
+                targets.append(((1.0 + 0.3 * farm.ripe_units() + farm.needs_hands()) * (2.0 if ship.supply_low() else 1.0), "farm", zone))
         need = (3.0 if p.health < WOUNDED and not p.medkits else 0.0) + (2.0 if p.hunger + 30 * p.rations < 60 else 0.0) + (1.5 if not p.weapons or rounds < 8 else 0.0) + 1.0
         lootable = sorted(z for z in ship.known if sum(ship.zone_stock[z].values()) >= 1)
         if lootable:
@@ -334,6 +364,8 @@ class Profile:
         kind = ship.d.loot[item]["kind"]
         if item == "Ration":
             p.rations += count
+        elif item in ship.d.meals:
+            p.snacks[item] += count
         elif item == "Medkit":
             p.medkits += count
         elif kind == "ammo":
@@ -406,8 +438,9 @@ class Profile:
             p.ammo += things["ammo"]
             p.bag += things["bag"]
             p.rations += things["rations"]
+            p.snacks += things["snacks"]
             p.medkits += things["medkits"]
-            things.update(weapons=[], ammo=Counter(), bag=Counter(), rations=0, medkits=0)
+            things.update(weapons=[], ammo=Counter(), bag=Counter(), rations=0, medkits=0, snacks=Counter())
             yield BODY_SECONDS
         if node:
             if node.state == "open" and node.opened == opened and not node.done:
@@ -418,6 +451,8 @@ class Profile:
                     ship.resolve_incident(i, "player")
         elif what == "care":
             yield from self.treatment(ship, p)
+        elif what == "farm":
+            yield from self.garden(ship, p, zone)
         elif what not in ("loot", "eat", "scout", "body"):
             yield rng.uniform(*REPAIR_SECONDS)
             if rng.random() < self.skill:
@@ -445,11 +480,25 @@ class Profile:
         if node and node.state == "open" and node.opened == opened:
             ship.campaign._end(node, "SUCCEEDED")
             ship.stats["missions_fps"] += 1
+        extra = p.snacks["Vegetables"] - 2
+        if extra > 0:
+            p.snacks["Vegetables"] = 2
+            ship.stock["Resource.Food.Fresh"] += extra
         for item, kept, stock in (("rations", KEPT_RATIONS, "Resource.Food.Preserved"), ("medkits", 2, "Resource.Medical")):
             extra = getattr(p, item) - kept
             if extra > 0:
                 setattr(p, item, kept)
                 ship.stock[stock] += extra
+
+    def garden(self, ship, p, zone):
+        farm = ship.farms[zone]
+        if not farm.running and farm.powered():
+            yield FARM_TASKS["start"]
+            farm.start()
+        if farm.running:
+            yield FARM_TASKS["bed"] * (farm.count("dead") + farm.count("ripe")) + FARM_TASKS["pour"]
+            p.snacks["SpoiledRation"] -= math.ceil(farm.tend(p.snacks["SpoiledRation"]))
+            p.snacks["Vegetables"] += farm.harvest()
 
     def fix(self, ship, what, zone):
         if what == "repair":

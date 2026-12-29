@@ -299,6 +299,14 @@ FGuid UDispatchSubsystem::CreateOfferInZone(UDispatchMissionDefinition* Definiti
 	return CreateOffer(Definition, bRequestedByPlayer);
 }
 
+bool UDispatchSubsystem::CanRequestResource(FGameplayTag Resource) const
+{
+	return Resource.IsValid() && Definitions.ContainsByPredicate([&Resource](const TObjectPtr<UDispatchMissionDefinition>& Def)
+	{
+		return Def && Def->bRequestable && Def->haulResource.IsValid() && (Def->haulResource.MatchesTag(Resource) || Resource.MatchesTag(Def->haulResource));
+	});
+}
+
 FGuid UDispatchSubsystem::RequestMissionForResource(FGameplayTag Resource, FText& OutReason)
 {
 	OutReason = FText::GetEmpty();
@@ -503,7 +511,14 @@ float UDispatchSubsystem::ComputeSuccessChance(const UDispatchMissionDefinition*
 	OutBreakdown.zoneDangerPenalty01 = FMath::Clamp(Danger, 0.f, 1.f) * Settings->ZoneDangerPenaltyWeight;
 	AddTerm(GameText::Get(TEXT("Dispatch.TermDanger"), LOCTEXT("TermDanger", "Zone danger")), -OutBreakdown.zoneDangerPenalty01);
 
-	const float Raw = OutBreakdown.baseChance01 + OutBreakdown.skillBonus01 + OutBreakdown.affinityBonus01 + OutBreakdown.equipmentBonus01 + TeamBonus
+	float CrewModifier = 0.f;
+	for (const TPair<FName, TPair<FText, float>>& Pair : CrewSuccessModifiers)
+	{
+		CrewModifier += Pair.Value.Value;
+		AddTerm(Pair.Value.Key, Pair.Value.Value);
+	}
+
+	const float Raw = OutBreakdown.baseChance01 + OutBreakdown.skillBonus01 + OutBreakdown.affinityBonus01 + OutBreakdown.equipmentBonus01 + TeamBonus + CrewModifier
 		- OutBreakdown.difficultyPenalty01 - OutBreakdown.conditionPenalty01 - OutBreakdown.zoneDangerPenalty01;
 	OutBreakdown.finalChance01 = FMath::Clamp(Raw, FMath::Min(Model.clampMin01, Model.clampMax01), FMath::Max(Model.clampMin01, Model.clampMax01));
 	return OutBreakdown.finalChance01;

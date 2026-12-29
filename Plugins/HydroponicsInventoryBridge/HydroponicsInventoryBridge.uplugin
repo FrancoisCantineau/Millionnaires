@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Hydroponics ↔ Inventory (bridge)",
+	"Description": "What the player harvests becomes items in the bag, and carried compost or spoiled food feeds the crops.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "HydroponicsInventoryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Hydroponics", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true }
+	]
+}

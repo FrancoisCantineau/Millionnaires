@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Hydroponics ↔ Dispatch (bridge)",
+	"Description": "The crew can restart a farm and tend it: missions offered when a known farm needs hands, with the compost of the stores.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "HydroponicsDispatchBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Hydroponics", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

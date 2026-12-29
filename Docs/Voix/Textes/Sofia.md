@@ -2,7 +2,7 @@
 
 Infirmière. Voix douce, tremble mais finit ses phrases. Pense aux corps : souffle, mains, sommeil. Une fille, Lina, sur Europe. Quand elle va mal, elle récite des gestes de soin.
 
-161 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+168 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -304,6 +304,48 @@ Infirmière. Voix douce, tremble mais finit ses phrases. Pense aux corps : souff
 | --- | --- | --- |
 | Ça valait mieux que vos os. Continuez sans. |  | `VO_Weapon_Broken_8d0d5ce6_1` |
 | Ça valait mieux que tes os. Continue sans. |  | `VO_Weapon_Broken_27d1ee5d_1` |
+
+## La serre repart
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Quelque chose qui grandit. Quelque chose qui n'est pas elle. Il me fallait ça. | à bout | `VO_Farm_Started_2632a857_1` |
+
+## La serre va mal
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Les feuilles jaunissent. C'est une carence. Je connais, on a la même. | Hydroponics.Trouble.Nutrients | `VO_Farm_Trouble_b8c92791_1` |
+
+## La chambre froide s'arrête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Sans le froid, ce qu'on garde devient ce qu'on soigne. Il faut la rallumer. |  | `VO_Cold_Lost_9207ef60_1` |
+
+## L'équipage a faim
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Les mains tremblent. Pas de peur, cette fois. De faim. |  | `VO_Crew_Hungry_c727a91e_1` |
+
+## L'équipage est affamé
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Ils ne tiennent plus debout. Je n'ai rien à leur donner pour ça. Ça ne se soigne pas, ça se mange. |  | `VO_Crew_Starving_6bd4c966_1` |
+
+## Tout le monde mange de nouveau
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Tout le monde a mangé. Ils ont repris des couleurs. Même Ilya, enfin, presque. |  | `VO_Crew_Fed_83bb884b_1` |
+
+## Le ventre du joueur gronde
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Il faut manger. Même avarié, même froid. Enfin, plutôt froid qu'avarié. |  | `VO_Stomach_Growl_ec7ad13f_1` |
 
 ## Un fragment de l'histoire rejoint le dossier
 

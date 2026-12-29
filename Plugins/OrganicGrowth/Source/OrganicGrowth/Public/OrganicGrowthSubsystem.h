@@ -92,6 +92,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Organic Growth", meta = (DefaultToSelf = "Instigator"))
 	void Scorch(FGameplayTag Area, float Amount, float Hours = -1.f, AActor* Instigator = nullptr);
 
+	/** Same, pulled out by hand: no fire, so no Event.Growth.Scorched (which burns the nests of the area too). */
+	UFUNCTION(BlueprintCallable, Category = "Organic Growth")
+	void Weed(FGameplayTag Area, float Amount, float Hours = -1.f);
+
 	/** Source speeds Area up (> 1) or slows it down (< 1, 0 = stops it). Multipliers of every
 	 *  source are multiplied together. */
 	UFUNCTION(BlueprintCallable, Category = "Organic Growth")
@@ -200,6 +204,8 @@ private:
 	};
 
 	FArea& FindOrAddArea(const FGameplayTag& Area);
+	/** Lowers the level and stops the growth for Hours. Returns what was removed. */
+	float CutBack(const FGameplayTag& Area, float Amount, float Hours);
 	const FArea* FindAreaOrParent(const FGameplayTag& Zone) const;
 	void BuildFromSettings();
 	int32 CountLivingHearts(const FGameplayTag& Area) const;

@@ -2,7 +2,7 @@
 
 Mécanicienne, douze ans de coursives techniques. Sèche, précise, tendre par accident. Parle du vaisseau comme d'un animal. Phrases courtes. Ne dit jamais qu'elle a peur : elle dit que quelque chose fait un drôle de bruit.
 
-186 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+196 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -371,6 +371,51 @@ Mécanicienne, douze ans de coursives techniques. Sèche, précise, tendre par a
 | --- | --- | --- |
 | Ramenez les morceaux. Avec deux cassées, j'en fais une qui presque marche. |  | `VO_Weapon_Broken_1faed6d3_1` |
 | Ramène les morceaux. Avec deux cassées, j'en fais une qui presque marche. |  | `VO_Weapon_Broken_5906e457_1` |
+
+## La serre repart
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| J'entends les pompes d'ici. Elles toussent, elles crachent, elles tournent. Bravo la serre. |  | `VO_Farm_Started_83a1b545_1` |
+
+## La serre va mal
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| La serre tire la langue. Il faut une paire de mains là-bas, et pas la semaine prochaine. |  | `VO_Farm_Trouble_8a9a6093_1` |
+| Plus d'eau aux racines. Le réservoir tient un moment. Un moment. | Hydroponics.Trouble.Water | `VO_Farm_Trouble_80c582f8_1` |
+| Plus de courant dans la serre. Plus de lumière, plus de pompes. Elles attendent, dans le noir. | Hydroponics.Trouble.Light | `VO_Farm_Trouble_1b82a89b_1` |
+| Elle est entrée dans la serre. Elle pousse sur ce qu'on fait pousser. | Hydroponics.Trouble.Infestation | `VO_Farm_Trouble_17147cbd_1` |
+
+## Une récolte est prête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Ça a poussé. Va le chercher, ou envoie quelqu'un. Ça n'attend pas. |  | `VO_Farm_Ripe_46c841a3_1` |
+
+## La chambre froide s'arrête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Le compresseur de la chambre froide ne fait plus un bruit. Je l'aimais bien, ce bruit. |  | `VO_Cold_Lost_d42c9f00_1` |
+
+## L'équipage a faim
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| J'ai serré trois fois le même boulon. J'ai la tête vide, et le reste aussi. |  | `VO_Crew_Hungry_4944763d_1` |
+
+## Tout le monde mange de nouveau
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| On a mangé. Je recommence à entendre les bruits du vaisseau, et pas ceux de mon estomac. |  | `VO_Crew_Fed_99cc5101_1` |
+
+## Le ventre du joueur gronde
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Ça gargouille plus fort que les tuyaux, par ici. Une ration, et vite. |  | `VO_Stomach_Growl_9854deba_1` |
 
 ## Un fragment de l'histoire rejoint le dossier
 

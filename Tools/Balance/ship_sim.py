@@ -9,6 +9,7 @@ import math
 import random
 from collections import Counter
 
+from farm import STARTING, TENDING, Farm, Pantry
 from campaign_rules import OTHER_DANGER, Campaign, mission_of
 
 STEP = 5.0
@@ -165,6 +166,8 @@ class Ship:
         self.opened, self.spotted, self.ways = set(), set(), {}
         self.bodies = []     # crew members down in the ship, with what they carried
         self.campaign = ShipCampaign(self) if data.campaign_on else None
+        self.farms = {f["zone"]: Farm(self, f) for f in data.farms}
+        self.pantry = Pantry(self) if data.food_on else None
         self.player = profile.start(self)
 
     # ---- helpers ---------------------------------------------------------------------------
@@ -408,6 +411,7 @@ class Ship:
         value += (n - 1) * s.TeamSizeBonusPerExtraAgent
         value -= (sum(a.stress for a in team) * s.StressPenaltyWeight + sum(a.fatigue for a in team) * s.FatiguePenaltyWeight
                   + sum(1 - a.health for a in team) * s.WoundPenaltyWeight) / n
+        value -= self.pantry.malus() if self.pantry else 0.0
         return min(0.95, max(0.05, value))
 
     def launch(self, offer, team):
@@ -608,6 +612,8 @@ class Ship:
         if outcome == "Success" and definition.get("purge"):
             for n in sorted((n for n in self.nests if n.zone == zone), key=lambda n: -n.max_health * n.health01)[:2]:
                 self.hurt_nest(n, self.d.nest_dispatch.PurgeDamage)
+        elif outcome == "Success" and m["name"] in (STARTING, TENDING):
+            self.farms[zone].team_done(m["name"])
         elif outcome == "Success" and definition.get("script"):
             for i in [i for i in self.incidents if i.zone == zone and self.repair_of(i) == m["name"]]:
                 self.resolve_incident(i, "dispatch")
@@ -844,12 +850,12 @@ class Ship:
                 self.next_purge[zone] = wait
 
     # ---- organic growth ----------------------------------------------------------------------
-    def scorch(self, zone, drop, hours=None):
+    def scorch(self, zone, drop, hours=None, fire=True):
         if zone not in self.level:
             return
         self.level[zone] = max(0.0, self.level[zone] - drop)
         self.scorched[zone] = self.clock + (hours or self.d.growth.ScorchHours) * self.hour
-        if drop >= self.d.nest_growth.MinLevelBurnt:
+        if fire and drop >= self.d.nest_growth.MinLevelBurnt:
             for n in [n for n in self.nests if n.zone == zone]:
                 self.hurt_nest(n, self.d.nest_growth.NestDamagePerLevelBurnt * drop * n.props["fire"])
 
@@ -1044,8 +1050,11 @@ class Ship:
     # ---- time ------------------------------------------------------------------------------
     def new_dispatch_day(self):
         self.dispatch_day += 1
-        need = self.d.upkeep["PerAgentPerDay"] * self.mouths()
+        full = self.d.upkeep["PerAgentPerDay"] * self.mouths()
+        need = full * (self.pantry.portion if self.pantry else 1.0)
         got = self.take(self.stock, "Resource.Food", need)
+        if full and self.pantry:
+            self.pantry.day(got / full)
         if need and got < need - 1e-3:
             missing = 1 - got / need
             self.note("hunger", "%.0f%%" % (missing * 100))
@@ -1055,7 +1064,7 @@ class Ship:
                     a.stress = min(1.0, a.stress + self.d.upkeep["StressGainPerDayIfShort"] * missing)
         for zone, props in self.d.zones.items():
             for r, (_initial, maximum, regen) in props["stocks"].items():
-                if regen:
+                if regen and not (zone in self.farms and under(r, "Resource.Food.Fresh")):
                     self.zone_stock[zone][r] = min(maximum, self.zone_stock[zone][r] + regen)
         for key in self.danger_mods:
             self.danger_mods[key] *= 1.0 - self.d.zone_settings.DangerFadePerDay01
@@ -1071,7 +1080,11 @@ class Ship:
         self.growth_timer += dt
         if self.growth_timer >= self.d.growth.StepGameSeconds:
             self.tick_growth(self.growth_timer / self.hour)
+            for farm in self.farms.values():
+                farm.step(self.growth_timer / self.hour)
             self.growth_timer = 0.0
+        if self.pantry:
+            self.pantry.tick(hours)
         self.tick_weather()
         self.tick_apex(dt)
 
@@ -1083,6 +1096,8 @@ class Ship:
         self.tick_missions(dt)
         self.tick_crew(dt)
         self.refresh_purges()
+        for farm in self.farms.values():
+            farm.refresh_offers()
         if self.elapsed >= self.dispatch_day * self.d.dispatch.SecondsPerDay:
             self.new_dispatch_day()
 

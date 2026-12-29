@@ -78,6 +78,8 @@ Rules:
 | AccessControl | Locks: hierarchical keys, learned codes, noisy forcing with a tool, remote unlock. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShopSystem | Currency as items (wallet), catalogs, glass display kiosk with a robotic arm and a hatch, selling valuables. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ZoneResources | Zones (`Zone.*` tags) with finite resource stocks shared by every system that takes from the world, zone volumes, "nearest zone that still has X" queries. | SaveFramework |
+| Hydroponics | Farms that feed people: beds that grow, ripen and die with the water, light, nutrients and what invades them; control panel, saved, alive while their level is not loaded. | GameplayCore, InteractionContracts, SaveFramework |
+| Provisions | What feeding a group costs: food that spoils in the warm, portions chosen by the command, shared hunger. Owns no stock. Saved. | GameplayCore, SaveFramework |
 | SurfaceCrawler | Movement for small pawns that crawl on floors, walls and ceilings (or ground only, with slopes), smooth corners, falls when it lets go; procedural spider legs from simple meshes. | none |
 | RemoteOperation | Remote-controlled machines driven from a held controller plugged into a port: screen view (camera feed drawn like a CRT with battery, signal, static, marks) or direct view (look at the machine for real while steering it). Battery, radio range through walls and relays, integrity, data-driven abilities (use, grab, lamp, scan and mark, lure, hop), the exposed body yanks the cable when hit. Any pawn can be a machine. | GameplayCore, InteractionContracts, InventorySystem |
 | DeckMap | Stylised 3D map, floor by floor: rooms as extruded shapes on stacked decks pulled apart, links, route finding, live markers / zone states / route targets pushed by bridges (UDeckMapSubsystem), `UDeckMapTargetComponent` for any actor, UMG widget (orbit, zoom, deck focus, click, detail maps) and a ready-made screen widget. Maps imported from the plan editor's JSON. | GameplayCore (input contract) |
@@ -262,6 +264,17 @@ Rules:
 | OrganicGrowthWeaponsBridge | Organic growth and weapons: blades cut it, fire burns it, clubs and bullets barely hurt it; cutting it wears blades. |
 | OrganicGrowthDeckMapBridge | Organic growth and the deck map: infested rooms tinted by level, stage and living hearts in their info. |
 | OrganicGrowthZoneBridge | Organic growth and zone resources: food, medicine and parts spoil where it grows; its zones get more dangerous. |
+| HydroponicsShipWorldBridge | Farms and the ship: power cuts stop them, water problems dry them, fires and breaches damage the crops. |
+| HydroponicsGrowthBridge | Farms and organic growth: it invades them; weeding pushes it back. |
+| HydroponicsZoneBridge | Farms and zone resources: ripe beds are the food stock of their zone. |
+| HydroponicsInventoryBridge | Farms and the bag: harvests become items, carried compost feeds the crops. |
+| HydroponicsDispatchBridge | Farms and the Dispatch: missions to restart, tend and harvest them. |
+| ProvisionsDispatchBridge | Provisions and the Dispatch: portions, spoiled stores, hunger that scares the crew and makes it fail. |
+| ProvisionsZoneBridge | Provisions and zone resources: food left in the zones spoils. |
+| ProvisionsShipWorldBridge | Provisions and the ship: a cold store without power is a warm one. |
+| TerminalsProvisionsBridge | Terminals and provisions: stores, days left, hunger, choice of portions. |
+| TerminalsHydroponicsBridge | Terminals and farms: state, crops, next crop. |
+| NeedsNoise | Needs and creatures: a starving stomach growls, and creatures hear it. |
 | OrganicGrowthShortcutsBridge | Organic growth and shortcuts: a breach it eats open unlocks the shortcuts named in its link tags. |
 | ApexCreatureAIBridge | Apex creature and creature AI: a brain that only perceives light (seek and drink lamps, lures, lit players), its appearance spot, other creatures lying low around it, weapons driving it off. |
 | ApexCreatureShipWorldBridge | Apex creature and the ship: a zone without current is closed to it and starves it, lamps surge near it and die when drunk, it may leave a power cut behind; the nearest lamp names the player's zone in levels without zone volumes. |

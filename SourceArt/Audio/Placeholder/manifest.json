@@ -1763,6 +1763,25 @@
   "group": "Player",
   "loop": false
  },
+ "stomach_growl": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "stomach_growl_01",
+    "seconds": 1.5
+   },
+   {
+    "name": "stomach_growl_02",
+    "seconds": 1.8
+   },
+   {
+    "name": "stomach_growl_03",
+    "seconds": 2.1
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
  "terminal_accept": {
   "attenuation": "close",
   "files": [

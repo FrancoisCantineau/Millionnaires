@@ -14,6 +14,7 @@ SCRIPTS = [
     ("sabotage_content", "Enquête de sabotage, survivants, crédits"),
     ("weapons_content", "Armes, usure, munitions, armes du joueur"),
     ("upgrades_content", "Matériaux, plans et améliorations de l'établi"),
+    ("food_content", "Légumes, conserves de luxe, rations avariées"),
     ("dispatch_supplies_content", "Objets qui nourrissent et arment l'équipage"),
     ("crew_moments_setup", "Appels d'interphone, moments d'équipage, disques"),
     ("onboarding_setup", "Tutoriel et voix de MERIDIAN et de Mara"),
