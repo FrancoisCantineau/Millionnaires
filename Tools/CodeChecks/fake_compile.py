@@ -10,7 +10,10 @@ const errors, incomplete types, shadowed variables (an error with Unreal's defau
 It is NOT a proof that the project compiles: the stubs can be wrong or incomplete. When an engine
 function is reported missing, check it in the Unreal documentation, then add it to the stubs.
 
-Usage: python3 Tools/CodeChecks/fake_compile.py [plugin or module names...]   (needs clang++ 16 or newer)
+--link also builds the object files and looks for what the linker would refuse: a function declared but
+never defined, or used by another module without being exported (MODULE_API). About a minute more.
+
+Usage: python3 Tools/CodeChecks/fake_compile.py [--link] [plugin or module names...]   (needs clang++ 16 or newer)
 """
 import json, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -38,12 +41,33 @@ def strip(t):
     pat = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
     return pat.sub(lambda m: m.group(0) if m.group(0)[0] == '"' else '\n' * m.group(0).count('\n'), t)
 
-def write_engine():
+def with_bodies(t):
+    """Gives a body to the function templates of the stubs: clang refuses to leave one undefined when it takes a lambda."""
+    out, i = [], 0
+    for m in re.finditer(r'\btemplate\s*<|\b(?:begin|end|Add|Emplace|AddDefaulted_GetRef|AddDefaulted|Last|Num|IsEmpty|operator\[\]|TArray|~TArray|Push|Pop|Reset|Empty|Reserve|RemoveAt|Append|Insert|IsValidIndex|Swap)\s*\(', t):
+        if m.start() < i:
+            continue
+        j, depth = m.start(), 0
+        while j < len(t) and not (t[j] == ';' and depth == 0):
+            if t[j] == '{' and depth == 0 and not re.search(r'\brequires\s*(\([^{}]*\))?\s*$', t[max(0, j - 200):j]):
+                break
+            if t[j] == '}' and depth == 0:
+                break
+            depth += (t[j] in '({') - (t[j] in ')}')
+            j += 1
+        text = t[m.start():j]
+        if j < len(t) and t[j] == ';' and '(' in text and not re.search(r'=\s*(default|delete|0)\s*$|\bfriend\b|\bconcept\b|\busing\b|\bconstexpr\b|\b(class|struct)\s+\w+\s*$', text) \
+                and '#define' not in t[t.rfind('\n', 0, m.start()) + 1:m.start()]:
+            out += [t[i:j], ' { __builtin_trap(); }']
+            i = j + 1
+    return ''.join(out) + t[i:]
+
+def write_engine(bodies=False):
     for fn in os.listdir(os.path.join(HERE, 'FakeEngine')):
         if fn.endswith('.stubs'):
             parts = re.split(r'^//@file (\S+)\s*$', read(os.path.join(HERE, 'FakeEngine', fn)), flags=re.M)
             for path, body in zip(parts[1::2], parts[2::2]):
-                write(os.path.join(OUT, 'Engine', path), body)
+                write(os.path.join(OUT, 'EngineLink' if bodies else 'Engine', path), with_bodies(body) if bodies else body)
 
 def find_modules():
     mods = {}
@@ -135,6 +159,69 @@ def generated(header):
     out[2:2] = [f'class {c};' for c in sorted(forward)] + [f'struct {c};' for c in sorted(structs)]
     return '\n'.join(out) + '\n'
 
+GENERATED = set()  # Class::Function written by UHT: never defined by hand
+EXPORTED = set()   # reflected classes another module may name with StaticClass()
+
+def note_generated(header):
+    t = strip(read(header))
+    for m in re.finditer(r'\b(?:class|struct)\s+(\w+_API\s+)?(\w+)\s*(?:final\s*)?(?::[^{;]*)?\{', t):
+        body = t[m.end():balanced(t, m.end() - 1, '{', '}')]
+        if m.group(1) or re.search(r'(?:UCLASS|UINTERFACE)\s*\([^{;]*\bMinimalAPI\b[^{;]*$', t[:m.start()]):
+            EXPORTED.add(m.group(2))
+        for spec, ret, fn, params, const in functions(body):
+            if re.search(r'BlueprintNativeEvent|BlueprintImplementableEvent|\b(Server|Client|NetMulticast)\b', spec):
+                GENERATED.add(f'{m.group(2)}::{fn}')
+                if m.group(2)[0] == 'I':
+                    GENERATED.add(f'{m.group(2)}::{fn}_Implementation')
+
+def link(objects, own_types):
+    """objects: {module: [.o files]}. Returns the problems a linker would report."""
+    defined, used = {}, {}
+    def scan(item):
+        module, path = item
+        out = subprocess.run(['readelf', '-Ws', path], capture_output=True, text=True).stdout
+        return module, path, [l.split() for l in out.split('\n')]
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        for module, path, rows in ex.map(scan, [(m, o) for m, l in objects.items() for o in l]):
+            for c in rows:
+                if len(c) < 8 or c[4] not in ('GLOBAL', 'WEAK') or c[7] == 'Name':
+                    continue
+                if c[6] == 'UND':
+                    used.setdefault(c[7], set()).add((module, path))
+                elif c[4] == 'GLOBAL':  # weak = inline or template: every module has its own
+                    defined.setdefault(c[7], {})[module] = c[5]
+                else:
+                    defined.setdefault(c[7], {}).setdefault('*', 'DEFAULT')
+    names = sorted(used)
+    plain = subprocess.run(['c++filt'], input='\n'.join(names), capture_output=True, text=True).stdout.split('\n')
+    problems = []
+    for symbol, name in zip(names, plain):
+        if name.startswith(('vtable for', 'typeinfo', 'VTT', 'non-virtual thunk', 'guard')):
+            continue
+        if '::FArguments::' in name or re.match(r'T[A-Z]\w*<', re.sub(r'^[^(]*? (?=T[A-Z]\w*<)', '', name)):
+            continue  # Slate arguments and engine templates: declared by the stubs only
+        head = re.sub(r'\(.*', '', name).split(' ')[-1]
+        owner, _, function = head.rpartition('::')
+        where = defined.get(symbol, {})
+        users = sorted({m for m, _ in used[symbol]})
+        first = os.path.basename(sorted(p for _, p in used[symbol])[0])
+        if function in ('StaticClass', 'StaticStruct'):
+            home = own_types.get(owner)
+            if home and function == 'StaticClass' and owner not in EXPORTED and set(users) - {home}:
+                problems.append(f'{name}: {owner} is not exported by {home}, used by {", ".join(set(users) - {home})}')
+            continue
+        if not where:
+            if (owner.split('::')[0] in own_types or any(symbol_owner in own_types for symbol_owner in owner.split('::'))) \
+                    and '(FObjectInitializer const&)' not in name and head not in GENERATED and not function.startswith('Execute_'):
+                problems.append(f'{name}: declared, never defined (used in {first})')
+            elif not owner and function in own_types:
+                problems.append(f'{name}: declared, never defined (used in {first})')
+            continue
+        for module in users:
+            if module not in where and '*' not in where and 'DEFAULT' not in where.values():
+                problems.append(f'{name}: defined in {", ".join(where)} without {next(iter(where)).upper()}_API, used by {module} ({first})')
+    return problems
+
 def main():
     mods = find_modules()
     for m in mods.values():
@@ -142,14 +229,16 @@ def main():
             for f in fs:
                 if f.endswith('.h'):
                     STRUCTS.update(re.findall(r'USTRUCT\s*\([^\n]*\)\s*struct\s+(?:\w+_API\s+)?(\w+)', read(os.path.join(d, f))))
-    write_engine()
+    linking = '--link' in sys.argv
+    engine = os.path.join(OUT, 'EngineLink' if linking else 'Engine')
+    write_engine(linking)
     def closure(m, seen):
         for d in mods[m]['public']:
             if d in mods and d not in seen:
                 seen.add(d); closure(d, seen)
         return seen
     jobs = []
-    wanted = set(sys.argv[1:])
+    wanted = set(sys.argv[1:]) - {'--link'}
     for name, m in mods.items():
         gen = os.path.join(OUT, 'Gen', name)
         for d, dn, fs in os.walk(m['dir']):
@@ -166,23 +255,30 @@ def main():
         inc = []
         for v in visible:
             inc += ['-I' + os.path.join(mods[v]['dir'], 'Public'), '-isystem', os.path.join(OUT, 'Gen', v)]
-        inc += ['-I' + os.path.join(m['dir'], 'Private'), '-I' + m['dir'], '-isystem', os.path.join(OUT, 'Engine')]
-        api = [f'-D{v.upper()}_API=' for v in mods]
+        inc += ['-I' + os.path.join(m['dir'], 'Private'), '-I' + m['dir'], '-isystem', engine]
         for d, dn, fs in os.walk(m['dir']):
             for f in fs:
                 if f.endswith('.cpp'):
-                    jobs.append((os.path.join(d, f), inc + api))
+                    jobs.append((os.path.join(d, f), inc, name))
     base = ['clang++', '-std=c++20', '-fsyntax-only', '-ferror-limit=0', '-Wno-everything', '-Wshadow', '-Wshadow-uncaptured-local', '-Wshadow-field-in-constructor',
              '-fno-caret-diagnostics', '-fms-extensions', '-ftemplate-backtrace-limit=4']
-    api = [f'-D{v.upper()}_API=' for v in mods]
-    pch = os.path.join(OUT, 'shared.pch')
-    r = subprocess.run([f for f in base if f != '-fsyntax-only'] + api + ['-isystem', os.path.join(OUT, 'Engine'), '-x', 'c++-header',
-                        os.path.join(OUT, 'Engine', 'FakeSharedPCH.h'), '-o', pch], capture_output=True, text=True)
+    if linking:
+        base[base.index('-fsyntax-only')] = '-c'
+        base += ['-fvisibility=hidden', '-fvisibility-inlines-hidden']
+    api = [f'-D{v.upper()}_API=' + ('__attribute__((visibility("default")))' if linking else '') for v in mods]
+    pch = os.path.join(OUT, 'link.pch' if linking else 'shared.pch')
+    r = subprocess.run([f for f in base if f not in ('-fsyntax-only', '-c')] + api + ['-isystem', engine, '-x', 'c++-header',
+                        os.path.join(engine, 'FakeSharedPCH.h'), '-o', pch], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr)
     flags = base + ['-include-pch', pch]
+    flags += api
+    def output(job):
+        return os.path.join(OUT, 'Obj', job[2], os.path.relpath(job[0], ROOT).replace(os.sep, '+') + '.o')
     def run(job):
-        r = subprocess.run(flags + job[1] + [job[0]], capture_output=True, text=True)
+        if linking:
+            os.makedirs(os.path.dirname(output(job)), exist_ok=True)
+        r = subprocess.run(flags + job[1] + [job[0]] + (['-o', output(job)] if linking else []), capture_output=True, text=True)
         return r.stderr
     seen, errors = set(), 0
     with ThreadPoolExecutor(os.cpu_count()) as ex:
@@ -195,6 +291,20 @@ def main():
                     seen.add(l)
                 if keep and l.strip() and not re.match(r'\d+ (error|warning)', l) and 'candidate' not in l:
                     print(l)
+    if linking and not errors:
+        types, objects = {}, {}
+        for name, m in mods.items():
+            for d, dn, fs in os.walk(m['dir']):
+                for f in fs:
+                    if f.endswith('.h'):
+                        note_generated(os.path.join(d, f))
+                        for t in re.findall(r'^\s*(?:class|struct|namespace)\s+(?:\w+_API\s+)?(\w+)[^;]*?\{', strip(read(os.path.join(d, f))), re.M):
+                            types[t] = name
+        for job in jobs:
+            objects.setdefault(job[2], []).append(output(job))
+        for problem in link(objects, types):
+            errors += 1
+            print(problem)
     print(f'{len(jobs)} files, {errors} problem(s)')
     sys.exit(1 if errors else 0)
 

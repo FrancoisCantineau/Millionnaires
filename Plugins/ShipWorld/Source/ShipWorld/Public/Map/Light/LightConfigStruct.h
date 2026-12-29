@@ -88,7 +88,7 @@ struct FLampNiagaraConfig
 };
 
 
-USTRUCT(Blueprintable)
+USTRUCT(BlueprintType)
 struct FEmergencyLightConfig
 {
     GENERATED_BODY()

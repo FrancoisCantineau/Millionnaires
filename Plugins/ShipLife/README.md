@@ -45,7 +45,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Atmosphere`, `Event.Atmosphere.BuildUp`, `Event.Atmosphere.Lull`, `Event.Atmosphere.Peak`, `Event.Atmosphere.TensionChanged`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Event.Knowledge.Learned`
+`Event.Atmosphere`, `Event.Atmosphere.BuildUp`, `Event.Atmosphere.Lull`, `Event.Atmosphere.Peak`, `Event.Atmosphere.TensionChanged`, `Event.Incident.Active`, `Event.Incident.Escalated`, `Event.Incident.Query`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Event.Knowledge.Learned`
 
 ### Console commands
 
