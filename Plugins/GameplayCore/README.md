@@ -1,6 +1,6 @@
 # GameplayCore
 
-Shared, dependency-free primitives used by every gameplay plugin: gameplay event bus and event context, input receiver contract (IInputReceiverInterface, FInputPressFilter), action gate contract (IActionGateInterface), weighted random helpers.
+Shared, dependency-free primitives used by every gameplay plugin: gameplay event bus and event context, input receiver contract (IInputReceiverInterface, FInputPressFilter), action gate contract (IActionGateInterface), one place to report the noises an AI can hear (UGameplayNoiseSubsystem), weighted random helpers.
 
 <!-- BEGIN GENERATED -->
 
@@ -23,6 +23,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UGameClockSubsystem` | The game's own clock: time that only moves while the game runs (stops when the game is paused, follows time dilation, can be sped up, slowed down or jumped forward). |
 | `UGameplayEventBus` | Bus pub/sub per Gameplay Tag. |
+| `UGameplayNoiseSubsystem` | The one way to make a noise the AI can hear. |
 
 ### Interfaces to implement
 

@@ -26,6 +26,7 @@ SCRIPTS = [
     ("creature_nests_content", "Nids de créatures"),
     ("organic_growth_setup", "Végétation organique et chalumeau"),
     ("traversal_moves_setup", "Se hisser, enjamber, glisser, ramper"),
+    ("stealth_setup", "Touches de la discrétion : souffle, lancer, lampe tamisée, dynamo"),
     ("player_recovery_setup", "Mort, corps et relève d'équipage"),
     ("remote_operation_setup", "Drone et postes de télépilotage"),
     ("terminals_content", "Terminaux et BP_Terminal"),

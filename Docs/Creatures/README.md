@@ -29,6 +29,13 @@ Le **directeur** (`CreatureDirectorSubsystem`) rationne la peur :
 | **Mimique** (Mimic) | Rôdeur rapide qui imite des sons (appel, pas) pour attirer le joueur, puis contourne. | Les sons ne sont plus fiables. Ses sons sont à remplir à la main. |
 | **Signature** (« La Chose ») | Omnisciente, se fige seulement quand on la regarde (façon statue). Ne vient plus seule : `creature.Signature`. | Ne jamais tourner le dos. |
 
+## Ce qu'elles entendent
+
+Depuis le chantier discrétion (`Docs/Discretion/README.md`), tous les bruits du jeu passent par un seul endroit
+(`UGameplayNoiseSubsystem::Report`, plugin GameplayCore) et chaque créature qui entend va voir : portes, pas, armes, réparations,
+dynamo, radio, objets lancés, mais aussi portes de cloison, ascenseurs, métro, drones et automates. Un mur ou un pont entre les
+deux étouffe le bruit. Une créature trompée par le même genre de bruit s'y intéresse moins pendant 45 s.
+
 ## Critique des idées de départ
 
 - Le Figé ne doit pas rendre la lampe toute-puissante : il est lié à la batterie et au grésillement (le Rôdeur fait grésiller les lampes, ce qui libère les Figés). Sinon il devient un simple obstacle.

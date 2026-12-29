@@ -168,6 +168,51 @@
   "group": "Alerts",
   "loop": false
  },
+ "breath_gasp": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "breath_gasp_01",
+    "seconds": 1.5
+   },
+   {
+    "name": "breath_gasp_02",
+    "seconds": 1.5
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "breath_held": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "breath_held",
+    "seconds": 0.5
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "breath_hidden": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "breath_hidden_01",
+    "seconds": 2.0
+   },
+   {
+    "name": "breath_hidden_02",
+    "seconds": 2.0
+   },
+   {
+    "name": "breath_hidden_03",
+    "seconds": 2.0
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
  "bulkhead_move_loop": {
   "attenuation": "loud",
   "files": [
@@ -210,6 +255,25 @@
    }
   ],
   "group": "Doors",
+  "loop": false
+ },
+ "can_impact": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "can_impact_01",
+    "seconds": 2.41
+   },
+   {
+    "name": "can_impact_02",
+    "seconds": 2.41
+   },
+   {
+    "name": "can_impact_03",
+    "seconds": 2.41
+   }
+  ],
+  "group": "Player",
   "loop": false
  },
  "chute_landing": {
@@ -532,6 +596,25 @@
   "group": "Doors",
   "loop": false
  },
+ "flashlight_crank": {
+  "attenuation": "room",
+  "files": [
+   {
+    "name": "flashlight_crank_01",
+    "seconds": 0.8
+   },
+   {
+    "name": "flashlight_crank_02",
+    "seconds": 0.8
+   },
+   {
+    "name": "flashlight_crank_03",
+    "seconds": 0.8
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
  "flashlight_dying": {
   "attenuation": "close",
   "files": [
@@ -560,6 +643,21 @@
    {
     "name": "flashlight_on",
     "seconds": 0.14
+   }
+  ],
+  "group": "Player",
+  "loop": false
+ },
+ "glass_break": {
+  "attenuation": "loud",
+  "files": [
+   {
+    "name": "glass_break_01",
+    "seconds": 2.31
+   },
+   {
+    "name": "glass_break_02",
+    "seconds": 2.31
    }
   ],
   "group": "Player",
@@ -1846,6 +1944,21 @@
    }
   ],
   "group": "Terminals",
+  "loop": false
+ },
+ "throw_whoosh": {
+  "attenuation": "close",
+  "files": [
+   {
+    "name": "throw_whoosh_01",
+    "seconds": 0.32
+   },
+   {
+    "name": "throw_whoosh_02",
+    "seconds": 0.36
+   }
+  ],
+  "group": "Player",
   "loop": false
  },
  "torch_empty": {

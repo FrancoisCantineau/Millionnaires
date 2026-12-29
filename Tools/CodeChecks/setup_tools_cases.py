@@ -236,6 +236,8 @@ def run(env):
             w.add('AActor', 'Beast', parts=[w.part('UCreatureComponent')])
             w.add('ACreatureTerritoryVolume', 'Territory')
             w.add('ARecoveryPoint', 'Bed', bEnabled=False)
+            w.add('AHidingSpot', 'Cupboard')
+            w.add('AThrowableProp', 'SilentCan').get_editor_property('kind').set_editor_property('loudness', 0.0)
             w.add('AHydroponicControlPanel', 'Pumps')
             w.add('AHydroponicBed', 'Tray0', Zone=w.tag('Zone.Food.Hydroponics'))
             w.add('AHydroponicBed', 'Tray0Twin', Zone=w.tag('Zone.Food.Hydroponics'))
@@ -249,7 +251,7 @@ def run(env):
             ('Rig', 'Planet'), ('Site', 'Zone est vide'), ('Card', 'Suspect Id'), ('Page', 'Fragment Id'), ('File', 'ne se pose pas'), ('Sheet', 'Pas de mesh'), ('Survivor', 'Definition'), ('DoorPhone', 'Relié'),
             ('Director', 'Roster'), ('Spot', 'Activity'), ('Machine', 'Profile'), ('Shop', 'Catalog'), ('Drone', 'poste'), ('Phone', 'Station Name'),
             ('Ammo', 'Item'), ('Bench', 'mesh'), ('Anchor', 'Anchor Tag'), ('Beast', 'Archetype'), ('Territory', 'Zone Tag'), ('Bed', 'corps'),
-            ('Pumps', 'Zone est vide'), ('Pumps', 'Pas de mesh'), ('Tray0', 'sans mesh'), ('Tray0Twin', 'Même Bed Index'), ('Tray9', "n'existe pas"), ('Tray9', 'Aucune serre'),
+            ('SilentCan', 'sans bruit'), ('Pumps', 'Zone est vide'), ('Pumps', 'Pas de mesh'), ('Tray0', 'sans mesh'), ('Tray0Twin', 'Même Bed Index'), ('Tray9', "n'existe pas"), ('Tray9', 'Aucune serre'),
         ]:
             expect(has(entries, checker.WRONG, words, label), f'broken level: nothing about {label} ({words})')
         expect(has(entries, checker.LACKS, 'Game Mode'), 'broken level: nothing about the game mode')
