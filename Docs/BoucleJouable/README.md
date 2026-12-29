@@ -47,19 +47,12 @@ raccourcissent les trajets, pour le joueur et pour l'équipage. Quoi poser : `Do
 
 ## Mise en place
 
-Après compilation, dans la console de l'éditeur :
+Pas à pas complet, de la compilation à la première partie : **`Docs/MiseEnPlace/README.md`**. En bref :
+`py setup_game.py` crée le contenu, `py check_level.py` dit ce qui manque dans le niveau ouvert.
 
-1. `py dispatch_content.py`, `py sabotage_content.py` (les crédits) et `py onboarding_setup.py` (les voix),
-   s'ils n'ont pas déjà été lancés.
-2. `py dispatch_supplies_content.py` (après `apply_retouches.py` et `upgrades_content.py`) : rations, trousses,
-   piles et matériaux deviennent des réserves pour l'équipage, et trois objets servent à l'armer.
-3. `py missions_content.py` : crée `DA_Mission_SubstationB`, `DA_Mission_Test` et `DA_Terminal_ControlRoom`.
-   `--overwrite` les refait, et efface les retouches faites à la main.
-   Si `DA_Terminal_ControlRoom` existe déjà, `--overwrite` est nécessaire pour avoir les nouvelles pages.
-4. `py incidents_content.py`, `py upgrades_content.py` (les pièces) s'ils n'ont pas été lancés, puis
-   `py campaign_content.py` : les neuf autres missions, leurs pannes, leurs réparations et leur enchaînement.
-5. Essayer d'abord dans les baies **Mission et retour** et **Missions qui s'enchaînent** de `L_TestGallery`
-   (`py tg_build.py`).
+Si `DA_Terminal_ControlRoom` date d'avant les pages Équipage et Raccourcis, `py setup_game.py --overwrite --only missions_content`
+le refait, et efface les retouches faites à la main sur lui et sur les missions de ce script.
+Essayer d'abord dans les baies **Mission et retour** et **Missions qui s'enchaînent** de `L_TestGallery` (`py tg_build.py`).
 
 À poser **à la main** dans le niveau (rien n'est généré par script) :
 
@@ -76,7 +69,8 @@ niveau, et des conteneurs pour les vivres. Sans volume, la fiche dit qu'il n'y a
 La sous-station ne doit pas garder en plus un panneau électrique qui rallume la zone en une seconde :
 il court-circuiterait la réparation.
 
-**Une mission n'arrive que si ses objectifs sont posés dans le niveau** (réglage `Only Placed Missions`). On
+**Une mission n'arrive que si ses objectifs sont posés dans le niveau** (réglage `Only Placed Missions`), et chargés : dans un
+niveau découpé en World Partition, décocher `Is Spatially Loaded` sur chaque Repair Point. On
 peut donc poser les missions une par une : l'enchaînement saute celles qui n'y sont pas encore.
 
 ## Les missions qui s'enchaînent

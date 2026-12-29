@@ -10,16 +10,13 @@ Usage: python3 Tools/CodeChecks/check_content_scripts.py [-v] [script name...]
 """
 import collections, glob, os, re, runpy, sys, tempfile, traceback, types as pytypes
 
+sys.dont_write_bytecode = True
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PY = os.path.join(ROOT, 'Content', 'Python')
 VERBOSE = '-v' in sys.argv
-ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
-# Same order as Docs/TestGallery/README.md.
-ORDER = ['incidents_content', 'dispatch_content', 'creature_setup', 'service_setup', 'sabotage_content', 'weapons_content', 'upgrades_content',
-         'dispatch_supplies_content',
-         'crew_moments_setup', 'onboarding_setup', 'crew_voices_content', 'planet_weather_setup', 'zero_gravity_setup', 'deckmap_setup', 'metro_content',
-         'creature_nests_content', 'organic_growth_setup', 'traversal_moves_setup', 'player_recovery_setup', 'remote_operation_setup', 'terminals_content',
-         'missions_content', 'campaign_content', 'shortcuts_content', 'apex_creature_setup', 'sounds_setup']
+ONLY = [a for a in sys.argv[1:] if not a.startswith('-') and not os.path.isdir(a)]    # check_all.py passes the repository
+sys.path.insert(0, PY)
+from game_setup.order import NAMES as ORDER  # noqa: E402  (the order setup_game.py runs them in)
 
 ENGINE = set("""
 AIController Actor ActorComponent AddNewSubobjectParams ARFilter Array AssetImportTask AssetRegistryHelpers AssetToolsHelpers
@@ -35,6 +32,8 @@ MaterialProperty MaterialShadingModel Name Paths PlayerStart PointLight ReverbEf
 SceneCapture2D SceneCaptureComponent2D SoundAttenuation SoundAttenuationFactory SoundAttenuationSettings SoundFactory SoundWave
 StaticMeshActor SubobjectDataBlueprintFunctionLibrary SubobjectDataSubsystem Text TextRenderActor TopLevelAssetPath TriggerEvent
 UnrealEditorSubsystem Vector Vector2D GameplayTag GameplayTagContainer SystemLibrary
+AppMsgType EditorDialog MultiBlockType NavMeshBoundsVolume PythonScriptLibrary ScopedEditorTransaction ScopedSlowTask StaticMeshComponent
+ToolMenuEntry ToolMenuStringCommandType ToolMenus WorldPartitionBlueprintLibrary
 """.split())
 # Engine parents with nothing of their own to set from a script.
 BARE = {'UObject', 'UDataAsset', 'UPrimaryDataAsset', 'UDeveloperSettings', 'UGameInstanceSubsystem', 'UWorldSubsystem', 'UInterface', None}
@@ -305,6 +304,9 @@ class Wrapped(metaclass=Meta):
                 return False
         self.__dict__['tag_names'] = names
         return True
+
+    def export_text(self):
+        return ','.join(f'(TagName="{name}")' for name in self.__dict__.get('tag_names', []))
 
     def get_component_by_class(self, cls):
         cls = cls.cls if isinstance(cls, ClassRef) else cls
@@ -656,9 +658,7 @@ def build_module():
     return u
 
 
-sys.dont_write_bytecode = True
 sys.modules['unreal'] = build_module()
-sys.path.insert(0, PY)
 todo = [s for s in ORDER + ['tg_build'] if not ONLY or s in ONLY]
 for script in todo:
     before = len(problems)
@@ -674,6 +674,9 @@ for script in todo:
         problems.append(f'{script}: stopped by {type(exc).__name__}: {exc} ({os.path.basename(last.filename)}:{last.lineno})')
         if VERBOSE:
             traceback.print_exc()
+if not ONLY:
+    import setup_tools_cases
+    problems += setup_tools_cases.run(globals())
 by_name = {p.rsplit('/', 1)[1]: p for p in store}
 for path, line in missing_assets.items():
     real = by_name.get(path.rsplit('/', 1)[1])
@@ -692,7 +695,7 @@ if not ONLY:    # paths written in the config and in C++: on disk, or made by a 
 listed = {s + '.py' for s in ORDER} | {'reorganize_content.py'}
 for path in glob.glob(PY + '/*_content.py') + glob.glob(PY + '/*_setup.py'):
     if os.path.basename(path) not in listed:
-        problems.append(f'{os.path.basename(path)} is not in ORDER of check_content_scripts.py')
+        problems.append(f'{os.path.basename(path)} is not in Content/Python/game_setup/order.py')
 if VERBOSE:
     print('Engine properties and functions used (accepted as they are):\n  ' + '\n  '.join(sorted(engine_props)))
     print('Engine classes loaded by path:\n  ' + '\n  '.join(sorted(engine_names)))

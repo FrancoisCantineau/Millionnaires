@@ -40,11 +40,10 @@ parfois. Un mort, un absent ou quelqu'un qui dort ne parle pas : un autre prend 
 
 ## Mise en place
 
-Après compilation, dans la console d'Unreal, après `dispatch_content.py` et `onboarding_setup.py` :
+Après compilation, `py setup_game.py` crée les répliques avec le reste (`Docs/MiseEnPlace/README.md`). Pour elles seules :
+`py setup_game.py --only crew_voices_content`.
 
-`py crew_voices_content.py`
-
-Rien à poser dans les niveaux. Essayer : `voices.say Apex.Near`, `voices.say Agent.Dead Ilya`, `voices.status`, `voices.reset`.
+Les voix ont besoin du volume de la salle de commandes pour savoir que le joueur est dehors. Rien d'autre à poser dans les niveaux. Essayer : `voices.say Apex.Near`, `voices.say Agent.Dead Ilya`, `voices.status`, `voices.reset`.
 
 ## Changer ou ajouter une réplique
 
