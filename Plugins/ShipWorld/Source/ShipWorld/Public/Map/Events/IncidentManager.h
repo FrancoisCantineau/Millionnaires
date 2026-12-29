@@ -316,6 +316,8 @@ private:
 
 	void Announce(USoundBase* Sound, const FGameplayTag& Zone) const;
 	void Publish(const FGameplayTag& EventTag, const FShipIncident& Incident) const;
+	/** Tells the bus which incidents are running, for systems that know them only by the bus. */
+	void PublishActiveIncidents() const;
 
 	UFUNCTION()
 	void HandleClockRebased(double Delta);
@@ -325,4 +327,6 @@ private:
 	/** Ship clock handles per incident (auto resolve, next escalation). */
 	TMap<FGuid, int32> DurationHandles;
 	TMap<FGuid, int32> EscalationHandles;
+
+	FDelegateHandle QueryHandle;
 };

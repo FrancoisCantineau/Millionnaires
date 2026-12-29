@@ -80,9 +80,13 @@ void UAmbienceDirectorSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (Bus && Settings)
 	{
 		TWeakObjectPtr<UAmbienceDirectorSubsystem> WeakThis(this);
-		const FGameplayTag Started = Settings->GetIncidentStartedEvent();
+		FGameplayTagContainer StartedOrUpdated = Settings->GetIncidentUpdatedEvents();
+		if (Settings->GetIncidentStartedEvent().IsValid())
+		{
+			StartedOrUpdated.AddTag(Settings->GetIncidentStartedEvent());
+		}
 		const FGameplayTag Ended = Settings->GetIncidentEndedEvent();
-		if (Started.IsValid())
+		for (const FGameplayTag& Started : StartedOrUpdated)
 		{
 			BusHandles.Emplace(Started, Bus->SubscribeNative(Started, this, [WeakThis](const FEventContext& Context)
 			{
@@ -95,6 +99,12 @@ void UAmbienceDirectorSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			{
 				if (UAmbienceDirectorSubsystem* Self = WeakThis.Get()) { Self->HandleIncident(Context, false); }
 			}));
+		}
+		// The incidents outlive the level: ask what is already running.
+		const FGameplayTag Query = Settings->GetIncidentQueryEvent();
+		if (Query.IsValid())
+		{
+			Bus->Broadcast(Query, FEventContext::Make(Query, nullptr));
 		}
 	}
 	ScheduleNextScare();
@@ -154,48 +164,37 @@ void UAmbienceDirectorSubsystem::UnregisterVolume(AAmbienceZoneVolume* Volume)
 
 // --- Power ------------------------------------------------------------------------------------
 
-void UAmbienceDirectorSubsystem::HandleIncident(const FEventContext& Context, bool bStarted)
+void UAmbienceDirectorSubsystem::HandleIncident(const FEventContext& Context, bool bActive)
 {
 	const UAtmosphereSettings* Settings = GetDefault<UAtmosphereSettings>();
 	if (!Settings)
 	{
 		return;
 	}
-	const FGameplayTagContainer Filter = Settings->GetUnpoweringIncidents();
-	if (!Filter.IsEmpty() && !Context.AdditionalTags.HasAny(Filter))
-	{
-		return;
-	}
-
 	const FGameplayTag ZoneRoot = Settings->GetZoneRootTag();
-	bool bFoundZone = false;
+	FGameplayTagContainer Zones;
 	for (const FGameplayTag& Tag : Context.AdditionalTags)
 	{
-		if (!ZoneRoot.IsValid() || !Tag.MatchesTag(ZoneRoot))
+		if (ZoneRoot.IsValid() && Tag.MatchesTag(ZoneRoot))
 		{
-			continue;
-		}
-		bFoundZone = true;
-		int32& Count = UnpoweredZones.FindOrAdd(Tag);
-		Count = FMath::Max(0, Count + (bStarted ? 1 : -1));
-		if (Count == 0)
-		{
-			UnpoweredZones.Remove(Tag);
+			Zones.AddTag(Tag);
 		}
 	}
-	if (!bFoundZone)
+	if (Zones.IsEmpty() && ZoneRoot.IsValid())
 	{
-		// Ship-wide incident: the root zone stands for "everywhere".
-		const FGameplayTag Everywhere = ZoneRoot;
-		if (Everywhere.IsValid())
-		{
-			int32& Count = UnpoweredZones.FindOrAdd(Everywhere);
-			Count = FMath::Max(0, Count + (bStarted ? 1 : -1));
-			if (Count == 0)
-			{
-				UnpoweredZones.Remove(Everywhere);
-			}
-		}
+		Zones.AddTag(ZoneRoot); // ship-wide incident: the root zone stands for "everywhere"
+	}
+	// An event without an incident id is known by its zone.
+	const FName Id = Context.Name.IsNone() && !Zones.IsEmpty() ? Zones.First().GetTagName() : Context.Name;
+
+	const FGameplayTagContainer Filter = Settings->GetUnpoweringIncidents();
+	if (bActive && !Zones.IsEmpty() && (Filter.IsEmpty() || Context.AdditionalTags.HasAny(Filter)))
+	{
+		UnpoweredZones.Add(Id, Zones);
+	}
+	else
+	{
+		UnpoweredZones.Remove(Id);
 	}
 	ZoneCheckTimer = 0.f;
 }
@@ -204,14 +203,10 @@ bool UAmbienceDirectorSubsystem::IsZoneUnpowered(FGameplayTag Zone) const
 {
 	const UAtmosphereSettings* Settings = GetDefault<UAtmosphereSettings>();
 	const FGameplayTag Root = Settings ? Settings->GetZoneRootTag() : FGameplayTag();
-	for (const TPair<FGameplayTag, int32>& Pair : UnpoweredZones)
+	for (const TPair<FName, FGameplayTagContainer>& Pair : UnpoweredZones)
 	{
-		if (Pair.Value <= 0)
-		{
-			continue;
-		}
 		// The root stands for a ship-wide cut; otherwise a cut on Zone.Quarter reaches Zone.Quarter.Deck2.
-		if ((Root.IsValid() && Pair.Key == Root) || (Zone.IsValid() && Zone.MatchesTag(Pair.Key)))
+		if ((Root.IsValid() && Pair.Value.HasTagExact(Root)) || (Zone.IsValid() && Zone.MatchesAny(Pair.Value)))
 		{
 			return true;
 		}

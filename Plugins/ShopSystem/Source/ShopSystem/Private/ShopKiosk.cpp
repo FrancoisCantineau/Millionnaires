@@ -145,14 +145,18 @@ void AShopKiosk::BeginPlay()
 		if (UGameplayEventBus* Bus = GI->GetSubsystem<UGameplayEventBus>())
 		{
 			TWeakObjectPtr<AShopKiosk> WeakThis(this);
-			const FGameplayTag Started = ShopKioskPrivate::RuntimeTag(TEXT("Event.Incident.Triggered"));
 			const FGameplayTag Ended = ShopKioskPrivate::RuntimeTag(TEXT("Event.Incident.Resolved"));
-			if (Started.IsValid())
+			// Escalated: a short circuit may start cutting the power. Active: incidents already running.
+			for (const TCHAR* EventName : { TEXT("Event.Incident.Triggered"), TEXT("Event.Incident.Escalated"), TEXT("Event.Incident.Active") })
 			{
-				BusHandles.Emplace(Started, Bus->SubscribeNative(Started, this, [WeakThis](const FEventContext& Context)
+				const FGameplayTag Changed = ShopKioskPrivate::RuntimeTag(EventName);
+				if (Changed.IsValid())
 				{
-					if (AShopKiosk* Self = WeakThis.Get()) { Self->HandleIncident(Context, true); }
-				}));
+					BusHandles.Emplace(Changed, Bus->SubscribeNative(Changed, this, [WeakThis](const FEventContext& Context)
+					{
+						if (AShopKiosk* Self = WeakThis.Get()) { Self->HandleIncident(Context, true); }
+					}));
+				}
 			}
 			if (Ended.IsValid())
 			{
@@ -167,6 +171,12 @@ void AShopKiosk::BeginPlay()
 	SolveArm(ToArmSpace(ArmRest->GetComponentLocation()));
 	GripperLocal = ToArmSpace(ArmRest->GetComponentLocation());
 	RefreshPower();
+	const FGameplayTag IncidentQuery = ShopKioskPrivate::RuntimeTag(TEXT("Event.Incident.Query"));
+	UGameplayEventBus* IncidentBus = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameplayEventBus>() : nullptr;
+	if (IncidentBus && IncidentQuery.IsValid())
+	{
+		IncidentBus->Broadcast(IncidentQuery, FEventContext::Make(IncidentQuery, this));
+	}
 	GetWorldTimerManager().SetTimer(IdleLineTimer, this, &AShopKiosk::ShowIdleLine, FMath::FRandRange(12.f, 25.f), true, 1.f);
 }
 
