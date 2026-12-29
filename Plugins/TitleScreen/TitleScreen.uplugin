@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Title Screen",
+	"Description": "The screen the game opens on: continue, new game, quit. Shown over the first level, held paused behind it. Knows no save system: a bridge or a Blueprint answers it.",
+	"Category": "Gameplay|UI",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TitleScreen",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
