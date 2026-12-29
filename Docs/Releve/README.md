@@ -23,7 +23,7 @@ Qui prend la relève : l'équipier disponible le plus en forme (vie d'abord, cal
 | Quoi | Où |
 |---|---|
 | `py dispatch_content.py` | crée `DA_Crew_Officer`, la fiche de l'Officier |
-| `py player_recovery_setup.py` | composants et comportement de mort du joueur |
+| `py player_recovery_setup.py` | rend `BP_MillionnairePlayerBase` mortel (il n'avait ni fiche de santé ni gestion de la mort), ajoute ses composants |
 | `Recovery Point`, Accepts Bodies coché | sur chaque lit d'infirmerie |
 | `Crew Relay Start` | à la porte de la salle de commandes |
 

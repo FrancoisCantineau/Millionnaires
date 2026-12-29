@@ -54,6 +54,8 @@ void UDeathBehaviorRecover::Revive()
 	{
 		FGameplayTagContainer DeathAbility(CombatCoreTags::GameplayAbility_Death);
 		ASC->CancelAbilities(&DeathAbility);
+		// The effect of the death ability too, or a second death would find it still there.
+		ASC->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(CombatCoreTags::State_Dead));
 		ASC->SetLooseGameplayTagCount(CombatCoreTags::State_Dead, 0);
 	}
 

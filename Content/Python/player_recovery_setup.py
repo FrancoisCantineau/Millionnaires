@@ -4,9 +4,11 @@ Sets up the player for the crew relay (PlayerRecovery and its bridges). Every st
 and never overwrites what exists. Summary in the Output Log (category LogPython).
 
 Steps, on BP_MillionnairePlayerBase
- 1. Adds the missing components: Crew Member, Body Carrier, Recovery, Lootable Body, Persistent
-    Actor (key "Player"), Inventory Save.
- 2. Death Handler: DeathRagdoll then "Crew Relay or Wake Up" in its behaviours.
+ 1. Health: without a character definition (Data Character) the player has no health and cannot die.
+    If it is empty, creates D_CharacterDef_Officer (100 health, base stats effect, death ability) and sets it.
+ 2. Adds the missing components: Death Handler, Crew Member, Body Carrier, Recovery, Lootable Body,
+    Persistent Actor (key "Player"), Inventory Save.
+ 3. Death Handler: DeathRagdoll then "Crew Relay or Wake Up" in its behaviours.
 
 Nothing is placed in levels. By hand: a Recovery Point on each infirmary bed (Accepts Bodies on),
 a Crew Relay Start at the control room door. See Docs/Releve/README.md.
@@ -19,8 +21,14 @@ DRY = "--dry" in sys.argv
 
 PLAYER_BP = "/Game/20-Blueprints/Player/BP_MillionnairePlayerBase"
 
+CHARACTER_DIR = "/Game/30-Game_Settings/Data/Characters"
+CHARACTER_NAME = "D_CharacterDef_Officer"
+GE_BASE_STATS = "/Game/20-Blueprints/GameplayAbilitySystem/Effects/GE_BaseStats"
+GA_DEATH = "/Game/20-Blueprints/GameplayAbilitySystem/Abilities/Attacks/GA_Death"
+
 # (class, component name, plugin)
 COMPONENTS = [
+    ("DeathHandlerComponent", "DeathHandler", "CombatCore"),
     ("CrewMemberComponent", "CrewMember", "PlayerRecovery"),
     ("BodyCarrierComponent", "BodyCarrier", "PlayerRecovery"),
     ("RecoveryComponent", "Recovery", "PlayerRecovery"),
@@ -77,6 +85,36 @@ def ensure_components(bp):
     return changed
 
 
+def ensure_health(bp):
+    log("Health")
+    defaults = unreal.get_default_object(bp.generated_class())
+    current = defaults.get_editor_property("DataCharacter")
+    if current:
+        log("  character definition already set (%s), kept as is" % current.get_name())
+        return False
+    if DRY:
+        log("  would create %s and set it" % CHARACTER_NAME)
+        return False
+    path = "%s/%s" % (CHARACTER_DIR, CHARACTER_NAME)
+    asset = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if asset is None:
+        factory = unreal.DataAssetFactory()
+        factory.set_editor_property("data_asset_class", unreal.CharacterDefinition)
+        asset = unreal.AssetToolsHelpers.get_asset_tools().create_asset(CHARACTER_NAME, CHARACTER_DIR, unreal.CharacterDefinition, factory)
+        asset.set_editor_property("CharacterId", unreal.Name("Officer"))
+        asset.set_editor_property("DisplayName", unreal.Text("L'Officier"))
+        asset.set_editor_property("MaxHealth", 100.0)
+        asset.set_editor_property("InitAttributesEffect", unreal.EditorAssetLibrary.load_blueprint_class(GE_BASE_STATS))
+        death = unreal.AbilityInfosStruct()
+        death.set_editor_property("Ability", unreal.EditorAssetLibrary.load_blueprint_class(GA_DEATH))
+        asset.set_editor_property("Abilities", [death])
+        unreal.EditorAssetLibrary.save_asset(path, only_if_is_dirty=False)
+        log("  created %s" % path)
+    defaults.set_editor_property("DataCharacter", asset)
+    log("  character definition set on the player")
+    return True
+
+
 def ensure_death_behaviours(bp):
     log("Death")
     handler_class = getattr(unreal, "DeathHandlerComponent", None)
@@ -119,7 +157,7 @@ def main():
         log("! %s not found" % PLAYER_BP)
         return
     changed = False
-    for step in (ensure_components, ensure_death_behaviours):
+    for step in (ensure_health, ensure_components, ensure_death_behaviours):
         try:
             changed = step(bp) or changed
         except Exception as error:  # keep going, report at the end
