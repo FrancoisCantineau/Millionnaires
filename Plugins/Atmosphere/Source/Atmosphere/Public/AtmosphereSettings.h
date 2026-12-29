@@ -34,6 +34,15 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Ambience")
 	FGameplayTag IncidentEndedEvent;
 
+	/** Bus events that say what a running incident is like now (same context as the started event).
+	 *  Left empty in the ini = Event.Incident.Escalated and Event.Incident.Active (ShipWorld). */
+	UPROPERTY(Config, EditAnywhere, Category = "Ambience")
+	FGameplayTagContainer IncidentUpdatedEvents;
+
+	/** Broadcast when a level starts, to be told what is already running. Empty = Event.Incident.Query (ShipWorld). */
+	UPROPERTY(Config, EditAnywhere, Category = "Ambience")
+	FGameplayTag IncidentQueryEvent;
+
 	/** Only incidents carrying one of these tags (in AdditionalTags) make a zone "unpowered".
 	 *  Left empty in the ini = Incident.AffectsSystem.Power (ShipWorld). */
 	UPROPERTY(Config, EditAnywhere, Category = "Ambience")
@@ -50,6 +59,8 @@ public:
 	/** Resolves tag fields left empty in the ini with their default names. */
 	FGameplayTag GetIncidentStartedEvent() const;
 	FGameplayTag GetIncidentEndedEvent() const;
+	FGameplayTagContainer GetIncidentUpdatedEvents() const;
+	FGameplayTag GetIncidentQueryEvent() const;
 	FGameplayTag GetZoneRootTag() const;
 	FGameplayTagContainer GetUnpoweringIncidents() const;
 };

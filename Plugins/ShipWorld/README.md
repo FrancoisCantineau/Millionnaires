@@ -60,7 +60,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Event.Incident.Escalated`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Incident.AffectsSystem.Door`, `Incident.AffectsSystem.Light`, `Incident.AffectsSystem.Power`, `Incident.AffectsSystem.Transit`, `Incident.Power`, `Incident.Severity.Critical`, `Incident.Severity.Major`, `Incident.Severity.Minor`
+`Event.Incident.Active`, `Event.Incident.Escalated`, `Event.Incident.Query`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Incident.AffectsSystem.Door`, `Incident.AffectsSystem.Light`, `Incident.AffectsSystem.Power`, `Incident.AffectsSystem.Transit`, `Incident.Power`, `Incident.Severity.Critical`, `Incident.Severity.Major`, `Incident.Severity.Minor`
 
 ### Console commands
 

@@ -35,7 +35,7 @@ def loot(bay):
     zone = util.tag(bay.zone)
     battery = util.asset(DATA + "/Item/DA_Item_Battery")
     food = util.asset(DATA + "/Item/DA_Food")
-    scrap = util.asset(DATA + "/Materials/DA_Mat_Scrap")
+    scrap = util.asset(DATA + "/Upgrades/Materials/DA_Mat_Scrap")
     fixed = [d for d in (loot_drop(battery), loot_drop(food, 2), loot_drop(scrap, 3)) if d]
     P.native("LootSystem", "LootContainer", bay.L(-450, 1100, 0), bay.yaw_to_hub, "Locker",
              props={"FixedItems": fixed, "bUseZoneDistribution": False, "EmptyChance": 0.0,
@@ -169,7 +169,7 @@ def workbench(bay):
              props={"StationName": unreal.Text("Etabli de test")})
     item_cls = util.native_class("ItemSystem", "ItemActor")
     for i, key in enumerate(("PowerCell", "Wire", "Electronics", "Scrap", "Springs", "Tape", "Lens")):
-        mat = util.asset(DATA + "/Materials/DA_Mat_" + key)
+        mat = util.asset(DATA + "/Upgrades/Materials/DA_Mat_" + key)
         a = P.spawn(item_cls, bay.L(-450 + i * 150, 700, 60), label="Mat_" + key)
         if a and mat:
             util.setp(a, "Item", mat)

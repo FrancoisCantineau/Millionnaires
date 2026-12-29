@@ -15,6 +15,9 @@ when code is written without the editor (cloud sessions):
   `.generated.h`, missing `GENERATED_BODY`, another module's `_API` macro, two reflected types with
   the same name, non-`uint8` Blueprint enums, nested containers in `UPROPERTY`, integer types
   Blueprint does not support, `BlueprintNativeEvent` without `_Implementation`.
+- `check_uht_rules.py`: other UHT rules clang cannot see: a function parameter named like a property of
+  the class, overloaded `UFUNCTION`s, private Blueprint properties, structs used by Blueprint without
+  `BlueprintType`, reflected code inside `#if`.
 - `check_layers.py`: plugin layering: no cycle, bridges are leaves, reusable plugins never need a
   plugin specific to this game (`GAME_LAYER`) nor the game module, nor name the game in code.
 - `check_tags.py`: every gameplay tag named in C++ (`RequestGameplayTag`), config (`TagName=`) or
@@ -32,6 +35,9 @@ when code is written without the editor (cloud sessions):
   keys are properties of it (a wrong key is silently ignored by Unreal).
 - `check_sounds.py`: the sound table (`Content/Python/ship_sounds/table.py`): files, loops, classes,
   properties and functions it names, and the sound paths of `Config/DefaultGame.ini`.
+- `check_content_scripts.py`: runs the content scripts and the test gallery against a stand-in for the `unreal`
+  module built from the headers: names, value types, tags, class and asset paths (also those of the config
+  and of C++). Engine types are accepted as they are. `-v` lists what it could not check.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -41,6 +47,7 @@ python3 Tools/CodeChecks/check_includes.py
 python3 Tools/CodeChecks/check_exports.py
 python3 Tools/CodeChecks/check_engine_deps.py
 python3 Tools/CodeChecks/check_uht.py
+python3 Tools/CodeChecks/check_uht_rules.py
 python3 Tools/CodeChecks/check_layers.py
 python3 Tools/CodeChecks/check_tags.py
 python3 Tools/CodeChecks/check_unity.py
@@ -48,6 +55,7 @@ python3 Tools/CodeChecks/check_shadow.py
 python3 Tools/CodeChecks/check_delegates.py
 python3 Tools/CodeChecks/check_config.py
 python3 Tools/CodeChecks/check_sounds.py
+python3 Tools/CodeChecks/check_content_scripts.py
 python3 Tools/CodeChecks/check_all.py
 ```
 
@@ -61,9 +69,13 @@ declarations of the part of Unreal 5.7 the project uses, with a small stand-in f
 ```
 python3 Tools/CodeChecks/fake_compile.py                # everything
 python3 Tools/CodeChecks/fake_compile.py Metro Dispatch # these modules only
+python3 Tools/CodeChecks/fake_compile.py --link         # also what the linker would refuse
 ```
 
 It finds missing declarations and includes, wrong signatures, wrong types and shadowed variables. An
 alert on an engine function means either a mistake in the code or a gap in the stubs: check the engine
 documentation, then fix the right one. No alert does not prove that the real engine accepts the code:
 the stubs are only as right as they were written. Not part of `check_all.py`, since it needs clang.
+
+`--link` also builds the object files and reports functions declared but never defined, and symbols
+used by another module without `MODULE_API`.

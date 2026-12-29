@@ -75,7 +75,7 @@ template<class W> struct FakeSArgs;
 #define SLATE_END_ARGS() };
 #define SLATE_ARGUMENT(T,N) T _##N; WidgetArgsType& N(T);
 #define SLATE_ATTRIBUTE(T,N) TAttribute<T> _##N; WidgetArgsType& N(TAttribute<T>);
-#define SLATE_EVENT(D,N) D _##N; WidgetArgsType& N(const D&); template<class F,class... V> WidgetArgsType& N##_Lambda(F,V...); template<class U,class F,class... V> WidgetArgsType& N##_UObject(U*,F,V...); template<class U,class F,class... V> WidgetArgsType& N##_Raw(U*,F,V...); template<class F,class... V> WidgetArgsType& N##_Static(F,V...); template<class U> WidgetArgsType& N(U*,typename D::template FakeMF<U>::T);
+#define SLATE_EVENT(D,N) D _##N; WidgetArgsType& N(const D&); template<class F,class... V> WidgetArgsType& N##_Lambda(F,V...) { return *this; } template<class U,class F,class... V> WidgetArgsType& N##_UObject(U*,F,V...); template<class U,class F,class... V> WidgetArgsType& N##_Raw(U*,F,V...); template<class F,class... V> WidgetArgsType& N##_Static(F,V...); template<class U> WidgetArgsType& N(U*,typename D::template FakeMF<U>::T);
 template<class W> struct FakeDecl{ TSharedRef<W> operator<<=(const typename W::FArguments& A){ W* P=nullptr; P->Construct(A); return TSharedRef<W>(P); } }; template<class W> FakeDecl<W> FakeSNew(){ new W(); return {}; } template<class W,class P> struct FakeDeclA{ TSharedRef<W> operator<<=(const typename W::FArguments&); }; template<class W,class P> FakeDeclA<W,P> FakeSAssign(TSharedPtr<P>&);
 //@file Styling/WidgetStyleFake.h
 #pragma once

@@ -57,7 +57,7 @@ void UIncidentManager::Initialize(FSubsystemCollectionBase& Collection)
 {
 	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	UGameClockSubsystem* Clock = Collection.InitializeDependency<UGameClockSubsystem>();
-	Collection.InitializeDependency<UGameplayEventBus>();
+	UGameplayEventBus* Bus = Collection.InitializeDependency<UGameplayEventBus>();
 	Super::Initialize(Collection);
 
 	if (Registry)
@@ -69,10 +69,26 @@ void UIncidentManager::Initialize(FSubsystemCollectionBase& Collection)
 	{
 		Clock->OnTimeRebased.AddDynamic(this, &UIncidentManager::HandleClockRebased);
 	}
+	if (Bus)
+	{
+		TWeakObjectPtr<UIncidentManager> WeakThis(this);
+		QueryHandle = Bus->SubscribeNative(ShipWorldTags::Event_Incident_Query, this, [WeakThis](const FEventContext&)
+		{
+			if (const UIncidentManager* Self = WeakThis.Get())
+			{
+				Self->PublishActiveIncidents();
+			}
+		});
+	}
 }
 
 void UIncidentManager::Deinitialize()
 {
+	if (UGameplayEventBus* Bus = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameplayEventBus>() : nullptr)
+	{
+		Bus->Unsubscribe(ShipWorldTags::Event_Incident_Query, QueryHandle);
+	}
+	QueryHandle.Reset();
 	if (UGameClockSubsystem* Clock = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameClockSubsystem>() : nullptr)
 	{
 		Clock->OnTimeRebased.RemoveDynamic(this, &UIncidentManager::HandleClockRebased);
@@ -743,6 +759,19 @@ void UIncidentManager::Publish(const FGameplayTag& EventTag, const FShipIncident
 	Bus->Broadcast(EventTag, Context);
 }
 
+void UIncidentManager::PublishActiveIncidents() const
+{
+	// Copy: a receiver may start or resolve an incident.
+	const TArray<FShipIncident> Running = ActiveIncidents;
+	for (const FShipIncident& Incident : Running)
+	{
+		if (FindIncident(Incident.IncidentID))
+		{
+			Publish(ShipWorldTags::Event_Incident_Active, Incident);
+		}
+	}
+}
+
 void UIncidentManager::HandleClockRebased(double Delta)
 {
 	// Ages stay the same: start times move with the clock (scheduled calls are moved by the clock).
@@ -805,4 +834,5 @@ void UIncidentManager::RestoreState_Implementation(const FInstancedStruct& InSta
 
 	UE_LOG(LogShipWorld, Log, TEXT("[Incidents] Restored %d incident(s)."), ActiveIncidents.Num());
 	OnIncidentsRestored.Broadcast();
+	PublishActiveIncidents();
 }

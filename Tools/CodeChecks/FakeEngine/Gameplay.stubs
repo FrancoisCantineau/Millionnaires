@@ -207,10 +207,10 @@ namespace EGameplayTagEventType { enum Type { NewOrRemoved, AnyCountChange }; } 
 #pragma once
 #include "CoreMinimal.h"
 class UAbilitySystemComponent; class AActor; struct FGameplayAttributeData { FGameplayAttributeData(); FGameplayAttributeData(float); float GetCurrentValue() const; float GetBaseValue() const; void SetCurrentValue(float); void SetBaseValue(float); }; struct FGameplayAttribute { FGameplayAttribute(); FGameplayAttribute(FProperty*); bool IsValid() const; bool operator==(const FGameplayAttribute&) const; FString GetName() const; float GetNumericValue(const class UAttributeSet*) const; }; uint32 GetTypeHash(const FGameplayAttribute&); struct FGameplayEffectModCallbackData; class UAttributeSet : public UObject { public: static UClass* StaticClass(); virtual bool PreGameplayEffectExecute(FGameplayEffectModCallbackData&); virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData&); virtual void PreAttributeChange(const FGameplayAttribute&,float&); virtual void PostAttributeChange(const FGameplayAttribute&,float,float); virtual void PreAttributeBaseChange(const FGameplayAttribute&,float&) const; UAbilitySystemComponent* GetOwningAbilitySystemComponent() const; AActor* GetOwningActor() const; };
-#define GAMEPLAYATTRIBUTE_PROPERTY_GETTER(C,P) static FGameplayAttribute Get##P##Attribute();
+#define GAMEPLAYATTRIBUTE_PROPERTY_GETTER(C,P) static FGameplayAttribute Get##P##Attribute() { return FGameplayAttribute(); }
 #define GAMEPLAYATTRIBUTE_VALUE_GETTER(P) float Get##P() const { return P.GetCurrentValue(); }
-#define GAMEPLAYATTRIBUTE_VALUE_SETTER(P) void Set##P(float);
-#define GAMEPLAYATTRIBUTE_VALUE_INITTER(P) void Init##P(float);
+#define GAMEPLAYATTRIBUTE_VALUE_SETTER(P) void Set##P(float) {}
+#define GAMEPLAYATTRIBUTE_VALUE_INITTER(P) void Init##P(float) {}
 //@file GameplayEffect.h
 #pragma once
 #include "GameplayEffectTypes.h"
