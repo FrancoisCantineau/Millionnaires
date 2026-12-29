@@ -13,4 +13,23 @@ Settings: `DefaultGame.ini`, `[/Script/DispatchShortcutsBridge.DispatchShortcuts
 
 <!-- BEGIN GENERATED -->
 
+## Reference (generated from the code)
+
+**Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
+**Copy into another project:** `Plugins/DispatchShortcutsBridge`, `Plugins/ShipShortcuts`, `Plugins/InteractionContracts`, `Plugins/GameplayCore`, `Plugins/SaveFramework`, `Plugins/Dispatch`  
+**Engine plugins:** EnhancedInput  
+Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
+
+### Subsystems (start by themselves)
+
+| Class | |
+|---|---|
+| `UDispatchShortcutsBridge` | PROJECT GLUE between ShipShortcuts and the Dispatch: the crew uses what the player opened. |
+
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`DispatchShortcuts.Log.Open`, `DispatchShortcuts.Radio.Found`, `DispatchShortcuts.Radio.Way`
+
 <!-- END GENERATED -->

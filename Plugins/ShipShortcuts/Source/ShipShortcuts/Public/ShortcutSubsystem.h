@@ -107,7 +107,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Shortcuts")
 	UShortcutNetworkDefinition* GetNetwork() const;
 
-	/** Its name in the network, else the end of its tag. */
+	/** Its name in the network, else the game text Shortcut.Name.<tag>, else the end of its tag. */
 	UFUNCTION(BlueprintPure, Category = "Shortcuts")
 	FText GetShortcutName(FGameplayTag ShortcutTag) const;
 

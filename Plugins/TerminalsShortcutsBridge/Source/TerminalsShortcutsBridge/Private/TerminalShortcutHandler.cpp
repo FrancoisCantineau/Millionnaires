@@ -83,9 +83,12 @@ FTerminalCommandResult UTerminalShortcutHandler::Execute_Implementation(const FT
 		Result.Lines.Add(Txt(TEXT("TerminalsShortcuts.InTheWay"), LOCTEXT("InTheWay", "OPENED, BUT OUT OF USE FOR NOW.")));
 		break;
 	default:
-		Result.Lines.Add(Def && Def->bCrewUsesIt
-			? Txt(TEXT("TerminalsShortcuts.Crew"), LOCTEXT("Crew", "THE CREW GOES THROUGH IT TOO."))
-			: Txt(TEXT("TerminalsShortcuts.OnlyYou"), LOCTEXT("OnlyYou", "NOT ON THE CREW'S USUAL WAYS.")));
+		if (Def)
+		{
+			Result.Lines.Add(Def->bCrewUsesIt
+				? Txt(TEXT("TerminalsShortcuts.Crew"), LOCTEXT("Crew", "THE CREW GOES THROUGH IT TOO."))
+				: Txt(TEXT("TerminalsShortcuts.OnlyYou"), LOCTEXT("OnlyYou", "NOT ON THE CREW'S USUAL WAYS.")));
+		}
 		break;
 	}
 	return Result;

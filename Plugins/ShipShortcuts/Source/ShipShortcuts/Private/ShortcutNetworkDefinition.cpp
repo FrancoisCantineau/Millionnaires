@@ -1,5 +1,17 @@
 #include "ShortcutNetworkDefinition.h"
 
+namespace ShortcutNetworkPrivate
+{
+	/** How a zone was reached. */
+	struct FReached
+	{
+		float Minutes = 0.f;
+		FGameplayTag Previous;
+		FGameplayTag Shortcut;
+		bool bDone = false;
+	};
+}
+
 const FShortcutDef* UShortcutNetworkDefinition::FindShortcut(const FGameplayTag& Tag) const
 {
 	return Tag.IsValid() ? Shortcuts.FindByPredicate([&Tag](const FShortcutDef& Def) { return Def.Tag == Tag; }) : nullptr;
@@ -52,14 +64,7 @@ bool UShortcutNetworkDefinition::FindWay(const FGameplayTag& From, const FGamepl
 		return false;
 	}
 
-	/** How a zone was reached. */
-	struct FReached
-	{
-		float Minutes = 0.f;
-		FGameplayTag Previous;
-		FGameplayTag Shortcut;
-		bool bDone = false;
-	};
+	using ShortcutNetworkPrivate::FReached;
 	TMap<FGameplayTag, FReached> Reached;
 	Reached.Add(From);
 

@@ -92,7 +92,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Bulkhead.DefaultName`, `Bulkhead.Prompt.Crank`, `Bulkhead.Prompt.Cranking`, `Bulkhead.Prompt.Sealed`, `Chute.DefaultName`, `Chute.Prompt.Enter`, `Elevator.DefaultName`, `Elevator.Prompt.Call`, `Elevator.Prompt.Go`, `Elevator.Prompt.Hatch`, `Elevator.Prompt.Here`, `Elevator.Prompt.NoPower`, `Elevator.Prompt.Open`, `Elevator.Prompt.Stuck`, `Elevator.StopName`, `Hatch.DefaultName`, `Hatch.Prompt.Close`, `Hatch.Prompt.Kick`, `Hatch.Prompt.Locked`, `Hatch.Prompt.Open`, `Passages.DefaultName`
+`Bulkhead.DefaultName`, `Bulkhead.Prompt.Crank`, `Bulkhead.Prompt.Cranking`, `Bulkhead.Prompt.Sealed`, `Chute.DefaultName`, `Chute.Prompt.Enter`, `Elevator.DefaultName`, `Elevator.Prompt.Call`, `Elevator.Prompt.Go`, `Elevator.Prompt.Hatch`, `Elevator.Prompt.Here`, `Elevator.Prompt.NoPower`, `Elevator.Prompt.Open`, `Elevator.Prompt.OutOfService`, `Elevator.Prompt.Stuck`, `Elevator.StopName`, `Hatch.DefaultName`, `Hatch.Prompt.Close`, `Hatch.Prompt.Kick`, `Hatch.Prompt.Locked`, `Hatch.Prompt.Open`, `Passages.DefaultName`
 
 ### Gameplay tags it defines
 

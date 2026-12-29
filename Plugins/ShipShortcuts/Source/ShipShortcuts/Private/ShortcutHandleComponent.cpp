@@ -28,6 +28,28 @@ UShortcutHandleComponent::UShortcutHandleComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
 
+void UShortcutHandleComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UShortcutComponent* Shortcut = GetShortcut())
+	{
+		Shortcut->OnOpened.AddDynamic(this, &UShortcutHandleComponent::HandleOpened);
+		Shortcut->OnClosed.AddDynamic(this, &UShortcutHandleComponent::HandleClosed);
+	}
+}
+
+void UShortcutHandleComponent::HandleOpened(bool /*bFromSave*/)
+{
+	StopWork();
+	SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void UShortcutHandleComponent::HandleClosed()
+{
+	Progress01 = 0.f;
+	SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+}
+
 void UShortcutHandleComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	StopWork();

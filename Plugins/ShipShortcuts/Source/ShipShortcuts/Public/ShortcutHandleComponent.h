@@ -71,9 +71,17 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	/** Open: out of the way of whoever looks through the doorway. */
+	UFUNCTION()
+	void HandleOpened(bool bFromSave);
+
+	UFUNCTION()
+	void HandleClosed();
+
 	UShortcutComponent* GetShortcut() const;
 	void StopWork();
 	void FinishStep();

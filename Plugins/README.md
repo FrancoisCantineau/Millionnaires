@@ -103,7 +103,7 @@ Rules:
 | ShipWorld | The ship: rooms, lights, broadcast, incidents, world state save. | SaveFramework |
 | ShipMission | A mission run with the ship clock and escalation cues: ordered steps, event objectives, offers on a dashboard with notes from other plugins, missions lost without a game over. | GameplayCore |
 | MissionCampaign | Which mission comes next: problems that open one after the other, nearest first, a limited window each without a countdown, a lasting cost and an aftermath further away when lost, patched-up repairs that give way, returns with less time. Effects brought by bridges. Saved. | GameplayCore, ShipMission, SaveFramework |
-| ShipShortcuts | Shortcuts unlocked once and saved. | SaveFramework |
+| ShipShortcuts | Shortcuts opened once and saved: barred doors, folding ladders, debris to clear, and how far each zone is now. | SaveFramework, GameplayCore, InteractionContracts |
 | CrewRescue | Lost crewmates to hire: rescue sites in locked rooms, hidden keys, distress calls, requirements, return to the control room. | GameplayCore, InventorySystem, InteractionContracts, SaveFramework |
 | ShipLife | Living ship: data-driven small events at hand-placed markers filtered by ship state; readable documents and audio logs. | GameplayCore, InteractionContracts, SaveFramework |
 
@@ -131,6 +131,13 @@ Rules:
 | CreatureShipWorldBridge | Creatures and the ship: territories hit by a light incident (power cut) wake their creatures and raise aggression. |
 | MetroShipWorldBridge | Metro and the ship: lines held during transit incidents; stations dark in power cuts; tracks cut by transit incidents, damaged by hull breaches and fires; broken trains and damaged tracks become dashboard incidents (Dispatch repair offers) and resolving them repairs the metro. |
 | DeckMapMetroBridge | Deck maps and the metro: a pin per station (in service, dark, to restart), broken trains, metro links blocked while their track is closed. |
+| DeckMapShortcutsBridge | Deck maps and shortcuts: routes through the open ones only, a marker on the ones spotted. |
+| DispatchShortcutsBridge | Dispatch and shortcuts: shorter trips through what the player opened, teams point out unknown ones. |
+| TerminalsShortcutsBridge | Terminals and shortcuts: the list of the known ones, and how to open them. |
+| RepairPointsShortcutsBridge | Repairs and shortcuts: a repair point tagged as a shortcut opens it (elevator relays). |
+| TraversalMovesShortcutsBridge | Traversal and shortcuts: a ladder volume works once its shortcut is open. |
+| ShortcutsMissionBridge | Shortcuts and missions: the dashboard says how far a mission is, and which shortcut would help. |
+| ShortcutsDialogueBridge | Shortcuts and dialogue: a line on the radio when one opens. |
 | DispatchMetroBridge | Dispatch and the metro: zones served from the home station are reached faster, teams say they ride the metro, network announcements on the dispatch log. |
 | MetroCreatureBridge | Creatures and the metro: a train stopped dead in a creature territory wakes its creatures, makes lights sputter and raises aggression. |
 | DeckMapShipWorldBridge | Deck maps and the ship: power cuts darken their zone, other incidents pulse red. |
@@ -158,7 +165,7 @@ Rules:
 | DispatchDialogueBridge | Dispatch and dialogue: the crew sent out is heard on the radio, with subtitles, wherever the player is. |
 | DispatchShipWorldBridge | Dispatch and the ship's incidents: incidents on the dispatch log, teams out where an incident starts lose success chance and gain stress, power / fire / hull / gravity incidents become repair offers in their zone, a successful repair resolves them. |
 | PassagesShipWorldBridge | Passages and the ship: power cuts stop elevators (a moving cabin gets stuck) and motorised bulkheads, fires and Bulkhead incidents seal their zone. |
-| PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. |
+| PassagesShortcutsBridge | Passages and shortcuts: an opened grille / hatch / chute unlocks its shortcut, an unlocked shortcut opens its passages. An elevator is out of service until its shortcut is unlocked. |
 | DeckMapPassagesBridge | Deck maps and passages: opened grilles and chutes reveal their link, sealed bulkheads and stuck elevators block theirs. |
 | PassagesCreatureBridge | Creatures and passages: behaviour Travel Through Vents (in at one vent, knocking through the ducts, out near the player). |
 | ServiceShipWorldBridge | Service automata and the ship: power cuts in their zone cut their mains (battery, freeze, reboot). |

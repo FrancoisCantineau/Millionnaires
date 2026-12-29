@@ -14,6 +14,7 @@
 #include "ShortcutTags.h"
 #include "ShortcutsLog.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 UShortcutSubsystem* UShortcutSubsystem::Get(const UObject* WorldContextObject)
 {
@@ -233,7 +234,8 @@ FText UShortcutSubsystem::GetShortcutName(FGameplayTag ShortcutTag) const
 {
 	const UShortcutNetworkDefinition* Definition = GetNetwork();
 	const FShortcutDef* Def = Definition ? Definition->FindShortcut(ShortcutTag) : nullptr;
-	return Def && !Def->Name.IsEmpty() ? Def->Name : FText::FromName(ShortcutTag.GetTagLeafName());
+	return Def && !Def->Name.IsEmpty() ? Def->Name
+		: GameText::Get(FName(*(TEXT("Shortcut.Name.") + ShortcutTag.ToString())), FText::FromName(ShortcutTag.GetTagLeafName()));
 }
 
 FShortcutTravel UShortcutSubsystem::GetTravel(FGameplayTag From, FGameplayTag To, bool bForCrew) const

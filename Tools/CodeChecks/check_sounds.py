@@ -56,6 +56,12 @@ def find_class(path):
             where, body = CLASSES[prefix + name]
             if where != module:
                 error(f'{path}: the class is in module {where}')
+            # With what it inherits from the project's own classes.
+            parent = re.match(r'class[^:{]*:\s*public\s+(\w+)', body)
+            while parent and parent.group(1) in CLASSES:
+                inherited = CLASSES[parent.group(1)][1]
+                body += inherited
+                parent = re.match(r'class[^:{]*:\s*public\s+(\w+)', inherited)
             return body
     error(f'{path}: no such class')
     return None

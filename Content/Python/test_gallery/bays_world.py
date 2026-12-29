@@ -315,6 +315,78 @@ def repair(bay):
     ])
 
 
+def shortcuts(bay):
+    """One of each kind: a barred door, a folding ladder, debris to clear, an elevator to power again."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    mezzanine(bay, 100, 700, 700, 1200)
+
+    # Door in a partition: barred on the back side, the way round is open on the right.
+    P.box(bay.L(-620, 600, 150), (160, 20, 300), "PartitionA")
+    P.box(bay.L(-300, 600, 150), (240, 20, 300), "PartitionB")
+    door = P.native("ShipShortcuts", "ShortcutDoor", bay.L(-480, 600, 0), bay.yaw_to_back, "BarredDoor")
+    if door:
+        util.setp(door.get_editor_property("shortcut"), "ShortcutTag", util.tag("Shortcut.Test.Door"))
+        for part, loc, scale in (("leaf", (0, 0, 110), (0.1, 1.2, 2.2)), ("bar", (12, 0, 110), (0.06, 1.4, 0.12))):
+            mesh = door.get_editor_property(part)
+            util.setp(mesh, "StaticMesh", util.asset(util.CUBE))
+            util.setp(mesh, "RelativeLocation", unreal.Vector(*loc))
+            util.setp(mesh, "RelativeScale3D", unreal.Vector(*scale))
+        # The cube has its pivot in the middle: it slides instead of turning.
+        util.setp(door, "LeafRotation", unreal.Rotator())
+        util.setp(door, "LeafOffset", unreal.Vector(0, 125, 0))
+
+    # Folding ladder at the edge of the upper floor, and the volume to climb it once down.
+    climb = P.native("TraversalMoves", "TraversalLadderVolume", bay.L(250, 670, 250), bay.yaw_to_hub, "DropLadderClimb",
+                     scale=(1.0, 1.0, 1.25))
+    ladder = P.native("ShipShortcuts", "ShortcutLadder", bay.L(250, 690, MEZZANINE_Z), bay.yaw_to_hub, "DropLadder")
+    if ladder:
+        shortcut = ladder.get_editor_property("shortcut")
+        util.setp(shortcut, "ShortcutTag", util.tag("Shortcut.Test.Ladder"))
+        util.setp(shortcut, "LinkedActors", [climb] if climb else [])
+        mesh = ladder.get_editor_property("ladder")
+        util.setp(mesh, "StaticMesh", util.asset(util.CUBE))
+        util.setp(mesh, "RelativeLocation", unreal.Vector(0, 0, 80))
+        util.setp(mesh, "RelativeScale3D", unreal.Vector(0.08, 0.5, 3.2))
+        util.setp(ladder, "DropOffset", unreal.Vector(0, 0, -320))
+
+    # A short duct filled with crates, two pieces to take away.
+    P.box(bay.L(-120, 850, 130), (20, 300, 260), "DuctWallA")
+    P.box(bay.L(20, 850, 130), (20, 300, 260), "DuctWallB")
+    pieces = [P.box(bay.L(-50, 830 + i * 45, 45), (100, 40, 90), "Crate%d" % i) for i in range(2)]
+    debris = P.native("ShipShortcuts", "ShortcutDebris", bay.L(-50, 850, 50), bay.yaw_to_hub, "Debris",
+                      props={"Pieces": pieces})
+    if debris:
+        util.setp(debris.get_editor_property("shortcut"), "ShortcutTag", util.tag("Shortcut.Test.Debris"))
+
+    # Elevator out of service until the relay next to it is repaired.
+    stops = []
+    for h, name in ((0.0, "Bas"), (MEZZANINE_Z, "Haut")):
+        s = unreal.PassageElevatorStop() if hasattr(unreal, "PassageElevatorStop") else None
+        if s:
+            util.setp(s, "Height", h)
+            util.setp(s, "DisplayName", unreal.Text(name))
+            stops.append(s)
+    P.native("Passages", "PassageElevator", bay.L(550, 550, 0), bay.yaw_to_hub, "FreightElevator",
+             props={"Stops": stops, "Zone": zone, "PassageId": unreal.Name("TG_FreightElevator"),
+                    "LinkTag": util.tag("Shortcut.Test.Elevator"), "bShuttleMode": True})
+    relay = P.native("RepairPoints", "RepairPoint", bay.L(350, 400, 50), bay.yaw_to_hub, "Relay")
+    if relay:
+        util.setp(relay.get_editor_property("mesh"), "StaticMesh", util.asset(util.CUBE))
+        point = relay.get_editor_property("repair")
+        util.setp(point, "RepairTag", util.tag("Shortcut.Test.Elevator"))
+        util.setp(point, "RepairSeconds", 5.0)
+    # Always there, to reach the upper floor before the ladder has dropped.
+    P.native("TraversalMoves", "TraversalLadderVolume", bay.L(420, 670, 250), bay.yaw_to_hub, "WayUp",
+             scale=(1.0, 1.0, 1.25))
+    bay.sign([
+        "Porte : barree cote fond (contourner a droite). Echelle : la decrocher d'en haut (monter par l'echelle libre x420).",
+        "Debris : deux morceaux, des deux cotes. Ascenseur : hors service, refaire le relais (5 s).",
+        "shortcut.list | shortcut.reset | shortcut.open all | shortcut.way | shortcut.block Shortcut.Base.ServiceDoor",
+    ])
+
+
 def infirmary(bay):
     P = bay.P
     bay.shell()

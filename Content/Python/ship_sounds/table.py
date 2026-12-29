@@ -311,6 +311,10 @@ SLOTS = {
     "/Script/TraversalMoves.TraversalLadderVolume": {"RungSounds": "ladder_rung"},
     "/Script/WeaponSystem.WeaponDurabilityComponent": {
         "JamSound": "gun_jam", "JammedClickSound": "gun_empty", "BrokenSound": "weapon_break"},
+    "/Script/ShipShortcuts.ShortcutHandleComponent": {"WorkLoopSound": "repair_loop", "DeniedSound": "lock_rattle"},
+    "/Script/ShipShortcuts.ShortcutDoor": {"OpenSound": "lock_open", "EndSound": "hatch_open"},
+    "/Script/ShipShortcuts.ShortcutLadder": {"OpenSound": "lock_open", "EndSound": "bulkhead_slam"},
+    "/Script/ShipShortcuts.ShortcutDebris": {"OpenSound": "machine_drop", "PieceSound": "machine_drop"},
     "/Script/RepairPoints.RepairPointComponent": {"WorkLoopSound": "repair_loop", "DoneSound": "repair_done"},
     "/Script/WeaponSystem.AmmoWeaponComponent": {"EmptySound": "gun_empty", "ReloadSound": "gun_reload"},
     "/Script/EnemyAI.DisappearComponent": {"DisappearSound": "creature_retreat", "AppearSound": "creature_reveal"},
