@@ -7,6 +7,9 @@
 
 class AActor;
 
+/** Asked by ChangeHealth: listeners multiply Multiplier (toughness, a gift for bandages). Delta < 0 = damage. */
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnScaleHealthChange, AActor* /*Actor*/, float /*Delta*/, float& /*Multiplier*/);
+
 /**
  * Single entry point to read or change an actor's health.
  *
@@ -35,4 +38,14 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	static bool ModifyHealth(AActor* Actor, float Delta);
+
+	/**
+	 * Something happens to the actor: a bite, a fall, a medkit. Like ModifyHealth, but who the actor is
+	 * counts (OnScaleHealthChange). Use ModifyHealth to set a health (save, wake up, debug).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Health")
+	static bool ChangeHealth(AActor* Actor, float Delta);
+
+	/** Game thread. */
+	static FOnScaleHealthChange OnScaleHealthChange;
 };

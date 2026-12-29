@@ -170,6 +170,12 @@ void UDispatchSubsystem::SetZoneService(UDispatchZoneService* Service)
 	ZoneService->Dispatch = this;
 }
 
+void UDispatchSubsystem::SetCrewService(UDispatchCrewService* Service)
+{
+	CrewService = Service ? Service : NewObject<UDispatchCrewService>(this);
+	CrewService->Dispatch = this;
+}
+
 void UDispatchSubsystem::SetLoadoutService(UDispatchLoadoutService* Service)
 {
 	LoadoutService = Service ? Service : NewObject<UDispatchLoadoutService>(this);

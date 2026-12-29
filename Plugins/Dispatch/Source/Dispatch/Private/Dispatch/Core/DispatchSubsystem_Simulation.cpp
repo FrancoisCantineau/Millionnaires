@@ -88,6 +88,10 @@ float UDispatchSubsystem::RollStageDuration(const FDispatchActiveMission& Missio
 		// A faster way there (the metro, a shortcut), given by a bridge.
 		Duration *= GetTravelTimeMultiplier(Mission.target.Zone);
 	}
+	if (CrewService)
+	{
+		Duration *= FMath::Clamp(CrewService->GetDurationMultiplier(Mission, State), 0.25f, 4.f);
+	}
 	return FMath::Max(0.1f, Duration);
 }
 

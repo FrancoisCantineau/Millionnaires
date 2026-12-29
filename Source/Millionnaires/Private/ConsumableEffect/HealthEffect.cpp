@@ -54,7 +54,7 @@ EConsumableResult UHealthEffect::ApplyEffect_Implementation(const FConsumableCon
         HealAmount = MaxHealth * (HealthAmount / 100.0f);
     }
 
-    UHealthLibrary::ModifyHealth(Context.Target, HealAmount);
+    UHealthLibrary::ChangeHealth(Context.Target, HealAmount);
     
     return EConsumableResult::Success;
 }

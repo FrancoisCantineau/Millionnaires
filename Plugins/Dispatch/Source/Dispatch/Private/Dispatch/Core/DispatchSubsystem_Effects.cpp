@@ -33,7 +33,7 @@ void UDispatchSubsystem::DamageAgent(FName AgentId, float Damage01, const FGuid&
 	}
 	const UDispatchAgentProfile* Profile = Agent->Profile.LoadSynchronous();
 	const float Reduction = FMath::Clamp((Profile ? Profile->Toughness01 : 0.f) + GetAgentGearTotals(AgentId).Protection01, 0.f, 0.9f);
-	const float Damage = Damage01 * (1.f - Reduction);
+	const float Damage = Damage01 * (1.f - Reduction) * (CrewService ? FMath::Max(0.f, CrewService->GetDamageMultiplier(AgentId)) : 1.f);
 
 	Agent = FindAgent(AgentId);
 	const float Before = Agent->Health01;
