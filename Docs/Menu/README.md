@@ -18,7 +18,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint. Dans l'�
 | Sous-titres et informations | sous-titres : affichés, taille, fond, avec un exemple à l'écran | `PauseMenuDialogueBridge` |
 | | HUD : affiché, taille, opacité, fond | `PauseMenuPlayerHUDBridge` |
 | | aide de MERIDIAN (voix et textes, voix seule, aucune), passer l'introduction, réentendre les conseils | `PauseMenuOnboardingBridge` |
-| Langue | français, anglais partiel | `PauseMenu` |
+| Langue | français, anglais | `PauseMenu` |
 
 Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses cinq ponts retire tout.
 
@@ -40,8 +40,8 @@ joueur, pas la partie.
   lumière du vaisseau n'est précalculée, les salles pourraient devenir bien plus noires. À regarder avant de les laisser.
 - **Voix** : aucun son n'utilise encore `SC_Voices`. Le curseur ne fera rien d'audible avant les premières voix, et il
   n'apparaît pas dans le jeu empaqueté tant qu'aucun son ne s'en sert.
-- **Anglais** : les menus et messages des plugins existent en anglais, mais missions, dialogues et objets ne sont écrits
-  qu'en français. Pour ne proposer que le français : retirer la ligne `en` de `Languages` dans `DefaultGame.ini`.
+- **Langue** : au premier lancement, celle du système si le jeu la parle. Tout le jeu est traduit : voir
+  [Localisation](../Localisation/README.md), y compris pour retirer l'anglais.
 - Les touches des machines télépilotées (drone, voiturette) et celles des terminaux ne sont pas dans la liste.
 - Dans l'éditeur, changer la qualité change aussi celle de la fenêtre de l'éditeur.
 

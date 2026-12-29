@@ -841,6 +841,19 @@ Millionnaires,StoryTerminals.Status.Ready,À CONCLURE,READY,DefaultGame.ini
 Millionnaires,StoryTerminals.Status.Deduced,COMPRIS,UNDERSTOOD,DefaultGame.ini
 Millionnaires,HUD.Story.Found,Versé au dossier de bord : {0},Added to the file: {0},DefaultGame.ini
 Millionnaires,HUD.Story.Ready,Il y a de quoi conclure : {0},Everything is there: {0},DefaultGame.ini
+Millionnaires,CrewTalents.Friends,Bons amis,Good friends,DefaultGame.ini
+Millionnaires,CrewTalents.Rivals,Tensions dans l'équipe,Bad blood,DefaultGame.ini
+Millionnaires,CrewTalentsDispatch.Title,"{0}, niveau {1}","{0}, level {1}",DefaultGame.ini
+Millionnaires,CrewTalentsDispatch.Friend,S'entend bien avec {0},Friend: {0},DefaultGame.ini
+Millionnaires,CrewTalentsDispatch.Rival,Ne s'entend pas avec {0},Rival: {0},DefaultGame.ini
+Millionnaires,CrewTalentsDispatch.Log.LevelUp,{0} prend de l'expérience : niveau {1}.,{0} is getting better: level {1}.,DefaultGame.ini
+Millionnaires,CrewTalentsDispatch.Log.Injured,"Infirmerie : {0}, {1}.","Infirmary: {0}, {1}.",DefaultGame.ini
+Millionnaires,HUD.CrewTalents.Who,Niveau {0} : {1},Level {0}: {1},DefaultGame.ini
+Millionnaires,CrewRelayChoice.Title,Qui prend la relève ?,Who takes over?,DefaultGame.ini
+Millionnaires,CrewRelayChoice.Keys,Haut / Bas : voir quelqu'un     Entrée : y aller,Up / Down: look at someone     Enter: they go,DefaultGame.ini
+Millionnaires,CrewRelayChoice.Time,"Le vaisseau n'attend pas. Sans réponse, la personne la plus en forme part dans {0} s.","The ship does not wait. Without an answer, the fittest goes in {0} s.",DefaultGame.ini
+Millionnaires,Crew.Relay.State,"Santé {0}, stress {1}, fatigue {2}","Health {0}, stress {1}, fatigue {2}",DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.Fatigue,FATIGUE {0},FATIGUE {0},DefaultGame.ini
 Millionnaires,PauseMenu.Key.IA_HoldBreath,Retenir son souffle (maintenir),Hold your breath (hold),DefaultGame.ini
 Millionnaires,PauseMenu.Key.IA_Throw,Lancer un objet,Throw an object,DefaultGame.ini
 Millionnaires,PauseMenu.Key.IA_DimFlashlight,Tamiser la lampe,Dim the flashlight,DefaultGame.ini

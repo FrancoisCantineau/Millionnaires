@@ -27,6 +27,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | `AShortTraversalActor` | Traversal actor crossed in one montage (vault, small step). |
 | `ASmallGapTraversalActor` | A small gap jumped over in one montage. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`Traversal.Climb`
+
 ### Gameplay tags it defines
 
 `Action.Move`, `Event.Traversal.Finished`, `Event.Traversal.Started`

@@ -11,7 +11,7 @@ INTERFACE = 'interface'
 FILES = {
     'crew_voices_content.py': 'voices', 'story_content.py': 'story', 'terminals_content.py': 'story', 'onboarding_setup.py': 'tutorial',
     'missions_content.py': 'missions', 'campaign_content.py': 'missions', 'incidents_content.py': 'missions',
-    'dispatch_content.py': 'dispatch', 'dispatch_supplies_content.py': 'dispatch', 'crew_moments_setup.py': 'crew',
+    'dispatch_content.py': 'dispatch', 'dispatch_supplies_content.py': 'dispatch', 'crew_moments_setup.py': 'crew', 'crew_talents_content.py': 'crew',
     'service_setup.py': 'crew', 'sabotage_content.py': 'crew', 'ship-plan.json': 'map', 'deckmap_setup.py': 'map',
 }
 

@@ -17,6 +17,7 @@ project (another genre too: roguelike, survival, shooter) as is.
 5. Player-facing texts are English by default. Change the wording or write them in your language,
    without a localization pass, in **Project Settings > Game > Game Texts** (keys in each README).
    Millionnaires' French wording is in `Config/DefaultGame.ini`, section `GameTextSettings`.
+   Several languages: add the GameLocalization plugin.
 6. Two plugins talk only through a **bridge** plugin or through **event bus tags by name** (soft links:
    harmless when the other plugin is absent). Copy a bridge only if you copy both sides.
 
@@ -55,6 +56,7 @@ Rules:
 | InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
 | InventoryWeapons | Weapons as items: each found worn and different, with a few rounds; ammo items the weapons reload from. | InventorySystem, WeaponSystem |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
+| GameLocalization | Translations read from CSV files, one folder per language: no localization pass, no asset to touch, reloaded while playing. | none |
 | PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
 | PauseMenu | Pause menu (resume, save, load, options, quit) and the player's options, all in C++, no asset to edit: look sensitivity and inversion, keys to change in any Enhanced Input context, volumes, field of view, brightness, window, quality, language. Kept in GameUserSettings. Bridges add the save and their own options. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |

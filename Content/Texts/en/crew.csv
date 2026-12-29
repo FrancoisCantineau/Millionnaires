@@ -1,4 +1,45 @@
 Namespace,Key,Source,Translation,Where
+Game,b3100dd0e9f4,Répare un tiers plus vite que les autres.,Repairs a third faster than the others.,crew_talents_content.py
+Game,685ce3a6afb8,Fille des machines,Raised among the machines,crew_talents_content.py
+Game,7520b82b8a2d,Chez elle dans les zones industrielles.,At home in the industrial zones.,crew_talents_content.py
+Game,76a0b9350e35,Doigts gelés,Frozen fingers,crew_talents_content.py
+Game,c4968f71071c,"Dans le froid, ses mains ne suivent plus.","In the cold, her hands stop keeping up.",crew_talents_content.py
+Game,fd6166ae1902,"Vise mieux, recharge plus vite, encaisse.","Aims better, reloads faster, takes a beating.",crew_talents_content.py
+Game,e0b80def5652,Sang-froid,Cool head,crew_talents_content.py
+Game,9bf0c97008b8,Garde son calme là où il y a des créatures.,Stays calm where there are creatures.,crew_talents_content.py
+Game,30c2d92c9896,Vieille blessure,Old injury,crew_talents_content.py
+Game,b596d77566ca,Son genou le ralentit et l'empêche de trop porter.,His knee slows him down and stops him from carrying much.,crew_talents_content.py
+Game,b60aa23574b3,"Ses soins rendent moitié plus. Avec elle, les autres sont moins blessés.","Her care heals half as much again. With her, the others get hurt less.",crew_talents_content.py
+Game,9caf5be4984b,Ne laisse personne,Leaves no one,crew_talents_content.py
+Game,3050b08c9f31,Meilleure quand il y a quelqu'un à sauver.,At her best when there is someone to save.,crew_talents_content.py
+Game,88c6941d91ae,Peur du noir,Afraid of the dark,crew_talents_content.py
+Game,124b34986b5a,Tremble et s'épuise dans les zones sans lumière.,Shakes and tires in zones without light.,crew_talents_content.py
+Game,ff4d28e44055,Des années à porter des caisses : un tiers de charge en plus.,Years of carrying crates: a third more load.,crew_talents_content.py
+Game,bac391d918e0,Connaît les réserves,Knows the stores,crew_talents_content.py
+Game,266aee1f041b,Sait où chercher quand il faut rapporter quelque chose.,Knows where to look when something has to be brought back.,crew_talents_content.py
+Game,6fbc853e86fe,Claustrophobe,Claustrophobic,crew_talents_content.py
+Game,171d315dec62,Perd ses moyens dans les endroits exigus ou scellés.,Goes to pieces in cramped or sealed places.,crew_talents_content.py
+Game,46222ad1f3c6,"Trouve toujours le chemin le plus court, et vise juste.","Always finds the shortest way, and shoots straight.",crew_talents_content.py
+Game,c0d02172f1dc,Électronique de bord,Onboard electronics,crew_talents_content.py
+Game,1f6b98b83fcd,À l'aise sur les réparations et dans les zones industrielles.,At ease with repairs and in the industrial zones.,crew_talents_content.py
+Game,9360527d7d93,Ne supporte plus d'être seule,Can't bear to be alone anymore,crew_talents_content.py
+Game,eb3635db1f4b,Trop de jours sans voir personne. Envoyez quelqu'un avec elle.,Too many days without seeing anyone. Send someone with her.,crew_talents_content.py
+Game,e339ec9577ee,Rassure ceux qui partent avec lui.,Reassures those who go with him.,crew_talents_content.py
+Game,06d31165a16c,Connaît chaque suite,Knows every suite,crew_talents_content.py
+Game,ceea74c155ec,Passe partout chez les passagers et l'équipage.,Gets in anywhere in passenger and crew areas.,crew_talents_content.py
+Game,1a39cdb4fbc7,Froussard,Easily scared,crew_talents_content.py
+Game,676492b3abb3,"Dans le noir ou près des créatures, il panique et se fait blesser.","In the dark or near creatures, he panics and gets hurt.",crew_talents_content.py
+Game,3b2d18fcf496,"Rien d'exceptionnel, mais sait tout faire.","Nothing exceptional, but can do everything.",crew_talents_content.py
+Game,e40a28e1ade6,Meneur d'équipe,Team leader,crew_talents_content.py
+Game,4de0a6d60690,Les autres travaillent mieux sous ses ordres.,The others work better under their orders.,crew_talents_content.py
+Game,89a5f7ac27f5,Des années au bureau,Years behind a desk,crew_talents_content.py
+Game,aed4aa5c5818,N'a pas l'habitude de porter.,Not used to carrying.,crew_talents_content.py
+Game,2039956b1308,Bras abîmé,Injured arm,crew_talents_content.py
+Game,fb01b9645937,"Vise mal et porte moins, le temps que ça guérisse.",Aims badly and carries less until it heals.,crew_talents_content.py
+Game,814264ccea32,Jambe abîmée,Injured leg,crew_talents_content.py
+Game,c0af13bd1f2e,"Avance lentement et porte moins, le temps que ça guérisse.",Moves slowly and carries less until it heals.,crew_talents_content.py
+Game,e766b006ce72,Commotion,Concussion,crew_talents_content.py
+Game,4fc40991c356,"Travaille lentement, le temps que ça guérisse.",Works slowly until it heals.,crew_talents_content.py
 Game,39ebf1cb1dee,Un verre au bar.,A drink at the bar.,service_setup.py
 Game,288acdb86616,Un café.,A coffee.,service_setup.py
 Game,11a436886f62,Premiers soins.,First aid.,service_setup.py
