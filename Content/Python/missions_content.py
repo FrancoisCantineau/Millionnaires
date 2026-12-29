@@ -249,6 +249,7 @@ def build_control_room():
             entry("État du vaisseau", "COMMAND", cmd=command("Terminal.Command.Ship.Incidents")),
             entry("Équipage et expéditions", "PAGE", target="crew"),
             entry("Raccourcis", "PAGE", target="shortcuts"),
+            entry("Dossier de bord", "PAGE", target="story"),
             entry("Quitter", "EXIT"),
         ], back=False),
         page("crew", "ÉQUIPAGE ET EXPÉDITIONS", "Ceux qui partent ne reviennent pas toujours.", [
@@ -263,6 +264,13 @@ def build_control_room():
         ]),
         page("shortcuts", "RACCOURCIS", "Ce qui est ouvert le reste. Le vaisseau en cache d'autres.", [
             entry("Aucun passage repéré", "LIST", cmd=command("Terminal.Command.Shortcut.List")),
+        ]),
+        page("story", "DOSSIER DE BORD", "Ce que nous savons de ce qui s'est passé ici. Le reste est encore dans les couloirs.", [
+            entry("Rien au dossier pour l'instant", "LIST", cmd=command("Terminal.Command.Story.Threads")),
+            entry("Chronologie", "PAGE", target="timeline"),
+        ]),
+        page("timeline", "CHRONOLOGIE", "Tout ce qui a été trouvé, dans l'ordre où c'est arrivé.", [
+            entry("Rien au dossier pour l'instant", "LIST", cmd=command("Terminal.Command.Story.Timeline")),
         ]),
         page("offers", "ENVOYER UNE ÉQUIPE", "Ouvrir une fiche pour choisir qui part, et avec quoi.", [
             entry("Aucune expédition proposée", "LIST", cmd=command("Terminal.Command.Dispatch.Offers")),

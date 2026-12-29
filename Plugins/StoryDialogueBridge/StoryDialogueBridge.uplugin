@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Story Archive ↔ Dialogue System (bridge)",
+	"Description": "Fragments that are heard (an old announcement) are said on the radio, with subtitles.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "StoryDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "StoryArchive", "Enabled": true },
+		{ "Name": "DialogueSystem", "Enabled": true }
+	]
+}

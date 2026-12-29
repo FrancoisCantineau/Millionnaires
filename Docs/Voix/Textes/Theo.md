@@ -2,7 +2,7 @@
 
 Commis de cuisine. Bavard, drôle quand il a peur, donc souvent. Ramène tout à la nourriture. Claustrophobe. Quand il va mal, les blagues s'arrêtent.
 
-207 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+216 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -389,6 +389,25 @@ Commis de cuisine. Bavard, drôle quand il a peur, donc souvent. Ramène tout à
 | --- | --- | --- |
 | Il reste la discussion. Je plaisante. Courez. |  | `VO_Weapon_Broken_16b03107_1` |
 | Il reste la discussion. Je plaisante. Cours. |  | `VO_Weapon_Broken_a8da59da_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Encore un mot de quelqu'un ? On devrait ouvrir une boîte aux lettres. |  | `VO_Story_Found_c314c3dd_1` |
+| Je ne suis pas sûr de vouloir savoir la suite. Mais je veux savoir la suite. | à bout | `VO_Story_Found_a6141278_1` |
+| L'eau avait un goût, depuis des semaines. J'ai mis plus de citron. C'est tout ce que j'ai fait. Du citron. | Story.Thread.Water | `VO_Story_Found_66074dbc_1` |
+| Le cocktail de ce soir-là, je l'ai préparé. Ils avaient demandé des petites choses légères. | Story.Thread.Vote | `VO_Story_Found_8cfc56ae_1` |
+| J'avais cent quarante homards. Je ne dis pas ça pour les homards. | Story.Thread.Gala | `VO_Story_Found_98f75b2f_1` |
+| Quelqu'un a bien prévenu quelqu'un. C'est la première chose qu'on fait. Non ? | Story.Thread.Call | `VO_Story_Found_5c3cbe69_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| On a arrosé, on a bu, on a cuisiné avec. Et tout le monde me félicitait pour les tomates. | Story.Thread.Water | `VO_Story_Deduced_cc04b74d_1` |
+| Il allait dire qu'on rentrait. Il lui manquait une phrase. Une seule. | Story.Thread.Gala | `VO_Story_Deduced_7d4655f9_1` |
+| Le capitaine est descendu avec cette question tout seul. On est plusieurs, nous. C'est déjà mieux. | Story.Thread.Call | `VO_Story_Deduced_3170a2fd_1` |
 
 ## Un long silence à la radio
 

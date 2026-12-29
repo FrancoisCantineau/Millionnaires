@@ -2,7 +2,7 @@
 
 Pilote de la navette la Pétrel. Ironique, rapide, vocabulaire de vol. A passé des jours enfermée seule : ne supporte plus le silence. Quand elle va mal, elle parle trop vite.
 
-84 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+91 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -201,6 +201,23 @@ Pilote de la navette la Pétrel. Ironique, rapide, vocabulaire de vol. A passé 
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Réserve de carburant. Faites court. |  | `VO_Flashlight_Low_d11a9345_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| J'ajoute ça au plan de vol. Enfin, au plan de ce qui a raté. |  | `VO_Story_Found_80c9fd9c_1` |
+| La glace, c'est moi qui allais la chercher. Quarante vols. J'en étais fière. Pardon. Je parle toute seule. | Story.Thread.Water | `VO_Story_Found_59693d31_1` |
+| La radio longue portée est muette depuis cette nuit-là. J'ai cru que c'était l'antenne. J'aimerais que ce soit l'antenne. | Story.Thread.Call | `VO_Story_Found_d24028f1_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Au moins un point fixe sur la carte. On navigue déjà mieux avec un point fixe. |  | `VO_Story_Deduced_1fd9ca13_1` |
+| Le vol trente-huit. J'avais dit de laisser ce bloc. Je l'ai dit une fois, pas deux. J'aurais dû le dire deux fois. | Story.Thread.Water | `VO_Story_Deduced_2ae5f395_1` |
+| Et elle l'envoie tous les soirs ? Alors il y a une liaison qui marche. Il y a des choses en attente, là-haut ? | Story.Thread.Count | `VO_Story_Deduced_7bd711ea_1` |
+| Une signature. On est là à compter les boîtes de conserve pour une signature. | Story.Thread.Call | `VO_Story_Deduced_66422534_1` |
 
 ## Un long silence à la radio
 

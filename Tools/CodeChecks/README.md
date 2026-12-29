@@ -39,6 +39,8 @@ when code is written without the editor (cloud sessions):
   properties and functions it names, and the sound paths of `Config/DefaultGame.ini`.
 - `check_crew_voices.py`: the lines of the crew (`Content/Python/crew_voices`): every moment has some, tags, {words}, tu / vous,
   elision, length, duplicates. `-v` counts them.
+- `check_story.py`: the story (`Content/Python/ship_story`): ids, tags, dates, lengths, leads, files and terminals, passwords that can
+  be found, and every question can be answered without a fragment the player may miss. `-v` lists them by zone.
 - `check_content_scripts.py`: runs the content scripts and the test gallery against a stand-in for the `unreal`
   module built from the headers: names, value types, tags, class and asset paths (also those of the config
   and of C++). Engine types are accepted as they are. `-v` lists what it could not check.
@@ -64,6 +66,7 @@ python3 Tools/CodeChecks/check_delegates.py
 python3 Tools/CodeChecks/check_config.py
 python3 Tools/CodeChecks/check_shortcuts.py
 python3 Tools/CodeChecks/check_sounds.py
+python3 Tools/CodeChecks/check_story.py
 python3 Tools/CodeChecks/check_content_scripts.py
 python3 Tools/CodeChecks/check_all.py
 ```

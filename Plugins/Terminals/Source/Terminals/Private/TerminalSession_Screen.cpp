@@ -225,7 +225,7 @@ void UTerminalSession::BuildMenu(FTerminalScreen& Out)
 
 void UTerminalSession::BuildDocument(FTerminalScreen& Out)
 {
-	const FTerminalDocument* Doc = Definition ? Definition->FindDocument(OpenDocumentId) : nullptr;
+	const FTerminalDocument* Doc = OpenDocumentId.IsNone() ? &LiveDocument : (Definition ? Definition->FindDocument(OpenDocumentId) : nullptr);
 	if (!Doc)
 	{
 		return;
