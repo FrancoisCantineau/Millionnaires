@@ -62,8 +62,9 @@ void URepairPointsZoneBridge::Refresh()
 
 	for (UMissionDefinition* Mission : OnBoard)
 	{
-		TArray<FText> Lines;
-		TSet<FGameplayTag> Told;
+		// Parts of the same stock are found in the same places: one line for all of them.
+		TArray<FGameplayTag> Resources;
+		TArray<TArray<FText>> PartNames;
 		const bool bRunning = Missions->IsMissionRunning() && Missions->GetActiveMission() == Mission;
 		for (const FGameplayTag& Objective : Mission->GetRequiredObjectives())
 		{
@@ -74,20 +75,33 @@ void URepairPointsZoneBridge::Refresh()
 			}
 			for (const FRepairPart& Part : Recipe->Parts)
 			{
-				bool bAlready = false;
-				Told.Add(Part.Resource, &bAlready);
-				if (Part.Resource.IsValid() && !bAlready)
+				if (!Part.Resource.IsValid())
 				{
-					Lines.Add(DescribeSources(Part));
+					continue;
+				}
+				int32 Line = Resources.IndexOfByKey(Part.Resource);
+				if (Line == INDEX_NONE)
+				{
+					Line = Resources.Add(Part.Resource);
+					PartNames.AddDefaulted();
+				}
+				if (!PartNames[Line].ContainsByPredicate([&Part](const FText& Name) { return Name.EqualTo(Part.Name); }))
+				{
+					PartNames[Line].Add(Part.Name);
 				}
 			}
+		}
+		TArray<FText> Lines;
+		for (int32 Line = 0; Line < Resources.Num(); ++Line)
+		{
+			Lines.Add(DescribeSources(Resources[Line], PartNames[Line]));
 		}
 		Missions->SetMissionNote(Mission, RepairPointsZonePrivate::NoteSource, FText::GetEmpty(), Lines);
 		Noted.Add(Mission);
 	}
 }
 
-FText URepairPointsZoneBridge::DescribeSources(const FRepairPart& Part) const
+FText URepairPointsZoneBridge::DescribeSources(const FGameplayTag& Resource, const TArray<FText>& PartNames) const
 {
 	const UZoneResourceSubsystem* Zones = UZoneResourceSubsystem::Get(GetWorld());
 	TArray<FText> Names;
@@ -95,7 +109,7 @@ FText URepairPointsZoneBridge::DescribeSources(const FRepairPart& Part) const
 	if (Zones)
 	{
 		FZoneResourceQuery Query;
-		Query.Resource = Part.Resource;
+		Query.Resource = Resource;
 		Query.MinAmount = 0.f; // the empty ones too
 		Query.Sort = EZoneResourceSort::Nearest;
 		Query.bOnlyKnownZones = true;
@@ -119,7 +133,8 @@ FText URepairPointsZoneBridge::DescribeSources(const FRepairPart& Part) const
 	{
 		Names.Add(GameText::Get(TEXT("RepairPointsZone.Nowhere"), LOCTEXT("Nowhere", "no known zone has any left")));
 	}
-	return FText::Format(GameText::Get(TEXT("RepairPointsZone.Where"), LOCTEXT("Where", "{0}: {1}")), Part.Name, FText::Join(LOCTEXT("Separator", ", "), Names));
+	const FText Separator = LOCTEXT("Separator", ", ");
+	return FText::Format(GameText::Get(TEXT("RepairPointsZone.Where"), LOCTEXT("Where", "{0}: {1}")), FText::Join(Separator, PartNames), FText::Join(Separator, Names));
 }
 
 #undef LOCTEXT_NAMESPACE

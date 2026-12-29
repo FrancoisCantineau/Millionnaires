@@ -194,6 +194,12 @@ EVENTS = [
     event("wake_up", "Event.Player.Recovered", "wake_up", place="LISTENER", delay=0.5),
     event("weapon_hit", "Event.Weapon.Hit", "weapon_hit", cooldown=0.03, max_at_once=6),
 
+    # Repairs held together (a valve that slips back must be heard from the other one), and the campaign.
+    event("repair_held", "Event.Repair.Held", "hatch_close", max_distance=3000.0),
+    event("repair_slipped", "Event.Repair.Slipped", "grip_slip", max_distance=4000.0, volume=(0.9, 1.0)),
+    event("mission_closing", "Event.Campaign.Closing", "terminal_alarm", place="LISTENER", volume=(0.35, 0.4)),
+    event("mission_lost", "Event.Campaign.Lost", "incident_worse", place="LISTENER", volume=(0.7, 0.8), pitch=(0.8, 0.85)),
+
     event("workbench_open", "Event.Upgrade.WorkbenchOpened", "workbench_open", listener_when_no_place=True),
     event("workbench_buy", "Event.Upgrade.Purchased", "workbench_work", listener_when_no_place=True),
     event("workbench_done", "Event.Upgrade.Completed", "workbench_done", listener_when_no_place=True),

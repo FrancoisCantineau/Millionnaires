@@ -143,7 +143,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pace", meta = (ClampMin = "1"))
 	int32 MaxOpen = 2;
 
-	/** The aftermath of a lost problem comes this soon after it. */
+	/** The aftermath of a lost problem comes this soon after it. Also the least time between the end of a
+	 *  problem and the next one. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pace", meta = (ClampMin = "0.0", Units = "s"))
 	float AftermathSeconds = 45.f;
 

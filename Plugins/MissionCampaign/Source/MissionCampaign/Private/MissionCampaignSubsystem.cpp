@@ -540,6 +540,7 @@ void UMissionCampaignSubsystem::End(int32 Index, ECampaignOutcome Outcome)
 		Status.RelapseTime = Now() + RandomIn(Campaign->MakeshiftHoldSeconds);
 	}
 	OpenNoLaterThan(Now() + RandomIn(Campaign->BreathSeconds));
+	NextOpenTime = FMath::Max(NextOpenTime, Now() + Campaign->AftermathSeconds); // late or not, never in the same second
 	UE_LOG(LogMissionCampaign, Log, TEXT("%s ended: %s%s."), *Status.Id.ToString(), Outcome == ECampaignOutcome::Lost ? TEXT("lost") : TEXT("fixed"),
 		Status.bWillRelapse ? TEXT(", but it will not last") : TEXT(""));
 

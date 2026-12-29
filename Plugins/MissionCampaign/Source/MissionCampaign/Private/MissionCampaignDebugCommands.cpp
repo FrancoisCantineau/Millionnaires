@@ -1,6 +1,6 @@
 // Console commands of the mission campaign:
 //   campaign.status                 every node, its state and the time left
-//   campaign.start <asset path>     starts a campaign from its beginning
+//   campaign.start [name or path]   starts a campaign from its beginning (a name: next to the default one)
 //   campaign.open <node> / campaign.lose <node> / campaign.stop
 
 #include "MissionCampaignSubsystem.h"
@@ -8,7 +8,9 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/Paths.h"
 #include "MissionCampaignLog.h"
+#include "MissionCampaignSettings.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -69,14 +71,20 @@ static FAutoConsoleCommandWithWorldAndArgs GCampaignStatusCmd(
 
 static FAutoConsoleCommandWithWorldAndArgs GCampaignStartCmd(
 	TEXT("campaign.start"),
-	TEXT("campaign.start <MissionCampaignDefinition asset path>: starts a campaign from its beginning."),
+	TEXT("campaign.start [name or asset path]: starts a campaign from its beginning."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		UMissionCampaignSubsystem* Campaign = UMissionCampaignSubsystem::Get(World);
-		UMissionCampaignDefinition* Definition = Args.Num() > 0 ? LoadObject<UMissionCampaignDefinition>(nullptr, *Args[0]) : nullptr;
+		const FSoftObjectPath Default = GetDefault<UMissionCampaignSettings>()->DefaultCampaign.ToSoftObjectPath();
+		FString Path = Args.Num() > 0 ? Args[0] : Default.ToString();
+		if (!Path.Contains(TEXT("/")))
+		{
+			Path = FPaths::GetPath(Default.ToString()) / Path + TEXT(".") + Path;
+		}
+		UMissionCampaignDefinition* Definition = LoadObject<UMissionCampaignDefinition>(nullptr, *Path);
 		if (!Campaign || !Definition)
 		{
-			MissionCampaignDebug::Print(TEXT("Usage: campaign.start /Game/Path/DA_Campaign.DA_Campaign"));
+			MissionCampaignDebug::Print(TEXT("No such campaign. Usage: campaign.start [DA_Campaign_Test | /Game/Path/DA_Campaign.DA_Campaign]"));
 			return;
 		}
 		Campaign->StartCampaign(Definition);

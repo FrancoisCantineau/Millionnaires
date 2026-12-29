@@ -10,7 +10,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
    `incidents_content.py`, `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
    `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
-   `organic_growth_setup.py`, `traversal_moves_setup.py`, `missions_content.py`, `apex_creature_setup.py`,
+   `organic_growth_setup.py`, `traversal_moves_setup.py`, `missions_content.py`, `campaign_content.py`, `apex_creature_setup.py`,
    `sounds_setup.py` (en dernier : il remplit les sons vides de ce que les autres ont créé).
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
@@ -22,7 +22,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
 
 ## Plan
 
-Un couloir central (10 m de large) avec 13 baies au nord (le vaisseau) et 14 au sud (les systèmes).
+Un couloir central (10 m de large) avec 14 baies au nord (le vaisseau) et 14 au sud (les systèmes).
 Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<Baie>` : n'importe quel
 `ship.powercut Zone.Test.<Baie>` ou incident peut la viser sans toucher au reste.
 
@@ -41,7 +41,7 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 | Infirmerie et relais d'équipage | Dispatch et carte du vaisseau |
 | Terminaux rétro | Drone télépiloté |
 | Nids de créatures | Vaisseau organique |
-| | La Veilleuse (créature signature) |
+| Missions qui s'enchaînent | La Veilleuse (créature signature) |
 
 ## Quoi vérifier, baie par baie
 
@@ -64,6 +64,10 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - **Météo** : `weather.force DA_Weather_LightningStorm 0`, `weather.strike 1`, `weather.list`.
 - **Mission** : `ship.powercut Zone.Test.Mission` fait arriver la mission au terminal `TG_Dashboard` ; sortir de
   la zone de départ, réparer le relais, revenir. `mission.advance 600` (escalade), `mission.take 1`, `repair.list`.
+- **Missions qui s'enchaînent** : `campaign.start DA_Campaign_Test`. Deux vannes à bloquer en moins de 20 s (la
+  première clignote de plus en plus vite puis se rouvre). Ne rien faire 90 s : perdue, la mission suivante arrive.
+  Purger d'abord, puis changer le module avec les pièces au sol ; sans elles, bricoler, et la panne revient au
+  bout d'une minute. `campaign.status`, `campaign.lose Hold`, `mission.status`, `repair.list`.
 - **Infirmerie** : `crew.allow 1`, `crew.down` (un autre équipier reprend), `crew.carry`, `crew.drop`
   près du lit (l'équipier est sauvé), `crew.wakeup`.
 - **Loot** : casier fixe, casier tiré des stocks de zone, casier verrouillé ; leçon « Fouiller ».

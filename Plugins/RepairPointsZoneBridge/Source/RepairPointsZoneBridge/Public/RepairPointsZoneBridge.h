@@ -1,11 +1,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "RepairPointsZoneBridge.generated.h"
 
 class UMissionDefinition;
-struct FRepairPart;
 
 /**
  * PROJECT GLUE between RepairPoints, ShipMission and ZoneResources: for each mission on the dashboard,
@@ -33,7 +33,8 @@ protected:
 
 private:
 	void Refresh();
-	FText DescribeSources(const FRepairPart& Part) const;
+	/** "Scrap, wire: Workshop (empty), Substation B". */
+	FText DescribeSources(const FGameplayTag& Resource, const TArray<FText>& PartNames) const;
 
 	/** Missions with a note of ours. */
 	TSet<TWeakObjectPtr<UMissionDefinition>> Noted;

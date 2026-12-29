@@ -93,6 +93,7 @@ NORTH = [
     ("Infirmary", "INFIRMERIE ET RELAIS D'EQUIPAGE", bays_world.infirmary),
     ("Terminals", "TERMINAUX RETRO", bays_world.terminals),
     ("Nests", "NIDS DE CREATURES", bays_systems.nests),
+    ("Repair", "MISSIONS QUI S'ENCHAINENT", bays_world.repair),
 ]
 SOUTH = [
     ("Loot", "CASIERS ET LOOT", bays_systems.loot),
