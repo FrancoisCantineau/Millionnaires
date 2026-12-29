@@ -18,6 +18,7 @@
 
 Qui prend la relève : le joueur choisit parmi ceux qui peuvent partir (`CrewRelayChoice`, `Docs/Talents`). S'il ne reste qu'une personne, si
 rien n'est choisi en 25 secondes ou sans ce plugin, c'est l'équipier le plus en forme (vie d'abord, calme ensuite).
+Tomber en se servant d'un terminal ou de l'établi ferme leur écran (`ExitOnEvents`, `CloseOnEvents`).
 
 ## À faire dans l'éditeur
 

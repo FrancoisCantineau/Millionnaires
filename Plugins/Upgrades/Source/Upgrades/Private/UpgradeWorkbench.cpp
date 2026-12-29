@@ -106,6 +106,7 @@ void AUpgradeWorkbench::Open(AActor* User)
 		UE_LOG(LogUpgrades, Verbose, TEXT("%s opened by %s without a local player: no screen."), *GetName(), *User->GetName());
 	}
 
+	ListenToCloseEvents(true);
 	OnOpened.Broadcast(User);
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
 	{
@@ -113,8 +114,44 @@ void AUpgradeWorkbench::Open(AActor* User)
 	}
 }
 
+void AUpgradeWorkbench::ListenToCloseEvents(bool bListen)
+{
+	UGameplayEventBus* Bus = UGameplayEventBus::Get(this);
+	if (Bus)
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Entry : CloseHandles)
+		{
+			Bus->Unsubscribe(Entry.Key, Entry.Value);
+		}
+	}
+	CloseHandles.Reset();
+	if (!bListen || !Bus)
+	{
+		return;
+	}
+	for (const FName& EventName : CloseOnEvents)
+	{
+		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(EventName, false);
+		if (!Tag.IsValid())
+		{
+			continue; // the plugin that publishes it is off
+		}
+		TWeakObjectPtr<AUpgradeWorkbench> WeakThis(this);
+		CloseHandles.Emplace(Tag, Bus->SubscribeNative(Tag, this, [WeakThis](const FEventContext& Context)
+		{
+			AUpgradeWorkbench* Self = WeakThis.Get();
+			const AActor* User = Self ? Self->CurrentUser.Get() : nullptr;
+			if (User && (Context.Sender.Get() == User || Context.Instigator.Get() == User))
+			{
+				Self->Close();
+			}
+		}));
+	}
+}
+
 void AUpgradeWorkbench::Close()
 {
+	ListenToCloseEvents(false);
 	AActor* User = CurrentUser.Get();
 	if (OpenWidget)
 	{

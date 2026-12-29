@@ -8,8 +8,8 @@
 
 namespace CrewRelayChoicePrivate
 {
-	/** Above the HUD, under the pause menu. */
-	constexpr int32 ZOrder = 40;
+	/** Above the HUD (40), under the subtitles (50: the radio goes on) and the pause menu. */
+	constexpr int32 ZOrder = 45;
 }
 
 bool UCrewRelayChoiceSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const

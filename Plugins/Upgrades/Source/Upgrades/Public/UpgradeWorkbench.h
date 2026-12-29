@@ -49,6 +49,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workbench")
 	bool bLearnCarriedSchematics = true;
 
+	/** Bus events that close the screen when the user is their Sender or Instigator: they went down, they blacked out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workbench")
+	TArray<FName> CloseOnEvents = { TEXT("Event.Crew.MemberDown"), TEXT("Event.Player.KnockedOut") };
+
 	/** Opens the screen for User (a pawn controlled by a local player). */
 	UFUNCTION(BlueprintCallable, Category = "Workbench")
 	void Open(AActor* User);
@@ -76,6 +80,7 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	void ListenToCloseEvents(bool bListen);
 	APlayerController* FindController(AActor* User) const;
 	TSubclassOf<UUpgradeWorkbenchWidget> ResolveWidgetClass() const;
 
@@ -83,4 +88,6 @@ private:
 	TObjectPtr<UUpgradeWorkbenchWidget> OpenWidget;
 
 	TWeakObjectPtr<AActor> CurrentUser;
+
+	TArray<TPair<FGameplayTag, FDelegateHandle>> CloseHandles;
 };
