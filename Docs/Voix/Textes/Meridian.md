@@ -2,7 +2,7 @@
 
 L'ordinateur de bord. Neutre, exact, jamais menaçant : ce sont les faits qui le sont. N'explique pas, ne rassure pas, ne plaisante pas.
 
-36 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+43 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -176,6 +176,23 @@ L'ordinateur de bord. Neutre, exact, jamais menaçant : ce sont les faits qui le
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Bruit organique relevé sur ce canal. Origine : l'intervenant. |  | `VO_Stomach_Growl_04976871_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Pièce versée au dossier de bord. Consultation possible en salle de commandes. |  | `VO_Story_Found_00c468c4_1` |
+| Je dispose de l'heure de chaque délestage. Personne ne m'a demandé la raison de l'heure. | Story.Thread.Substation | `VO_Story_Found_4576a9bd_1` |
+| Mes chiffres sont exacts. On me demande rarement ce qu'ils mesurent. | Story.Thread.Count | `VO_Story_Found_e628fb67_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Conclusion enregistrée. Elle est compatible avec mes données. Elles ne me l'avaient pas soufflée. |  | `VO_Story_Deduced_82487f69_1` |
+| J'ai félicité M. Brandt pour un délestage qu'il n'avait pas fait. Je corrige le compliment. | Story.Thread.Substation | `VO_Story_Deduced_196bcae2_1` |
+| On m'a demandé combien, jamais qui. Je peux ajouter une colonne. Elle sera longtemps vide. | Story.Thread.Count | `VO_Story_Deduced_3b53a1ff_1` |
+| Je note que je figure dans la liste. Je ne vous demande pas de m'en retirer. | Story.Thread.Reasons | `VO_Story_Deduced_2b77fc02_1` |
 
 ## Un long silence à la radio
 

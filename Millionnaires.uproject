@@ -844,6 +844,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PauseMenu",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuPlayerHUDBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuCameraFeelBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},
@@ -965,6 +985,26 @@
 		},
 		{
 			"Name": "NeedsNoise",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryArchive",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryShipLifeBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryTerminalsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDStoryBridge",
 			"Enabled": true
 		}
 	],

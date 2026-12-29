@@ -2,7 +2,7 @@
 
 Steward en chef. Politesse de croisière, même au pire moment. A enfermé des passagers pour les protéger et ne sait plus où. Quand il va mal, il refait son discours d'accueil.
 
-70 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+77 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -189,6 +189,23 @@ Steward en chef. Politesse de croisière, même au pire moment. A enfermé des p
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Nous ne servons plus depuis longtemps. Quelqu'un a mangé les fleurs du salon. |  | `VO_Crew_Starving_e81be322_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Un passager égare toujours quelque chose. D'ordinaire, c'est un gant. |  | `VO_Story_Found_e9905e1b_1` |
+| Je servais les rafraîchissements aux séances du comité. On apprend beaucoup en tenant un plateau. | Story.Thread.Vote | `VO_Story_Found_54c4c179_1` |
+| Les nappes étaient repassées, les bougies droites. Je n'ai jamais rien dressé d'aussi beau. Personne ne s'est assis. | Story.Thread.Gala | `VO_Story_Found_f4f08812_1` |
+| Je connais leurs plats préférés et leurs allergies. On croit connaître les gens, avec ça. | Story.Thread.Reasons | `VO_Story_Found_b3aa828b_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Je crois que je préférais ne pas savoir. C'est une politesse qu'on se fait à soi-même. |  | `VO_Story_Deduced_f6f17da3_1` |
+| J'ai débarrassé les verres après le vote. Quatre étaient vides. Trois étaient pleins. J'aurais pu comprendre. | Story.Thread.Vote | `VO_Story_Deduced_c74ab023_1` |
+| Ils ont allumé pour lui faire honneur. J'ai moi-même demandé qu'on nettoie les lustres. | Story.Thread.Gala | `VO_Story_Deduced_1af7efce_1` |
 
 ## Un long silence à la radio
 

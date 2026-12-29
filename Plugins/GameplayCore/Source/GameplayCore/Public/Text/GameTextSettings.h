@@ -57,4 +57,8 @@ namespace GameText
 	 * (lists such as "Shop.IdleLine.1", "Shop.IdleLine.2"...). Empty if the game sets none.
 	 */
 	GAMEPLAYCORE_API TArray<FText> GetAll(const FString& KeyPrefix);
+
+	/** False: the overrides are ignored, the plugins speak English (a language option, for a game that writes
+	 *  its overrides in another language). On by default. */
+	GAMEPLAYCORE_API void UseOverrides(bool bUse);
 }

@@ -3,7 +3,7 @@
 namespace ShipLifeTags
 {
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_ShipLife_Triggered, "Event.ShipLife.Triggered", "A ship life event played (Payload = definition).");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Document_Read, "Event.Document.Read", "A document or audio log was opened (AdditionalTags = what it teaches).");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Document_Read, "Event.Document.Read", "A document or audio log was opened (Name = document id, AdditionalTags = what it teaches).");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(ShipLife_Marker, "ShipLife.Marker", "Kinds of ship life markers.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(ShipLife_Marker_Phone, "ShipLife.Marker.Phone", "A phone or intercom handset.");

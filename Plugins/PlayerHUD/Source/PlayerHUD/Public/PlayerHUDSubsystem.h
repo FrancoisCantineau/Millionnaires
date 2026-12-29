@@ -174,6 +174,8 @@ public:
 	virtual void Deinitialize() override;
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
+	/** So that the HUD goes away behind a pause menu (Hide With Cursor) instead of staying frozen under it. */
+	virtual bool IsTickableWhenPaused() const override { return true; }
 
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;

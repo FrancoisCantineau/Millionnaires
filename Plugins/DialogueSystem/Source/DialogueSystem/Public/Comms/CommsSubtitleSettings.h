@@ -41,3 +41,22 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Subtitles")
 	int32 ZOrder = 50;
 };
+
+/** What the player chose, kept in GameUserSettings.ini. After a change: UCommsSubtitleSubsystem::ApplyPreferences. */
+UCLASS(Config = GameUserSettings)
+class DIALOGUESYSTEM_API UCommsSubtitlePreferences : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(Config)
+	bool bShow = true;
+
+	/** Size of the texts (0.5 to 3). */
+	UPROPERTY(Config)
+	float Scale = 1.f;
+
+	/** Black plate behind the texts, 0 = none. */
+	UPROPERTY(Config)
+	float BackgroundOpacity = 0.f;
+};

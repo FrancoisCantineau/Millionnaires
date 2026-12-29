@@ -2,7 +2,7 @@
 
 Infirmière. Voix douce, tremble mais finit ses phrases. Pense aux corps : souffle, mains, sommeil. Une fille, Lina, sur Europe. Quand elle va mal, elle récite des gestes de soin.
 
-158 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+168 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -346,6 +346,26 @@ Infirmière. Voix douce, tremble mais finit ses phrases. Pense aux corps : souff
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Il faut manger. Même avarié, même froid. Enfin, plutôt froid qu'avarié. |  | `VO_Stomach_Growl_ec7ad13f_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Quelqu'un a pris le temps d'écrire ça. On peut bien prendre le temps de le lire. |  | `VO_Story_Found_91e0eb41_1` |
+| On a tous bu la même eau. J'y pense chaque fois que je remplis un verre. | Story.Thread.Water | `VO_Story_Found_0191b5cb_1` |
+| J'ai arrêté de compter ceux qu'on perd. MERIDIAN, elle, n'a jamais arrêté de compter. | Story.Thread.Count | `VO_Story_Found_72af2f09_1` |
+| Avoir une raison, ce n'est pas l'avoir fait. Sinon, on serait tous à la même cellule. | Story.Thread.Reasons | `VO_Story_Found_96cd9f39_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| C'est presque plus facile, une fois qu'on sait. Presque. |  | `VO_Story_Deduced_0f7ca9c5_1` |
+| Un nom sur une affiche, un vote, un cocktail. On n'a même pas arrêté la musique pour lui. | Story.Thread.Vote | `VO_Story_Deduced_1f8fa1bb_1` |
+| Ça respire. C'est tout ce qu'elle voit. Moi aussi, à l'infirmerie, c'est la première chose que je cherchais. | Story.Thread.Count | `VO_Story_Deduced_0c3498d6_1` |
+| Je les relis et je les comprends tous un peu. C'est ça qui me fait froid. | Story.Thread.Reasons | `VO_Story_Deduced_e9577098_1` |
+| Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demandez pas tout de suite. | Story.Thread.Call | `VO_Story_Deduced_036cea21_1` |
+| Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demande pas tout de suite. | Story.Thread.Call | `VO_Story_Deduced_5e702062_1` |
 
 ## Un long silence à la radio
 

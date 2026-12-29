@@ -25,7 +25,7 @@ import zlib
 
 from crew_voices import lines_tu, table
 
-FILES = ("lines_missions", "lines_crew", "lines_ship", "lines_dispatch")
+FILES = ("lines_missions", "lines_crew", "lines_ship", "lines_dispatch", "lines_story")
 VOUS = re.compile(r"\b(vous|votre|vos)\b|\b(?!(?:chez|assez|nez)\b)\w+ez\b", re.I)
 VOUS_TO_ALL = ("Bram", "Meridian")      # their way of talking
 SPECIAL = {"*": None, "Listener": "Listener", "Subject": "Subject"}

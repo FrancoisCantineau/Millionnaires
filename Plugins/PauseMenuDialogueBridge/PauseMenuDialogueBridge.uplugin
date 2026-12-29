@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pause Menu ↔ Dialogue (bridge)",
+	"Description": "Subtitle options in the pause menu (shown, size, background), with an example on screen while they are being chosen.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PauseMenuDialogueBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PauseMenu", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "DialogueSystem", "Enabled": true }
+	]
+}

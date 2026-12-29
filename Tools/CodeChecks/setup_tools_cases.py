@@ -217,6 +217,9 @@ def run(env):
             w.add('APlanetWeatherRig', 'Rig', PlanetTag='')
             w.add('ASabotageSite', 'Site')
             w.add('ASabotageSuspectCard', 'Card', SuspectId='Nobody')
+            w.add('AStoryDocument', 'Page', FragmentId='nothing')
+            w.add('AStoryDocument', 'File', FragmentId='g_minutes')
+            w.add('AStoryDocument', 'Sheet', FragmentId='g_speech')
             w.add('AActor', 'Survivor', parts=[w.part('USurvivorComponent')])
             w.add('ASurvivorIntercom', 'DoorPhone')
             w.add('ACrewRescueDirector', 'Director')
@@ -243,7 +246,7 @@ def run(env):
             ('DamperA', 'Problem Tag doit'), ('NoObjective', 'Pas de composant Mission Objective'), ('NoObjective', 'Zone est Zone.Engine'),
             ('Door', 'Shortcut Tag est vide'), ('Door', 'Ni battant'), ('Debris', 'Pieces'), ('Ladder', "mesh d'échelle"), ('Lift', 'relais'),
             ('Nest', 'Sans zone'), ('Locker', 'Sans zone'), ('Heart', 'Sans zone'), ('Float', 'Area Tag'), ('Generator', 'Zones'),
-            ('Rig', 'Planet'), ('Site', 'Zone est vide'), ('Card', 'Suspect Id'), ('Survivor', 'Definition'), ('DoorPhone', 'Relié'),
+            ('Rig', 'Planet'), ('Site', 'Zone est vide'), ('Card', 'Suspect Id'), ('Page', 'Fragment Id'), ('File', 'ne se pose pas'), ('Sheet', 'Pas de mesh'), ('Survivor', 'Definition'), ('DoorPhone', 'Relié'),
             ('Director', 'Roster'), ('Spot', 'Activity'), ('Machine', 'Profile'), ('Shop', 'Catalog'), ('Drone', 'poste'), ('Phone', 'Station Name'),
             ('Ammo', 'Item'), ('Bench', 'mesh'), ('Anchor', 'Anchor Tag'), ('Beast', 'Archetype'), ('Territory', 'Zone Tag'), ('Bed', 'corps'),
             ('Pumps', 'Zone est vide'), ('Pumps', 'Pas de mesh'), ('Tray0', 'sans mesh'), ('Tray0Twin', 'Même Bed Index'), ('Tray9', "n'existe pas"), ('Tray9', 'Aucune serre'),

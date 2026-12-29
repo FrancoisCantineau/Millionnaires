@@ -2,7 +2,7 @@
 
 Mécanicienne, douze ans de coursives techniques. Sèche, précise, tendre par accident. Parle du vaisseau comme d'un animal. Phrases courtes. Ne dit jamais qu'elle a peur : elle dit que quelque chose fait un drôle de bruit.
 
-188 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+196 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -416,6 +416,24 @@ Mécanicienne, douze ans de coursives techniques. Sèche, précise, tendre par a
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Ça gargouille plus fort que les tuyaux, par ici. Une ration, et vite. |  | `VO_Stomach_Growl_9854deba_1` |
+
+## Un fragment de l'histoire rejoint le dossier
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Du papier. Sur ce vaisseau, les gens n'écrivaient à la main que ce qu'ils voulaient cacher. |  | `VO_Story_Found_86fdc3b3_1` |
+| Brandt m'a appris à lire un disjoncteur au bruit. S'il a caché quelque chose, il devait avoir honte, ou peur. | Story.Thread.Substation | `VO_Story_Found_fb1f84fe_1` |
+| Le chef coupait la nuit, oui. On râlait. Personne n'est descendu lui demander pourquoi. | Story.Thread.Substation | `VO_Story_Found_607396a4_1` |
+| Ce soir-là, j'étais de repos. Tous les ponts allumés. De ma cabine, ça ressemblait à une fête. | Story.Thread.Gala | `VO_Story_Found_9c6fed55_1` |
+
+## Le joueur a recoupé les pièces d'une question
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Une panne qu'on comprend, c'est une panne à moitié réparée. D'habitude. |  | `VO_Story_Deduced_5469f7dd_1` |
+| Il a tenu des semaines tout seul en bas, dans le noir, exprès. Et moi je lui en voulais pour ma douche froide. | Story.Thread.Substation | `VO_Story_Deduced_5353149b_1` |
+| Une dérivation de deux semaines. Je n'ai jamais vu un provisoire durer deux semaines. | Story.Thread.Water | `VO_Story_Deduced_5603e949_1` |
+| Quarante secondes pour tout fermer. On était si contents, le jour où on l'a réglée à quarante secondes. | Story.Thread.Gala | `VO_Story_Deduced_a6972aa0_1` |
 
 ## Un long silence à la radio
 

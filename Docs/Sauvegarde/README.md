@@ -17,7 +17,7 @@ carte), et plusieurs choses manquaient au fichier.
 
 ## Essayer
 
-Il n'y a pas encore de menu. En console :
+Le menu pause (Échap, F10 dans l'éditeur) sauvegarde et charge : `Docs/Menu/README.md`. En console :
 
 | Commande | Effet |
 |---|---|
@@ -26,7 +26,7 @@ Il n'y a pas encore de menu. En console :
 | `ship.newgame [niveau]` | Repart de zéro (le fichier reste jusqu'à la sauvegarde suivante) |
 | `ship.saveinfo` | Niveau et date de la sauvegarde |
 
-Un futur menu n'a besoin que de `HasSave`, `ContinueGame` et `NewGame` (Millionnaire Save Manager).
+Un autre menu n'a besoin que de `HasSave`, `ContinueGame` et `NewGame` (Millionnaire Save Manager).
 Pour reprendre automatiquement au lancement : Project Settings > Ship World > Save > **Continue On Start**
 (coché = le jeu reprend la sauvegarde ; décoché par défaut).
 
@@ -55,6 +55,7 @@ Pour reprendre automatiquement au lancement : Project Settings > Ship World > Sa
 | Joueur : place, regard, faim, lampe, inventaire, armes | SaveFramework et ponts |
 | Joueur : vie et psychose | `CombatSaveBridge` (nouveau) |
 | Relève et corps à terre | `PlayerRecoverySaveBridge` |
+| Histoire : fragments trouvés, questions conclues | `StoryArchive` |
 | Moral, interphone, survivants, sabotage, quêtes, tutoriel, établi | leurs plugins |
 
 Désactiver un pont retire seulement sa ligne.
@@ -78,7 +79,7 @@ des gens doit porter le tag d'acteur `MovingFloor`.
 - Un seul emplacement de sauvegarde.
 - `LoadAll` (l'ancienne fonction) applique la sauvegarde au niveau en cours : un objet ramassé depuis ne
   réapparaît pas. Préférer `ContinueGame`.
-- Le chargement montre le niveau à l'état neuf pendant deux images. Un fondu au noir viendra avec le menu.
+- Le chargement montre le niveau à l'état neuf pendant deux images. Il n'y a pas encore de fondu au noir.
 - Un objet placé puis renommé ou déplacé dans un autre sous-niveau perd son état dans les anciennes sauvegardes.
 
 ## Ajouter quelque chose à la sauvegarde

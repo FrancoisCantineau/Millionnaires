@@ -33,6 +33,7 @@ MOMENTS = {
     "Farm.Started": "La serre repart", "Farm.Trouble": "La serre va mal", "Farm.Ripe": "Une récolte est prête",
     "Cold.Lost": "La chambre froide s'arrête", "Rations.Changed": "Les rations changent", "Crew.Hungry": "L'équipage a faim",
     "Crew.Starving": "L'équipage est affamé", "Crew.Fed": "Tout le monde mange de nouveau", "Stomach.Growl": "Le ventre du joueur gronde",
+    "Story.Found": "Un fragment de l'histoire rejoint le dossier", "Story.Deduced": "Le joueur a recoupé les pièces d'une question",
     "Idle": "Un long silence à la radio",
     "Dispatch.Departure": "En équipe : départ", "Dispatch.Arrival": "En équipe : arrivée", "Dispatch.WorkSuccess": "En équipe : réussite",
     "Dispatch.WorkPartial": "En équipe : réussite partielle", "Dispatch.WorkFailure": "En équipe : échec", "Dispatch.ZoneEmpty": "En équipe : zone vidée",

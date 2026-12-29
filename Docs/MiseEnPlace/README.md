@@ -151,11 +151,12 @@ Chacun a besoin d'un mesh, sinon il est invisible.
 - Un `Zero Gravity Volume` autour des salles (Area Tag = la zone) et un `Gravity Generator Panel` pour la rétablir (`Docs/Gravite`).
 - Météo de Saturne : niveau ouvert, `py planet_weather_setup.py --place`, puis sauver. C'est la seule commande qui pose un acteur, et un seul (`Docs/Meteo`).
 
-## 9. Survivants, automates, métro
+## 9. Survivants, histoire, automates, métro
 
 | Système | À poser | Doc |
 |---|---|---|
 | Sabotage | `Sabotage Site`, `Sabotage Evidence Board`, six `Sabotage Suspect Card` | `Docs/Sabotage` |
+| Histoire du vaisseau | 19 `Story Document` et cinq terminaux, une question à la fois | `Docs/Histoire` |
 | Survivants barricadés | Un PNJ avec un `Survivor Component`, un `Survivor Intercom` à sa porte | `Docs/Sabotage` |
 | Équipiers à secourir | `Crew Rescue Director`, `Crew Rescue Site`, le tag d'acteur `Crew.RallyPoint` | `Docs/Ambiance` |
 | Moments d'équipage | `Crew Moment Spot` | `Docs/Equipage` |

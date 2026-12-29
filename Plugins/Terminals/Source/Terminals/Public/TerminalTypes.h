@@ -378,6 +378,15 @@ struct TERMINALS_API FTerminalCommandResult
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terminal")
 	TArray<FText> Lines;
 
+	/** Shows Document, like a file (long texts scroll), instead of Lines. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terminal")
+	bool bOpenDocument = false;
+
+	/** Built by the command: needs no id, teaches nothing, is never locked nor marked as read. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terminal", meta = (EditCondition = "bOpenDocument"))
+	FTerminalDocument Document;
+
+	static FTerminalCommandResult Open(const FTerminalDocument& InDocument);
 	static FTerminalCommandResult Ok(const FText& Line = FText::GetEmpty());
 	static FTerminalCommandResult Fail(const FText& Line = FText::GetEmpty());
 };

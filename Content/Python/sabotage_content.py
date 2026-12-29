@@ -425,7 +425,7 @@ def build_survivors():
             deal(a, "Log", "La page du journal du capitaine",
                  "J'ai trouvé une page arrachée du journal du capitaine. Je vous la donne contre une trousse de soin.",
                  give_item(a, medkit, 1, "Je me suis coupée en barricadant la porte. Une trousse de soin, s'il vous plaît."),
-                 [reward_teach(a, "Sabotage.Hint")],
+                 [reward_teach(a, "Sabotage.Hint", "Knowledge.Story.CaptainPage")],
                  "Tenez. Le capitaine savait quelque chose.",
                  min_trust=40.0, can_break=False),
         ])

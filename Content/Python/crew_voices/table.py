@@ -101,6 +101,10 @@ TRIGGERS = [
     # What the player carries
     ("Event.Flashlight.BatteryLow", "Flashlight.Low", "Away", 0.6, True, 420, 2.0, 45),
     ("Event.Weapon.Broken", "Weapon.Broken", "Away", 0.6, True, 180, 5.0, 40),
+
+    # What the player learns of the story
+    ("Event.Story.FragmentFound", "Story.Found", None, 0.4, True, 180, 7.0, 25),
+    ("Event.Story.Deduced", "Story.Deduced", None, 1.0, True, 0, 6.0, 46),
 ]
 
 # event, seconds everyone holds their breath (chatter only).

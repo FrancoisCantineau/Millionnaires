@@ -228,6 +228,8 @@ private:
 
 	// Document
 	FName OpenDocumentId;
+	/** Written by a command, shown when OpenDocumentId is none. */
+	FTerminalDocument LiveDocument;
 	int32 DocumentScroll = 0;
 
 	// Prompt

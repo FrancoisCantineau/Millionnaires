@@ -95,6 +95,7 @@ NORTH = [
     ("Nests", "NIDS DE CREATURES", bays_systems.nests),
     ("Repair", "MISSIONS QUI S'ENCHAINENT", bays_world.repair),
     ("Shortcuts", "RACCOURCIS A OUVRIR", bays_world.shortcuts),
+    ("Story", "HISTOIRE DU VAISSEAU", bays_world.story),
 ]
 SOUTH = [
     ("Loot", "CASIERS ET LOOT", bays_systems.loot),
@@ -165,6 +166,10 @@ def run(save=True):
                 util.note(name, "ok", "built")
             except Exception as exc:  # one bay failing must not stop the others
                 util.note(name, "warn", "builder failed: %s" % exc)
+        for index in range(len(row), count):    # one side has fewer bays: close the front
+            P.at("Hub")
+            bay = Bay(P, "Hub", "", index, side)
+            P.box(bay.L(0, WALL * 0.5, HEIGHT * 0.5), (BAY_W + BAY_GAP, WALL, HEIGHT), "NoBay")
     world_settings(world)
 
     util.log("Placed %d actor(s)." % P.count)

@@ -15,10 +15,20 @@ What the example shows (Docs/Terminaux/README.md):
 
 Existing assets are left alone unless --overwrite. Output Log, LogPython, prefix [terminals].
 """
+import importlib
+import os
 import re
 import sys
 
 import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ship_story import table, terminals  # noqa: E402
+
+# The editor keeps modules between two runs: read the files again.
+importlib.reload(table)
+importlib.reload(terminals)
+documents_of = terminals.documents_of
 
 DRY = "--dry" in sys.argv
 OVERWRITE = "--overwrite" in sys.argv
@@ -256,6 +266,7 @@ def build_engineering():
         # The folder the player must open with a password found in the world.
         page("brandt", "DOSSIER PERSONNEL - H. BRANDT", "Documents prives. Ne pas copier.", [
             entry("aide-memoire.txt", "DOCUMENT", target="brandt_memo"),
+            entry("releves_B.txt", "DOCUMENT", target="b_readings"),
             entry("lettre_non_envoyee.txt", "DOCUMENT", target="brandt_letter"),
         ], lck=lock(code="CALYPSO2187", knowledge="Knowledge.Code.BrandtFiles",
                     hint="Ce qui compte le plus. Nom + annee.", lock_id="eng04.brandt")),
@@ -282,25 +293,9 @@ def build_engineering():
     ]
     setp(asset, "Pages", pages)
 
-    docs = [
-        document("mail_cuts", "Coupures tournantes", "H. BRANDT, CHEF MECANICIEN", "J+212 08:40",
-                 "A tous,\n\nLe reacteur ne tient plus la charge. Je coupe le pont 2 la nuit. "
-                 "Si vous avez besoin de lumiere, prenez-la aux boutiques, plus personne n'y va.\n\nH.B."),
-        document("mail_night", "Re: journal de nuit", "MERIDIAN", "J+214 06:00",
-                 "Rapport automatique.\n\nOuverture de session BRANDT a 03:12 depuis ENG-04.\n"
-                 "Delestage manuel de la sous-station B a 03:19.\n\nAucune anomalie signalee.",
-                 teaches=("Knowledge.Clue.Terminal.NightShift",)),
-        document("mail_massa", "Inventaire infirmerie", "DR MASSA", "J+213 17:02",
-                 "Henrik,\n\nIl manque encore de l'insuline. Je garde la pharmacie fermee. "
-                 "Si tu passes, le code est dans mon carnet, pas sur le reseau.\n\nE.M."),
-        document("brandt_memo", "aide-memoire.txt", "H. BRANDT", "J+190",
-                 "Compte reseau : brandt\nMot de passe : ORPHEE-42\n\nNe pas oublier de le changer. (je ne le changerai pas)",
-                 teaches=("Knowledge.Code.BrandtAccount",)),
-        document("brandt_letter", "lettre_non_envoyee.txt", "H. BRANDT", "J+205",
-                 "Marthe,\n\nLe Calypso doit toujours dormir au port. Quand on rentrera je le repeindrai. "
-                 "Je n'ai dit a personne ce qui se passe la nuit dans la sous-station B. Je ne sais pas a qui faire confiance."),
-    ]
-    setp(asset, "Documents", docs)
+    # The words are in ship_story/table.py: these files are part of the story the player puts together.
+    setp(asset, "Documents", [document(did, title, sender, date, body, teaches=teaches)
+                              for did, title, sender, date, body, teaches in documents_of("Engineering")])
 
     setp(asset, "Accounts", [
         account("brandt", "brandt", "H. BRANDT, CHEF MECANICIEN", "Knowledge.Code.BrandtAccount", "ORPHEE-42", (ENG,), home="power"),
