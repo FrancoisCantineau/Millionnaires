@@ -44,6 +44,8 @@ when code is written without the editor (cloud sessions):
   and of C++). Engine types are accepted as they are. `-v` lists what it could not check.
   It then plays `setup_tools_cases.py`: the launcher (`setup_game.py`), the level checker (`check_level.py`) on
   made-up levels, and the editor menu. New rule in `game_setup/rules.py`: add its broken actor there.
+- `check_build_setup.py`: what stops a build before any C++: names in `Build.cs`, one `IMPLEMENT_MODULE` per module, modules and
+  plugins (the engine's too) listed in the `.uplugin`, two headers with the same name, types UHT refuses, paths too long for Windows.
 - `check_all.py`: runs everything.
 
 Run from the repository root:
@@ -71,13 +73,16 @@ They do not replace a compile: they only read the files.
 ## Fake compile
 
 `fake_compile.py` runs clang (18 or later) on every `.cpp` against `FakeEngine/*.stubs`, hand-written
-declarations of the part of Unreal 5.7 the project uses, with a small stand-in for UHT. About 20 seconds:
+declarations of the part of Unreal 5.7 the project uses, with a small stand-in for UHT. Under a minute:
 
 ```
 python3 Tools/CodeChecks/fake_compile.py                # everything
 python3 Tools/CodeChecks/fake_compile.py Metro Dispatch # these modules only
 python3 Tools/CodeChecks/fake_compile.py --link         # also what the linker would refuse
 ```
+
+It also compiles a stand-in `.gen.cpp` for every reflected header (the header alone, function parameters, copy and destruction of
+every struct) and one unity file per module, as UnrealBuildTool does: two files of a module that are fine alone can clash there.
 
 It finds missing declarations and includes, wrong signatures, wrong types and shadowed variables. An
 alert on an engine function means either a mistake in the code or a gap in the stubs: check the engine

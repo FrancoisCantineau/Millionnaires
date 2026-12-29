@@ -22,6 +22,7 @@ class UBrainComponent : public UActorComponent { public: static UClass* StaticCl
 //@file BehaviorTree/BehaviorTreeTypes.h
 #pragma once
 #include "CoreMinimal.h"
+enum class EBTDecoratorAbortRequest : uint8 { ConditionResultChanged, ConditionPassing };
 class UBlackboardData; class UBehaviorTreeComponent; class UBlackboardKeyType; class AAIController; namespace EBTNodeResult { enum Type : int { Succeeded, Failed, Aborted, InProgress }; } struct FBlackboardKeySelector { FName SelectedKeyName; TSubclassOf<UBlackboardKeyType> SelectedKeyType; void ResolveSelectedKey(const UBlackboardData&); void AddObjectFilter(UObject*,FName,TSubclassOf<UObject>); void AddClassFilter(UObject*,FName,TSubclassOf<UObject>); void AddVectorFilter(UObject*,FName); void AddBoolFilter(UObject*,FName); void AddFloatFilter(UObject*,FName); void AddIntFilter(UObject*,FName); void AddNameFilter(UObject*,FName); void AddRotatorFilter(UObject*,FName); void AddStringFilter(UObject*,FName); void AllowNoneAsValue(bool); bool IsSet() const; bool IsNone() const; }; namespace EBTFlowAbortMode { enum Type : int { None, LowerPriority, Self, Both }; }
 //@file BehaviorTree/BTNode.h
 #pragma once
@@ -38,7 +39,6 @@ class UBTAuxiliaryNode : public UBTNode { public: static UClass* StaticClass(); 
 //@file BehaviorTree/BTDecorator.h
 #pragma once
 #include "BehaviorTree/BTAuxiliaryNode.h"
-#include "BehaviorTree/BehaviorTreeComponent.h"
 class UBTDecorator : public UBTAuxiliaryNode { public: static UClass* StaticClass(); UBTDecorator(const FObjectInitializer& =FObjectInitializer::Get()); protected: uint32 bAllowAbortNone:1,bAllowAbortLowerPri:1,bAllowAbortChildNodes:1; TEnumAsByte<EBTFlowAbortMode::Type> FlowAbortMode; virtual bool CalculateRawConditionValue(UBehaviorTreeComponent&,uint8*) const; bool IsInversed() const; void ConditionalFlowAbort(UBehaviorTreeComponent&,EBTDecoratorAbortRequest) const; };
 //@file BehaviorTree/BTService.h
 #pragma once
@@ -52,7 +52,7 @@ class UBlackboardData; class UBehaviorTree : public UObject { public: static UCl
 #pragma once
 #include "BrainComponent.h"
 #include "BehaviorTree/BehaviorTreeTypes.h"
-class UBehaviorTree; class UBTDecorator; enum class EBTDecoratorAbortRequest : uint8 { ConditionResultChanged, ConditionPassing }; class UBehaviorTreeComponent : public UBrainComponent { public: static UClass* StaticClass(); AAIController* GetAIOwner() const; UBehaviorTree* GetCurrentTree() const; void RequestExecution(const UBTDecorator*); void RequestBranchEvaluation(const UBTDecorator&); void StartTree(UBehaviorTree&,int=0); void StopTree(int=0); };
+class UBehaviorTree; class UBTDecorator; class UBehaviorTreeComponent : public UBrainComponent { public: static UClass* StaticClass(); AAIController* GetAIOwner() const; UBehaviorTree* GetCurrentTree() const; void RequestExecution(const UBTDecorator*); void RequestBranchEvaluation(const UBTDecorator&); void StartTree(UBehaviorTree&,int=0); void StopTree(int=0); };
 //@file BehaviorTree/BlackboardComponent.h
 #pragma once
 #include "Components/ActorComponent.h"
