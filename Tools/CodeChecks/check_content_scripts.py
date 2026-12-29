@@ -18,7 +18,7 @@ ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 ORDER = ['incidents_content', 'dispatch_content', 'creature_setup', 'service_setup', 'sabotage_content', 'upgrades_content',
          'crew_moments_setup', 'onboarding_setup', 'planet_weather_setup', 'zero_gravity_setup', 'deckmap_setup', 'metro_content',
          'creature_nests_content', 'organic_growth_setup', 'traversal_moves_setup', 'remote_operation_setup', 'terminals_content',
-         'missions_content', 'apex_creature_setup', 'sounds_setup']
+         'missions_content', 'campaign_content', 'apex_creature_setup', 'sounds_setup']
 
 ENGINE = set("""
 AIController Actor ActorComponent AddNewSubobjectParams ARFilter Array AssetImportTask AssetRegistryHelpers AssetToolsHelpers
