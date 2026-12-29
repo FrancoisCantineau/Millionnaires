@@ -10,7 +10,7 @@ console taper. Elle est construite par script et se reconstruit à volonté.
    `incidents_content.py`, `dispatch_content.py`, `creature_setup.py`, `service_setup.py`, `sabotage_content.py`,
    `upgrades_content.py`, `crew_moments_setup.py`, `onboarding_setup.py`, `planet_weather_setup.py`,
    `zero_gravity_setup.py`, `deckmap_setup.py`, `metro_content.py`, `creature_nests_content.py`,
-   `organic_growth_setup.py`, `traversal_moves_setup.py`, `missions_content.py`, `apex_creature_setup.py`,
+   `organic_growth_setup.py`, `traversal_moves_setup.py`, `player_recovery_setup.py`, `missions_content.py`, `apex_creature_setup.py`,
    `sounds_setup.py` (en dernier : il remplit les sons vides de ce que les autres ont créé).
 2. `py tg_build.py` : crée ou reconstruit `/Game/40-Levels/Test/L_TestGallery` et la sauvegarde
    (`--nosave` pour essayer sans sauvegarder). Tout ce que le script pose porte le tag `TestGallery`
@@ -64,8 +64,9 @@ Chaque baie fait 14 × 12 m, 6 m sous plafond, et a sa propre zone `Zone.Test.<B
 - **Météo** : `weather.force DA_Weather_LightningStorm 0`, `weather.strike 1`, `weather.list`.
 - **Mission** : `ship.powercut Zone.Test.Mission` fait arriver la mission au terminal `TG_Dashboard` ; sortir de
   la zone de départ, réparer le relais, revenir. `mission.advance 600` (escalade), `mission.take 1`, `repair.list`.
-- **Infirmerie** : `crew.allow 1`, `crew.down` (un autre équipier reprend), `crew.carry`, `crew.drop`
-  près du lit (l'équipier est sauvé), `crew.wakeup`.
+- **Infirmerie** : `crew.allow 1`, `test.damage 200` (un autre équipier reprend), fouiller puis porter le
+  corps avec la touche d'interaction, l'allonger sur le lit (l'équipier est sauvé). `crew.wakeup`.
+  Détails : `Docs/Releve/README.md`.
 - **Loot** : casier fixe, casier tiré des stocks de zone, casier verrouillé ; leçon « Fouiller ».
 - **Magasin** : achat, le bras va chercher l'objet ; coupure = vitrine arrêtée.
 - **Automates** : `service.list`, `service.request all <Id>`, `service.malfunction all 20`,

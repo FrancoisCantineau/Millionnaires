@@ -48,8 +48,20 @@ void UInteractionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+void UInteractionComponent::Deactivate()
+{
+	Super::Deactivate();
+	SetFocus(nullptr, nullptr);
+}
+
 bool UInteractionComponent::CanInteractNow() const
 {
+	// Nobody at the controls (the player left this body): no prompt, no focus.
+	const APawn* OwnerPawn = Cast<APawn>(GetOwner());
+	if (OwnerPawn && !OwnerPawn->GetController())
+	{
+		return false;
+	}
 	if (CanInteractDelegate.IsBound() && !CanInteractDelegate.Execute())
 	{
 		return false;
@@ -93,7 +105,16 @@ void UInteractionComponent::CheckForInteractables()
 
 	AActor* HitActor = bHit ? HitResult.GetActor() : nullptr;
 	UObject* Interactable = HitActor ? ResolveInteractable(HitActor, HitResult.GetComponent()) : nullptr;
-	SetFocus(Interactable ? HitActor : nullptr, Interactable);
+	UObject* Fallback = FallbackInteractable.Get();
+	if (!Interactable && Fallback && Fallback->Implements<UInteractionInterface>()
+		&& !IInteractionInterface::Execute_GetInteractionDisplayName(Fallback).IsEmpty())
+	{
+		SetFocus(GetOwner(), Fallback);
+	}
+	else
+	{
+		SetFocus(Interactable ? HitActor : nullptr, Interactable);
+	}
 
 	// The focused actor's text can change while we look at it (door open / closed...).
 	RefreshPrompt();

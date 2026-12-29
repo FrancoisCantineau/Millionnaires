@@ -64,6 +64,10 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Zones")
 	bool GetZoneWorldLocation(FGameplayTag Zone, FVector& OutLocation);
 
+	/** The zone a world position is in (someone fell there in FPS). None when the world does not know. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Zones")
+	FGameplayTag FindZoneAtLocation(FVector Location);
+
 	/** Days passed (regeneration of the world's stocks...). */
 	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Zones")
 	void OnDaysPassed(float Days);
@@ -76,6 +80,7 @@ public:
 	virtual void DiscoverZone_Implementation(FGameplayTag Zone);
 	virtual void OnAgentLost_Implementation(FName AgentId, FGameplayTag Zone, EDispatchAgentStatus Status);
 	virtual bool GetZoneWorldLocation_Implementation(FGameplayTag Zone, FVector& OutLocation);
+	virtual FGameplayTag FindZoneAtLocation_Implementation(FVector Location);
 	virtual void OnDaysPassed_Implementation(float Days);
 };
 

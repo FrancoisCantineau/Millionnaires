@@ -1,6 +1,7 @@
 #include "CrewMemberComponent.h"
 
-#include "GameFramework/Actor.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Character.h"
 
 UCrewMemberComponent::UCrewMemberComponent()
 {
@@ -26,7 +27,31 @@ void UCrewMemberComponent::MarkRecovered()
 	if (bIsDown)
 	{
 		bIsDown = false;
-		bIsBeingCarried = false;
+		SetCarrier(nullptr);
 		OnRecovered.Broadcast();
 	}
+}
+
+void UCrewMemberComponent::SetCarrier(AActor* NewCarrier)
+{
+	Carrier = NewCarrier;
+	bIsBeingCarried = NewCarrier != nullptr;
+}
+
+FVector UCrewMemberComponent::GetBodyLocation() const
+{
+	if (const AActor* By = Carrier.Get())
+	{
+		return By->GetActorLocation();
+	}
+	const AActor* Body = GetOwner();
+	if (const ACharacter* Character = Cast<ACharacter>(Body))
+	{
+		const USkeletalMeshComponent* Mesh = Character->GetMesh();
+		if (Mesh && Mesh->IsSimulatingPhysics())
+		{
+			return Mesh->Bounds.Origin;
+		}
+	}
+	return Body ? Body->GetActorLocation() : FVector::ZeroVector;
 }

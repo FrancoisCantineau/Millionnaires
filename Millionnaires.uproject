@@ -384,6 +384,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DeckMapPlayerRecoveryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryInteractionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoverySaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "InventorySaveBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "DispatchDeckMapBridge",
 			"Enabled": true
 		},

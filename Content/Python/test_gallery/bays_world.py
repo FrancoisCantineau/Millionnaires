@@ -281,8 +281,9 @@ def infirmary(bay):
     P.native("PlayerRecovery", "CrewRelayStart", bay.L(400, 300, 50), bay.yaw_to_hub, "RelayStart")
     P.box(bay.L(-300, 1000, 40), (200, 90, 80), "Bed")
     bay.sign([
-        "crew.allow 1 puis crew.down : un autre equipier reprend (lecon 'Prendre le relais').",
-        "crew.carry / crew.drop pres de l'infirmerie : l'equipier est sauve | crew.wakeup | test.damage 200",
+        "crew.allow 1 puis test.damage 200 (ou crew.down) : un autre equipier reprend a l'entree.",
+        "Interagir avec le corps : fouiller, puis porter. Interagir pres du lit : l'equipier est sauve.",
+        "Sans crew.allow : reveil ici, 6 h plus tard | crew.carry, crew.drop, crew.wakeup",
     ])
 
 

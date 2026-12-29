@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player Recovery ↔ Save (bridge)",
+	"Description": "Saves the crew relay: which crew member the player controls, the bodies waiting in each level (global record \"CrewRelay\") and what each body still has on it (record \"Actor.Crew.<id>\").",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerRecoverySaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

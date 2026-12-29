@@ -70,6 +70,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Save")
 	FName GetGlobalKey() const;
 
+	/**
+	 * From now on the owner is someone else in the save (the player left this body: "Player" becomes
+	 * "Crew.Mara"), so that the next actor can take the old key.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Save")
+	void SetPersistentKey(FName NewKey);
+
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;
 	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
@@ -77,4 +84,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+	bool IsRegisteredInSave() const;
 };

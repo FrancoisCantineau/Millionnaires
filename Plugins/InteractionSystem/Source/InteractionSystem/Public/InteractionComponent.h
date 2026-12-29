@@ -82,6 +82,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Interaction")
 	UObject* GetFocusedInteractable() const { return FocusedInteractable; }
 
+	/**
+	 * Used when nothing is in focus: what the hands hold (put down the body, the crate...). It counts
+	 * only while its prompt is not empty, so it can stay set. Null to remove it.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Interaction")
+	void SetFallbackInteractable(UObject* Interactable) { FallbackInteractable = Interactable; }
+
+	//~ UActorComponent: once off, nothing is in focus and the prompt goes away.
+	virtual void Deactivate() override;
+
 	/** Which object of Actor receives the interaction (see the class comment), or null. */
 	UFUNCTION(BlueprintPure, Category = "Interaction")
 	static UObject* ResolveInteractable(AActor* Actor, UPrimitiveComponent* HitComponent = nullptr);
@@ -110,6 +120,8 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInteractionWidget> PromptWidget;
+
+	TWeakObjectPtr<UObject> FallbackInteractable;
 
 	float CheckTimer = 0.0f;
 	FInputPressFilter InteractPress;

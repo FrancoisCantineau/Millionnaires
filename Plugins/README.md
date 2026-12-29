@@ -129,6 +129,11 @@ Rules:
 | MetroCreatureBridge | Creatures and the metro: a train stopped dead in a creature territory wakes its creatures, makes lights sputter and raises aggression. |
 | DeckMapShipWorldBridge | Deck maps and the ship: power cuts darken their zone, other incidents pulse red. |
 | DeckMapShipMissionBridge | Deck maps and missions: pending objectives as markers, route to the nearest one, then to the return area. |
+| DeckMapPlayerRecoveryBridge | Deck maps and the crew relay: downed crew members as markers, route to the nearest one, to an infirmary bed while carrying. |
+| PlayerRecoveryInteractionBridge | Crew relay and interaction: carry a body, put it down, lay it on an infirmary bed with the interact key. |
+| PlayerRecoverySaveBridge | Saves the crew relay: who the player controls, the bodies of each level and what they carry. |
+| PlayerRecoveryDialogueBridge | Crew relay and dialogue: subtitles when someone goes down, takes over, is saved. |
+| InventorySaveBridge | Saves the inventories of the actors with a Persistent Actor component (player, bodies). |
 | DispatchDeckMapBridge | Dispatch and deck maps: offers, teams out and missing crew on their zone; clicking one opens its Dispatch details. |
 | OrchestratorQuestBridge | Orchestrator actions Start / Stop Quest. |
 | OrchestratorDialogueBridge | Orchestrator action Start Dialogue. |

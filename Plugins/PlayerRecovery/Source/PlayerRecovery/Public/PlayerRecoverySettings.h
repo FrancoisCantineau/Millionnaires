@@ -19,6 +19,7 @@ struct PLAYERRECOVERY_API FCrewRelayFallbackMember
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Crew")
 	FText DisplayName;
 
+	/** Empty = same pawn class as the one that went down. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Crew")
 	TSoftClassPtr<APawn> PawnClass;
 };
@@ -47,6 +48,17 @@ public:
 	/** Event bus tags that end it (Event.Mission.Succeeded, Failed, Aborted). */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (EditCondition = "bCrewRelayEnabled"))
 	FGameplayTagContainer RelayEndEvents;
+
+	/**
+	 * Crew id of the character the player starts the game with, when its pawn has no Crew Member
+	 * component (or one without an id): its body can then be found, carried and saved like the others.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay")
+	FName StartingCrewId = TEXT("Player");
+
+	/** Its name (empty = the id). */
+	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay")
+	FText StartingCrewName;
 
 	/** Crew used when no roster provider is registered (no Dispatch). */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (TitleProperty = "CrewId"))
