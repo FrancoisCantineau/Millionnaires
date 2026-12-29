@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pacing Director",
+	"Description": "Paces a whole game: calm, rise, crest, calm again. Systems about to strike ask first (GameplayCore beats) and wait their turn, never longer than their limit; when nothing has happened for too long, it asks for something small. Knows none of the systems it paces.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PacingDirector",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

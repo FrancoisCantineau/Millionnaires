@@ -62,5 +62,7 @@ private:
 
 	TSet<FName> PauseReasons;
 	int32 ScheduledHandle = 0;
+	/** Game seconds the next problem has been held back so far. */
+	double HeldSeconds = 0.0;
 	FWorldSaveable SaveEntry;
 };

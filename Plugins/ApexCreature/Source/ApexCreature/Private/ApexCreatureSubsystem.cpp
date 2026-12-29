@@ -6,6 +6,7 @@
 #include "ApexGlowComponent.h"
 #include "ApexLureComponent.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Core/GlobalSaveableRegistrySubsystem.h"
 #include "Event/GameplayEventBus.h"
 #include "Time/GameClockSubsystem.h"
@@ -361,8 +362,16 @@ void UApexCreatureSubsystem::TickEncounter(float DeltaTime)
 		RetryTimer -= DeltaTime;
 		if (OmenElapsed >= OmenDuration && RetryTimer <= 0.f)
 		{
-			RetryTimer = ApexCreaturePrivate::AppearRetrySeconds;
-			TryManifest();
+			// Its omens go on in the meantime.
+			RetryTimer = UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Apex"), TEXT("ApexCreature"));
+			if (RetryTimer <= 0.f)
+			{
+				RetryTimer = ApexCreaturePrivate::AppearRetrySeconds;
+				if (TryManifest())
+				{
+					UGameplayBeatSubsystem::Report(GetTickableGameObjectWorld(), TEXT("Apex"), TEXT("ApexCreature"));
+				}
+			}
 		}
 		return;
 	}
