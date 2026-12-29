@@ -18,5 +18,8 @@ public class MissionShipWorldBridge : ModuleRules
 			"ShipWorld",
 			"DeveloperSettings"
 		});
+
+		// Private/Tests only.
+		PrivateDependencyModuleNames.Add("GameplayCore");
 	}
 }

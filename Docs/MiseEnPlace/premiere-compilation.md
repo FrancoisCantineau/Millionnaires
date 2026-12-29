@@ -13,6 +13,7 @@ Le code écrit depuis le 6 décembre 2026 n'a jamais été compilé dans Unreal 
 | 6 | `CrewRelayChoice` | Écran construit en C++ (UMG), touches lues dans `NativeOnKeyDown`, mode d'entrée changé puis rendu : signatures écrites sans le moteur. | Corriger l'appel. En attendant, désactiver ce plugin seul : la relève se fait sans choix, comme avant. |
 | 7 | Chemins longs | Le plus long chemin généré approche la limite de 260 caractères de Windows. | Déplacer le projet dans un dossier plus court. |
 | 8 | `GameLocalization`, `GameplayCore` (tables de textes) | `FPolyglotTextData`, `RegisterPolyglotTextData` et `EnableGameLocalizationPreview`, lus dans la documentation en ligne. Et `unreal.LOCTABLE` dans les scripts. | Le plugin se désactive : le jeu reste en français. Si `LOCTABLE` manque, `game_text.py` est le seul fichier à corriger. |
+| 9 | `GameplayCore/Private/Testing/GameTestWorld.cpp` (banc d'essai des tests automatiques) | Créer et détruire un monde de jeu à la main : ordre des appels (`CreateWorld`, `InitWorld`, `UpdateWorldComponents`, `SetGameMode`, puis `BeginTearingDown`, `DestroyWorldContext`, `DestroyWorld`). | S'il ne compile pas, corriger ce fichier seul. S'il compile mais que `GameCheck.Core.World` échoue ou plante, le banc est en faute, pas le jeu : ne pas lire les autres échecs avant. |
 
 Les avertissements de fonctions dépréciées n'arrêtent pas la compilation : les noter et les traiter après.
 
@@ -24,3 +25,5 @@ Les avertissements de fonctions dépréciées n'arrêtent pas la compilation : l
 3. Corriger en partant des plugins de base (`GameplayCore`, `SaveFramework`, `InteractionContracts`...), puis des plugins de
    fonctionnalité, puis des ponts. Une erreur dans un en-tête de base en produit des dizaines plus loin.
 4. Après chaque correction : `python3 Tools/CodeChecks/check_all.py` et `python3 Tools/CodeChecks/fake_compile.py`.
+5. Une fois tout compilé : `Tools\GameTests\lancer_tests.bat`, éditeur fermé. Corriger dans cet ordre : `GameCheck.Core`, les systèmes seuls, les ponts,
+   puis `GameCheck.Loop`. Ces tests n'ont jamais tourné : un échec peut venir du test lui-même.

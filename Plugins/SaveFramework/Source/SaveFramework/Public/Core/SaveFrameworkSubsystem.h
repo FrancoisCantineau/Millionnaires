@@ -98,6 +98,13 @@ public:
 	FOnMigrateSave OnMigrateSave;
 
 	FOnQuerySaveAllowed OnQuerySaveAllowed;
+	/**
+	 * Name of the file written for a slot: the slot itself, or "<prefix>_<slot>". Automatic tests must never
+	 * write over the player's save: their game (instance named "GameTestInstance...", see GameTestWorld.h in
+	 * GameplayCore) and any run with -SaveSlotPrefix=<prefix> keep files of their own.
+	 */
+	FString GetFileSlot(const FString& SlotName) const { return FilePrefix.IsEmpty() ? SlotName : FilePrefix + TEXT("_") + SlotName; }
+
 
 	/** True while LoadGame is restoring (components can skip side effects such as sounds). */
 	UFUNCTION(BlueprintPure, Category = "SaveFramework")
@@ -108,7 +115,7 @@ public:
 	bool IsTravelPending() const { return bResetOnNextWorld || PendingLoad != nullptr; }
 
 private:
-	static FString GetBackupSlot(const FString& SlotName) { return SlotName + TEXT("_Backup"); }
+	FString GetBackupSlot(const FString& SlotName) const { return GetFileSlot(SlotName) + TEXT("_Backup"); }
 
 	/** Reads and migrates a file, falling back to the backup if it is damaged. Null: nothing usable. */
 	USaveFrameworkSaveGame* ReadSlot(const FString& SlotName) const;
@@ -138,4 +145,6 @@ private:
 	bool bBaselineCaptured = false;
 	bool bResetOnNextWorld = false;
 	bool bIsLoading = false;
+	/** Before the name of every file. Empty in a normal game. */
+	FString FilePrefix;
 };

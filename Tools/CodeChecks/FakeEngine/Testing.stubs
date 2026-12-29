@@ -1,0 +1,36 @@
+//@file Misc/AutomationTest.h
+#pragma once
+#include "CoreMinimal.h"
+enum class EAutomationTestFlags : uint32 { None=0, EditorContext=1, ClientContext=2, ServerContext=4, CommandletContext=8, SmokeFilter=0x01000000, EngineFilter=0x02000000, ProductFilter=0x04000000 };
+constexpr EAutomationTestFlags operator|(EAutomationTestFlags a,EAutomationTestFlags b){ return (EAutomationTestFlags)((uint32)a|(uint32)b); }
+enum class EAutomationExpectedErrorFlags { Exact, Contains };
+class FAutomationTestBase { public: FAutomationTestBase(const FString&,const bool); virtual ~FAutomationTestBase(); virtual uint32 GetRequiredDeviceNum() const =0;
+ virtual void AddError(const FString&,int32=0); virtual void AddWarning(const FString&,int32=0); virtual void AddInfo(const FString&,int32=0,bool=false);
+ void AddExpectedError(FString,EAutomationExpectedErrorFlags=EAutomationExpectedErrorFlags::Contains,int32=1,bool=true); bool HasAnyErrors() const;
+ bool TestTrue(const TCHAR*,bool); bool TestFalse(const TCHAR*,bool); bool TestTrue(const FString&,bool); bool TestFalse(const FString&,bool);
+ bool TestEqual(const TCHAR*,const int32,const int32); bool TestEqual(const TCHAR*,const int64,const int64); bool TestEqual(const TCHAR*,const SIZE_T,const SIZE_T); bool TestEqual(const TCHAR*,const float,const float,float=1.e-4f); bool TestEqual(const TCHAR*,const double,const double,double=1.e-4);
+ bool TestNearlyEqual(const TCHAR*,const float,const float,float=1.e-4f); bool TestNearlyEqual(const TCHAR*,const double,const double,double=1.e-4);
+ template<class T> bool TestNotNull(const TCHAR*,const T*); template<class T> bool TestValid(const TCHAR*,const TSharedPtr<T>&); protected: virtual bool RunTest(const FString&)=0; };
+#define IMPLEMENT_SIMPLE_AUTOMATION_TEST(TClass,PrettyName,TFlags) static_assert(((uint32)(TFlags)&0x04000000)!=0); class TClass : public FAutomationTestBase { public: TClass(const FString& N):FAutomationTestBase(N,false){} virtual uint32 GetRequiredDeviceNum() const override { return 1; } virtual FString GetBeautifiedTestName() const { return FString(TEXT(PrettyName)); } protected: virtual bool RunTest(const FString& Parameters) override; }; namespace { TClass TClass##AutomationTestInstance(TEXT(#TClass)); }
+//@file Misc/CommandLine.h
+#pragma once
+#include "CoreMinimal.h"
+struct FCommandLine { static const TCHAR* Get(); };
+//@file Misc/Parse.h
+#pragma once
+#include "CoreMinimal.h"
+struct FParse { static bool Value(const TCHAR*,const TCHAR*,FString&,bool=true); static bool Param(const TCHAR*,const TCHAR*); };
+//@file UObject/StrongObjectPtr.h
+#pragma once
+#include "CoreMinimal.h"
+//@file GameFramework/DefaultPawn.h
+#pragma once
+#include "GameFramework/Pawn.h"
+class ADefaultPawn : public APawn { public: static UClass* StaticClass(); ADefaultPawn(const FObjectInitializer& =FObjectInitializer::Get()); };
+//@file Templates/Function.h
+#pragma once
+#include "CoreMinimal.h"
+//@file GameFramework/WorldSettings.h
+#pragma once
+#include "GameFramework/Info.h"
+class AGameModeBase; class AWorldSettings : public AInfo { public: static UClass* StaticClass(); TSubclassOf<AGameModeBase> DefaultGameMode; float KillZ; };

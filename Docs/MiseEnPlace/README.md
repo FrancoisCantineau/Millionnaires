@@ -7,7 +7,7 @@ On peut s'arrêter après n'importe laquelle : ce qui n'est pas posé ne gêne r
 **Rien n'a encore été compilé ni joué.** Ce guide vient de la lecture du code. Si un geste ne marche pas comme écrit ici,
 c'est le guide ou le code qui a tort.
 
-Deux outils font le tri, dans la console de l'éditeur (Output Log, champ du bas) ou dans le menu **Millionnaires** en haut
+Deux outils font le tri, plus les tests automatiques de l'étape 0. Dans la console de l'éditeur (Output Log, champ du bas) ou dans le menu **Millionnaires** en haut
 de la fenêtre :
 
 | Outil | Ce qu'il fait |
@@ -25,13 +25,27 @@ de la fenêtre :
 2. Ouvrir l'éditeur. Fermer les fenêtres de Blueprint ouvertes, surtout celle du joueur.
 3. `py setup_game.py`. Une fenêtre montre l'avancée. À la fin, le bilan dit quels scripts ont un problème, et la
    commande pour ne relancer que ceux-là. Rapport : `Saved/MiseEnPlace/contenu.txt`.
-4. Conseillé avant de toucher au vrai niveau : `py tg_build.py`, puis Play dans `L_TestGallery`. Les baies **Mission et retour** et
+4. **Lancer les tests automatiques.** Fermer l'éditeur, puis double-clic sur `Tools\GameTests\lancer_tests.bat`. Unreal tourne sans fenêtre et
+   vérifie les systèmes un par un, puis la boucle entière. Lire la première ligne du résultat, voir ci-dessous.
+5. Conseillé avant de toucher au vrai niveau : `py tg_build.py`, puis Play dans `L_TestGallery`. Les baies **Mission et retour** et
    **Missions qui s'enchaînent** disent si la boucle marche, sans rien poser. Si elle ne marche pas là, elle ne marchera pas ailleurs.
+
+**Lire le résultat des tests** (gardé dans `Saved/TestsAuto/rapport.txt`) :
+
+| Première ligne | Quoi faire |
+|---|---|
+| `TOUT EST BON` | Passer à la suite |
+| `39 tests : 36 réussis, 3 en échec` | Le jeu se lance quand même. Sous chaque `ÉCHEC`, la phrase en anglais après `>` dit ce qui n'est pas arrivé. Envoyer le rapport à Claude |
+| `AUCUN TEST N'A TOURNÉ` ou `LES TESTS N'ONT PAS PU TOURNER` | La raison est écrite juste après : pas compilé, module manquant, Unreal introuvable |
+
+« La même erreur dans plusieurs tests » se corrige d'abord : c'est souvent une seule cause. Si « Le petit monde des tests marche » échoue, c'est
+le banc d'essai qui est en faute, pas le jeu. Ces tests n'ouvrent aucun niveau et ne touchent pas aux sauvegardes du joueur. Ils ne disent rien de ce
+qui se voit, s'entend ou se pose à la main : `check_level.py` et une vraie partie restent nécessaires. Détails : [Tools/GameTests](../../Tools/GameTests/README.md).
 
 Si des contenus existaient avant la traduction anglaise : une fois, `py setup_game.py --overwrite --force` (perd les réglages faits à la main dans ces contenus), sinon ils restent en français dans
 les deux langues ([Localisation](../Localisation/README.md)).
 
-Après chaque mise à jour du code : refaire le point 3. Ce qui existe déjà est gardé, avec les réglages faits à la main.
+Après chaque mise à jour du code : refaire les points 3 et 4. Ce qui existe déjà est gardé, avec les réglages faits à la main.
 Pour refaire un contenu précis, par exemple `py setup_game.py --overwrite --only missions_content` : ses réglages à la main sont perdus.
 
 ---

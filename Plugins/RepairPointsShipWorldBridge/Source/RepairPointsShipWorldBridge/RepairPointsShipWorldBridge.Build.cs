@@ -16,5 +16,8 @@ public class RepairPointsShipWorldBridge : ModuleRules
 			"RepairPoints",
 			"ShipWorld"
 		});
+
+		// Private/Tests only.
+		PrivateDependencyModuleNames.Add("GameplayCore");
 	}
 }

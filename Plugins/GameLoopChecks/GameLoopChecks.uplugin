@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Game Loop Checks (tests)",
+	"Description": "Automatic tests that need several systems at once: the whole loop from a power cut to the reward, save and resume, a relay in the middle of a mission, a day on board. Nothing for the player: absent from the Shipping build.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GameLoopChecks",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "ShipMission", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "RepairPoints", "Enabled": true },
+		{ "Name": "MissionCampaign", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "MissionShipWorldBridge", "Enabled": true },
+		{ "Name": "RepairPointsMissionBridge", "Enabled": true },
+		{ "Name": "MissionSaveBridge", "Enabled": true },
+		{ "Name": "GameClockSaveBridge", "Enabled": true }
+	]
+}

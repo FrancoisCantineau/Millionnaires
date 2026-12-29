@@ -52,6 +52,7 @@ when code is written without the editor (cloud sessions):
   made-up levels, and the editor menu. New rule in `game_setup/rules.py`: add its broken actor there.
 - `check_build_setup.py`: what stops a build before any C++: names in `Build.cs`, one `IMPLEMENT_MODULE` per module, modules and
   plugins (the engine's too) listed in the `.uplugin`, two headers with the same name, types UHT refuses, paths too long for Windows.
+- `check_game_tests.py`: the automatic tests (`GameCheck.*`, run by `Tools/GameTests`) and their French titles match.
 - `check_all.py`: runs everything.
 
 Run from the repository root:

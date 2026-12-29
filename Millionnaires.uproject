@@ -788,6 +788,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GameLoopChecks",
+			"Enabled": true
+		},
+		{
 			"Name": "RepairPointsInventoryBridge",
 			"Enabled": true
 		},
