@@ -191,11 +191,16 @@ void ATerminalActor::BeginUse(AActor* InUser)
 		InstallKeyboard(Cast<APlayerController>(Pawn->GetController()));
 	}
 
-	// Thrown out when hit, grabbed...
+	// Thrown out when going down, hit...
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
 	{
-		for (const FGameplayTag& Tag : UTerminalSettings::Get()->ExitOnEvents)
+		for (const FName& EventName : UTerminalSettings::Get()->ExitOnEvents)
 		{
+			const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(EventName, false);
+			if (!Tag.IsValid())
+			{
+				continue; // the plugin that publishes it is off
+			}
 			TWeakObjectPtr<ATerminalActor> WeakThis(this);
 			const FDelegateHandle Handle = Bus->SubscribeNative(Tag, this, [WeakThis](const FEventContext& Context)
 			{

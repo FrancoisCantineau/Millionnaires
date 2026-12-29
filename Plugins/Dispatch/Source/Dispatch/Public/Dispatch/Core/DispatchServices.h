@@ -5,6 +5,7 @@
 #include "GameplayTagContainer.h"
 #include "Dispatch/Core/DispatchCoreTypes.h"
 #include "Dispatch/Core/DispatchCrewTypes.h"
+#include "Dispatch/Missions/DispatchMissionTypes.h"
 #include "Dispatch/Agents/DispatchGearDefinition.h"
 #include "DispatchServices.generated.h"
 
@@ -146,6 +147,76 @@ public:
 
 	virtual bool GetGearStats_Implementation(const TSoftObjectPtr<UObject>& Item, FDispatchGearStats& OutStats);
 	virtual void OnGearBroken_Implementation(FName AgentId, const FDispatchLoadoutEntry& Entry);
+};
+
+/** One line about what makes a crew member different, for the mission sheet. */
+USTRUCT(BlueprintType)
+struct DISPATCH_API FDispatchAgentTrait
+{
+	GENERATED_BODY()
+
+	/** Short: "Claustrophobic". */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dispatch|Crew")
+	FText Name;
+
+	/** What it does, in one sentence. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dispatch|Crew")
+	FText Description;
+
+	/** Above 0: a strength. Under 0: a weakness. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dispatch|Crew")
+	int32 Good = 0;
+
+	/** It plays a part in the mission looked at. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dispatch|Crew")
+	bool bCountsHere = false;
+};
+
+/**
+ * What makes one crew member different from another, beyond the skills of the profile. By default
+ * nothing. A bridge replaces it (UDispatchSubsystem::SetCrewService): talents, fears, friendships.
+ * The Dispatch asks at the moment each number is needed, so nothing has to be kept up to date.
+ */
+UCLASS(Blueprintable)
+class DISPATCH_API UDispatchCrewService : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Dispatch|Crew")
+	TObjectPtr<UDispatchSubsystem> Dispatch = nullptr;
+
+	/** What this team adds to (or takes from) the success chance, one named term per reason. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Crew")
+	void GetChanceTerms(const UDispatchMissionDefinition* Definition, const FDispatchMissionTarget& Target, const TArray<FName>& AgentIds, TArray<FDispatchChanceTerm>& OutTerms);
+
+	/** Multiplies how long a stage takes this team (travel, work, return). */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Crew")
+	float GetDurationMultiplier(const FDispatchActiveMission& Mission, EDispatchMissionState Stage);
+
+	/** Multiplies the wounds this agent takes now. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Crew")
+	float GetDamageMultiplier(FName AgentId);
+
+	/** Multiplies the stress this agent takes now (never the relief). */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Crew")
+	float GetStressMultiplier(FName AgentId);
+
+	/** Multiplies what this agent carries back. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Crew")
+	float GetCarryMultiplier(FName AgentId);
+
+	/** For the player: a title ("Mechanic, level 2") and what makes them different. Definition may be null. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Dispatch|Crew")
+	void DescribeAgent(FName AgentId, const UDispatchMissionDefinition* Definition, const FDispatchMissionTarget& Target, const TArray<FName>& Team, FText& OutTitle, TArray<FDispatchAgentTrait>& OutTraits);
+
+	virtual void GetChanceTerms_Implementation(const UDispatchMissionDefinition* Definition, const FDispatchMissionTarget& Target, const TArray<FName>& AgentIds, TArray<FDispatchChanceTerm>& OutTerms) {}
+	virtual float GetDurationMultiplier_Implementation(const FDispatchActiveMission& Mission, EDispatchMissionState Stage) { return 1.f; }
+	virtual float GetDamageMultiplier_Implementation(FName AgentId) { return 1.f; }
+	virtual float GetStressMultiplier_Implementation(FName AgentId) { return 1.f; }
+	virtual float GetCarryMultiplier_Implementation(FName AgentId) { return 1.f; }
+	/** The role of the profile, nothing more. */
+	virtual void DescribeAgent_Implementation(FName AgentId, const UDispatchMissionDefinition* Definition, const FDispatchMissionTarget& Target, const TArray<FName>& Team, FText& OutTitle, TArray<FDispatchAgentTrait>& OutTraits);
 };
 
 /**

@@ -39,6 +39,8 @@ void UDispatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	PlayerService = NewObject<UDispatchPlayerService>(this);
 	PlayerService->Dispatch = this;
+	CrewService = NewObject<UDispatchCrewService>(this);
+	CrewService->Dispatch = this;
 
 	LoadSettingsContent();
 	StartNewRun();

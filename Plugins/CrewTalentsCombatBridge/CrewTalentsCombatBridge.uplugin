@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Talents ↔ Combat (bridge)",
+	"Description": "A nurse gets more out of a medkit, a soldier takes a blow better: wounds and healing of the crew member the player is.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewTalentsCombatBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewTalents", "Enabled": true },
+		{ "Name": "CombatCore", "Enabled": true }
+	]
+}

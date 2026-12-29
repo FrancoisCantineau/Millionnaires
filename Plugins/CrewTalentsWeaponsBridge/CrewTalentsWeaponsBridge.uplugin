@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Talents ↔ Weapons (bridge)",
+	"Description": "The same gun is not the same in every hand: spread and reload time follow the crew member the player is, their fears, their injuries, their fatigue.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewTalentsWeaponsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewTalents", "Enabled": true },
+		{ "Name": "WeaponSystem", "Enabled": true }
+	]
+}

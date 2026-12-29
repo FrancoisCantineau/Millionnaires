@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Talents ↔ Player Recovery (bridge)",
+	"Description": "The player has the talents of the crew member they are: tells CrewTalents who that is after each relay, a strong one carries a body faster, and whoever is carried home alive is hurt for a while and will not forget who did it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewTalentsPlayerRecoveryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewTalents", "Enabled": true },
+		{ "Name": "PlayerRecovery", "Enabled": true }
+	]
+}

@@ -1,5 +1,7 @@
 #include "Dispatch/Core/DispatchServices.h"
 
+#include "Dispatch/Agents/DispatchAgentProfile.h"
+#include "Dispatch/Core/DispatchSubsystem.h"
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
 
 bool UDispatchZoneService::ResolveTarget_Implementation(UDispatchMissionDefinition* Definition, const TArray<FGameplayTag>& BusyZones, int32 Seed, FDispatchMissionTarget& OutTarget)
@@ -90,6 +92,13 @@ bool UDispatchLoadoutService::GetGearStats_Implementation(const TSoftObjectPtr<U
 		return true;
 	}
 	return false;
+}
+
+void UDispatchCrewService::DescribeAgent_Implementation(FName AgentId, const UDispatchMissionDefinition* Definition, const FDispatchMissionTarget& Target, const TArray<FName>& Team, FText& OutTitle, TArray<FDispatchAgentTrait>& OutTraits)
+{
+	const UDispatchAgentProfile* Profile = Dispatch ? Dispatch->GetAgentProfile(AgentId) : nullptr;
+	OutTitle = Profile ? Profile->Role : FText::GetEmpty();
+	OutTraits.Reset();
 }
 
 void UDispatchLoadoutService::OnGearBroken_Implementation(FName AgentId, const FDispatchLoadoutEntry& Entry)

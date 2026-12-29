@@ -45,6 +45,6 @@ void UZeroGravityCombatBridge::HandleImpact(const FEventContext& Context)
 	const float Damage = GetDamageForSpeed(Context.Magnitude);
 	if (Victim && Damage > 0.0f)
 	{
-		UHealthLibrary::ModifyHealth(Victim, -Damage);
+		UHealthLibrary::ChangeHealth(Victim, -Damage);
 	}
 }

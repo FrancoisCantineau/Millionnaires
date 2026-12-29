@@ -282,7 +282,7 @@ void UCreatureBehavior_Attack::Hit()
 	}
 	else if (Archetype->Attack.Damage > 0.0f)
 	{
-		UHealthLibrary::ModifyHealth(Target, -Archetype->Attack.Damage);
+		UHealthLibrary::ChangeHealth(Target, -Archetype->Attack.Damage);
 	}
 
 	Brain->PublishThreatEvent(CreatureAITags::Event_Threat_Attack);

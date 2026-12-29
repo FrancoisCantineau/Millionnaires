@@ -30,7 +30,7 @@ protected:
 
 public:
 	/** Number of slots — fixed at BeginPlay from this value. Changing it afterward at runtime
-	 *  has no effect (would require a resize policy for existing contents, not currently supported). */
+	 *  has no effect: see SetExtraSlots. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory", meta = (ClampMin = "1"))
 	int32 NumSlots = 20;
 
@@ -39,6 +39,14 @@ public:
 	 *  starting gear, etc. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
 	TArray<FInitialItemEntry> InitialItems;
+
+	/**
+	 * Slots more (or fewer) than NumSlots: someone strong, a bigger bag. Nothing is ever lost: when it
+	 * shrinks, only empty slots at the end go away, and the last ones follow once they are emptied and
+	 * this is called again. Call it after BeginPlay. Returns the number of slots now.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	int32 SetExtraSlots(int32 Extra);
 
 	/** Adds Quantity units of Item — merges into existing Stackable slots first (respecting
 	 *  MaxStackSize), then fills empty slots for the rest (Unique items always get one slot per
@@ -130,6 +138,8 @@ protected:
 private:
 	UPROPERTY(Transient)
 	TArray<FInventorySlot> Slots;
+
+	int32 ExtraSlots = 0;
 
 	int32 FindEmptySlot() const;
 	void NotifySlotChanged(int32 SlotIndex);
