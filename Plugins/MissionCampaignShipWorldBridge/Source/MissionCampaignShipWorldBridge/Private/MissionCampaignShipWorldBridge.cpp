@@ -14,6 +14,7 @@ void UMissionCampaignShipWorldBridge::OnWorldBeginPlay(UWorld& InWorld)
 	if (UMissionCampaignSubsystem* Campaign = InWorld.GetSubsystem<UMissionCampaignSubsystem>())
 	{
 		Campaign->OnNodeChanged.AddDynamic(this, &UMissionCampaignShipWorldBridge::HandleNodeChanged);
+		HandleNodeChanged(NAME_None, ECampaignNodeState::Locked); // a save may have been loaded first
 	}
 }
 

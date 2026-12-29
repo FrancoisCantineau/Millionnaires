@@ -97,7 +97,7 @@ struct MISSIONCAMPAIGN_API FMissionCampaignSaveData
 	int32 Losses = 0;
 };
 
-/** A node opened, ended or came back. */
+/** A node opened, ended or came back. None = all of them may have changed (campaign stopped, save loaded). */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCampaignNodeChanged, FName, NodeId, ECampaignNodeState, NewState);
 
 /**

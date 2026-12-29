@@ -139,9 +139,14 @@ void UMissionCampaignSubsystem::StopCampaign()
 			Run->SetMissionNote(Mission, NoteSource, FText::GetEmpty(), {});
 		}
 	}
+	const bool bWasRunning = Campaign != nullptr;
 	Campaign = nullptr;
 	Nodes.Reset();
 	Missions.Reset();
+	if (bWasRunning)
+	{
+		OnNodeChanged.Broadcast(NAME_None, ECampaignNodeState::Locked);
+	}
 }
 
 void UMissionCampaignSubsystem::LoadMissions()
@@ -764,6 +769,7 @@ void UMissionCampaignSubsystem::RestoreSaveData(const FMissionCampaignSaveData& 
 			Nodes[Index].bMissionSeen = false;
 		}
 	}
+	OnNodeChanged.Broadcast(NAME_None, ECampaignNodeState::Locked);
 }
 
 #undef LOCTEXT_NAMESPACE
