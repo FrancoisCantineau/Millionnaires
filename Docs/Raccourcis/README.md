@@ -51,7 +51,8 @@ Le plus rentable est la porte de service de la base : les gaines passent de 7 à
 
 ## Mise en place
 
-Après compilation, redémarrer l'éditeur (nouveaux tags), puis dans la console :
+Tout le contenu d'un coup, dans le bon ordre : `py setup_game.py` (`Docs/MiseEnPlace/README.md`). `py check_level.py --step 5` dit ensuite
+quels raccourcis manquent ou sont mal réglés. Pour ne refaire que cette partie :
 
 1. `py upgrades_content.py` s'il n'a pas été lancé (les pièces), puis `py shortcuts_content.py`.
 2. `py missions_content.py --overwrite` pour la page « Raccourcis » du terminal. **Cela efface les retouches faites à

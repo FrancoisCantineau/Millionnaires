@@ -97,7 +97,7 @@ def ensure_component(bp_path, response_name):
         return False
     bp = unreal.load_asset(bp_path)
     if bp is None:
-        log("%s not found, skipped" % bp_path)
+        log("! %s not found, skipped" % bp_path)
         return False
     name = bp_path.rsplit("/", 1)[-1]
     subsystem = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -133,7 +133,7 @@ def ensure_creatures():
     for bp_name, response in CREATURES.items():
         path = CREATURE_DIR + "/" + bp_name
         if not unreal.EditorAssetLibrary.does_asset_exist(path):
-            log("%s not found (run creature_setup.py first), skipped" % bp_name)
+            log("! %s not found (run creature_setup.py first), skipped" % bp_name)
             continue
         ensure_component(path, response)
 
@@ -143,7 +143,7 @@ def ensure_stalker_lunge():
     archetype = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     cls = getattr(unreal, "CreatureBehavior_ZeroGravityLunge", None)
     if archetype is None or cls is None:
-        log("DA_Creature_Stalker or the Zero-G Lunge behaviour not found, skipped")
+        log("! DA_Creature_Stalker or the Zero-G Lunge behaviour not found, skipped")
         return
     behaviors = list(archetype.get_editor_property("behaviors"))
     if any(b is not None and b.get_class().get_name() == "CreatureBehavior_ZeroGravityLunge" for b in behaviors):
