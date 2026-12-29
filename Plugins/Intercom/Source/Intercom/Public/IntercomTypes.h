@@ -70,6 +70,10 @@ struct INTERCOM_API FIntercomCallRequest
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Intercom", meta = (ClampMin = "0"))
 	int32 Attempts = 0;
 
+	/** Part of a scenario: rings at once, whatever else is going on (else UGameplayBeatSubsystem may ask it to wait). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Intercom")
+	bool bRingsNow = false;
+
 	/** Opaque, passed on the bus (e.g. the crewmate actor behind the call). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Intercom")
 	TObjectPtr<UObject> Payload = nullptr;

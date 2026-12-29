@@ -230,7 +230,7 @@ int32 UIntercomSubsystem::PlaceCall(const FIntercomCallRequest& Request)
 		*Call.Request.OriginStation->GetStationNameOrDefault().ToString(), Call.IsImpostor() ? TEXT(" (impostor)") : TEXT(""));
 
 	const int32 Id = Call.CallId;
-	const float Wait = UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Call"), Request.CallerId);
+	const float Wait = Request.bRingsNow ? 0.f : UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Call"), Request.CallerId);
 	if (Wait > 0.f)
 	{
 		// Rings a little later: no attempt used up.
@@ -447,7 +447,7 @@ void UIntercomSubsystem::TickCalls()
 		case EIntercomCallState::Waiting:
 		{
 			const FName Caller = Call->Request.CallerId;
-			const float Wait = UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Call"), Caller);
+			const float Wait = Call->Request.bRingsNow ? 0.f : UGameplayBeatSubsystem::GetWait(GetTickableGameObjectWorld(), TEXT("Call"), Caller);
 			if (Wait > 0.f)
 			{
 				Call->StateEndsAt = Now + Wait;

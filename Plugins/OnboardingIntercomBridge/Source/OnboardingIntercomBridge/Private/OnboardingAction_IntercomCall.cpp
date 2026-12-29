@@ -31,6 +31,7 @@ void UOnboardingAction_IntercomCall::Execute_Implementation(const FOnboardingCon
 	Request.Opening = Opening;
 	Request.Answers = Answers;
 	Request.Attempts = Attempts;
+	Request.bRingsNow = true; // the scenario waits for it
 
 	if (!OriginStationName.IsEmpty())
 	{

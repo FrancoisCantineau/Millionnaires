@@ -25,6 +25,7 @@ espace. Rien n'a encore été compilé dans Unreal ni joué : les chiffres sont 
   dans les 45 premières secondes d'un calme). Les pannes au hasard rattrapent leur retard sur les suivantes.
 - Il ne touche pas à ce que le joueur a provoqué ou laissé traîner : aggravations, propagations, sabotages, délais des missions, attaques, défenseurs d'un nid.
   Le temps du vaisseau avance toujours.
+- Il ne retient pas l'appel du tutoriel, que le scénario attend (`bRingsNow` sur la demande d'appel).
 - Il n'affiche rien et ne compte rien à l'écran.
 
 ## Comment ça marche
