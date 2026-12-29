@@ -2,6 +2,7 @@
 #include "ItemContainer.h"
 #include "InventoryComponent.h"
 #include "InventoryFunctionLibrary.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
 AItemContainer::AItemContainer()

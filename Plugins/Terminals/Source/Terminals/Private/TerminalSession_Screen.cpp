@@ -2,21 +2,18 @@
 
 #include "TerminalSession.h"
 
-#include "Text/GameTextSettings.h"
 #include "TerminalActor.h"
 #include "TerminalDefinition.h"
 #include "TerminalSettings.h"
 #include "TerminalStep.h"
 #include "TerminalSubsystem.h"
+#include "TerminalText.h"
 
 #define LOCTEXT_NAMESPACE "Terminals"
 
 namespace TerminalScreenPrivate
 {
-	static FText Txt(const TCHAR* Key, const FText& Default)
-	{
-		return GameText::Get(FName(Key), Default);
-	}
+	using TerminalText::Txt;
 }
 
 using namespace TerminalScreenPrivate;

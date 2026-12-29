@@ -18,6 +18,7 @@
 	"Plugins": [
 		{ "Name": "PlayerHUD", "Enabled": true },
 		{ "Name": "WeaponSystem", "Enabled": true },
-		{ "Name": "GameplayCore", "Enabled": true }
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "GameplayAbilities", "Enabled": true }
 	]
 }
