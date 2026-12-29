@@ -37,6 +37,8 @@ when code is written without the editor (cloud sessions):
   costs of the Dispatch, and each one quicker than walking around. `-v` prints how far every zone is.
 - `check_sounds.py`: the sound table (`Content/Python/ship_sounds/table.py`): files, loops, classes,
   properties and functions it names, and the sound paths of `Config/DefaultGame.ini`.
+- `check_crew_voices.py`: the lines of the crew (`Content/Python/crew_voices`): every moment has some, tags, {words}, tu / vous,
+  elision, length, duplicates. `-v` counts them.
 - `check_content_scripts.py`: runs the content scripts and the test gallery against a stand-in for the `unreal`
   module built from the headers: names, value types, tags, class and asset paths (also those of the config
   and of C++). Engine types are accepted as they are. `-v` lists what it could not check.

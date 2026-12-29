@@ -88,6 +88,40 @@ void UDispatchRadioLines::FillMissingWithDefaults()
 	});
 }
 
+FName UDispatchRadioLines::FindListName(const TArray<FDispatchRadioLine>& Lines) const
+{
+	const TPair<const TArray<FDispatchRadioLine>*, FName> Lists[] = {
+		{ &Departure, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Departure) },
+		{ &Arrival, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Arrival) },
+		{ &WorkSuccess, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, WorkSuccess) },
+		{ &WorkPartial, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, WorkPartial) },
+		{ &WorkFailure, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, WorkFailure) },
+		{ &ZoneEmpty, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, ZoneEmpty) },
+		{ &BackInShip, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, BackInShip) },
+		{ &AgentLost, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, AgentLost) },
+		{ &SignalLost, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, SignalLost) },
+		{ &Recalled, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Recalled) },
+		{ &Refusal, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Refusal) },
+		{ &LowSupply, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, LowSupply) },
+		{ &Recruited, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Recruited) },
+		{ &AgentInjured, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, AgentInjured) },
+		{ &GearBroken, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, GearBroken) },
+		{ &SupplyOut, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, SupplyOut) },
+		{ &Panic, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Panic) },
+		{ &Fled, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Fled) },
+		{ &Resting, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, Resting) },
+		{ &AgentFound, GET_MEMBER_NAME_CHECKED(UDispatchRadioLines, AgentFound) },
+	};
+	for (const TPair<const TArray<FDispatchRadioLine>*, FName>& List : Lists)
+	{
+		if (List.Key == &Lines)
+		{
+			return List.Value;
+		}
+	}
+	return NAME_None;
+}
+
 FText UDispatchRadioLines::GetResourceName(FGameplayTag Resource) const
 {
 	for (FGameplayTag Tag = Resource; Tag.IsValid(); Tag = Tag.RequestDirectParent())

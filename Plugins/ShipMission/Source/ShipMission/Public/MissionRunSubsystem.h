@@ -115,6 +115,7 @@ struct SHIPMISSION_API FMissionNote
 };
 
 DECLARE_MULTICAST_DELEGATE(FOnMissionObjectivesPlaced);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnEditMissionCue, const UMissionDefinition* /*Mission*/, FMissionCue& /*Cue*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionStateChanged, UMissionDefinition*, Mission, EMissionRunState, NewState);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionObjectiveCompleted, UMissionDefinition*, Mission, FGameplayTag, ObjectiveTag);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMissionCueFired, UMissionDefinition*, Mission, const FMissionCue&, Cue);
@@ -264,6 +265,10 @@ public:
 	/** Puts the dashboard and the running mission back. No cue fires again. */
 	void RestoreSaveData(const FMissionRunSaveData& Data);
 
+	/** The player is inside the control room (the return area of the running mission). */
+	UFUNCTION(BlueprintPure, Category = "Mission")
+	bool IsPlayerHome() const { return AreasInside.Contains(GetReturnArea()); }
+
 	/** Moves the ship clock forward (debug, or an event that costs time). */
 	UFUNCTION(BlueprintCallable, Category = "Mission")
 	void AdvanceClock(float Seconds);
@@ -303,6 +308,10 @@ public:
 	/** A cue fired: play its voice, show its subtitle, cut or restore power... */
 	UPROPERTY(BlueprintAssignable, Category = "Mission")
 	FOnMissionCueFired OnMissionCue;
+
+	/** A cue is about to fire: a listener may change who says it and what (empty subtitle = said by
+	 *  someone else). Its other effects (power, pressure) are not theirs to touch. */
+	FOnEditMissionCue OnEditCue;
 
 	UPROPERTY(BlueprintAssignable, Category = "Mission")
 	FOnMissionPressureChanged OnPressureChanged;

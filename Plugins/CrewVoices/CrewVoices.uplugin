@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Voices",
+	"Description": "Companions who talk about what happens: a book of lines (data) tied to situations, said by who is really there, in their own voice, in the mood they are in, to who is listening. Reacts to event bus tags, never says the same line twice in a row, stays silent rather than repeat itself, shuts up during a chase, breaks a silence that lasts. Short exchanges between two people. Text now, a recorded voice per line later. Who is there comes from a provider, what is heard from a listener (bridges). Saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewVoices",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

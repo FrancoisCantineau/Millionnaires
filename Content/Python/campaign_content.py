@@ -213,7 +213,7 @@ MISSIONS = [
      "incident": "Incident.Smoke", "zone": "Zone.Technical.Ducts", "money": 200,
      "steps": [["Objective.Smoke.FilterA", "Objective.Smoke.FilterB"]],
      "cues": [
-         ("ON_LEFT_START_AREA", "Mara", "Les gaines. Désolée. Si ça gratte plus loin, vous ne bougez plus.", {}),
+         ("ON_LEFT_START_AREA", "Mara", "Les gaines. Pardon. Si ça gratte plus loin, vous ne bougez plus.", {}),
          ("AT_ELAPSED", "Meridian", "Des particules atteignent l'infirmerie.", {"at": 420, "pressure": True}),
          ("ON_RETURNING", "Mara", "L'air est propre. Sortez de là-dedans.", {}),
          ("ON_SUCCEEDED", "Meridian", "Filtration nominale. Il y avait des cheveux dans les anciens filtres.", {}),

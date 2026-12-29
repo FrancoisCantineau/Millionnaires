@@ -17,6 +17,7 @@ SCRIPTS = [
     ("dispatch_supplies_content", "Objets qui nourrissent et arment l'équipage"),
     ("crew_moments_setup", "Appels d'interphone, moments d'équipage, disques"),
     ("onboarding_setup", "Tutoriel et voix de MERIDIAN et de Mara"),
+    ("crew_voices_content", "Répliques de l'équipage et noms des sous-titres"),
     ("planet_weather_setup", "Météo de Saturne"),
     ("zero_gravity_setup", "Gravité instable"),
     ("deckmap_setup", "Carte du vaisseau par ponts"),

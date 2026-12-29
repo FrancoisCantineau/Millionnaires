@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Voices ↔ Player Recovery (bridge)",
+	"Description": "The crew relay has a voice: who the player is now, what they say when they find the body of the one before, when they carry it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewVoicesPlayerRecoveryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewVoices", "Enabled": true },
+		{ "Name": "PlayerRecovery", "Enabled": true }
+	]
+}
