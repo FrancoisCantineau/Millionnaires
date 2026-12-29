@@ -940,6 +940,26 @@
 			"Enabled": true
 		},
 		{
+			"Name": "StealthCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthFlashlightBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDStealthBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "Hydroponics",
 			"Enabled": true
 		},

@@ -57,7 +57,9 @@ FVector UHidingSpotComponent::GetFrontLocation(float Distance) const
 {
 	const FTransform Eyes = GetViewTransform();
 	const FVector Out = Eyes.GetRotation().GetForwardVector().GetSafeNormal2D();
-	return Eyes.GetLocation() + (Out.IsNearlyZero() ? GetForwardVector() : Out) * Distance;
+	FVector Front = Eyes.GetLocation() + (Out.IsNearlyZero() ? GetForwardVector() : Out) * Distance;
+	Front.Z = GetComponentLocation().Z - GetScaledBoxExtent().Z;
+	return Front;
 }
 
 void UHidingSpotComponent::Interact_Implementation(AActor* Interactor)
