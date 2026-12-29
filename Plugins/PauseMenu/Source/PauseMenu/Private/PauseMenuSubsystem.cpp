@@ -15,6 +15,7 @@
 #include "PauseMenuSettings.h"
 #include "PauseMenuWidget.h"
 #include "Text/GameTextSettings.h"
+#include "Widgets/SViewport.h"
 
 #define LOCTEXT_NAMESPACE "PauseMenu"
 
