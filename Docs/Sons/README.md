@@ -4,7 +4,7 @@ Le vaisseau s'entend : les menaces avant qu'on les voie, les trois mondes chacun
 silence quand le courant tombe. Tout ce qui existait déjà envoyait des événements ou laissait des
 emplacements de son vides ; ce chantier branche des sons dessus, presque sans toucher aux autres plugins.
 
-**Les 161 sons (234 fichiers) sont provisoires.** Ils sont fabriqués par calcul (`Tools/Sounds`), donc
+**Les 162 sons (237 fichiers) sont provisoires.** Ils sont fabriqués par calcul (`Tools/Sounds`), donc
 sans licence ni droits. Claude ne peut pas les écouter : niveaux, boucles et silences ont été mesurés,
 mais leur qualité et leur effet restent à juger à l'oreille. Rien n'est encore compilé.
 

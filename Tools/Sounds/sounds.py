@@ -1298,6 +1298,15 @@ def step_organic(s, v):
     return s.put(s.lp(s.noise(0.35, 1), 1100) * s.env(0.35, 0.01, 0.05) * 0.6, wet(s, 0.28, 9, 220, 900), 0.03, 0.8)
 
 
+@sound("Player", "close", 3, peak=-8)
+def stomach_growl(s, v):
+    """An empty stomach: low bubbles that roll, then settle."""
+    d = 1.5 + 0.3 * v
+    shape = np.sin(np.pi * np.linspace(0, 1, s.n(d)) ** 0.7) ** 1.5
+    roll = s.lp(voice(s, d, 46 + 6 * v + 14 * s.wander(d, 5, -1, 1), ((140, 90), (290, 140), (520, 200)), 0.5, 0.6), 700)
+    return roll * shape * (0.6 + 0.4 * s.wander(d, 11, -1, 1)) + wet(s, d, 7, 90, 260) * 0.35
+
+
 @sound("Player", "room", 2)
 def land(s, v):
     x = thud(s, 0.5, 80, 0.5, 0.09) * 1.5 + s.lp(s.noise(0.5, 0.8), 2200) * s.env(0.5, 0.003, 0.05)

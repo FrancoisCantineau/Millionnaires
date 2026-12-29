@@ -325,6 +325,36 @@ def growth(bay):
     ], dy=30.0, z=420.0)
 
 
+def farm(bay):
+    """The greenhouse: its pumps and three of its six beds, in the real zone (the only farm of the settings)."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag("Zone.Food.Hydroponics")
+    cube = unreal.load_asset("/Engine/BasicShapes/Cube")
+    cone = unreal.load_asset("/Engine/BasicShapes/Cone")
+
+    def dress(actor, field, mesh, scale):
+        part = actor.get_editor_property(util.pythonize(field)) if actor else None
+        if part and mesh:
+            util.setp(part, "static_mesh", mesh)
+            util.setp(part, "relative_scale3d", unreal.Vector(*scale))
+
+    panel = P.native("Hydroponics", "HydroponicControlPanel", bay.L(-550, 700, 60), bay.yaw_to_hub, "Pumps", props={"Zone": zone})
+    dress(panel, "Mesh", cube, (0.4, 0.8, 1.2))
+    for index, dx in enumerate((-200, 150, 500)):
+        bed = P.native("Hydroponics", "HydroponicBed", bay.L(dx, 850, 40), bay.yaw_to_hub, "Bed%d" % index,
+                       props={"Zone": zone, "BedIndex": index})
+        dress(bed, "Tray", cube, (1.0, 2.0, 0.8))
+        dress(bed, "Plants", cone, (0.6, 0.35, 0.8))
+    P.native("ShipWorld", "ShipPointLamp", bay.L(0, 500, 360), label="FarmLamp", props={"ZoneType": zone})
+    bay.sign([
+        "Pupitre : relancer (20 s, bruyant). hydro.list | hydro.advance 16 : ca pousse | hydro.ripen : tout est mur, recolter",
+        "ship.powercut Zone.Food.Hydroponics : rampes et pompes s'arretent. growth.set Zone.Food.Hydroponics 0.6 : les plants sont malades",
+        "hydro.advance 60 dans le noir : morts, les arracher. Compost dans le sac : le verser au pupitre, sinon il change la culture",
+        "food.status | food.rations 2 | food.hunger 0.8 : l'equipage a faim | food.spoil 3 : le frais tourne",
+    ], dy=30.0, z=420.0)
+
+
 def apex(bay):
     """La Veilleuse, the signature creature: a decoy lamp, a dark room to hide in, lamps for her to drink."""
     P = bay.P

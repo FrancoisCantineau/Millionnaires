@@ -183,7 +183,7 @@ def open_container(ship, zone):
             left = stock.get(loot["stock"], 0.0)
             if kind not in loot["containers"] or not loot["traits"] <= props["traits"] or left + 1e-3 < loot["units"]:
                 continue
-            fullness = min(1.0, left / max(1.0, props["stocks"][loot["stock"]][1]))
+            fullness = min(1.0, left / max(1.0, props["stocks"].get(loot["stock"], (0, 0, 0))[1]))
             items.append(item)
             weights.append(loot["weight"] * (d.loot_min_weight + (1 - d.loot_min_weight) * fullness))
         if not items:

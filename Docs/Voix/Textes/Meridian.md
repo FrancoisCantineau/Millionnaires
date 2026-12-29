@@ -2,7 +2,7 @@
 
 L'ordinateur de bord. Neutre, exact, jamais menaçant : ce sont les faits qui le sont. N'explique pas, ne rassure pas, ne plaisante pas.
 
-29 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+36 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -134,6 +134,48 @@ L'ordinateur de bord. Neutre, exact, jamais menaçant : ce sont les faits qui le
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Tension nominale. Je compte ce qui me manque. |  | `VO_Apex_Left_8419d992_1` |
+
+## La serre repart
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Serre en service. Première récolte estimée. L'estimation suppose que rien d'autre ne pousse. |  | `VO_Farm_Started_a7d55590_1` |
+
+## La serre va mal
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Serre : paramètre hors limites. Les cultures ne signalent pas la douleur. |  | `VO_Farm_Trouble_14c25666_1` |
+
+## Une récolte est prête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Un bac de la serre est arrivé à maturité. Il ne le restera pas. |  | `VO_Farm_Ripe_72970f62_1` |
+
+## La chambre froide s'arrête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Chaîne du froid interrompue. La température monte. Le reste suivra. |  | `VO_Cold_Lost_d41826bf_1` |
+
+## Les rations changent
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Nouvelles rations enregistrées. L'effet sur le moral est mesuré chaque jour. |  | `VO_Rations_Changed_36146cd7_1` |
+
+## L'équipage est affamé
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Apport de l'équipage insuffisant. Les erreurs augmentent. Le silence aussi. |  | `VO_Crew_Starving_c0d44b84_1` |
+
+## Le ventre du joueur gronde
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Bruit organique relevé sur ce canal. Origine : l'intervenant. |  | `VO_Stomach_Growl_04976871_1` |
 
 ## Un long silence à la radio
 

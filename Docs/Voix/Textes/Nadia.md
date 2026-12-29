@@ -2,7 +2,7 @@
 
 Pilote de la navette la Pétrel. Ironique, rapide, vocabulaire de vol. A passé des jours enfermée seule : ne supporte plus le silence. Quand elle va mal, elle parle trop vite.
 
-84 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+87 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -201,6 +201,24 @@ Pilote de la navette la Pétrel. Ironique, rapide, vocabulaire de vol. A passé 
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | Réserve de carburant. Faites court. |  | `VO_Flashlight_Low_d11a9345_1` |
+
+## La serre va mal
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Serre éteinte. Aucune plante ne vole de nuit, si je peux dire. | Hydroponics.Trouble.Light | `VO_Farm_Trouble_7518551b_1` |
+
+## Les rations changent
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| On compte les bouchées, maintenant. D'accord. D'accord. J'ai connu pire, je crois. | à bout | `VO_Rations_Changed_11add95d_1` |
+
+## L'équipage a faim
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Je n'arrête pas de penser à du pain. Du pain ! On va mourir, et moi c'est du pain. | à bout | `VO_Crew_Hungry_3b87678c_1` |
 
 ## Un long silence à la radio
 

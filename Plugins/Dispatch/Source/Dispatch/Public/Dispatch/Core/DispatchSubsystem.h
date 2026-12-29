@@ -28,6 +28,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchAgentEvent, FName, AgentId)
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchLogEvent, const FDispatchLogEntry&, Entry);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FDispatchStockpileEvent, FGameplayTag, Resource, float, NewAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDispatchStockpileItemsEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDispatchUpkeepEvent, FGameplayTag, Resource, float, FullNeed, float, Got);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchDayEvent, int32, NewDay);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchPausedEvent, bool, bPaused);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDispatchRestoredEvent);
@@ -236,6 +237,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Stockpile")
 	float GetDaysOfSupply(FGameplayTag Resource) const;
 
+	/**
+	 * Portions: what the crew uses of Resource each day is multiplied by Multiplier, for Source (a
+	 * rationing system, a mission...). The same Source and Resource replace the old value; 1 removes
+	 * it; sources multiply together. Eating less by choice is not a shortage: what it does to people
+	 * is up to whoever asked for it (see OnUpkeepApplied). Not saved: sources give it again.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Stockpile")
+	void SetUpkeepMultiplier(FName Source, FGameplayTag Resource, float Multiplier);
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Stockpile")
+	float GetUpkeepMultiplier(FGameplayTag Resource) const;
+
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Stockpile")
 	TArray<FDispatchStockpileItem> GetStockpileItems() const { return StockpileItems; }
 
@@ -280,6 +293,10 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
 	FGuid RequestMissionForResource(FGameplayTag Resource, FText& OutReason);
+
+	/** Some mission can bring Resource back (now or later in the game). */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Offers")
+	bool CanRequestResource(FGameplayTag Resource) const;
 
 	/**
 	 * Nothing left within reach: offers to scout the nearest place nobody knows yet (a mission of type
@@ -355,6 +372,14 @@ public:
 	/** Removes every multiplier given by Source. */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	void ClearTravelTimeMultipliers(FName Source);
+
+	/**
+	 * Every mission's success chance changes by Delta01, for Source (hunger, a ship-wide panic...).
+	 * Shown under Label in the breakdown. The same Source replaces the old value; 0 removes it.
+	 * Not saved: sources give it again.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
+	void SetCrewSuccessModifier(FName Source, float Delta01, const FText& Label);
 
 	/** What applies to Zone now, each source counting for its most specific zone that reaches it (1 = none). */
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
@@ -481,6 +506,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchDayEvent OnDayChanged;
 
+	/** Once a day per upkeep rule. FullNeed = what everyone would use without portions, Got = what they had. */
+	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
+	FDispatchUpkeepEvent OnUpkeepApplied;
+
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchPausedEvent OnPausedChanged;
 
@@ -589,6 +618,10 @@ private:
 
 	/** Source -> zone -> travel time multiplier (not saved: sources give them again). */
 	TMap<FName, TMap<FGameplayTag, float>> TravelMultipliers;
+	/** Source -> resource -> share of the daily use (not saved). */
+	TMap<FName, TMap<FGameplayTag, float>> UpkeepMultipliers;
+	/** Source -> label and change of every success chance (not saved). */
+	TMap<FName, TPair<FText, float>> CrewSuccessModifiers;
 	TMap<FName, TWeakObjectPtr<APawn>> AgentPawns;
 	TSet<FName> PauseReasons;
 	TSet<FGameplayTag> LowSupplyAlerted;

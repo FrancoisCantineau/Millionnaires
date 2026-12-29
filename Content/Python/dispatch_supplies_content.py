@@ -3,13 +3,13 @@
 What the player finds on foot becomes useful to the crew (no level is touched):
   1. Existing items (ration, medkit, battery, workbench materials) get a Dispatch Supply fragment: handed
      over on the control room terminal, they go to the stores.
-  2. The ration, the medkit and the battery get a Zone Loot fragment: found in the containers of the zones
+  2. The food, the medkit and the battery get a Zone Loot fragment: found in the containers of the zones
      that still hold food, medicine or power, and taken from the same stock as the crew's expeditions.
   3. Three items to arm the crew: DA_Item_CrewSidearm, DA_Item_CrewBaton, DA_Item_CrewVest. They are found
      in the security lockers and only work in the crew's hands.
 
 Fragments already there are never changed, and nothing is removed: running it twice is safe.
-Run it after apply_retouches.py (the items) and upgrades_content.py (the materials).
+Run it after apply_retouches.py and food_content.py (the items) and upgrades_content.py (the materials).
 Output Log, LogPython, prefix [supplies].
 """
 import re
@@ -153,6 +153,12 @@ SUPPLIES = [
     (ITEM_DIR + "/DA_Item_Ration", "Resource.Food.Preserved",
      (3.0, 2, ["Container.Fridge", "Container.Locker", "Container.Luggage"])),
     (ITEM_DIR + "/DA_Item_Medkit", "Resource.Medical", (2.0, 1, ["Container.Medical", "Container.Locker"])),
+    # Made by food_content.py. Vegetables are also what a hydroponic bed gives.
+    (ITEM_DIR + "/DA_Item_Vegetables", "Resource.Food.Fresh", (3.0, 2, ["Container.Fridge"])),
+    (ITEM_DIR + "/DA_Item_SpoiledRation", "Resource.Compost",
+     (1.0, 2, ["Container.Fridge", "Container.Locker"])),
+    (ITEM_DIR + "/DA_Item_LuxuryCan", "Resource.Food.Preserved", (0.5, 1, ["Container.Luggage", "Container.Safe"])),
+    (ITEM_DIR + "/DA_Item_EnergyBar", "Resource.Food.Preserved", (0.8, 1, ["Container.Desk", "Container.Luggage"])),
     (ITEM_DIR + "/DA_Item_Battery", "Resource.Power", (1.5, 1, ["Container.Toolbox", "Container.Desk", "Container.Locker"])),
 ]
 

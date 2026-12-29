@@ -364,7 +364,7 @@ RESOURCE_NAMES = {
     "Resource.Food": "vivres", "Resource.Food.Fresh": "vivres frais", "Resource.Food.Preserved": "conserves",
     "Resource.Water": "eau", "Resource.Medical": "médicaments", "Resource.Ammo": "munitions", "Resource.Weapons": "armes",
     "Resource.Parts": "pièces", "Resource.Power": "cellules d'énergie", "Resource.Fuel": "carburant", "Resource.Tools": "outils",
-    "Resource.Valuables": "objets de valeur", "Resource.Information": "données",
+    "Resource.Valuables": "objets de valeur", "Resource.Information": "données", "Resource.Compost": "compost",
 }
 
 
@@ -496,6 +496,18 @@ REPAIRS = [
 ]
 
 
+# Hydroponic farms (HydroponicsDispatchBridge offers them, Docs/Vivres).
+# asset, title, description, what is brought back, skills, agents, base chance
+FARMING = [
+    ("DA_DM_Serre_Relancer", "Relancer la serre", "Pompes noyées, rampes éteintes. Une heure de travail, et on mange à nouveau quelque chose qui pousse.",
+     None, {"Engineering": 0.6, "Science": 0.4}, (1, 2), 0.75),
+    ("DA_DM_Serre_Entretenir", "Entretenir la serre", "Arracher ce qui est mort et ce qui n'a rien à faire là, verser le compost. Ingrat, et nécessaire.",
+     None, {"Science": 0.5, "Logistics": 0.5}, (1, 2), 0.8),
+    ("DA_DM_Serre_Recolter", "Récolter la serre", "C'est mûr. Dans un jour ou deux, ce sera perdu.",
+     "Resource.Food.Fresh", {"Logistics": 0.7, "Science": 0.3}, (1, 2), 0.85),
+]
+
+
 def setup_mission_common(asset, title, desc, mtype, skills, agents, base):
     setp(asset, "missionId", unreal.Name(asset.get_name()))
     setp(asset, "title", text(title))
@@ -556,6 +568,21 @@ def build_missions():
         setp(asset, "bScriptOnly", True)
         setp(asset, "bRequestable", False)
         setp(asset, "maxConcurrent", 4)
+        setp(asset, "workDurationRangeSec", v2(25.0, 50.0))
+        setp(asset, "events", common_events(asset))
+        save(asset)
+        log("  + %s" % name)
+
+    for (name, title, desc, haul, skills, agents, base) in FARMING:
+        asset = make_asset(MISSION_DIR, name, unreal.DispatchMissionDefinition)
+        if not asset:
+            continue
+        setup_mission_common(asset, title, desc, "Dispatch.Mission.Scavenge" if haul else "Dispatch.Mission.Repair", skills, agents, base)
+        if haul:
+            setp(asset, "haulResource", tag(haul))
+        setp(asset, "bScriptOnly", True)
+        setp(asset, "bRequestable", False)
+        setp(asset, "maxConcurrent", 2)
         setp(asset, "workDurationRangeSec", v2(25.0, 50.0))
         setp(asset, "events", common_events(asset))
         save(asset)

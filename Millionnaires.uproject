@@ -914,6 +914,58 @@
 		{
 			"Name": "CrewVoicesPlayerRecoveryBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "Hydroponics",
+			"Enabled": true
+		},
+		{
+			"Name": "Provisions",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsGrowthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ProvisionsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ProvisionsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ProvisionsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsProvisionsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsHydroponicsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsNoise",
+			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [

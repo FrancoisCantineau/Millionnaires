@@ -2,7 +2,7 @@
 
 Steward en chef. Politesse de croisière, même au pire moment. A enfermé des passagers pour les protéger et ne sait plus où. Quand il va mal, il refait son discours d'accueil.
 
-66 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+70 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -165,6 +165,30 @@ Steward en chef. Politesse de croisière, même au pire moment. A enfermé des p
 | Réplique | Jeu | Fichier |
 | --- | --- | --- |
 | C'était la lingerie, ici. On y pliait les serviettes en forme de cygne. |  | `VO_Nest_Discovered_0dbe2883_1` |
+
+## La serre repart
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Les jardins du bord sont rouverts. Je n'avais plus osé le dire à personne. |  | `VO_Farm_Started_c16b3808_1` |
+
+## Une récolte est prête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| La serre annonce une récolte. Je dresse la table, au cas où. |  | `VO_Farm_Ripe_13e64b52_1` |
+
+## Les rations changent
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Je l'annonce à tout le monde. Avec les formes. |  | `VO_Rations_Changed_9f37181c_1` |
+
+## L'équipage est affamé
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Nous ne servons plus depuis longtemps. Quelqu'un a mangé les fleurs du salon. |  | `VO_Crew_Starving_e81be322_1` |
 
 ## Un long silence à la radio
 

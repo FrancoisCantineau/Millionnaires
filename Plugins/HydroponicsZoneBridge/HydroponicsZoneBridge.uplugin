@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Hydroponics ↔ Zone Resources (bridge)",
+	"Description": "Ripe crops are the food stock of their zone: harvest them and the crew finds less, let the crew take them and the beds are empty.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "HydroponicsZoneBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Hydroponics", "Enabled": true },
+		{ "Name": "ZoneResources", "Enabled": true }
+	]
+}

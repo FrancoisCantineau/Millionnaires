@@ -2,7 +2,7 @@
 
 Commis de cuisine. Bavard, drôle quand il a peur, donc souvent. Ramène tout à la nourriture. Claustrophobe. Quand il va mal, les blagues s'arrêtent.
 
-207 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+220 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -389,6 +389,64 @@ Commis de cuisine. Bavard, drôle quand il a peur, donc souvent. Ramène tout à
 | --- | --- | --- |
 | Il reste la discussion. Je plaisante. Courez. |  | `VO_Weapon_Broken_16b03107_1` |
 | Il reste la discussion. Je plaisante. Cours. |  | `VO_Weapon_Broken_a8da59da_1` |
+
+## La serre repart
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| De la lumière sur de la terre ! Dans quelques jours, je cuisine. Je cuisine vraiment. |  | `VO_Farm_Started_175f2673_1` |
+
+## La serre va mal
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Mes plants ont un souci. Oui, je dis mes plants. Je leur ai donné des noms. |  | `VO_Farm_Trouble_e642e5a1_1` |
+| Les bacs sont à sec. Une salade sans eau, c'est du papier. | Hydroponics.Trouble.Water | `VO_Farm_Trouble_fb011e73_1` |
+| Il leur faut de l'engrais. Tout ce qui a tourné dans nos réserves, elles le veulent bien. | Hydroponics.Trouble.Nutrients | `VO_Farm_Trouble_3425b18f_1` |
+| Il y a des racines qui ne sont pas à moi, dans mes bacs. Elles bougent quand on parle. | à bout, Hydroponics.Trouble.Infestation | `VO_Farm_Trouble_8f38f509_1` |
+
+## Une récolte est prête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| C'est mûr. C'est mûr, il faut y aller avant que ça retombe ! |  | `VO_Farm_Ripe_52e3ba73_1` |
+
+## La chambre froide s'arrête
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| La chambre froide s'est arrêtée. Tout ce qui est frais là-dedans a commencé à mourir. |  | `VO_Cold_Lost_0c7c06bb_1` |
+
+## Les rations changent
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Consigne reçue. Je refais les parts. J'ai une balance, et une conscience. |  | `VO_Rations_Changed_112a9937_1` |
+
+## L'équipage a faim
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| J'ai entendu un ventre répondre à un autre. On en est là. |  | `VO_Crew_Hungry_ce06b7a6_1` |
+
+## L'équipage est affamé
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Je suis cuisinier et je regarde des gens mourir de faim. | à bout | `VO_Crew_Starving_bf3eb42d_1` |
+
+## Tout le monde mange de nouveau
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Plus une miette dans les assiettes. C'est la plus belle chose que j'aie vue ici. |  | `VO_Crew_Fed_34aa562b_1` |
+
+## Le ventre du joueur gronde
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| C'était ton ventre, ça ? Mange quelque chose. Ici, tout a des oreilles. |  | `VO_Stomach_Growl_bdd73780_1` |
+| On a tous entendu ce ventre. Et quand je dis tous, je pense à ce qui écoute dans les murs. |  | `VO_Stomach_Growl_ccf49517_1` |
 
 ## Un long silence à la radio
 

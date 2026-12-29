@@ -226,4 +226,85 @@ LINES = {
         "Sofia: Un appel perdu. Si c'était un des nôtres... Il faudra répondre au prochain.",
         ("break", "Nadia: Ça sonnait, et personne ne bougeait ! Vous savez ce que c'est, de l'autre côté, quand ça sonne ?"),
     ],
+
+    # ------------------------------------------------------------------------------------------
+    # Food: the farm, the cold store, the portions (Docs/Vivres).
+    # ------------------------------------------------------------------------------------------
+    "Farm.Started": [
+        "Mara: J'entends les pompes d'ici. Elles toussent, elles crachent, elles tournent. Bravo la serre.",
+        "Theo: De la lumière sur de la terre ! Dans quelques jours, je cuisine. Je cuisine vraiment.",
+        "Bram: Les jardins du bord sont rouverts. Je n'avais plus osé le dire à personne.",
+        "Meridian: Serre en service. Première récolte estimée. L'estimation suppose que rien d'autre ne pousse.",
+        ("break", "Sofia: Quelque chose qui grandit. Quelque chose qui n'est pas elle. Il me fallait ça."),
+    ],
+    "Farm.Trouble": [
+        "Mara: La serre tire la langue. Il faut une paire de mains là-bas, et pas la semaine prochaine.",
+        "Meridian: Serre : paramètre hors limites. Les cultures ne signalent pas la douleur.",
+        "Theo: Mes plants ont un souci. Oui, je dis mes plants. Je leur ai donné des noms.",
+        "Ilya: Problème à la serre. C'est notre assiette qui est là-bas.",
+    ],
+    "Farm.Trouble @Hydroponics.Trouble.Water": [
+        "Mara: Plus d'eau aux racines. Le réservoir tient un moment. Un moment.",
+        "Theo: Les bacs sont à sec. Une salade sans eau, c'est du papier.",
+    ],
+    "Farm.Trouble @Hydroponics.Trouble.Light": [
+        "Mara: Plus de courant dans la serre. Plus de lumière, plus de pompes. Elles attendent, dans le noir.",
+        "Nadia: Serre éteinte. Aucune plante ne vole de nuit, si je peux dire.",
+    ],
+    "Farm.Trouble @Hydroponics.Trouble.Nutrients": [
+        "Theo: Il leur faut de l'engrais. Tout ce qui a tourné dans nos réserves, elles le veulent bien.",
+        "Sofia: Les feuilles jaunissent. C'est une carence. Je connais, on a la même.",
+    ],
+    "Farm.Trouble @Hydroponics.Trouble.Infestation": [
+        "Mara: Elle est entrée dans la serre. Elle pousse sur ce qu'on fait pousser.",
+        "Ilya: La serre est envahie. Chalumeau d'abord, récolte ensuite.",
+        ("break", "Theo: Il y a des racines qui ne sont pas à moi, dans mes bacs. Elles bougent quand on parle."),
+    ],
+    "Farm.Ripe": [
+        "Theo: C'est mûr. C'est mûr, il faut y aller avant que ça retombe !",
+        "Bram: La serre annonce une récolte. Je dresse la table, au cas où.",
+        "Mara: Ça a poussé. Va le chercher, ou envoie quelqu'un. Ça n'attend pas.",
+        "Meridian: Un bac de la serre est arrivé à maturité. Il ne le restera pas.",
+    ],
+    "Cold.Lost": [
+        "Theo: La chambre froide s'est arrêtée. Tout ce qui est frais là-dedans a commencé à mourir.",
+        "Meridian: Chaîne du froid interrompue. La température monte. Le reste suivra.",
+        "Mara: Le compresseur de la chambre froide ne fait plus un bruit. Je l'aimais bien, ce bruit.",
+        "Sofia: Sans le froid, ce qu'on garde devient ce qu'on soigne. Il faut la rallumer.",
+    ],
+    "Rations.Changed": [
+        "Theo: Consigne reçue. Je refais les parts. J'ai une balance, et une conscience.",
+        "Bram: Je l'annonce à tout le monde. Avec les formes.",
+        "Ilya: Compris. On mangera ce qu'il y aura.",
+        "Meridian: Nouvelles rations enregistrées. L'effet sur le moral est mesuré chaque jour.",
+        ("break", "Nadia: On compte les bouchées, maintenant. D'accord. D'accord. J'ai connu pire, je crois."),
+    ],
+    "Crew.Hungry": [
+        "Ilya: Les gens ont faim. Ils travaillent encore. Ils travaillent mal.",
+        "Theo: J'ai entendu un ventre répondre à un autre. On en est là.",
+        "Sofia: Les mains tremblent. Pas de peur, cette fois. De faim.",
+        "Mara: J'ai serré trois fois le même boulon. J'ai la tête vide, et le reste aussi.",
+        ("break", "Nadia: Je n'arrête pas de penser à du pain. Du pain ! On va mourir, et moi c'est du pain."),
+    ],
+    "Crew.Starving": [
+        "Sofia: Ils ne tiennent plus debout. Je n'ai rien à leur donner pour ça. Ça ne se soigne pas, ça se mange.",
+        "Ilya: Personne ici n'est en état de partir. S'il faut y aller quand même, on ira.",
+        "Meridian: Apport de l'équipage insuffisant. Les erreurs augmentent. Le silence aussi.",
+        "Bram: Nous ne servons plus depuis longtemps. Quelqu'un a mangé les fleurs du salon.",
+        ("break", "Theo: Je suis cuisinier et je regarde des gens mourir de faim."),
+    ],
+    "Crew.Fed": [
+        "Theo: Plus une miette dans les assiettes. C'est la plus belle chose que j'aie vue ici.",
+        "Sofia: Tout le monde a mangé. Ils ont repris des couleurs. Même Ilya, enfin, presque.",
+        "Ilya: Ventres pleins. On redevient utiles.",
+        "Mara: On a mangé. Je recommence à entendre les bruits du vaisseau, et pas ceux de mon estomac.",
+    ],
+    "Stomach.Growl": [
+        ("to=crew", "Theo: C'était ton ventre, ça ? Mange quelque chose. Ici, tout a des oreilles."),
+        "Theo: On a tous entendu ce ventre. Et quand je dis tous, je pense à ce qui écoute dans les murs.",
+        "Ilya: J'ai entendu un estomac dans la radio. Si je l'entends, le reste l'entend.",
+        "Sofia: Il faut manger. Même avarié, même froid. Enfin, plutôt froid qu'avarié.",
+        "Mara: Ça gargouille plus fort que les tuyaux, par ici. Une ration, et vite.",
+        "Meridian: Bruit organique relevé sur ce canal. Origine : l'intervenant.",
+    ],
 }

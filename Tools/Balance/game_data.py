@@ -223,6 +223,7 @@ class GameData:
         self._load_campaign()
         self._load_relay()
         self._load_care()
+        self._load_food()
 
     def _settings(self, section, header):
         return Settings(self.ini, "/Script/" + section, header)
@@ -281,6 +282,10 @@ class GameData:
                                              "zone": "Zone.Passenger.Suites", "survivors": True, "min_day": 2, "weight": 0.8, "work": (20.0, 40.0)}
         for name, _title, _desc, skills, agents, base in script_table(script, "REPAIRS"):
             self.missions[name] = {"skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
+        for name, _title, _desc, haul, skills, agents, base in script_table(script, "FARMING"):
+            self.missions[name] = {"skills": skills, "agents": tuple(agents), "base": base, "script": True, "work": (25.0, 50.0)}
+            if haul:
+                self.missions[name].update(haul=haul, preference="NEAREST")
         self.missions["DA_DM_Purge_Nids"] = {"skills": {"Combat": 0.5, "Engineering": 0.3, "Security": 0.2}, "agents": (2, 3), "base": 0.65,
                                              "script": True, "purge": True, "work": (30.0, 60.0)}
 
@@ -413,10 +418,12 @@ class GameData:
         def add(item, kind, stock, units, weight, low, high, containers, traits):
             self.loot[item] = {"kind": kind, "stock": stock, "units": units, "weight": weight, "count": (low, high),
                                "containers": set(containers), "traits": {t.rsplit(".", 1)[1] for t in traits}}
-        for path, stock, (weight, most, containers) in script_table("dispatch_supplies_content.py", "SUPPLIES"):
-            name = path if isinstance(path, str) else None
-            # The path is an expression (ITEM_DIR + "/DA_Item_X"): the stock tells which item it is.
-            name = name or {"Resource.Food.Preserved": "Ration", "Resource.Medical": "Medkit", "Resource.Power": "Battery"}[stock]
+        # The path is an expression (ITEM_DIR + "/DA_Item_X"): read from the text, in the same order.
+        code = (SCRIPTS / "dispatch_supplies_content.py").read_text(encoding="utf-8")
+        names = re.findall(r'^    \(ITEM_DIR \+ "/DA_Item_(\w+)"', code, re.M)
+        rows = script_table("dispatch_supplies_content.py", "SUPPLIES")
+        assert len(names) == len(rows), "SUPPLIES: one item path per line"
+        for name, (_path, stock, (weight, most, containers)) in zip(names, rows):
             add(name, "supply", stock, 1.0, weight, 1, most, containers, ())
         for row in script_table("dispatch_supplies_content.py", "CREW_GEAR"):
             name, skills, protection, combat, wear, wear_fight, brk, (stock, weight, containers) = row[0], *row[4:]
@@ -513,6 +520,44 @@ class GameData:
         self.carry_speed = cpp_default("PlayerRecovery/Source/PlayerRecovery/Public/BodyCarrierComponent.h", "CarrySpeedMultiplier")
         self.saved_health = self._settings("DispatchPlayerRecovery.DispatchPlayerRecoverySettings",
                                            "DispatchPlayerRecovery/Source/DispatchPlayerRecovery/Public/DispatchPlayerRecoverySettings.h").RecoveredHealth01
+
+    def _load_food(self):
+        """The farm, what goes bad, the portions and the hunger of the crew."""
+        s = self._settings
+        self.hydro = s("Hydroponics.HydroponicsSettings", "Hydroponics/Source/Hydroponics/Public/HydroponicsSettings.h")
+        self.hydro_ship = s("HydroponicsShipWorldBridge.HydroponicsShipWorldSettings", None)
+        self.hydro_growth = s("HydroponicsGrowthBridge.HydroponicsGrowthSettings",
+                              "HydroponicsGrowthBridge/Source/HydroponicsGrowthBridge/Public/HydroponicsGrowthBridge.h")
+        self.hydro_dispatch = s("HydroponicsDispatchBridge.HydroponicsDispatchSettings",
+                                "HydroponicsDispatchBridge/Source/HydroponicsDispatchBridge/Public/HydroponicsDispatchBridge.h")
+        self.provisions = s("Provisions.ProvisionsSettings", "Provisions/Source/Provisions/Public/ProvisionsSettings.h")
+        self.provisions_dispatch = s("ProvisionsDispatchBridge.ProvisionsDispatchSettings",
+                                     "ProvisionsDispatchBridge/Source/ProvisionsDispatchBridge/Public/ProvisionsDispatchBridge.h")
+        section = "/Script/Hydroponics.HydroponicsSettings"
+        self.crops = {}
+        for line in self.ini.list(section, "Crops"):
+            self.crops[field(line, "Id").strip('"')] = dict(
+                {k: float(field(line, k)) for k in ("Yield", "GrowHours", "RipeHours", "Appetite")}, produce=tags_in(line)[0])
+        self.farms = []
+        for line in self.ini.list(section, "Farms"):
+            self.farms.append({"zone": tags_in(line)[0], "beds": int(field(line, "Beds")), "running": field(line, "bRunningAtStart") == "True",
+                               "crop": field(line, "StartCrop").strip('"'), "water": float(field(line, "StartWater01")),
+                               "nutrients": float(field(line, "StartNutrients01"))})
+        self.food_on = True
+        section = "/Script/Provisions.ProvisionsSettings"
+        self.food_spoil = [(tags_in(line)[0], tags_in(line)[1], float(field(line, "LossPerDayCold")), float(field(line, "LossPerDayWarm")),
+                            float(field(line, "BecomesRatio"))) for line in self.ini.list(section, "SpoilRules")]
+        self.cold_zones, self.never_spoils = tags_in(self.ini.get(section, "ColdZones", "")), tags_in(self.ini.get(section, "IgnoredZones", ""))
+        self.store_zone = tags_in(self.ini.get("/Script/ProvisionsDispatchBridge.ProvisionsDispatchSettings", "StoreZone", ""))[0]
+        # Damage of the C++ constructor of UHydroponicsShipWorldSettings.
+        code = (PLUGINS / "HydroponicsShipWorldBridge/Source/HydroponicsShipWorldBridge/Private/HydroponicsShipWorldBridge.cpp").read_text(encoding="utf-8")
+        damage = [float(x) for x in re.findall(r"CropDamage = ([\d.]+)f", code)]
+        self.crop_damage = {"Incident.Fire": damage[0], "Incident.HullBreach": damage[1]}
+        # food_content.py: hunger given by each food of the player.
+        self.meals = {"Ration": self.ration_hunger, "SpoiledRation": cpp_assigned("NeedsConsumables/Source/NeedsConsumables/Private/SpoiledFoodEffect.cpp", "HungerAmount")}
+        for item, _name, _desc, _stack, _effect, values in script_table("food_content.py", "FOODS"):
+            if values:
+                self.meals[item[len("DA_Item_"):]] = values["HungerAmount"]
 
     def _load_care(self):
         """The automatic pharmacy of the infirmary: with the medkits, the only thing that heals the player."""

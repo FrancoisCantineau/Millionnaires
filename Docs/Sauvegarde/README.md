@@ -43,6 +43,7 @@ Pour reprendre automatiquement au lancement : Project Settings > Ship World > Sa
 | Avancement des réparations, pièces déjà posées, vannes tenues | `RepairPointsSaveBridge` (nouveau) |
 | Dispatch : équipage, stocks, équipes dehors, offres | Dispatch, `DispatchMissionBridge` |
 | Ressources, danger et zones connues | ZoneResources |
+| Serre, rations et faim de l'équipage | Hydroponics, Provisions |
 | Nids, végétation, Veilleuse, météo | leurs plugins et ponts |
 | Créatures placées : tuées, blessées, position | `CreatureSaveBridge` (nouveau) |
 | Métro, passages ouverts, raccourcis, serrures, terminaux, gravité | leurs plugins |

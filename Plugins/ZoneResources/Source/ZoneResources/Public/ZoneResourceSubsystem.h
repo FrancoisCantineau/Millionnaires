@@ -139,6 +139,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Zone Resources")
 	void AdvanceDays(float Days);
 
+	/**
+	 * What grows back in Zone (its sub-zones too) is multiplied by Multiplier, for Source: 0 while a
+	 * real farm replaces it, 0.5 during a drought. Child resources too. The same Source, Zone and
+	 * Resource replace the old value; 1 removes it; sources multiply. Not saved: sources give it again.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Zone Resources")
+	void SetRegenMultiplier(FGameplayTag Zone, FGameplayTag Resource, FName Source, float Multiplier);
+
+	UFUNCTION(BlueprintPure, Category = "Zone Resources")
+	float GetRegenMultiplier(FGameplayTag Zone, FGameplayTag Resource) const;
+
 	/** New game: every stock back to its InitialAmount, modifiers and discoveries cleared. */
 	UFUNCTION(BlueprintCallable, Category = "Zone Resources")
 	void ResetAllStocks();
@@ -205,6 +216,15 @@ private:
 	TMap<FGameplayTag, TArray<FZoneResourceStockState>> Stocks;
 
 	TArray<FZoneDangerModifier> DangerModifiers;
+
+	struct FRegenMultiplier
+	{
+		FGameplayTag Zone;
+		FGameplayTag Resource;
+		FName Source;
+		float Value = 1.f;
+	};
+	TArray<FRegenMultiplier> RegenMultipliers;
 
 	FGameplayTagContainer KnownZones;
 

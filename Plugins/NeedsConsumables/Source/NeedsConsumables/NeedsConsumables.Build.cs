@@ -13,7 +13,8 @@ public class NeedsConsumables : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"Consumables",
-			"NeedsSystem"
+			"NeedsSystem",
+			"GameplayCore" // UGameClockSubsystem
 		});
 	}
 }

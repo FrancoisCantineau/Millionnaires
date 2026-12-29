@@ -111,6 +111,43 @@ TArray<FDispatchUpkeepRule> UDispatchSubsystem::GetUpkeepRules() const
 	return { Food };
 }
 
+void UDispatchSubsystem::SetUpkeepMultiplier(FName Source, FGameplayTag Resource, float Multiplier)
+{
+	if (Source.IsNone() || !Resource.IsValid())
+	{
+		return;
+	}
+	if (FMath::IsNearlyEqual(Multiplier, 1.f))
+	{
+		if (TMap<FGameplayTag, float>* Resources = UpkeepMultipliers.Find(Source))
+		{
+			Resources->Remove(Resource);
+			if (Resources->Num() == 0)
+			{
+				UpkeepMultipliers.Remove(Source);
+			}
+		}
+		return;
+	}
+	UpkeepMultipliers.FindOrAdd(Source).Add(Resource, FMath::Max(0.f, Multiplier));
+}
+
+float UDispatchSubsystem::GetUpkeepMultiplier(FGameplayTag Resource) const
+{
+	float Total = 1.f;
+	for (const TPair<FName, TMap<FGameplayTag, float>>& Source : UpkeepMultipliers)
+	{
+		for (const TPair<FGameplayTag, float>& Pair : Source.Value)
+		{
+			if (Resource.MatchesTag(Pair.Key))
+			{
+				Total *= Pair.Value;
+			}
+		}
+	}
+	return Total;
+}
+
 float UDispatchSubsystem::GetDaysOfSupply(FGameplayTag Resource) const
 {
 	float PerDay = 0.f;
@@ -119,7 +156,7 @@ float UDispatchSubsystem::GetDaysOfSupply(FGameplayTag Resource) const
 	{
 		if (Rule.Resource.IsValid() && (Rule.Resource.MatchesTag(Resource) || Resource.MatchesTag(Rule.Resource)))
 		{
-			PerDay += Rule.PerAgentPerDay * Mouths;
+			PerDay += Rule.PerAgentPerDay * Mouths * GetUpkeepMultiplier(Rule.Resource);
 		}
 	}
 	if (PerDay <= DispatchPrivate::Epsilon)
@@ -143,8 +180,10 @@ void UDispatchSubsystem::ApplyUpkeep()
 		{
 			continue;
 		}
-		const float Needed = Rule.PerAgentPerDay * Mouths;
+		const float FullNeed = Rule.PerAgentPerDay * Mouths;
+		const float Needed = FullNeed * GetUpkeepMultiplier(Rule.Resource);
 		const float Got = TakeFromStockpile(Rule.Resource, Needed);
+		OnUpkeepApplied.Broadcast(Rule.Resource, FullNeed, Got);
 		if (Got >= Needed - DispatchPrivate::Epsilon)
 		{
 			continue;

@@ -2,7 +2,7 @@
 
 Agent de sécurité, ancien militaire. Donne des consignes, compte, économise ses mots. Humour noir sans sourire. Quand il va mal, il devient encore plus bref.
 
-155 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
+162 répliques. Fichier fabriqué par `python3 Tools/Voices/make_script.py`, ne pas le modifier à la main.
 
 ## Le joueur part en mission
 
@@ -334,6 +334,43 @@ Agent de sécurité, ancien militaire. Donne des consignes, compte, économise s
 | --- | --- | --- |
 | Arme hors service. Dommage. Les jambes, elles, marchent encore. |  | `VO_Weapon_Broken_8bff6932_1` |
 | Cassée. Évidemment. Tout casse. | à bout | `VO_Weapon_Broken_5cb031f5_1` |
+
+## La serre va mal
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Problème à la serre. C'est notre assiette qui est là-bas. |  | `VO_Farm_Trouble_bc475037_1` |
+| La serre est envahie. Chalumeau d'abord, récolte ensuite. | Hydroponics.Trouble.Infestation | `VO_Farm_Trouble_51213789_1` |
+
+## Les rations changent
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Compris. On mangera ce qu'il y aura. |  | `VO_Rations_Changed_1690db85_1` |
+
+## L'équipage a faim
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Les gens ont faim. Ils travaillent encore. Ils travaillent mal. |  | `VO_Crew_Hungry_a2d1eb0c_1` |
+
+## L'équipage est affamé
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Personne ici n'est en état de partir. S'il faut y aller quand même, on ira. |  | `VO_Crew_Starving_ccd37a9c_1` |
+
+## Tout le monde mange de nouveau
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| Ventres pleins. On redevient utiles. |  | `VO_Crew_Fed_5879da8b_1` |
+
+## Le ventre du joueur gronde
+
+| Réplique | Jeu | Fichier |
+| --- | --- | --- |
+| J'ai entendu un estomac dans la radio. Si je l'entends, le reste l'entend. |  | `VO_Stomach_Growl_cb6d5600_1` |
 
 ## Un long silence à la radio
 

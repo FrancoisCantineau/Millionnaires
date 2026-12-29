@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Hydroponics",
+	"Description": "Farms that feed people: beds that grow, ripen and die with the water, the light, the nutrients and what invades them. To restart, tend and harvest by hand or by anyone else through bridges. Saved, driven by the game clock, publishes Event.Hydroponics.*.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Hydroponics",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true }
+	]
+}

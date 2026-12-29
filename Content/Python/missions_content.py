@@ -246,8 +246,10 @@ def build_control_room():
             entry("", "LIST", cmd=command("Terminal.Command.Dispatch.News", link="reports")),
             entry("Aucun problème pour l'instant", "LIST", cmd=command("Terminal.Command.Mission.List")),
             entry("", "LIST", cmd=command("Terminal.Command.Dispatch.Urgent")),
+            entry("", "LIST", cmd=command("Terminal.Command.Food.Alert", link="food")),
             entry("État du vaisseau", "COMMAND", cmd=command("Terminal.Command.Ship.Incidents")),
             entry("Équipage et expéditions", "PAGE", target="crew"),
+            entry("Vivres et serres", "PAGE", target="food"),
             entry("Raccourcis", "PAGE", target="shortcuts"),
             entry("Quitter", "EXIT"),
         ], back=False),
@@ -260,6 +262,18 @@ def build_control_room():
             entry("Armurerie", "PAGE", target="armory"),
             entry("État de l'équipage", "COMMAND", cmd=command("Terminal.Command.Dispatch.Crew")),
             entry("Réserves", "COMMAND", cmd=command("Terminal.Command.Dispatch.Stores")),
+        ]),
+        page("food", "VIVRES ET SERRES", "Ce qu'il reste, ce qui pousse, et ce que chacun reçoit.", [
+            entry("État des vivres", "COMMAND", cmd=command("Terminal.Command.Food.Status")),
+            entry("Décider des rations", "PAGE", target="rations"),
+            entry("Aucune serre à bord", "LIST", cmd=command("Terminal.Command.Farm.List")),
+            entry("Choisir la prochaine culture", "PAGE", target="crops"),
+        ]),
+        page("rations", "RATIONS", "Moins manger, c'est tenir plus longtemps. La faim use le moral et les gestes.", [
+            entry("Aucune consigne possible", "LIST", cmd=command("Terminal.Command.Food.Rations")),
+        ]),
+        page("crops", "PROCHAINE CULTURE", "Plantée dans les bacs qui se libèrent. Rien n'est arraché.", [
+            entry("Aucune semence", "LIST", cmd=command("Terminal.Command.Farm.Crops")),
         ]),
         page("shortcuts", "RACCOURCIS", "Ce qui est ouvert le reste. Le vaisseau en cache d'autres.", [
             entry("Aucun passage repéré", "LIST", cmd=command("Terminal.Command.Shortcut.List")),
