@@ -38,6 +38,8 @@ APEX_DRIVEN_OFF = 0.35         # power cut or enough bullets, when she did not t
 BODY_SECONDS = 25.0            # search a body, lift it
 RELAY_SECONDS = 15.0           # black screen, look around, leave again
 
+HEIR_WORTH = {"WorkSpeed": 0.5, "Aim": 0.3, "DamageTaken": -0.3}   # what someone who thinks about it looks for in the next one
+
 SHORTCUT_SEEN = 0.35           # chance to come across one that opens from the zone the player is in
 SHORTCUT_TOLD = 0.8            # the same, when a team had pointed it out
 SHORTCUT_SECONDS = (20.0, 60.0)
@@ -96,7 +98,7 @@ class Profile:
         p.busy_until += rng.uniform(*APEX_SECONDS)
         if rng.random() < APEX_CAUGHT * (1.5 - self.skill):
             ship.stats["apex_caught"] += 1
-            p.health -= APEX_DAMAGE
+            p.health -= APEX_DAMAGE * self.stat(ship, p, "DamageTaken")
             ship.apex_leaves("fed")
             if p.health <= 0:
                 self.go_down(ship, p, "apex")
@@ -133,6 +135,15 @@ class Profile:
             elif ship.rng.random() < self.outside * self.look / 120.0:
                 self.go_out(ship, p)
 
+    def stat(self, ship, p, name):
+        """CrewTalentsSubsystem::GetPawnStat: the talents of whoever the player is, here."""
+        value = ship.talents.stat(p.crew_id, name, ship.where(p.task[1]) if p.task else frozenset())
+        agent = ship.agents.get(p.crew_id)
+        if agent and name in ("WorkSpeed", "Aim", "ReloadSpeed") and ship.d.talent_members:
+            s = ship.d.talent_settings
+            value *= (1 - s.FatigueLoss01 * agent.fatigue) * (1 - s.StressLoss01 * agent.stress)
+        return value
+
     # ---- body --------------------------------------------------------------------------------
     def live_body(self, ship, p):
         sick = SICK_DECAY if ship.clock < p.sick_until else 1.0
@@ -158,7 +169,7 @@ class Profile:
                 self.go_down(ship, p, "hunger")
         if p.health < HURT and p.medkits:
             p.medkits -= 1
-            p.health = min(100.0, p.health + ship.d.medkit_health)
+            p.health = min(100.0, p.health + ship.d.medkit_health * self.stat(ship, p, "Healing"))
             ship.stats["medkits_used"] += 1
 
     def can_be_treated(self, ship):
@@ -178,7 +189,7 @@ class Profile:
         while p.health < CARE_ENOUGH and self.can_be_treated(ship):
             yield CARE_SECONDS
             ship.take(ship.zone_stock[ship.d.care["zone"]], "Resource.Medical", ship.d.care["cost"])
-            p.health = min(100.0, p.health + ship.d.care["health"])
+            p.health = min(100.0, p.health + ship.d.care["health"] * self.stat(ship, p, "Healing"))
             ship.stats["treatments"] += 1
             if p.health < CARE_ENOUGH:
                 yield ship.d.care["cooldown"]
@@ -192,7 +203,10 @@ class Profile:
         if p.carried in ship.bodies:
             p.carried["zone"] = task[1]
         p.carried = None
-        heir = ship.next_member() if ship.d.relay_on and node else None
+        def worth(agent):   # the screen shows what each one is good at
+            here = ship.where(task[1])
+            return sum(w * (ship.talents.stat(agent.id, name, here) - 1) for name, w in HEIR_WORTH.items()) if self.best_team else 0.0
+        heir = ship.next_member(worth) if ship.d.relay_on and node else None
         if not heir:
             p.health = ship.d.wake_health
             ship.faint(ship.d.hours_lost)
@@ -343,7 +357,7 @@ class Profile:
         seconds = 0.0
         for _ in range(poisson(ship.rng, ship.danger(zone, apex=False) * FIGHTS_PER_DANGER)):
             fired = p.fired
-            took, end, armed = meet_creature(ship.d, ship.rng, self.skill, p)
+            took, end, armed = meet_creature(ship.d, ship.rng, self.skill, p, lambda name: self.stat(ship, p, name))
             seconds += took
             ship.note("fight" if end != "hid" else "hid", zone)
             ship.stats["rounds_fired"] += p.fired - fired
@@ -420,7 +434,8 @@ class Profile:
                 p.bag.subtract(parts)
             if repair and repair.get("hold") and ship.rng.random() < 0.25 / self.speed:
                 seconds += 40.0   # one of them slipped: again
-            yield seconds + BETWEEN_POINTS / self.speed
+            ship.stats["levels"] += ship.talents.add_xp(p.crew_id, ship.d.repair_xp)
+            yield seconds / self.stat(ship, p, "WorkSpeed") + BETWEEN_POINTS / self.speed
 
     def trip(self, ship, p, what, zone, node):
         """A whole outing, as the seconds between two things that matter."""
@@ -454,7 +469,7 @@ class Profile:
         elif what == "farm":
             yield from self.garden(ship, p, zone)
         elif what not in ("loot", "eat", "scout", "body"):
-            yield rng.uniform(*REPAIR_SECONDS)
+            yield rng.uniform(*REPAIR_SECONDS) / (self.stat(ship, p, "WorkSpeed") if what == "repair" else 1.0)
             if rng.random() < self.skill:
                 self.fix(ship, what, zone)
         if what == "scout":
@@ -472,7 +487,7 @@ class Profile:
         back = self.walk(ship, zone)
         body = next((b for b in ship.bodies if b["zone"] == zone), None)
         if body and (self.care or rng.random() < 0.5):
-            p.carried, back = body, back / ship.d.carry_speed
+            p.carried, back = body, back / min(0.95, max(0.2, ship.d.carry_speed * self.stat(ship, p, "Carry")))
         yield back
         if p.carried:
             ship.body_saved(p.carried)

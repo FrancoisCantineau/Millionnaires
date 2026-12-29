@@ -235,17 +235,85 @@ bool UCrewRelaySubsystem::HandlePlayerDown(APawn* DownPawn)
 	Publish(TAG_Event_Crew_MemberDown, DownPawn, RelayDownCrewId);
 	UE_LOG(LogPlayerRecovery, Log, TEXT("Crew relay: %s down, %s takes over."), *RelayDownCrewId.ToString(), *RelayCrewId.ToString());
 
-	OnRelayStarted.Broadcast(RelayDownCrewId, DownCrew->DisplayName, RelayCrewId, RelayDisplayName);
-
+	RelayDownName = DownCrew->DisplayName;
 	const UPlayerRecoverySettings* Settings = GetDefault<UPlayerRecoverySettings>();
 	SetInputBlocked(PC, true);
 	if (PC->PlayerCameraManager)
 	{
 		PC->PlayerCameraManager->StartCameraFade(0.f, 1.f, Settings->RelayFadeOutTime, FLinearColor::Black, false, true);
 	}
-	World->GetTimerManager().SetTimer(RelayTimer, FTimerDelegate::CreateUObject(this, &UCrewRelaySubsystem::FinishRelay),
-		FMath::Max(0.01f, Settings->RelayFadeOutTime + Settings->RelayBlackScreenTime), false);
+	if (ShowChoice.IsBound() && RosterProvider)
+	{
+		World->GetTimerManager().SetTimer(RelayTimer, FTimerDelegate::CreateUObject(this, &UCrewRelaySubsystem::OfferChoice), FMath::Max(0.01f, Settings->RelayFadeOutTime), false);
+	}
+	else
+	{
+		AnnounceRelay(Settings->RelayFadeOutTime + Settings->RelayBlackScreenTime);
+	}
 	return true;
+}
+
+void UCrewRelaySubsystem::AnnounceRelay(float Seconds)
+{
+	OnRelayStarted.Broadcast(RelayDownCrewId, RelayDownName, RelayCrewId, RelayDisplayName);
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().SetTimer(RelayTimer, FTimerDelegate::CreateUObject(this, &UCrewRelaySubsystem::FinishRelay), FMath::Max(0.01f, Seconds), false);
+	}
+}
+
+void UCrewRelaySubsystem::OfferChoice()
+{
+	const UPlayerRecoverySettings* Settings = GetDefault<UPlayerRecoverySettings>();
+	TArray<FCrewRelayCandidate> Candidates;
+	if (RosterProvider)
+	{
+		ICrewRosterProvider::Execute_GetRelayCandidates(RosterProvider, RelayDownCrewId, Candidates);
+	}
+	bChoosing = Candidates.Num() > 1 && ShowChoice.IsBound();
+	if (bChoosing && ShowChoice.Execute(Candidates, Settings->RelayChoiceTime))
+	{
+		// Nobody answers: the one already picked goes.
+		GetWorld()->GetTimerManager().SetTimer(RelayTimer, FTimerDelegate::CreateWeakLambda(this, [this]() { ChooseRelay(RelayCrewId); }), FMath::Max(1.f, Settings->RelayChoiceTime), false);
+		return;
+	}
+	bChoosing = false;
+	AnnounceRelay(Settings->RelayBlackScreenTime);
+}
+
+void UCrewRelaySubsystem::ChooseRelay(FName CrewId)
+{
+	if (!bChoosing || !bRelayInProgress)
+	{
+		return;
+	}
+	bChoosing = false;
+	// Things go on while the player thinks: whoever was chosen may not be able to go any more.
+	TArray<FCrewRelayCandidate> Candidates;
+	if (RosterProvider)
+	{
+		ICrewRosterProvider::Execute_GetRelayCandidates(RosterProvider, RelayDownCrewId, Candidates);
+	}
+	const FCrewRelayCandidate* Chosen = Candidates.FindByPredicate([CrewId](const FCrewRelayCandidate& Candidate) { return Candidate.CrewId == CrewId; });
+	if (!Chosen && Candidates.Num() > 0)
+	{
+		Chosen = &Candidates[0];
+	}
+	if (Chosen)
+	{
+		const APlayerController* PC = RelayController.Get();
+		RelayCrewId = Chosen->CrewId;
+		RelayDisplayName = Chosen->DisplayName.IsEmpty() ? FText::FromName(Chosen->CrewId) : Chosen->DisplayName;
+		if (Chosen->PawnClass)
+		{
+			RelayPawnClass = Chosen->PawnClass;
+		}
+		else if (PC && PC->GetPawn())
+		{
+			RelayPawnClass = PC->GetPawn()->GetClass();
+		}
+	}
+	AnnounceRelay(GetDefault<UPlayerRecoverySettings>()->RelayBlackScreenTime);
 }
 
 void UCrewRelaySubsystem::FinishRelay()
@@ -253,6 +321,7 @@ void UCrewRelaySubsystem::FinishRelay()
 	UWorld* World = GetWorld();
 	APlayerController* PC = RelayController.Get();
 	bRelayInProgress = false;
+	bChoosing = false;
 	if (!World || !PC || !RelayPawnClass)
 	{
 		if (PC)

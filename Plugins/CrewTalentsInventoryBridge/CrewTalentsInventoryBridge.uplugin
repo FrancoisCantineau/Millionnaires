@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Talents ↔ Inventory (bridge)",
+	"Description": "Someone strong carries more: slots of the bag of the crew member the player is. Nothing carried is ever lost.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewTalentsInventoryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewTalents", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true }
+	]
+}

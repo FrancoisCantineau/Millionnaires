@@ -16,7 +16,8 @@
    retrouve le ramène, et son corps disparaît du niveau (jamais sous les yeux du joueur).
 7. **Plus personne, ou hors mission** : réveil à l'infirmerie, six heures plus tard.
 
-Qui prend la relève : l'équipier disponible le plus en forme (vie d'abord, calme ensuite).
+Qui prend la relève : le joueur choisit parmi ceux qui peuvent partir (`CrewRelayChoice`, `Docs/Talents`). S'il ne reste qu'une personne, si
+rien n'est choisi en 25 secondes ou sans ce plugin, c'est l'équipier le plus en forme (vie d'abord, calme ensuite).
 
 ## À faire dans l'éditeur
 
@@ -38,6 +39,7 @@ du joueur.
 | La mort déclenche la relève, vie de départ | `RecoveryCombat` |
 | Équipage du Dispatch, disparu, soins | `DispatchPlayerRecovery` |
 | Porter et poser avec la touche d'interaction | `PlayerRecoveryInteractionBridge` |
+| Choix de la relève | `CrewRelayChoice` |
 | Fouiller | `LootSystem` (Lootable Body) |
 | Carte | `DeckMapPlayerRecoveryBridge` |
 | Sous-titres | `PlayerRecoveryDialogueBridge` |

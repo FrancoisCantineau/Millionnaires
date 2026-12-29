@@ -123,6 +123,12 @@ public:
 	const TArray<TObjectPtr<UWeaponQuirk>>& GetQuirks() const { return Quirks; }
 	const FWeaponStatMods& GetStatMods() const { return StatMods; }
 
+	/** How the one who holds it handles it: multiplies the spread and the reload time (1 = like anybody). */
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void SetHandling(float SpreadMultiplier, float ReloadTimeMultiplier);
+
+	float GetHandlingReloadTime() const { return HandlingReloadTime; }
+
 	/** Name with the quirks: "Revolver (bent sight)". */
 	UFUNCTION(BlueprintPure, Category = "Weapon")
 	FText GetDisplayName() const;
@@ -176,6 +182,10 @@ protected:
 	TArray<TObjectPtr<UWeaponQuirk>> Quirks;
 
 	FWeaponStatMods StatMods;
+
+	/** SetHandling. Not saved: whoever holds the weapon says it again. */
+	float HandlingSpread = 1.f;
+	float HandlingReloadTime = 1.f;
 
 	FTimerHandle StrikeTimer;
 	/** Last condition announced (EWeaponCondition), and last durability in percent. */

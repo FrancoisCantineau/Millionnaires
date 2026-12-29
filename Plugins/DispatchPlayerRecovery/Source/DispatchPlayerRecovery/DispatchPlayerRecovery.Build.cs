@@ -15,7 +15,8 @@ public class DispatchPlayerRecovery : ModuleRules
 			"DeveloperSettings",
 			"GameplayTags",
 			"Dispatch",
-			"PlayerRecovery"
+			"PlayerRecovery",
+			"GameplayCore"
 		});
 	}
 }

@@ -518,6 +518,17 @@ float UDispatchSubsystem::ComputeSuccessChance(const UDispatchMissionDefinition*
 		AddTerm(Pair.Value.Key, Pair.Value.Value);
 	}
 
+	if (CrewService && Counted > 0)
+	{
+		TArray<FDispatchChanceTerm> CrewTerms;
+		CrewService->GetChanceTerms(Definition, Target, AgentIds, CrewTerms);
+		for (const FDispatchChanceTerm& Term : CrewTerms)
+		{
+			CrewModifier += Term.Value01;
+			AddTerm(Term.Label, Term.Value01);
+		}
+	}
+
 	const float Raw = OutBreakdown.baseChance01 + OutBreakdown.skillBonus01 + OutBreakdown.affinityBonus01 + OutBreakdown.equipmentBonus01 + TeamBonus + CrewModifier
 		- OutBreakdown.difficultyPenalty01 - OutBreakdown.conditionPenalty01 - OutBreakdown.zoneDangerPenalty01;
 	OutBreakdown.finalChance01 = FMath::Clamp(Raw, FMath::Min(Model.clampMin01, Model.clampMax01), FMath::Max(Model.clampMin01, Model.clampMax01));

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Crew Talents ↔ Dispatch (bridge)",
+	"Description": "Who is sent out matters: jobs, talents, fears, injuries and friendships change the chances, the time, the wounds, the stress and the haul of a Dispatch team; missions give experience, tie or untie bonds, and leave injuries that heal in a few days.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CrewTalentsDispatchBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CrewTalents", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

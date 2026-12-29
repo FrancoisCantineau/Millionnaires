@@ -9,6 +9,7 @@ SCRIPTS = [
     ("apply_retouches", "Joueur : interaction, lampe, vitesse, faim ; soins, rations, piles"),
     ("incidents_content", "Pannes : courant, incendie, fuite, gravité..."),
     ("dispatch_content", "Équipage, expéditions, réserves des zones"),
+    ("crew_talents_content", "Métiers, talents, peurs et affinités de l'équipage"),
     ("creature_setup", "Créatures et leurs Blueprints, bruit des pas du joueur"),
     ("service_setup", "Automates et distributeurs"),
     ("sabotage_content", "Enquête de sabotage, survivants, crédits"),

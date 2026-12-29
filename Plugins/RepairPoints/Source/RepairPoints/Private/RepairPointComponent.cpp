@@ -406,7 +406,9 @@ void URepairPointComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		UGameplayNoiseSubsystem::Report(this, GetComponentLocation(), NoiseLoudness, Hands, 0.f, TEXT("Repair"));
 	}
 
-	Progress01 = FMath::Min(1.f, Progress01 + DeltaTime / FMath::Max(0.1f, RepairSeconds * (bMakeshift ? FMath::Max(1.f, MakeshiftTimeFactor) : 1.f)));
+	const URepairPointsSubsystem* Repairs = URepairPointsSubsystem::Get(this);
+	const float WorkSpeed = Repairs ? Repairs->GetWorkSpeed(Hands) : 1.f;
+	Progress01 = FMath::Min(1.f, Progress01 + DeltaTime * WorkSpeed / FMath::Max(0.1f, RepairSeconds * (bMakeshift ? FMath::Max(1.f, MakeshiftTimeFactor) : 1.f)));
 	if (Progress01 >= 1.f)
 	{
 		FinishRepair(Hands);
