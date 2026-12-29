@@ -15,6 +15,7 @@ put it in the definition's Nest Actor Class.
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -49,7 +50,7 @@ TEXT_KEYS = {"display_name", "description"}
 def set_props(obj, props):
     for key, value in props.items():
         if key in TEXT_KEYS and isinstance(value, str):
-            value = unreal.Text(value)
+            value = game_text.text(value)
         try:
             obj.set_editor_property(key, value)
         except Exception as exc:  # a renamed property must not stop the whole setup

@@ -17,4 +17,10 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UDispatchDeckMapBridge` | PROJECT GLUE between Dispatch and DeckMap (marker source "Dispatch"): - each open offer is a marker on its target zone (Kind Offer), each team out a marker on its zone with the crew names and the stage (Kind Team), ea... |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`DispatchDeckMap.Missing`, `DispatchDeckMap.Offer`, `DispatchDeckMap.OfferDetail`, `DispatchDeckMap.Returning`, `DispatchDeckMap.Traveling`, `DispatchDeckMap.Working`
+
 <!-- END GENERATED -->

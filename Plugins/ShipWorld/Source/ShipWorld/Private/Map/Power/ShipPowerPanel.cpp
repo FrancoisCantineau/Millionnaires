@@ -7,6 +7,7 @@
 #include "Map/Events/IncidentManager.h"
 #include "ShipWorldTags.h"
 #include "TimerManager.h"
+#include "Text/GameTextSettings.h"
 
 AShipPowerPanel::AShipPowerPanel()
 {
@@ -23,8 +24,8 @@ AShipPowerPanel::AShipPowerPanel()
 	StatusLight->SetCastShadows(false);
 	StatusLight->SetLightColor(PoweredColor);
 
-	RepairPrompt = NSLOCTEXT("ShipPowerPanel", "Repair", "R\u00E9tablir le courant");
-	PoweredPrompt = NSLOCTEXT("ShipPowerPanel", "Powered", "Alimentation r\u00E9tablie");
+	RepairPrompt = GameText::Get(TEXT("ShipPowerPanel.Repair"), NSLOCTEXT("ShipPowerPanel", "Repair", "Restore the power"));
+	PoweredPrompt = GameText::Get(TEXT("ShipPowerPanel.Powered"), NSLOCTEXT("ShipPowerPanel", "Powered", "Power restored"));
 }
 
 void AShipPowerPanel::BeginPlay()

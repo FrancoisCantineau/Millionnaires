@@ -11,6 +11,7 @@ import re
 import sys
 
 import unreal
+import game_text
 
 DRY = "--dry" in sys.argv
 OVERWRITE = "--overwrite" in sys.argv
@@ -187,7 +188,7 @@ def build_talent(row):
     ident, name, description, kind, where, chance, effects, on_teammates, days = row
     changes = [make_struct(unreal.CrewStatEffect, Stat=tag("Crew.Stat." + stat), Multiplier=value, bOnTeammates=others)
                for table, others in ((effects, False), (on_teammates, True)) for stat, value in table.items()]
-    return make_struct(unreal.CrewTalent, Id=unreal.Name(ident), Name=unreal.Text(name), Description=unreal.Text(description),
+    return make_struct(unreal.CrewTalent, Id=unreal.Name(ident), Name=game_text.text(name), Description=game_text.text(description),
                        Kind=getattr(unreal.CrewTalentKind, kind), Context=tags(where), Chance01=chance, Effects=changes, Days=days)
 
 

@@ -28,6 +28,9 @@ de la fenêtre :
 4. Conseillé avant de toucher au vrai niveau : `py tg_build.py`, puis Play dans `L_TestGallery`. Les baies **Mission et retour** et
    **Missions qui s'enchaînent** disent si la boucle marche, sans rien poser. Si elle ne marche pas là, elle ne marchera pas ailleurs.
 
+Si des contenus existaient avant la traduction anglaise : une fois, `py setup_game.py --overwrite --force` (perd les réglages faits à la main dans ces contenus), sinon ils restent en français dans
+les deux langues ([Localisation](../Localisation/README.md)).
+
 Après chaque mise à jour du code : refaire le point 3. Ce qui existe déjà est gardé, avec les réglages faits à la main.
 Pour refaire un contenu précis, par exemple `py setup_game.py --overwrite --only missions_content` : ses réglages à la main sont perdus.
 

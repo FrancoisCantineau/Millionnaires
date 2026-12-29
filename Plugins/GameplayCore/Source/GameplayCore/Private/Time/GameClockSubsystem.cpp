@@ -7,6 +7,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Text/GameTextSettings.h"
 
 namespace GameClock
 {
@@ -122,7 +123,7 @@ int32 UGameClockSubsystem::GetMinute() const
 
 FText UGameClockSubsystem::GetDisplayText() const
 {
-	return FText::Format(NSLOCTEXT("GameClock", "Display", "Day {0} - {1}:{2}"),
+	return FText::Format(GameText::Get(TEXT("GameClock.Display"), NSLOCTEXT("GameClock", "Display", "Day {0} - {1}:{2}")),
 		FText::AsNumber(GetDay()),
 		FText::FromString(FString::Printf(TEXT("%02d"), GetHour())),
 		FText::FromString(FString::Printf(TEXT("%02d"), GetMinute())));

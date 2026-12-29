@@ -1,0 +1,117 @@
+Namespace,Key,Source,Translation,Where
+Game,0b90c517560d,Quartiers d'équipage,Crew quarters,deckmap_setup.py
+Game,9627caca31d4,Vaisseau,Ship,deckmap_setup.py
+Game,745ba002b442,Passerelle de commandement,Command bridge,ship-plan.json
+Game,c4396d600153,Dôme de navigation,Navigation dome,ship-plan.json
+Game,a422d1bfc2e0,Baie des capsules,Escape pod bay,ship-plan.json
+Game,9a775e923dfa,Promenade panoramique,Panoramic promenade,ship-plan.json
+Game,c378eeacd986,Grand atrium (3 niveaux),Grand atrium (3 levels),ship-plan.json
+Game,c531947f3a41,Spa et piscine vide,Spa and empty pool,ship-plan.json
+Game,fa5763f65338,Théâtre,Theater,ship-plan.json
+Game,db5b6498b48a,Casino,Casino,ship-plan.json
+Game,26446520cb02,Suites de luxe,Luxury suites,ship-plan.json
+Game,ac1c5a55311b,Suite du propriétaire,Owner's suite,ship-plan.json
+Game,ea69be33a368,Bureau du commissaire,Purser's office,ship-plan.json
+Game,5e7c42ccca25,Quartiers d'équipage (plan détaillé),Crew quarters (detailed map),ship-plan.json
+Game,3cf65b657789,Rotonde centrale,Central rotunda,ship-plan.json
+Game,5029609a3c63,PC Sécurité (base),Security HQ (base),ship-plan.json
+Game,4f4d580a6ea1,Cuisines et chambres froides,Kitchens and cold stores,ship-plan.json
+Game,52b6106a4524,Bar clandestin de l'équipage,Crew speakeasy,ship-plan.json
+Game,9d5eef54d0d6,Sous-stations électriques,Electrical substations,ship-plan.json
+Game,165142872948,Soute sans gravité,Zero-gravity hold,ship-plan.json
+Game,f073525c8ea9,Cache du contrebandier,Smuggler's stash,ship-plan.json
+Game,17b2adfa5b68,Tuyères,Nozzles,ship-plan.json
+Game,29741206afb4,Réacteur,Reactor,ship-plan.json
+Game,22d2e8f5c16a,Coque extérieure (EVA),Outer hull (EVA),ship-plan.json
+Game,c6f23446985b,Observatoire abandonné,Abandoned observatory,ship-plan.json
+Game,4b26ac7ee43d,Réseau de service (coulisses),Service network (backstage),ship-plan.json
+Game,9120457ce1b0,Ligne de métro,Metro line,ship-plan.json
+Game,f1c799339a23,Pied-de-biche (gare),Crowbar (station),ship-plan.json
+Game,0967cb07b913,Badge d'équipage,Crew badge,ship-plan.json
+Game,d1e262363162,Combinaison EVA,EVA suit,ship-plan.json
+Game,c852e4f56735,Clé du commandant,Captain's key,ship-plan.json
+Game,f41fb069a38c,Fusil de précision,Precision rifle,ship-plan.json
+Game,01b7310cfc20,Amélioration d'arme,Weapon upgrade,ship-plan.json
+Game,ae91398d9ad2,Cassette du bar,Bar tape,ship-plan.json
+Game,c0215458eb5a,Registre des capsules,Escape pod register,ship-plan.json
+Game,4a130fd9597f,Saturne et la passerelle au loin,Saturn and the bridge in the distance,ship-plan.json
+Game,603e64b8981f,Les anneaux depuis la coque,The rings from the hull,ship-plan.json
+Game,9e74ef9a7109,Code dans la loge,Code in the dressing room,ship-plan.json
+Game,f9e91310837a,Pont gare,Station deck,ship-plan.json
+Game,3bd87cfbdef0,Ascenseur A,Elevator A,ship-plan.json
+Game,89582d5bdde1,Ascenseur B,Elevator B,ship-plan.json
+Game,9406a387f765,Escalier de service,Service stairs,ship-plan.json
+Game,6f5970251720,Hall de la gare,Station hall,ship-plan.json
+Game,343f13111ec0,Quai des Quartiers,Quarters platform,ship-plan.json
+Game,3ec47418e76a,Voie du métro (proue ← → poupe),Metro track (bow ← → stern),ship-plan.json
+Game,cb8822640b37,Passerelle de secours du tunnel,Tunnel emergency walkway,ship-plan.json
+Game,15dbd0a6391d,Poste de la gare,Station control post,ship-plan.json
+Game,de42e1bd721c,Escalier vers le sas,Stairs to the airlock,ship-plan.json
+Game,ca51c20ab6e7,Objectif : réparer le poste,Objective: repair the control post,ship-plan.json
+Game,75f026519d5f,Pont technique,Technical deck,ship-plan.json
+Game,8e8a238dffbc,Gaine annulaire,Ring duct,ship-plan.json
+Game,68336444ff00,Bacs racinaires du jardin,Garden root tanks,ship-plan.json
+Game,3d36ebd5cf57,Sous-station des quartiers,Quarters substation,ship-plan.json
+Game,a6d5b3759598,Recyclage de l'eau,Water recycling,ship-plan.json
+Game,7316aeb7c1be,Conduit (ramper),Duct (crawl),ship-plan.json
+Game,b12f679329c5,Conduit vers la cuisine,Duct to the kitchen,ship-plan.json
+Game,6213d42042f9,Échelle de la cuisine,Kitchen ladder,ship-plan.json
+Game,ffad19306a65,Couloir technique courbe,Curved service corridor,ship-plan.json
+Game,4828415fdb53,Sas de service,Service airlock,ship-plan.json
+Game,a2e5742f89cc,Cache du jardinier,Gardener's hideaway,ship-plan.json
+Game,3973f143952b,Fusibles,Fuses,ship-plan.json
+Game,7ad003c8abc5,Pont 1 · Promenade,Deck 1 · Promenade,ship-plan.json
+Game,2f291a5cae7e,Jardin de l'atrium,Atrium garden,ship-plan.json
+Game,66d4bb3c9c75,Coursive du jardin,Garden walkway,ship-plan.json
+Game,594c06219906,Grand salon panoramique,Grand panoramic lounge,ship-plan.json
+Game,3c9779de0300,Réfectoire,Mess hall,ship-plan.json
+Game,acef9c91d892,Cuisine,Kitchen,ship-plan.json
+Game,9e4ccf3ab7dc,Passage,Passage,ship-plan.json
+Game,673598a27411,Sanitaires communs,Shared washrooms,ship-plan.json
+Game,46712cde3093,Hall des ascenseurs,Elevator lobby,ship-plan.json
+Game,01cf2ac7ef35,Passerelle courbe vers QuarterRoom1,Curved walkway to QuarterRoom1,ship-plan.json
+Game,1f1c84249e0a,Promenade nord-ouest,Northwest promenade,ship-plan.json
+Game,7777b1786635,Couloir,Corridor,ship-plan.json
+Game,ed666db57aad,QuarterRoom1 (existant),QuarterRoom1 (existing),ship-plan.json
+Game,10f218a36a8b,Infirmerie,Infirmary,ship-plan.json
+Game,6080ce658fcd,Passage vers QuarterRoom1,Passage to QuarterRoom1,ship-plan.json
+Game,9a12bddf95f1,Escalier du salon,Lounge stairs,ship-plan.json
+Game,f71cc9d18b4f,Escalier en colimaçon,Spiral staircase,ship-plan.json
+Game,17a2cb5221da,Journal de l'infirmière,Nurse's diary,ship-plan.json
+Game,56845616b43f,Pont 2 · Cabines,Deck 2 · Cabins,ship-plan.json
+Game,bbe4eba6b612,Balcon du jardin,Garden balcony,ship-plan.json
+Game,7f24612a59a1,Mezzanine bibliothèque,Library mezzanine,ship-plan.json
+Game,4fda2048c850,Coursive ouest courbe,Curved west corridor,ship-plan.json
+Game,1837b7ce29f7,Palier des cabines,Cabin landing,ship-plan.json
+Game,139c6c1c6d0e,Cabine O1,Cabin O1,ship-plan.json
+Game,0d3824440e9c,Cabine O2,Cabin O2,ship-plan.json
+Game,bd1fd66318d0,Cabine du joueur (réveil),Player's cabin (wake-up),ship-plan.json
+Game,97719ea7faf8,Cabine O4,Cabin O4,ship-plan.json
+Game,8be989d9bbeb,Cabine O5,Cabin O5,ship-plan.json
+Game,70a8102bcb3f,Coursive des suites,Suites corridor,ship-plan.json
+Game,8002e18a6a59,Échelle vers la serre,Ladder to the greenhouse,ship-plan.json
+Game,4a2be5253bd9,Suite Saturne,Saturn suite,ship-plan.json
+Game,c2e3e66b0380,Suite Anneaux,Rings suite,ship-plan.json
+Game,ce7a8f5681da,Palier des ascenseurs,Elevator landing,ship-plan.json
+Game,10a74b42ce65,Couloir de l'équipage,Crew corridor,ship-plan.json
+Game,149601abe6e4,Retour de l'équipage,Crew back corridor,ship-plan.json
+Game,216bef856d78,Couchettes 1,Bunks 1,ship-plan.json
+Game,9873a8d67d2e,Couchettes 2,Bunks 2,ship-plan.json
+Game,768bd7781f1a,Couchettes 3,Bunks 3,ship-plan.json
+Game,d37be0beee96,Couchettes 4,Bunks 4,ship-plan.json
+Game,72bfcd44e21c,Couchettes 5,Bunks 5,ship-plan.json
+Game,ef1b929912b3,Laverie,Laundry,ship-plan.json
+Game,34d277343254,Planque derrière la laverie,Hideout behind the laundry,ship-plan.json
+Game,84775ae87ca7,Planque,Hideout,ship-plan.json
+Game,ec4272d542dd,Pont 3 · Observatoire,Deck 3 · Observatory,ship-plan.json
+Game,2730981a5e2f,Galerie haute du jardin,Upper garden gallery,ship-plan.json
+Game,7da83219f7c4,Observatoire,Observatory,ship-plan.json
+Game,56ceb8fb57d8,Bar de l'automate,Automaton's bar,ship-plan.json
+Game,34b8f6be8d95,Passerelle,Walkway,ship-plan.json
+Game,d31c892fb0ee,Serre hydroponique,Hydroponic greenhouse,ship-plan.json
+Game,41183522dab1,Coursive de maintenance,Maintenance corridor,ship-plan.json
+Game,7f42b6e2f48e,Coursive de la serre,Greenhouse corridor,ship-plan.json
+Game,201948e9d564,Gaine courbe sous le dôme,Curved duct under the dome,ship-plan.json
+Game,288f67867097,Galerie de l'observatoire,Observatory gallery,ship-plan.json
+Game,2e1509202e19,Local ventilation,Ventilation room,ship-plan.json
+Game,ae1590451598,Saturne depuis l'observatoire,Saturn from the observatory,ship-plan.json

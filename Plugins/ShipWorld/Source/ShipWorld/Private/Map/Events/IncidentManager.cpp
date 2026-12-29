@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 namespace ShipIncidents
 {
@@ -624,7 +625,7 @@ FText UIncidentManager::GetZoneDisplayName(FGameplayTag Zone)
 {
 	if (!Zone.IsValid())
 	{
-		return NSLOCTEXT("ShipIncidents", "WholeShip", "Whole ship");
+		return GameText::Get(TEXT("ShipIncidents.WholeShip"), NSLOCTEXT("ShipIncidents", "WholeShip", "Whole ship"));
 	}
 	if (const FShipZoneInfo* Info = GetDefault<UShipWorldSettings>()->FindZone(Zone))
 	{

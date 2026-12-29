@@ -5,6 +5,7 @@
 #include "InventoryFunctionLibrary.h"
 #include "ItemDefinition.h"
 #include "ItemSystemModule.h"
+#include "Text/GameTextSettings.h"
 
 AItemActor::AItemActor()
 {
@@ -33,7 +34,7 @@ void AItemActor::InitializeItem(UItemDefinition* InItem, int32 InStackAmount)
 
 FText AItemActor::GetInteractionDisplayName_Implementation() const
 {
-	return Item ? Item->DisplayName : NSLOCTEXT("ItemSystem", "UnknownItem", "Unknown Item");
+	return Item ? Item->DisplayName : GameText::Get(TEXT("Item.Unknown"), NSLOCTEXT("ItemSystem", "UnknownItem", "Unknown Item"));
 }
 
 void AItemActor::Interact_Implementation(AActor* InteractingActor)

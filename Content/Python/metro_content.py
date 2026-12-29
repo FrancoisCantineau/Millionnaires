@@ -20,6 +20,7 @@ and Metro Announcer components where the platform speakers are.
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -130,7 +131,7 @@ def build():
     for (sid, name, zone, dormant) in STATIONS:
         s = unreal.MetroStationDef()
         setp(s, "Id", unreal.Name(sid))
-        setp(s, "Name", unreal.Text(name))
+        setp(s, "Name", game_text.text(name))
         setp(s, "Zone", tag(zone))
         setp(s, "MapRoomId", unreal.Name(sid))
         setp(s, "bStartsDormant", dormant)
@@ -141,7 +142,7 @@ def build():
     for (lid, name, color, order) in LINES:
         line = unreal.MetroLineDef()
         setp(line, "Id", unreal.Name(lid))
-        setp(line, "Name", unreal.Text(name))
+        setp(line, "Name", game_text.text(name))
         setp(line, "Color", unreal.LinearColor(color[0], color[1], color[2], 1.0))
         setp(line, "Stations", [unreal.Name(x) for x in order])
         lines.append(line)
@@ -157,7 +158,7 @@ def build():
         setp(seg, "Zone", tag(zone))
         setp(seg, "RideMinutes", minutes)
         setp(seg, "BranchTag", tag(branch))
-        setp(seg, "LockedHint", unreal.Text(hint))
+        setp(seg, "LockedHint", game_text.text(hint))
         segments.append(seg)
     setp(asset, "Segments", segments)
 
@@ -165,7 +166,7 @@ def build():
     for (tid, name, lid, chance) in TRAINS:
         t = unreal.MetroTrainDef()
         setp(t, "Id", unreal.Name(tid))
-        setp(t, "Name", unreal.Text(name))
+        setp(t, "Name", game_text.text(name))
         setp(t, "Line", unreal.Name(lid))
         setp(t, "BreakdownChancePerHour", chance)
         trains.append(t)

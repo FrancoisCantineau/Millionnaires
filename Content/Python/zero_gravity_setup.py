@@ -18,6 +18,7 @@ with the same zone where the player has to go and repair it.
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -178,19 +179,19 @@ def ensure_incident():
     if tag:
         asset.set_editor_property("incident_tag", tag)
     set_props(asset, {
-        "title": unreal.Text("Gravité instable"),
-        "description": unreal.Text("Le générateur de gravité de la zone décroche : "
+        "title": game_text.text("Gravité instable"),
+        "description": game_text.text("Le générateur de gravité de la zone décroche : "
                                    "la gravité coupe et revient sans prévenir."),
-        "resolution_hint": unreal.Text("Redémarrer le générateur de gravité de la zone."),
+        "resolution_hint": game_text.text("Redémarrer le générateur de gravité de la zone."),
         "initial_severity": unreal.ShipIncidentSeverity.MINOR,
         "affected_systems": tag_container("Incident.AffectsSystem.Gravity"),
-        "announcement": unreal.Text("Alerte : gravité artificielle instable. Accrochez-vous."),
+        "announcement": game_text.text("Alerte : gravité artificielle instable. Accrochez-vous."),
     })
     stage = unreal.IncidentEscalationStage()
     set_props(stage, {
         "after_seconds": 240.0,
         "severity": unreal.ShipIncidentSeverity.MAJOR,
-        "announcement": unreal.Text("Alerte : perte totale de gravité."),
+        "announcement": game_text.text("Alerte : perte totale de gravité."),
     })
     asset.set_editor_property("escalation", [stage])
     save(path)

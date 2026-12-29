@@ -12,6 +12,7 @@ Le code écrit depuis le 6 décembre 2026 n'a jamais été compilé dans Unreal 
 | 5 | `PauseMenu` | Touches changées en mémoire, réglages vidéo : les fonctions les plus douteuses ont été retrouvées dans la documentation d'Epic, mais celle-ci décrit maintenant une version plus récente que la 5.7. | Corriger l'appel. En attendant, le plugin et ses cinq ponts se désactivent sans rien casser d'autre. |
 | 6 | `CrewRelayChoice` | Écran construit en C++ (UMG), touches lues dans `NativeOnKeyDown`, mode d'entrée changé puis rendu : signatures écrites sans le moteur. | Corriger l'appel. En attendant, désactiver ce plugin seul : la relève se fait sans choix, comme avant. |
 | 7 | Chemins longs | Le plus long chemin généré approche la limite de 260 caractères de Windows. | Déplacer le projet dans un dossier plus court. |
+| 8 | `GameLocalization`, `GameplayCore` (tables de textes) | `FPolyglotTextData`, `RegisterPolyglotTextData` et `EnableGameLocalizationPreview`, lus dans la documentation en ligne. Et `unreal.LOCTABLE` dans les scripts. | Le plugin se désactive : le jeu reste en français. Si `LOCTABLE` manque, `game_text.py` est le seul fichier à corriger. |
 
 Les avertissements de fonctions dépréciées n'arrêtent pas la compilation : les noter et les traiter après.
 

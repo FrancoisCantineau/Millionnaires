@@ -17,4 +17,10 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UDeckMapShipMissionBridge` | PROJECT GLUE between ShipMission and DeckMap (source "Mission"). |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`DeckMapMission.GoBack`, `DeckMapMission.GoObjective`, `DeckMapMission.ReturnArea`
+
 <!-- END GENERATED -->

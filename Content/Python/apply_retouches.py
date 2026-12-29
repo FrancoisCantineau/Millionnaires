@@ -14,6 +14,7 @@ Steps
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -179,8 +180,8 @@ def ensure_items():
         factory = unreal.DataAssetFactory()
         factory.set_editor_property("data_asset_class", unreal.ItemDefinition)
         item = tools.create_asset(asset_name, ITEM_DIR, unreal.ItemDefinition, factory)
-        item.set_editor_property("display_name", unreal.Text(display))
-        item.set_editor_property("description", unreal.Text(desc))
+        item.set_editor_property("display_name", game_text.text(display))
+        item.set_editor_property("description", game_text.text(desc))
         item.set_editor_property("stacking_type", unreal.ItemStackingType.STACKABLE)
         item.set_editor_property("max_stack_size", stack)
         config = unreal.load_asset(ITEM_DIR + "/" + config_name)

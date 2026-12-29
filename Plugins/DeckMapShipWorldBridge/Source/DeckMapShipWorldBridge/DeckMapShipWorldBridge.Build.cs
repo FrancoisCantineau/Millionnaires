@@ -13,6 +13,7 @@ public class DeckMapShipWorldBridge : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"GameplayCore",
 			"DeckMap",
 			"ShipWorld"
 		});

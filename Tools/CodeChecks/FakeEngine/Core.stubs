@@ -232,7 +232,7 @@ namespace Algo { template<class C> void Sort(C&&); template<class C,class P> voi
 namespace ESearchCase { enum Type { CaseSensitive, IgnoreCase }; } namespace ESearchDir { enum Type { FromStart, FromEnd }; }
 class FStringView { public: FStringView(); FStringView(const TCHAR*); FStringView(const TCHAR*,int32); FStringView(const FString&); int32 Len() const; bool IsEmpty() const; const TCHAR* GetData() const; TCHAR operator[](int32) const; FStringView Left(int32) const; FStringView Right(int32) const; FStringView Mid(int32,int32=0) const; bool Equals(FStringView,ESearchCase::Type=ESearchCase::CaseSensitive) const; bool StartsWith(FStringView) const; const TCHAR* begin() const; const TCHAR* end() const; };
 template<class T> concept FakeCharPtr = std::is_same_v<std::decay_t<T>,const TCHAR*>||std::is_same_v<std::decay_t<T>,TCHAR*>;
-class FString { public: FString(); FString(const FString&); FString(FString&&); FString& operator=(const FString&); FString& operator=(FString&&); FString& operator=(const TCHAR*); FString(const TCHAR*); FString(const char*); FString(int32,const TCHAR*); explicit FString(FStringView);
+class FString { public: FString ReplaceEscapedCharWithChar() const; FString(); FString(const FString&); FString(FString&&); FString& operator=(const FString&); FString& operator=(FString&&); FString& operator=(const TCHAR*); FString(const TCHAR*); FString(const char*); FString(int32,const TCHAR*); explicit FString(FStringView);
  const TCHAR* operator*() const; TCHAR& operator[](int32); const TCHAR& operator[](int32) const; int32 Len() const; bool IsEmpty() const; void Empty(int32=0); void Reset(int32=0); void Reserve(int32); TArray<TCHAR>& GetCharArray(); const TArray<TCHAR>& GetCharArray() const; bool IsValidIndex(int32) const; TCHAR* begin(); TCHAR* end(); const TCHAR* begin() const; const TCHAR* end() const;
  FString& Append(const FString&); FString& Append(const TCHAR*,int32); FString& Append(const TCHAR*); FString& AppendChar(TCHAR); FString& AppendInt(int32); template<class S> requires (std::is_convertible_v<S,FStringView>) FString& operator+=(const S&); FString& operator+=(TCHAR); 
  template<class... A> static FString Printf(FakeFormat<FakeDecay<A>...>, A...); template<class... A> FString& Appendf(FakeFormat<FakeDecay<A>...>, A...); static FString Chr(TCHAR); static FString ChrN(int32,TCHAR); static FString FromInt(int32); static FString SanitizeFloat(double,int32=1); static FString FormatAsNumber(int32);
@@ -267,7 +267,7 @@ enum class ETextGender : uint8 { Masculine, Feminine, Neuter };
 class FFormatArgumentValue { public: FFormatArgumentValue(); FFormatArgumentValue(int32); FFormatArgumentValue(uint32); FFormatArgumentValue(int64); FFormatArgumentValue(uint64); FFormatArgumentValue(float); FFormatArgumentValue(double); FFormatArgumentValue(const FText&); FFormatArgumentValue(ETextGender); };
 typedef TMap<FString,FFormatArgumentValue> FFormatNamedArguments; typedef TArray<FFormatArgumentValue> FFormatOrderedArguments;
 struct FDateTime; struct FTimespan; struct FTextComparisonLevelFake;
-class FText { public: FText(); FText(const FText&); FText(FText&&); FText& operator=(const FText&); static const FText& GetEmpty(); static FText FromString(const FString&); static FText FromString(FString&&); static FText FromStringView(FStringView); static FText FromName(const FName&); static FText AsCultureInvariant(const FString&); template<class T> requires std::is_arithmetic_v<T> static FText AsNumber(T,const FNumberFormattingOptions* =nullptr); static FText AsPercent(float,const FNumberFormattingOptions* =nullptr); static FText AsPercent(double,const FNumberFormattingOptions* =nullptr); static FText AsTimespan(const FTimespan&); const FString& ToString() const; bool IsEmpty() const; bool IsEmptyOrWhitespace() const; FText ToUpper() const; FText ToLower() const; bool EqualTo(const FText&) const; bool IdenticalTo(const FText&) const; int32 CompareTo(const FText&) const; static FText TrimPrecedingAndTrailing(const FText&); bool IsFromStringTable() const; bool IsCultureInvariant() const; bool IsTransient() const;
+class FText { public: FText(); FText(const FText&); FText(FText&&); FText& operator=(const FText&); static const FText& GetEmpty(); static FText FromString(const FString&); static FText FromString(FString&&); static FText FromStringView(FStringView); static FText FromName(const FName&); static FText FromStringTable(const FName,const FString&); static FText AsCultureInvariant(const FString&); template<class T> requires std::is_arithmetic_v<T> static FText AsNumber(T,const FNumberFormattingOptions* =nullptr); static FText AsPercent(float,const FNumberFormattingOptions* =nullptr); static FText AsPercent(double,const FNumberFormattingOptions* =nullptr); static FText AsTimespan(const FTimespan&); const FString& ToString() const; bool IsEmpty() const; bool IsEmptyOrWhitespace() const; FText ToUpper() const; FText ToLower() const; bool EqualTo(const FText&) const; bool IdenticalTo(const FText&) const; int32 CompareTo(const FText&) const; static FText TrimPrecedingAndTrailing(const FText&); bool IsFromStringTable() const; bool IsCultureInvariant() const; bool IsTransient() const;
  static FText Format(FTextFormat,const FFormatNamedArguments&); static FText Format(FTextFormat,const FFormatOrderedArguments&); template<class... A> requires (sizeof...(A)>0 && (std::is_constructible_v<FFormatArgumentValue,A> && ...)) static FText Format(FTextFormat,A&&...); template<class... A> static FText FormatNamed(FTextFormat,A&&...); static FText FormatOrdered(FTextFormat,const FFormatOrderedArguments&); static FText Join(const FText&,const TArray<FText>&); static FText Join(const FText&,const FFormatOrderedArguments&); template<class... A> requires (std::is_constructible_v<FFormatArgumentValue,A> && ...) static FText Join(const FText&,A&&...); static FText ChangeKey(const FString&,const FString&,const FText&); };
 struct FTextBuilder { void AppendLine(); void AppendLine(const FText&); void AppendLine(const FString&); void AppendLineFormat(const FTextFormat&,FFormatNamedArguments); template<class... A> void AppendLineFormat(FTextFormat,A&&...); FText ToText() const; bool IsEmpty(); void Clear(); void Indent(); void Unindent(); int32 GetNumLines() const; };
 template<int A,int B> FText FakeLoc(const TCHAR(&)[A],const TCHAR(&)[B]); 
@@ -420,4 +420,56 @@ template<class... A> class TDynMultiFake { public: template<class U> void __Inte
 //@file Internationalization/Internationalization.h
 #pragma once
 #include "CoreMinimal.h"
-class FInternationalization { public: static FInternationalization& Get(); bool SetCurrentCulture(const FString&); bool SetCurrentLanguageAndLocale(const FString&); };
+#include "Internationalization/CulturePointer.h"
+class FInternationalization { public: static FInternationalization& Get(); bool SetCurrentCulture(const FString&); bool SetCurrentLanguageAndLocale(const FString&); FCultureRef GetDefaultLanguage() const; FCultureRef GetCurrentLanguage() const; };
+//@file Internationalization/CulturePointer.h
+#pragma once
+#include "CoreMinimal.h"
+class FCulture; typedef TSharedRef<FCulture,ESPMode::ThreadSafe> FCultureRef; typedef TSharedPtr<FCulture,ESPMode::ThreadSafe> FCulturePtr;
+//@file Internationalization/Culture.h
+#pragma once
+#include "Internationalization/CulturePointer.h"
+class FCulture { public: const FString& GetName() const; FString GetTwoLetterISOLanguageName() const; };
+//@file Internationalization/LocalizedTextSourceTypes.h
+#pragma once
+#include "CoreMinimal.h"
+enum class ELocalizedTextSourceCategory : uint8 { Game, Engine, Editor };
+//@file Internationalization/PolyglotTextData.h
+#pragma once
+#include "Internationalization/LocalizedTextSourceTypes.h"
+struct FPolyglotTextData { FPolyglotTextData(); FPolyglotTextData(const ELocalizedTextSourceCategory&,const FString&,const FString&,const FString&,const FString& =FString()); void AddLocalizedString(const FString&,const FString&); void IsMinimalPatch(const bool); bool IsMinimalPatch() const; bool IsValid(FText* =nullptr) const; };
+//@file Internationalization/TextLocalizationManager.h
+#pragma once
+#include "Internationalization/LocalizedTextSourceTypes.h"
+struct FPolyglotTextData;
+class FTextLocalizationManager { public: static FTextLocalizationManager& Get(); void RegisterPolyglotTextData(const FPolyglotTextData&,const bool=true); void RegisterPolyglotTextData(TArrayView<const FPolyglotTextData>,const bool=true); void EnableGameLocalizationPreview(); void EnableGameLocalizationPreview(const FString&); void DisableGameLocalizationPreview(); bool IsGameLocalizationPreviewEnabled() const; };
+//@file Internationalization/TextKey.h
+#pragma once
+#include "CoreMinimal.h"
+class FTextKey { public: FTextKey(); FTextKey(const TCHAR*); FTextKey(const FString&); };
+//@file Internationalization/StringTableCoreFwd.h
+#pragma once
+#include "Internationalization/TextKey.h"
+class FStringTable; class FStringTableEntry; typedef TSharedRef<FStringTable,ESPMode::ThreadSafe> FStringTableRef; typedef TSharedPtr<FStringTable,ESPMode::ThreadSafe> FStringTablePtr; typedef TSharedPtr<const FStringTable,ESPMode::ThreadSafe> FStringTableConstPtr; typedef TSharedPtr<const FStringTableEntry,ESPMode::ThreadSafe> FStringTableEntryConstPtr;
+//@file Internationalization/StringTableCore.h
+#pragma once
+#include "Internationalization/StringTableCoreFwd.h"
+class FStringTableEntry { public: const FString& GetSourceString() const; };
+class FStringTable { public: FStringTableEntryConstPtr FindEntry(const FTextKey&) const; };
+//@file Internationalization/StringTableRegistry.h
+#pragma once
+#include "Internationalization/StringTableCoreFwd.h"
+class FStringTableRegistry { public: static FStringTableRegistry& Get(); bool UnregisterStringTable(const FName); FStringTableConstPtr FindStringTable(const FName) const; void Internal_LocTableFromFile(const FName,const FTextKey&,const FString&,const FString&); };
+//@file Serialization/Csv/CsvParser.h
+#pragma once
+#include "CoreMinimal.h"
+class FCsvParser { public: typedef TArray<TArray<const TCHAR*>> FRows; FCsvParser(const FString&); FCsvParser(FString&&); const FRows& GetRows() const; };
+//@file Misc/SecureHash.h
+#pragma once
+#include "CoreMinimal.h"
+class FSHAHash { public: FString ToString() const; };
+class FSHA1 { public: static void HashBuffer(const void*,uint64,uint8*); static FSHAHash HashBuffer(const void*,uint64); };
+//@file HAL/FileManager.h
+#pragma once
+#include "CoreMinimal.h"
+class IFileManager { public: static IFileManager& Get(); void FindFiles(TArray<FString>&,const TCHAR*,bool,bool); void FindFiles(TArray<FString>&,const TCHAR*,const TCHAR* =nullptr); };

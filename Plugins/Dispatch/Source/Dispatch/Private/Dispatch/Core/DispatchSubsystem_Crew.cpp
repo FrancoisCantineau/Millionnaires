@@ -108,7 +108,7 @@ FText UDispatchSubsystem::GetAgentDisplayName(FName AgentId) const
 {
 	if (AgentId.IsNone())
 	{
-		return LOCTEXT("ControlRoom", "Control room");
+		return GameText::Get(TEXT("Dispatch.ControlRoom"), LOCTEXT("ControlRoom", "Control room"));
 	}
 	if (const UDispatchAgentProfile* Profile = GetAgentProfile(AgentId))
 	{

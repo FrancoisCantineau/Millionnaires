@@ -1,5 +1,6 @@
 #include "UI/QuestJournalEntryWidget.h"
 #include "Components/TextBlock.h"
+#include "Text/GameTextSettings.h"
 
 void UQuestJournalEntryWidget::SetEntry(const FQuestJournalEntry& InEntry)
 {
@@ -15,7 +16,7 @@ void UQuestJournalEntryWidget::SetEntry(const FQuestJournalEntry& InEntry)
 	}
 	if (QuestTypeText)
 	{
-		QuestTypeText->SetText(Entry.QuestType == EQuestType::Main ? FText::FromString(TEXT("Main Quest")) : FText::FromString(TEXT("Side Quest")));
+		QuestTypeText->SetText(Entry.QuestType == EQuestType::Main ? GameText::Get(TEXT("Quest.Main"), NSLOCTEXT("QuestSystem", "Main", "Main Quest")) : GameText::Get(TEXT("Quest.Side"), NSLOCTEXT("QuestSystem", "Side", "Side Quest")));
 	}
 
 	OnEntrySet();

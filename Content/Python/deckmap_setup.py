@@ -18,6 +18,7 @@ Every step is independent: failures are listed at the end (Output Log, LogPython
 import os
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -149,7 +150,7 @@ def build_map(name, title, overview, room_zones, deck_zones, detail_maps):
     asset = make_data_asset(MAP_DIR, name, unreal.DeckMapDefinition)
     if not asset:
         return None
-    setp(asset, "display_name", unreal.Text(title))
+    setp(asset, "display_name", game_text.text(title))
     fp = unreal.FilePath()
     fp.set_editor_property("file_path", PLAN_FILE)
     setp(asset, "plan_file", fp)

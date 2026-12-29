@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Map/Events/IncidentDefinition.h"
 #include "ShipWorldTags.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "DeckMapShipWorldBridge"
 
@@ -20,7 +21,7 @@ namespace
 		}
 		if (Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power))
 		{
-			return LOCTEXT("PowerCut", "Coupure de courant");
+			return GameText::Get(TEXT("DeckMapShipWorld.PowerCut"), LOCTEXT("PowerCut", "Power cut"));
 		}
 		// No definition: last part of the tag, Incident.Fire -> "Fire".
 		FString Name = Incident.IncidentTag.ToString();
@@ -29,7 +30,7 @@ namespace
 		{
 			Name.RightChopInline(Dot + 1);
 		}
-		return FText::Format(LOCTEXT("Incident", "Incident : {0}"), FText::FromString(Name));
+		return FText::Format(GameText::Get(TEXT("DeckMapShipWorld.Incident"), LOCTEXT("Incident", "Incident: {0}")), FText::FromString(Name));
 	}
 }
 

@@ -15,6 +15,7 @@ Output Log, LogPython, prefix [supplies].
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -80,7 +81,7 @@ def tags(*names):
 
 
 def text(s):
-    return unreal.Text(s)
+    return game_text.text(s)
 
 
 def make_asset(directory, name, cls):

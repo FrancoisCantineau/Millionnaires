@@ -12,6 +12,7 @@
 #include "MissionRunSubsystem.h"
 #include "TimerManager.h"
 #include "UObject/UObjectIterator.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "DeckMapShipMissionBridge"
 
@@ -103,7 +104,7 @@ void UDeckMapShipMissionBridge::Refresh()
 	{
 		Target.Anchor.bUseWorldLocation = true;
 		Target.Anchor.WorldLocation = Nearest->GetActorLocation();
-		Target.Label = FText::Format(LOCTEXT("GoObjective", "{0} : {1}"), Mission->Title, Mission->GetObjectiveText(NearestTag));
+		Target.Label = FText::Format(GameText::Get(TEXT("DeckMapMission.GoObjective"), LOCTEXT("GoObjective", "{0}: {1}")), Mission->Title, Mission->GetObjectiveText(NearestTag));
 		bHasTarget = true;
 	}
 	else if (Missions->GetState() == EMissionRunState::Returning && Mission->ReturnAreaTag.IsValid())
@@ -114,14 +115,14 @@ void UDeckMapShipMissionBridge::Refresh()
 			{
 				Target.Anchor.bUseWorldLocation = true;
 				Target.Anchor.WorldLocation = It->GetActorLocation();
-				Target.Label = FText::Format(LOCTEXT("GoBack", "{0} : retour"), Mission->Title);
+				Target.Label = FText::Format(GameText::Get(TEXT("DeckMapMission.GoBack"), LOCTEXT("GoBack", "{0}: way back")), Mission->Title);
 				bHasTarget = true;
 
 				FDeckMapMarker& Marker = Markers.AddDefaulted_GetRef();
 				Marker.Id = It->GetFName();
 				Marker.Kind = TEXT("Return");
 				Marker.Glyph = TEXT("R");
-				Marker.Label = LOCTEXT("ReturnArea", "Retour");
+				Marker.Label = GameText::Get(TEXT("DeckMapMission.ReturnArea"), LOCTEXT("ReturnArea", "Way back"));
 				Marker.Detail = Mission->Title;
 				Marker.Anchor = Target.Anchor;
 				Marker.Priority = 55;

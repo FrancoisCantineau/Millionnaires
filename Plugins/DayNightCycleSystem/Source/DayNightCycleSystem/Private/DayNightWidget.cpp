@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "DaySequenceActor.h"
 #include "IDaySequencePlayer.h"
+#include "Text/GameTextSettings.h"
 
 #pragma region Initialize
 
@@ -157,8 +158,7 @@ void UDayNightWidget::UpdateDisplay()
     FString TimeString = FString::Printf(TEXT("%02d:%02d"), Hours, Minutes);
     TimeText->SetText(FText::FromString(TimeString));
 
-    FString DayString = FString::Printf(TEXT("Jour %d"), GetCurrentDay());
-    DayText->SetText(FText::FromString(DayString));
+    DayText->SetText(FText::Format(GameText::Get(TEXT("DayNight.Day"), NSLOCTEXT("DayNightCycle", "Day", "Day {0}")), GetCurrentDay()));
 
     FLinearColor TextColor = IsDay() ? DayTextColor : NightTextColor;
     TimeText->SetColorAndOpacity(FSlateColor(TextColor));

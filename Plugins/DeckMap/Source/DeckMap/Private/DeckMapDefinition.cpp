@@ -8,6 +8,7 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "Text/GameTextSettings.h"
 
 UDeckMapDefinition::UDeckMapDefinition()
 {
@@ -185,7 +186,7 @@ bool UDeckMapDefinition::ImportFromPlanJson(const FString& JsonText, FString& Ou
 
 		FDeckMapDeck& Deck = Decks.AddDefaulted_GetRef();
 		Deck.Id = DeckId;
-		Deck.Name = FText::FromString(GetStr(DeckObj, TEXT("name")));
+		Deck.Name = GameText::FromTables(GetStr(DeckObj, TEXT("name")));
 		Deck.FloorZ = static_cast<float>(GetNum(DeckObj, TEXT("z"), 0.0));
 		if (const FGameplayTag* Zone = DeckZones.Find(DeckId))
 		{
@@ -205,7 +206,7 @@ bool UDeckMapDefinition::ImportFromPlanJson(const FString& JsonText, FString& Ou
 
 				FDeckMapRoom& Room = Deck.Rooms.AddDefaulted_GetRef();
 				Room.Id = FName(*GetStr(R, TEXT("id")));
-				Room.Name = FText::FromString(GetStr(R, TEXT("name")));
+				Room.Name = GameText::FromTables(GetStr(R, TEXT("name")));
 				Room.Type = FName(*GetStr(R, TEXT("type")));
 				Room.Shape = DeckMapGeometry::ShapeFromString(GetStr(R, TEXT("shape")));
 				Room.Position = FVector2D(GetNum(R, TEXT("x"), 0.0), GetNum(R, TEXT("y"), 0.0));
@@ -261,7 +262,7 @@ bool UDeckMapDefinition::ImportFromPlanJson(const FString& JsonText, FString& Ou
 				Mark.DeckId = DeckId;
 				Mark.Location = FVector2D(GetNum(M, TEXT("x"), 0.0), GetNum(M, TEXT("y"), 0.0));
 				Mark.Kind = FName(*GetStr(M, TEXT("kind")));
-				Mark.Label = FText::FromString(GetStr(M, TEXT("label")));
+				Mark.Label = GameText::FromTables(GetStr(M, TEXT("label")));
 				Mark.bHiddenUntilRevealed = true;
 			}
 		}

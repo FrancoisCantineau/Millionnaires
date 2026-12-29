@@ -23,4 +23,10 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | `ARemoteCart` | Small remote cart driven by sight: no camera by default (tick Has Camera on its Operable component to give it one), stays on the floor and takes slopes, falls off ledges. |
 | `ASpiderDrone` | Remote spider drone: a 24 cm body on six procedural legs that walks on floors, walls and ceilings and fits in ducts. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`RemoteDrones.Cart`, `RemoteDrones.Horn`, `RemoteDrones.Spider`
+
 <!-- END GENERATED -->

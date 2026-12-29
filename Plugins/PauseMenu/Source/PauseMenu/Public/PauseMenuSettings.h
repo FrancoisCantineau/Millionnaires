@@ -159,7 +159,7 @@ public:
 	UPROPERTY(Config)
 	TMap<FName, float> Volumes;
 
-	/** Culture. Empty = the first language of the settings. */
+	/** Culture. Empty = the language of the system if the game has it, else the first language of the settings. */
 	UPROPERTY(Config)
 	FString Language;
 

@@ -6,13 +6,15 @@ Checked for every type of the project: class, struct, enum and enum value names,
 editor may write them, value types, gameplay tags, native class paths, functions called on objects. Engine
 types are accepted as they come: a name not listed in ENGINE below is reported, look it up once and add it.
 
-Usage: python3 Tools/CodeChecks/check_content_scripts.py [-v] [script name...]
+Usage: python3 Tools/CodeChecks/check_content_scripts.py [-v] [--texts=file.json] [script name...]
+--texts: writes the texts for the player that the scripts put in assets (Tools/Localization/update_texts.py).
 """
-import collections, glob, os, re, runpy, sys, tempfile, traceback, types as pytypes
+import collections, glob, json, os, re, runpy, sys, tempfile, traceback, types as pytypes
 
 sys.dont_write_bytecode = True
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PY = os.path.join(ROOT, 'Content', 'Python')
+OPTIONS = list(sys.argv)     # the scripts get their own argv
 VERBOSE = '-v' in sys.argv
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-') and not os.path.isdir(a)]    # check_all.py passes the repository
 sys.path.insert(0, PY)
@@ -38,6 +40,7 @@ ToolMenuEntry ToolMenuStringCommandType ToolMenus WorldPartitionBlueprintLibrary
 # Engine parents with nothing of their own to set from a script.
 BARE = {'UObject', 'UDataAsset', 'UPrimaryDataAsset', 'UDeveloperSettings', 'UGameInstanceSubsystem', 'UWorldSubsystem', 'UInterface', None}
 
+player_texts = {}
 problems, engine_props, engine_names, missing_assets = [], collections.Counter(), set(), {}
 script_dir = PY
 
@@ -180,6 +183,17 @@ class Name(str):
 class Text(str):
     @staticmethod
     def cast(v): return Text(v)
+
+
+class TableText(Text):
+    """What game_text.text() returns: a text of Content/Texts/Game.csv, translatable."""
+
+
+def table_text(words, context=''):
+    words = str(words)
+    if words.strip():
+        player_texts.setdefault(words if not context else f'{context}|{words}', {'words': words, 'context': context, 'from': where().split(':')[0]})
+    return TableText(words)
 
 
 class EnumValue:
@@ -394,6 +408,8 @@ def mismatch(kind, value):
         return None if isinstance(value, (bool, int)) else got
     if kind in NUMBERS:
         return None if isinstance(value, (int, float)) and not isinstance(value, bool) else got
+    if kind == 'FText' and isinstance(value, str) and value.strip() and not isinstance(value, TableText) and 'test_gallery' not in where():
+        return got + ': a text for the player goes through game_text.text(), or it stays in French in every language'
     if kind in ('FString', 'FName', 'FText'):
         return None if isinstance(value, str) and (kind != 'FName' or not isinstance(value, Text)) else got
     if kind.startswith(('TArray', 'TSet')):
@@ -660,6 +676,8 @@ def build_module():
 
 
 sys.modules['unreal'] = build_module()
+import game_text  # noqa: E402
+game_text.text = table_text
 todo = [s for s in ORDER + ['tg_build'] if not ONLY or s in ONLY]
 for script in todo:
     before = len(problems)
@@ -678,6 +696,10 @@ for script in todo:
 if not ONLY:
     import setup_tools_cases
     problems += setup_tools_cases.run(globals())
+for option in OPTIONS:
+    if option.startswith('--texts='):
+        with open(option[8:], 'w', encoding='utf-8') as f:
+            json.dump(list(player_texts.values()), f, ensure_ascii=False, indent=1)
 by_name = {p.rsplit('/', 1)[1]: p for p in store}
 for path, line in missing_assets.items():
     real = by_name.get(path.rsplit('/', 1)[1])

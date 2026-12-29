@@ -15,6 +15,7 @@ import importlib
 import os
 import sys
 
+import game_text
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -119,7 +120,7 @@ def build_speakers():
         name = "DA_Speaker_" + char_id
         asset = make_asset(name, unreal.DialogueSpeaker)
         if asset:
-            setp(asset, "display_name", unreal.Text(short[0].upper() + short[1:]))
+            setp(asset, "display_name", game_text.text(short[0].upper() + short[1:]))
             setp(asset, "name_color", unreal.LinearColor(color[0], color[1], color[2], 1.0))
             save(name)
             log("made %s" % name)
@@ -129,7 +130,7 @@ def build_lines(entry):
     voices = 0
     lines = []
     for index, (speaker, words) in enumerate(entry["lines"]):
-        line = make_struct(unreal.CrewVoiceLine, text=unreal.Text(words))
+        line = make_struct(unreal.CrewVoiceLine, text=game_text.text(words))
         if speaker:
             setp(line, "speaker", unreal.Name(speaker))
         voice = VOICE_DIR + "/" + book.voice_name(entry, index)
@@ -157,7 +158,7 @@ def build_book():
     asset = make_asset("DA_CrewVoices_FR", unreal.CrewVoiceBook)
     if not asset:
         return
-    setp(asset, "characters", [make_struct(unreal.CrewVoiceCharacter, id=unreal.Name(c[0]), short_name=unreal.Text(c[1]), always_there=c[2], direction=c[4])
+    setp(asset, "characters", [make_struct(unreal.CrewVoiceCharacter, id=unreal.Name(c[0]), short_name=game_text.text(c[1]), always_there=c[2], direction=c[4])
                                for c in table.CHARACTERS])
     setp(asset, "triggers", [make_struct(unreal.CrewVoiceTrigger, event=tag(t[0]), situation=unreal.Name(t[1]), place=PLACES[t[2]], chance=t[3],
                                          first_is_certain=t[4], cooldown_seconds=float(t[5]), delay_seconds=float(t[6]), priority=t[7])

@@ -37,6 +37,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UShipLifeSettings` | Project Settings > Game > Ship Life. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`ShipLife.Prompt.Listen`, `ShipLife.Prompt.Read`, `ShipLife.Prompt.Stop`, `ShipLife.Prompt.Titled`
+
 ### Gameplay tags it defines
 
 `Event.Document.Read`, `Event.ShipLife.Triggered`, `ShipLife.Marker`, `ShipLife.Marker.Cabin`, `ShipLife.Marker.Elevator`, `ShipLife.Marker.Hull`, `ShipLife.Marker.Music`, `ShipLife.Marker.Phone`, `ShipLife.Marker.Pipe`, `ShipLife.Marker.Screen`, `ShipLife.Marker.Vent`, `ShipLife.State`

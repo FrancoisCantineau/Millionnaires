@@ -18,6 +18,7 @@ every placement in the hand has to be adjusted by eye (Attach Offset). Summary i
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -313,8 +314,8 @@ def build_ammo():
         asset = make_asset(AMMO_DIR, "DA_Ammo_" + key, unreal.ItemDefinition)
         if not asset:
             continue
-        setp(asset, "DisplayName", unreal.Text(name))
-        setp(asset, "Description", unreal.Text(desc))
+        setp(asset, "DisplayName", game_text.text(name))
+        setp(asset, "Description", game_text.text(desc))
         setp(asset, "StackingType", unreal.ItemStackingType.STACKABLE)
         setp(asset, "MaxStackSize", stack)
         setp(asset, "SellPrice", price)
@@ -338,7 +339,7 @@ def build_quirks():
         asset = make_asset(QUIRK_DIR, "DA_Quirk_" + key, unreal.WeaponQuirk)
         if not asset:
             continue
-        setp(asset, "DisplayName", unreal.Text(name))
+        setp(asset, "DisplayName", game_text.text(name))
         setp(asset, "Weight", float(weight))
         setp(asset, "bForMelee", melee)
         setp(asset, "bForRanged", ranged)
@@ -355,7 +356,7 @@ def build_weapon_data(row):
     asset = make_asset(WEAPON_DIR, name, unreal.WeaponData)
     if not asset:
         return
-    setp(asset, "WeaponName", unreal.Text(row["name"]))
+    setp(asset, "WeaponName", game_text.text(row["name"]))
     setp(asset, "DamageKinds", tags(*["Damage.Kind." + k for k in row["kinds"]]))
     enums = {"WeaponType": "WeaponType", "TriggerMode": "WeaponTriggerMode"}
     for prop, value in row["data"].items():
@@ -392,8 +393,8 @@ def build_weapon_item(row):
     asset = make_asset(ITEM_DIR, name, unreal.ItemDefinition)
     if not asset:
         return
-    setp(asset, "DisplayName", unreal.Text(row["name"]))
-    setp(asset, "Description", unreal.Text(row["desc"]))
+    setp(asset, "DisplayName", game_text.text(row["name"]))
+    setp(asset, "Description", game_text.text(row["desc"]))
     setp(asset, "StackingType", unreal.ItemStackingType.UNIQUE)
     setp(asset, "SellPrice", row["price"])
     setp(asset, "Categories", tags("Item.Weapon"))

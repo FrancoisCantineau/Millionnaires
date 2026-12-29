@@ -13,6 +13,7 @@ public class ItemSystem : ModuleRules
 				"Core",
 				"CoreUObject",
 				"Engine",
+				"GameplayCore",
 				"InteractionContracts",
 				"InventorySystem",
 			}

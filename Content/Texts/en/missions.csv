@@ -1,0 +1,289 @@
+Namespace,Key,Source,Translation,Where
+Game,50b350cae011,Court-circuit,Short circuit,incidents_content.py
+Game,339735745ce9,Un tableau a grillé. L'éclairage de la zone lâche par morceaux.,A panel has burned out. The zone's lighting is failing bit by bit.,incidents_content.py
+Game,b855c1713a69,Réarmer le panneau électrique de la zone.,Reset the zone's electrical panel.,incidents_content.py
+Game,91327f4e49c9,Défaut électrique détecté.,Electrical fault detected.,incidents_content.py
+Game,6fb94419c2e6,Le défaut électrique s'étend à toute la zone.,The electrical fault is spreading to the whole zone.,incidents_content.py
+Game,eaec97a13ed7,Coupure de courant,Power outage,incidents_content.py
+Game,1e6155d238d2,"Plus de courant : lampes, portes et haut-parleurs de la zone sont morts.","No more power: the zone's lamps, doors and speakers are dead.",incidents_content.py
+Game,543e0ec3e1c5,"Réarmer le panneau électrique, ou envoyer un mécanicien.","Reset the electrical panel, or send a mechanic.",incidents_content.py
+Game,81630b4ef4af,Coupure de courant. Éclairage de secours.,Power outage. Emergency lighting.,incidents_content.py
+Game,b1bd0ee8d818,Surcharge du réseau. La coupure gagne les zones voisines.,Network overload. The outage is reaching the neighboring zones.,incidents_content.py
+Game,cc1ecd848033,Départ de feu,Fire starting,incidents_content.py
+Game,5dd6b5aea6ee,"De la fumée dans les gaines. Pour l'instant, ça tient dans une pièce.","Smoke in the ducts. For now, it's contained to one room.",incidents_content.py
+Game,91357947dfe2,Éteindre le foyer avant qu'il prenne la zone.,Put out the fire before it takes the zone.,incidents_content.py
+Game,d296e5ae4189,Fumée détectée.,Smoke detected.,incidents_content.py
+Game,9f49721f0365,Incendie. Fermeture des portes coupe-feu.,Fire. Fire doors closing.,incidents_content.py
+Game,916393c6c093,Incendie hors de contrôle. Le feu gagne les zones voisines.,Fire out of control. It is reaching the neighboring zones.,incidents_content.py
+Game,3a7099e72548,Fuite d'air,Air leak,incidents_content.py
+Game,13090d7625a6,Un joint de coque siffle. La pression baisse lentement.,A hull seal is whistling. The pressure is slowly dropping.,incidents_content.py
+Game,8169f14bb1b8,Colmater la fuite sur place.,Seal the leak on site.,incidents_content.py
+Game,b9b4b794a9c5,Baisse de pression détectée.,Pressure drop detected.,incidents_content.py
+Game,e557a225c995,Dépressurisation. Fermeture des portes étanches.,Depressurization. Airtight doors closing.,incidents_content.py
+Game,f6c3bc357e67,"Je vous suis au micro. Lampe basse, pas de course. Ce qui vit là-dessous écoute mieux que nous.","I'm with you on the mic. Lamp low, no running. What lives down there listens better than we do.",missions_content.py
+Game,f31c43d80132,Le pont technique n'est plus ventilé depuis trois minutes.,The technical deck has been without ventilation for three minutes.,missions_content.py
+Game,599c93233e34,La coursive technique vient de lâcher aussi. Vous allez marcher dans le noir.,The service corridor just went too. You'll be walking in the dark.,missions_content.py
+Game,d0aa047ceec7,Neuf minutes. Je détecte du mouvement entre vous et la salle de commandes.,Nine minutes. I am detecting movement between you and the control room.,missions_content.py
+Game,406423aa8b74,Le courant revient ! Rentrez. Et ne traînez pas : ce relais a fait du bruit.,Power's coming back! Come home. And don't hang around: that relay made some noise.,missions_content.py
+Game,13581749b4bf,Sous-station B stable. Vous avez gagné du temps. Pas du repos.,Substation B stable. You have gained time. Not rest.,missions_content.py
+Game,6d472d2d17e5,"Le relais de la sous-station B a sauté. Le pont technique est dans le noir et l'air n'y circule plus. Il faut le réarmer à la main, puis revenir.","The relay in substation B has blown. The technical deck is dark and the air no longer circulates there. It has to be reset by hand, then you have to come back.",missions_content.py
+Game,50ed062d8159,Réarmer le relais de la sous-station B,Reset the relay in substation B,missions_content.py
+Game,1d80fc89f65c,Test : vous êtes sorti de la zone de départ.,Test: you have left the start area.,missions_content.py
+Game,89407909aa6b,"Test : une minute depuis la panne, la pression monte.","Test: one minute since the outage, the pressure is rising.",missions_content.py
+Game,ff77fe2e72f3,"Test : relais réparé, il faut revenir.","Test: relay repaired, time to come back.",missions_content.py
+Game,5b0db420f2c6,"Test : mission réussie, prime versée.","Test: mission accomplished, bonus paid.",missions_content.py
+Game,4b020681c7a3,Relais de test,Test relay,missions_content.py
+Game,889067e13ecf,"Couper le courant de la baie fait apparaître cette mission. Réparer le relais, puis aller dans la zone de retour.","Cutting power to the bay makes this mission appear. Repair the relay, then go to the return area.",missions_content.py
+Game,10342c90a82f,Réparer le relais de la baie,Repair the bay's relay,missions_content.py
+Game,2fc297f03b66,MERIDIAN OS 4.1 - SALLE DE COMMANDES,MERIDIAN OS 4.1 - CONTROL ROOM,missions_content.py
+Game,85233279a9fd,ALIMENTATION DE SECOURS . OK,EMERGENCY POWER ........ OK,missions_content.py
+Game,00ed58257f09,LIAISON AVEC LES PONTS .. PARTIELLE,LINK TO THE DECKS ...... PARTIAL,missions_content.py
+Game,6b7647d27264,Aucun problème pour l'instant,No problem for now,missions_content.py
+Game,408a13755625,État du vaisseau,Ship status,missions_content.py
+Game,c7f6c0f62e6c,Équipage et expéditions,Crew and expeditions,missions_content.py
+Game,675509cfffbc,Vivres et serres,Food and greenhouses,missions_content.py
+Game,0e0d64043b41,Raccourcis,Shortcuts,missions_content.py
+Game,0f03dc69d1c0,Dossier de bord,Ship's file,missions_content.py
+Game,3fe5942894c3,Consignes,Guidance,missions_content.py
+Game,692882cf00eb,TABLEAU DE BORD,STATUS BOARD,missions_content.py
+Game,6e51d4bfb224,"Y aller soi-même, ou envoyer l'équipage. Rien n'attend.","Go yourself, or send the crew. Nothing waits.",missions_content.py
+Game,d53a1b044186,Envoyer une équipe,Send a team,missions_content.py
+Game,44d540c62f8d,Équipes dehors,Teams outside,missions_content.py
+Game,c2d07c981264,Comptes rendus,Reports,missions_content.py
+Game,e8d162217219,Chercher une ressource,Look for a resource,missions_content.py
+Game,c7e808dee5bc,Déposer ce que je porte,Hand over what I'm carrying,missions_content.py
+Game,487dc77733cf,Armurerie,Armory,missions_content.py
+Game,c66bce27fb6d,État de l'équipage,Crew status,missions_content.py
+Game,bd94f9b71eb0,Réserves,Stores,missions_content.py
+Game,b33464bbeb76,ÉQUIPAGE ET EXPÉDITIONS,CREW AND EXPEDITIONS,missions_content.py
+Game,6560e5c07cd8,Ceux qui partent ne reviennent pas toujours.,Those who leave don't always come back.,missions_content.py
+Game,b1860831e357,État des vivres,Food status,missions_content.py
+Game,174497332b1e,Décider des rations,Set the rations,missions_content.py
+Game,7a7341ba5c85,Aucune serre à bord,No greenhouse on board,missions_content.py
+Game,29af6ed00173,Choisir la prochaine culture,Choose the next crop,missions_content.py
+Game,8d85d894056b,VIVRES ET SERRES,FOOD AND GREENHOUSES,missions_content.py
+Game,f364bfcf1d41,"Ce qu'il reste, ce qui pousse, et ce que chacun reçoit.","What's left, what's growing, and what everyone gets.",missions_content.py
+Game,928ca1a9ef1a,Aucune consigne possible,No order possible,missions_content.py
+Game,ed17b969267f,RATIONS,RATIONS,missions_content.py
+Game,d70419ffe2ad,"Moins manger, c'est tenir plus longtemps. La faim use le moral et les gestes.",Eating less means lasting longer. Hunger wears down morale and steady hands.,missions_content.py
+Game,a74e1db5158e,Aucune semence,No seeds,missions_content.py
+Game,a564094986af,PROCHAINE CULTURE,NEXT CROP,missions_content.py
+Game,7d4ff5504f69,Plantée dans les bacs qui se libèrent. Rien n'est arraché.,Planted in the beds as they free up. Nothing is pulled out.,missions_content.py
+Game,9a5bb5a3cf84,Aucun passage repéré,No passage spotted,missions_content.py
+Game,9c066190ae9c,RACCOURCIS,SHORTCUTS,missions_content.py
+Game,a00477bfcddb,Ce qui est ouvert le reste. Le vaisseau en cache d'autres.,What is open stays open. The ship is hiding others.,missions_content.py
+Game,3517aa2cfb4f,Rien au dossier pour l'instant,Nothing in the file yet,missions_content.py
+Game,cb043947829c,Chronologie,Timeline,missions_content.py
+Game,0bc1399c97ee,DOSSIER DE BORD,SHIP'S FILE,missions_content.py
+Game,d0b455b9a836,Ce que nous savons de ce qui s'est passé ici. Le reste est encore dans les couloirs.,What we know about what happened here. The rest is still out in the corridors.,missions_content.py
+Game,62c0f5ea62fd,Rien à retenir pour l'instant,Nothing to remember yet,missions_content.py
+Game,b1fa3935eee0,CONSIGNES,GUIDANCE,missions_content.py
+Game,5be8d0cf3132,"Ce que MERIDIAN vous a dit, pour ne pas avoir à le redemander.","What MERIDIAN told you, so you don't have to ask again.",missions_content.py
+Game,7ee939ea3e2c,CHRONOLOGIE,TIMELINE,missions_content.py
+Game,3c776af33c9b,"Tout ce qui a été trouvé, dans l'ordre où c'est arrivé.","Everything that was found, in the order it happened.",missions_content.py
+Game,c2ddf368ff75,Aucune expédition proposée,No expedition on offer,missions_content.py
+Game,800e52a1f037,ENVOYER UNE ÉQUIPE,SEND A TEAM,missions_content.py
+Game,a188f5f475ed,"Ouvrir une fiche pour choisir qui part, et avec quoi.","Open a file to choose who goes, and with what.",missions_content.py
+Game,24ce5d8d131d,Tout le monde est à bord,Everyone is aboard,missions_content.py
+Game,dd8c234530ad,ÉQUIPES DEHORS,TEAMS OUTSIDE,missions_content.py
+Game,0502cf2c0a86,Choisir une équipe pour la rappeler.,Choose a team to call it back.,missions_content.py
+Game,ea469c9a7954,Personne n'est encore rentré,Nobody has come back yet,missions_content.py
+Game,c48a54938df0,COMPTES RENDUS,REPORTS,missions_content.py
+Game,cebcfa9013ab,"Ce qu'ils ont ramené, et dans quel état.","What they brought back, and in what state.",missions_content.py
+Game,bee8b697d4bd,Rien d'utile dans vos poches,Nothing useful in your pockets,missions_content.py
+Game,701d6bbdaa76,DÉPOSER CE QUE JE PORTE,HAND OVER WHAT I'M CARRYING,missions_content.py
+Game,5f5222913133,Les vivres nourrissent l'équipage. Les armes partent avec lui.,Food feeds the crew. Weapons go out with them.,missions_content.py
+Game,51c88a9705ee,Rien pour vous,Nothing for you,missions_content.py
+Game,e2853a3f97bf,ARMURERIE,ARMORY,missions_content.py
+Game,5bb2fb63acbd,Ce que vous pouvez reprendre. Une arme ici est une arme en moins pour eux.,What you can take back. A weapon here is one less for them.,missions_content.py
+Game,1e1cf461cffa,Aucune réserve connue,No known stock,missions_content.py
+Game,8bf45ac0748e,CHERCHER UNE RESSOURCE,LOOK FOR A RESOURCE,missions_content.py
+Game,8bd670749665,"Ajoute une expédition au tableau. S'il n'en reste plus près d'ici, il faudra aller plus loin.","Adds an expedition to the board. If there's none left nearby, you'll have to go farther.",missions_content.py
+Game,d725682a4ee6,Ventilation bloquée,Ventilation blocked,campaign_content.py
+Game,e07f4c8113fc,Les registres se sont fermés d'un coup. L'air du pont ne bouge plus.,The dampers all shut at once. The deck's air has stopped moving.,campaign_content.py
+Game,d22f43ade4d5,Rouvrir les registres à la main.,Reopen the dampers by hand.,campaign_content.py
+Game,8e85ac6c0768,Circulation d'air interrompue.,Air circulation interrupted.,campaign_content.py
+Game,38e428caba46,Qualité de l'air insuffisante.,Air quality insufficient.,campaign_content.py
+Game,e4f6a553a489,Chambre froide en panne,Cold store failure,campaign_content.py
+Game,e5d028b6a099,Le compresseur s'est tu. La température monte.,The compressor has gone silent. The temperature is rising.,campaign_content.py
+Game,61376fac0446,"Purger le circuit, puis changer le module du compresseur.","Purge the circuit, then replace the compressor module.",campaign_content.py
+Game,246c424d383d,Température de la chambre froide hors limites.,Cold store temperature out of range.,campaign_content.py
+Game,9cf3093c0519,La chaîne du froid est rompue.,The cold chain is broken.,campaign_content.py
+Game,f1660449153c,Circuit d'eau à sec,Water circuit dry,campaign_content.py
+Game,ab59b1a56b49,Les pompes tournent dans le vide.,The pumps are running on nothing.,campaign_content.py
+Game,508c5e8dcf3c,Remettre le circuit en pression sur place.,Restore the circuit's pressure on site.,campaign_content.py
+Game,a5f989adb7b5,Perte de pression dans le circuit d'eau.,Pressure loss in the water circuit.,campaign_content.py
+Game,934958de9b46,Circuit d'eau critique.,Water circuit critical.,campaign_content.py
+Game,d9d15eabadf8,Fumée dans les gaines,Smoke in the ducts,campaign_content.py
+Game,d5c4c40c5947,Les filtres sont pleins de suie. Tout ce que le vaisseau respire passe par là.,The filters are full of soot. Everything the ship breathes goes through there.,campaign_content.py
+Game,0bd53166d8fa,Changer les filtres.,Replace the filters.,campaign_content.py
+Game,c01b39392666,Fumée dans le réseau d'air.,Smoke in the air network.,campaign_content.py
+Game,00b0b9b66141,Moteur auxiliaire arrêté,Auxiliary engine stopped,campaign_content.py
+Game,b0f895e17370,"Sans lui, le vaisseau vit sur ses réserves de courant.","Without it, the ship is living on its power reserves.",campaign_content.py
+Game,0ebc58734533,"Isoler le moteur, changer ses injecteurs, le relancer.","Isolate the engine, replace its injectors, restart it.",campaign_content.py
+Game,071b11fde6d7,Moteur auxiliaire à l'arrêt. Passage sur réserves.,Auxiliary engine stopped. Switching to reserves.,campaign_content.py
+Game,1070b3db3cc9,Réserves de courant presque épuisées.,Power reserves almost exhausted.,campaign_content.py
+Game,140ba924e72d,Rouvrir le registre,Reopen the damper,campaign_content.py
+Game,b46116988b24,Fermer la vanne de gaz,Close the gas valve,campaign_content.py
+Game,ad706495104d,Forcer l'extinction,Force the extinguisher,campaign_content.py
+Game,90424ff74384,Changer le filtre,Replace the filter,campaign_content.py
+Game,f3b965914290,ruban adhésif,duct tape,campaign_content.py
+Game,aea45860fd7a,Purger le circuit,Purge the circuit,campaign_content.py
+Game,e4e31405f276,Changer le module,Replace the module,campaign_content.py
+Game,9b976fed8924,composants électroniques,electronic components,campaign_content.py
+Game,5351e4dfb1b5,cellule d'énergie,power cell,campaign_content.py
+Game,3ef065174cdc,Brancher le congélateur,Plug in the freezer,campaign_content.py
+Game,4f48d1600017,câble de cuivre,copper cable,campaign_content.py
+Game,4e2a620eb853,Bloquer la vanne,Lock the valve,campaign_content.py
+Game,fa2d8904c369,Réparer le condenseur,Repair the condenser,campaign_content.py
+Game,a4c9a027fb70,pièces mécaniques,mechanical parts,campaign_content.py
+Game,03a2dfa30412,Poser une plaque,Fit a plate,campaign_content.py
+Game,8c6f0b63505b,ferraille,scrap metal,campaign_content.py
+Game,7eccc337b8cd,Ouvrir le disjoncteur,Open the breaker,campaign_content.py
+Game,0a925447b378,Changer l'injecteur,Replace the injector,campaign_content.py
+Game,108b101f7774,Armer le démarreur,Prime the starter,campaign_content.py
+Game,32420df21c97,Purger,Purge,campaign_content.py
+Game,8f519677418a,Ventilation du pont technique,Technical deck ventilation,campaign_content.py
+Game,3100c453a200,"Trois registres se sont refermés sous les quartiers. Personne n'y a touché. Il faut les rouvrir à la main, dans l'ordre qu'on veut.","Three dampers have shut under the quarters. Nobody touched them. They have to be reopened by hand, in any order you like.",campaign_content.py
+Game,784c72304b9b,Rouvrir le registre avant,Reopen the forward damper,campaign_content.py
+Game,27fc2fa8c64a,Rouvrir le registre central,Reopen the central damper,campaign_content.py
+Game,fa587973582b,Rouvrir le registre arrière,Reopen the aft damper,campaign_content.py
+Game,7021b007e866,"Trois registres, trois coins du pont. Commencez par le plus loin, vous rentrerez en marchant vers la lumière.","Three dampers, three corners of the deck. Start with the farthest, you'll walk home toward the light.",campaign_content.py
+Game,a2b5a4d602f4,Taux de dioxyde en hausse dans les quartiers. L'équipage respire plus vite. Le reste aussi.,Dioxide levels rising in the quarters. The crew is breathing faster. So is everything else.,campaign_content.py
+Game,e8744cc26f7e,"On a la tête qui tourne, ici. Dépêchez-vous.",Our heads are spinning in here. Hurry.,campaign_content.py
+Game,60e1132f930c,"Je sens l'air. C'est bon, rentrez.","I can feel the air. That's it, come home.",campaign_content.py
+Game,56f1460221d7,Circulation rétablie. Les registres ont été fermés de l'intérieur. Je n'ai pas d'explication.,Circulation restored. The dampers were closed from the inside. I have no explanation.,campaign_content.py
+Game,0cea750a71ae,Feu en cuisine,Kitchen fire,campaign_content.py
+Game,ecf3331a49d1,"Le feu a pris derrière les fourneaux. Couper le gaz d'abord, puis forcer les deux têtes d'extinction. Dans l'autre ordre, on nourrit les flammes.","The fire started behind the stoves. Cut the gas first, then force both extinguisher heads. Do it the other way around and you feed the flames.",campaign_content.py
+Game,123f625344de,Couper la vanne de gaz,Close the gas valve,campaign_content.py
+Game,4884c88dea60,"Déclencher l'extinction, côté fourneaux","Trigger the extinguisher, stove side",campaign_content.py
+Game,381f709dbdef,"Déclencher l'extinction, côté réserve","Trigger the extinguisher, storeroom side",campaign_content.py
+Game,b16710a42574,Le gaz d'abord. J'insiste : le gaz d'abord.,Gas first. I insist: gas first.,campaign_content.py
+Game,b31753572e8b,Température en cuisine : deux cents degrés et en hausse.,Kitchen temperature: two hundred degrees and rising.,campaign_content.py
+Game,c9de496d502b,"Gaz coupé. Maintenant l'eau, vite.","Gas is off. Now the water, quick.",campaign_content.py
+Game,a9b31f3256e2,"C'est éteint ! On mangera froid, mais on mangera.","It's out! We'll eat cold, but we'll eat.",campaign_content.py
+Game,08966ce1d2ab,Incendie maîtrisé. Pertes de nourriture acceptables. Pour l'instant.,Fire under control. Food losses acceptable. For now.,campaign_content.py
+Game,d015c3f2b7f4,Suie dans les gaines,Soot in the ducts,campaign_content.py
+Game,a051bc2f926b,"La fumée de la cuisine est partie dans les gaines, et les filtres ont lâché. Il faut ramper jusqu'à eux et en changer deux.","The kitchen smoke went into the ducts, and the filters gave out. You'll have to crawl to them and replace two.",campaign_content.py
+Game,93db5f86933f,Changer le premier filtre,Replace the first filter,campaign_content.py
+Game,4dae04d25b6f,Changer le second filtre,Replace the second filter,campaign_content.py
+Game,be0c72cecca1,"Les gaines. Pardon. Si ça gratte plus loin, vous ne bougez plus.","The ducts. Sorry. If something scratches farther down, you stop moving.",campaign_content.py
+Game,038ff84a78a4,Des particules atteignent l'infirmerie.,Particles are reaching the infirmary.,campaign_content.py
+Game,3859336b27dc,L'air est propre. Sortez de là-dedans.,The air's clean. Get out of there.,campaign_content.py
+Game,1b4171180a02,Filtration nominale. Il y avait des cheveux dans les anciens filtres.,Filtration nominal. There was hair in the old filters.,campaign_content.py
+Game,daa4d6a12740,"Le compresseur est mort et notre plus grosse réserve de frais tiédit. Purger le circuit, puis changer le module. Il faudra des pièces.","The compressor is dead and our largest stock of fresh food is warming up. Purge the circuit, then replace the module. It will take parts.",campaign_content.py
+Game,79b7127d3482,Purger le circuit de froid,Purge the cooling circuit,campaign_content.py
+Game,8e2a9180fee1,Changer le module du compresseur,Replace the compressor module,campaign_content.py
+Game,0fa26ee232e0,"Vous avez les pièces ? Sinon, fouillez en route. Ou bricolez, mais ça ne tiendra pas.","Got the parts? If not, search on the way. Or improvise, but it won't hold.",campaign_content.py
+Game,3cf342d425dc,Chambre froide : quatre degrés. Le givre fond.,Cold store: four degrees. The frost is melting.,campaign_content.py
+Game,0d620e6c7fe0,J'ai entendu la purge d'ici. Tout le pont l'a entendue. Changez le module et partez.,I heard the purge from here. The whole deck heard it. Replace the module and go.,campaign_content.py
+Game,0a121d6e7b70,Compresseur en marche. Moins douze degrés dans une heure.,Compressor running. Minus twelve degrees in one hour.,campaign_content.py
+Game,f4bcaa3b7ae3,Des semaines de repas sauvées. Je vous garde une part de quelque chose.,Weeks of meals saved. I'll keep you a share of something.,campaign_content.py
+Game,683a9c57818e,Congélateur de secours,Backup freezer,campaign_content.py
+Game,f0c38b7b480e,"La chambre froide est perdue, mais il reste un congélateur dans la soute. Le brancher avant que le reste ne tourne. La soute est loin, noire, et ses pièces sont à prendre.","The cold store is lost, but there's still a freezer in the hold. Plug it in before the rest goes bad. The hold is far, dark, and its parts are there for the taking.",campaign_content.py
+Game,7cacbd5ea1d1,Brancher le congélateur de secours de la soute,Plug in the backup freezer in the hold,campaign_content.py
+Game,75bd458c7103,Je n'ai jamais aimé la soute. Prenez des piles.,I never liked the hold. Take batteries.,campaign_content.py
+Game,feb9d77409c8,"Ça commence à sentir, ici. Ce qu'on a sauvé ne tiendra pas longtemps.",It's starting to smell in here. What we saved won't last long.,campaign_content.py
+Game,b8938ecb1930,Il tourne ! On transfère ce qui reste. Rentrez entier.,It's running! We're moving what's left. Come home in one piece.,campaign_content.py
+Game,cc1aa9d5fb5d,Une partie du frais est sauvée.,Part of the fresh food is saved.,campaign_content.py
+Game,6940df42be49,Pompes des serres,Greenhouse pumps,campaign_content.py
+Game,2ebe7d2ba434,"Les serres se vident. Trois vannes à bloquer pour remettre la pression, mais aucune ne tient seule : il faut que les trois soient fermées en même temps. Moins d'une minute entre la première et la dernière.","The greenhouses are draining. Three valves to lock to bring the pressure back, but none of them holds alone: all three must be closed at the same time. Less than a minute between the first and the last.",campaign_content.py
+Game,712e5ac6f274,Bloquer la vanne du bassin,Lock the basin valve,campaign_content.py
+Game,58231f2a251a,Bloquer la vanne des rampes,Lock the sprinkler valve,campaign_content.py
+Game,fba46fa40810,Bloquer la vanne de retour,Lock the return valve,campaign_content.py
+Game,246ec2b5446a,"Repérez les trois vannes avant de toucher à la première. Après, il faudra courir.","Find all three valves before you touch the first. After that, you'll have to run.",campaign_content.py
+Game,fcc729ef3b38,Les racines sont à l'air libre. Les cultures tiendront encore quelques minutes.,The roots are exposed. The crops will last a few more minutes.,campaign_content.py
+Game,2901d6291712,"La pression remonte. Vous avez couru, et tout ce qui vit là-bas le sait. Sortez.","Pressure's coming back. You ran, and everything that lives over there knows it. Get out.",campaign_content.py
+Game,d5de7680b291,Irrigation rétablie. Les serres nous nourriront encore.,Irrigation restored. The greenhouses will go on feeding us.,campaign_content.py
+Game,e589dc13284c,Condenseurs des machines,Engine condensers,campaign_content.py
+Game,ba8abe7cd342,"Les serres ont vidé le circuit. Deux condenseurs, en salle des machines, peuvent refaire de l'eau si on les répare.",The greenhouses drained the circuit. Two condensers in the engine room can make water again if they're repaired.,campaign_content.py
+Game,ad2d8aa10a53,Remettre le condenseur bâbord en route,Get the port condenser running again,campaign_content.py
+Game,7ecbf1c6fde5,Remettre le condenseur tribord en route,Get the starboard condenser running again,campaign_content.py
+Game,a50e904fb7bd,Salle des machines. Personne n'en est remonté depuis l'incident. Faites mieux.,The engine room. Nobody has come back up from there since the incident. Do better.,campaign_content.py
+Game,956122ed7297,On rationne l'eau. Ça ne plaît à personne.,We're rationing water. Nobody's happy about it.,campaign_content.py
+Game,5fc1c1baecdb,Condensation en cours. L'eau aura un goût.,Condensation in progress. The water will have a taste.,campaign_content.py
+Game,f23c3135544f,Un verre chacun. Aux absents.,One glass each. To absent friends.,campaign_content.py
+Game,de7d6870866f,Fissures dans la soute,Cracks in the hold,campaign_content.py
+Game,d7538d92c0ce,"La coque a cédé en deux endroits. Il faut de la ferraille pour les plaques, et il faudra frapper fort. Tout ce qui vit dans la soute va l'entendre.","The hull has given way in two places. You need scrap metal for the plates, and you'll have to hit hard. Everything that lives in the hold will hear it.",campaign_content.py
+Game,f9dd95aa448d,Souder une plaque sur la fissure haute,Weld a plate over the upper crack,campaign_content.py
+Game,cf4277d85176,Souder une plaque sur la fissure basse,Weld a plate over the lower crack,campaign_content.py
+Game,adee4d353740,"Posez une plaque, cachez-vous, écoutez. Ensuite la seconde.","Fit a plate, hide, listen. Then the second one.",campaign_content.py
+Game,4a47bfd47752,La soute perd une atmosphère par heure. Et des caisses.,The hold is losing one atmosphere per hour. And crates.,campaign_content.py
+Game,a13d1cf8e8d8,Une de faite. Quelque chose a bougé derrière vous. Attendez un peu avant l'autre.,One done. Something moved behind you. Wait a little before the next.,campaign_content.py
+Game,19feec7f556f,"Ça tient. Rentrez, et sans bruit cette fois.","It's holding. Come home, and quietly this time.",campaign_content.py
+Game,98d8fbffaf3f,Étanchéité rétablie. La soute reste à nous.,Seal restored. The hold remains ours.,campaign_content.py
+Game,e45dab02a795,Moteur auxiliaire,Auxiliary engine,campaign_content.py
+Game,5d4113e64c72,"Le moteur auxiliaire s'est arrêté : sans lui, les ponts passagers s'éteindront un par un. L'isoler, changer ses deux injecteurs, puis armer les deux démarreurs dans la même demi-minute. C'est le plus loin que vous irez.","The auxiliary engine has stopped: without it, the passenger decks will go dark one by one. Isolate it, replace its two injectors, then prime both starters within the same half minute. This is the farthest you will go.",campaign_content.py
+Game,2cbfcd3cb1aa,Isoler le moteur du réseau,Isolate the engine from the network,campaign_content.py
+Game,92b39988b239,Changer l'injecteur supérieur,Replace the upper injector,campaign_content.py
+Game,a90d9e35f5d8,Changer l'injecteur inférieur,Replace the lower injector,campaign_content.py
+Game,91e8e939ffef,Armer le démarreur bâbord,Prime the port starter,campaign_content.py
+Game,37eb288a6929,Armer le démarreur tribord,Prime the starboard starter,campaign_content.py
+Game,a6a93f059b90,Prenez tout ce que vous pouvez porter. On vous attend. On vous attendra.,Take everything you can carry. We're waiting for you. We'll keep waiting.,campaign_content.py
+Game,edc0af18bbc8,Réserves à soixante pour cent. J'éteins ce qui ne sert à personne.,Reserves at sixty percent. I am switching off what is of use to nobody.,campaign_content.py
+Game,46031cc257bb,Réserves à trente pour cent. Je coupe la galerie marchande.,Reserves at thirty percent. I am cutting the shopping arcade.,campaign_content.py
+Game,e3d70e39f213,Isolé. Vous pouvez mettre les mains dedans.,Isolated. You can put your hands in it.,campaign_content.py
+Game,278d30a77182,Moteur auxiliaire en marche. Je rallume.,Auxiliary engine running. I am turning the lights back on.,campaign_content.py
+Game,c8fad3f33a60,"Tout le pont a crié quand les lumières sont revenues. De joie, je précise.","The whole deck screamed when the lights came back. For joy, I should add.",campaign_content.py
+Game,93fed0a2b6b5,Test : étapes et pièces,Test: steps and parts,campaign_content.py
+Game,990cf458ddda,"Purger, puis changer le module avec les pièces posées au sol. Sans elles, bricoler : la panne revient au bout d'une minute.","Purge, then replace the module with the parts lying on the floor. Without them, improvise: the fault comes back after a minute.",campaign_content.py
+Game,93870ea6e824,Étape 1 : purger,Step 1: purge,campaign_content.py
+Game,9ca4a32c8caf,Étape 2 : changer le module,Step 2: replace the module,campaign_content.py
+Game,10ea886df9d2,"Test : étape 1 faite, le module se change maintenant.","Test: step 1 done, the module can now be replaced.",campaign_content.py
+Game,01bf88c2bbf1,Test : réussi.,Test: success.,campaign_content.py
+Game,1fdac9d75b33,Test : deux vannes ensemble,Test: two valves together,campaign_content.py
+Game,483afabab474,Bloquer les deux vannes en moins de 20 secondes. La laisser passer (90 s) fait perdre la mission et ouvre la suivante.,Lock both valves in under 20 seconds. Letting it expire (90 s) loses the mission and opens the next one.,campaign_content.py
+Game,e3fddbf15447,Tenir la vanne A,Hold valve A,campaign_content.py
+Game,8eee226c8640,Tenir la vanne B,Hold valve B,campaign_content.py
+Game,962ae6dfbf5d,Test : les deux vannes ont tenu ensemble.,Test: both valves held together.,campaign_content.py
+Game,11b78e81a2da,"Sans elle, le noir gagne l'atelier.","Without it, the dark reaches the workshop.",campaign_content.py
+Game,4e6afe6ce4a3,La sous-station B surchauffe. L'atelier sera le prochain à s'éteindre.,Substation B is overheating. The workshop will be the next to go dark.,campaign_content.py
+Game,fae25116e6bc,"La surcharge monte, mais vous y êtes presque. Continuez.","The overload is climbing, but you're almost there. Keep going.",campaign_content.py
+Game,7a39a0506e6c,L'atelier vient de s'éteindre à son tour. La sous-station attend toujours.,The workshop has just gone dark in turn. The substation is still waiting.,campaign_content.py
+Game,f4c7bf141c5a,"Sans air, ce qui vit sous les quartiers remontera.","Without air, what lives under the quarters will come up.",campaign_content.py
+Game,124b8a7f3e75,On évacue le pont du bas. Il ne reste pas beaucoup d'air là-dedans.,We're evacuating the lower deck. There's not much air left in there.,campaign_content.py
+Game,c039ae4a423f,"Vous y êtes ? Alors finissez, on tient encore deux minutes.","You're there? Then finish it, we can hold two more minutes.",campaign_content.py
+Game,3e9cd20acf1d,J'ai basculé sur l'air de secours. Le pont technique est abandonné. Il ne le restera pas longtemps.,I have switched to emergency air. The technical deck is abandoned. It will not stay that way for long.,campaign_content.py
+Game,0353d2253254,Tout ce qui se mange en cuisine brûlera.,Everything edible in the kitchen will burn.,campaign_content.py
+Game,956e3ee686d9,"Je vois la fumée d'ici. Il reste quelques minutes, pas plus.","I can see the smoke from here. A few minutes left, no more.",campaign_content.py
+Game,f65463e55ec7,Les portes coupe-feu tiennent encore. Deux minutes !,The fire doors are still holding. Two minutes!,campaign_content.py
+Game,32af50629cae,"La cuisine a brûlé. Le feu s'est éteint faute de combustible. La fumée, elle, est partie dans les gaines.","The kitchen has burned down. The fire went out for lack of fuel. The smoke, however, went into the ducts.",campaign_content.py
+Game,21db420ab07d,L'infirmerie ne pourra plus soigner personne.,The infirmary won't be able to treat anyone anymore.,campaign_content.py
+Game,1e4211ace64c,On tousse tous. L'infirmerie est pleine.,We're all coughing. The infirmary is full.,campaign_content.py
+Game,340db8933ae4,Encore deux minutes d'air. Continuez.,Two more minutes of air. Keep going.,campaign_content.py
+Game,19381ed41dc9,La pharmacie est couverte de suie. La moitié des stocks est à jeter.,The pharmacy is covered in soot. Half the stock has to be thrown away.,campaign_content.py
+Game,0f7ea5ab58a7,Vos filtres de fortune viennent de lâcher. Ça fume de nouveau.,Your makeshift filters just gave out. It's smoking again.,campaign_content.py
+Game,75700359f38f,Le plus gros stock de frais pourrira.,The largest stock of fresh food will rot.,campaign_content.py
+Game,61342409b433,La viande change de couleur. Il ne reste pas longtemps.,The meat's changing color. Not much time left.,campaign_content.py
+Game,0b0b88806b64,On a fermé les portes pour garder le froid. Deux minutes.,We closed the doors to keep the cold in. Two minutes.,campaign_content.py
+Game,14d20b9d4c5e,"C'est fini, tout a tourné. Il reste un congélateur dans la soute. Loin.","It's over, everything's gone bad. There's still a freezer in the hold. Far away.",campaign_content.py
+Game,7b72f90c9973,Le module bricolé de la chambre froide a grillé.,The makeshift module in the cold store has burned out.,campaign_content.py
+Game,8eae354c7718,Le peu de frais sauvé sera perdu aussi.,What little fresh food we saved will be lost too.,campaign_content.py
+Game,d4582996a0f6,Ce qu'on a sauvé commence à fondre.,What we saved is starting to thaw.,campaign_content.py
+Game,f56dedaf08b5,On a tout emballé dans des couvertures. Deux minutes.,We wrapped everything in blankets. Two minutes.,campaign_content.py
+Game,3df49c07b3f3,On a tout jeté dans le sas. On vivra de conserves.,We threw it all out the airlock. We'll live on cans.,campaign_content.py
+Game,0a0d4a4fb89b,Votre branchement de la soute vient de sauter.,Your hookup in the hold just blew.,campaign_content.py
+Game,70215d8705c1,Les seules cultures du vaisseau mourront.,The only crops on the ship will die.,campaign_content.py
+Game,f6873c8da0a7,Les feuilles jaunissent. Perte des cultures imminente.,The leaves are turning yellow. Loss of the crops imminent.,campaign_content.py
+Game,fd7fd5f91fcf,Les racines gardent un peu d'eau. Deux minutes !,The roots are holding a little water. Two minutes!,campaign_content.py
+Game,bde8c6833391,Les cultures ont séché. Il faudra refaire de l'eau en salle des machines.,The crops have dried out. We'll have to make water again in the engine room.,campaign_content.py
+Game,b366e19d9b56,L'eau potable sera rationnée pour de bon.,Drinking water will be rationed for good.,campaign_content.py
+Game,966af13486b3,Les réservoirs sonnent creux.,The tanks sound hollow.,campaign_content.py
+Game,22b6b5749f7a,On boit les dernières bouteilles. Deux minutes.,We're drinking the last bottles. Two minutes.,campaign_content.py
+Game,f0ccb9e26aa8,Rationnement maximal. Un verre par jour.,Maximum rationing. One glass a day.,campaign_content.py
+Game,6ad28ab53c28,Les condenseurs rafistolés se sont arrêtés.,The patched-up condensers have stopped.,campaign_content.py
+Game,e0ed2b21d7b2,La moitié des réserves de la soute partira dans le vide.,Half the stores in the hold will go out into the void.,campaign_content.py
+Game,66b7c4d4d24d,La fissure s'élargit. Je devrai sceller la soute.,The crack is widening. I will have to seal the hold.,campaign_content.py
+Game,79dc68141d13,"Je retarde la fermeture des portes. Deux minutes, Officier.","I am delaying the doors. Two minutes, Officer.",campaign_content.py
+Game,caafba3a8872,J'ai ouvert la soute au vide pour sauver la coque. La moitié des réserves est dehors.,I opened the hold to vacuum to save the hull. Half the stores are outside.,campaign_content.py
+Game,928f7d527f9b,Une de vos plaques vient de sauter. On entend siffler d'ici.,One of your plates just blew off. We can hear the whistling from here.,campaign_content.py
+Game,76ff73984eb9,Les ponts passagers s'éteindront.,The passenger decks will go dark.,campaign_content.py
+Game,6e826e0a684f,Il me reste de quoi éclairer un pont. Je dois choisir lequel.,I have enough left to light one deck. I must choose which.,campaign_content.py
+Game,58520f3fe21f,Je vous donne tout ce qui reste. Deux minutes.,I am giving you everything that remains. Two minutes.,campaign_content.py
+Game,e2a4bba20ea7,J'ai coupé les ponts passagers. Le moteur attendra que vous soyez prêt.,I have cut the passenger decks. The engine will wait until you are ready.,campaign_content.py
+Game,d15fe3f6c11d,Les injecteurs de fortune ont fondu. Le moteur s'arrête de nouveau.,The makeshift injectors have melted. The engine is stopping again.,campaign_content.py
+Game,1c38a5523a1f,Test : perdue au bout de 90 s.,Test: lost after 90 s.,campaign_content.py
+Game,c5e5a1b59947,Test : bientôt trop tard.,Test: soon too late.,campaign_content.py
+Game,c31e823c09d6,Test : 15 secondes de sursis.,Test: 15 seconds of grace.,campaign_content.py
+Game,a12d1fde984a,Test : perdue. La mission suivante arrive.,Test: lost. The next mission is coming.,campaign_content.py
+Game,9ff01b1e782e,Test : la réparation bricolée a lâché.,Test: the makeshift repair gave out.,campaign_content.py

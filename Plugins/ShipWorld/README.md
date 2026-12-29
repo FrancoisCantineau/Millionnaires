@@ -58,6 +58,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UShipWorldSettings` | Project Settings > Game > Ship World. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`ShipIncidents.WholeShip`, `ShipPowerPanel.Powered`, `ShipPowerPanel.Repair`
+
 ### Gameplay tags it defines
 
 `Event.Incident.Active`, `Event.Incident.Escalated`, `Event.Incident.Query`, `Event.Incident.Resolved`, `Event.Incident.Triggered`, `Incident.AffectsSystem.Door`, `Incident.AffectsSystem.Light`, `Incident.AffectsSystem.Power`, `Incident.AffectsSystem.Transit`, `Incident.Power`, `Incident.Severity.Critical`, `Incident.Severity.Major`, `Incident.Severity.Minor`

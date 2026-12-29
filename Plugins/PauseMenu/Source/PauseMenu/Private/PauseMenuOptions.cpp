@@ -8,7 +8,9 @@
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
+#include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
+#include "Internationalization/TextLocalizationManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "PauseMenuKeys.h"
 #include "PauseMenuLookModifier.h"
@@ -44,6 +46,12 @@ void UPauseMenuOptions::Deinitialize()
 	ApplyToCamera(nullptr);
 	ApplyBrightness(OriginalGamma);
 	GameText::UseOverrides(true);
+#if WITH_EDITOR
+	if (GIsEditor)
+	{
+		FTextLocalizationManager::Get().DisableGameLocalizationPreview();
+	}
+#endif
 	if (VolumeMix && GetWorld())
 	{
 		UGameplayStatics::PopSoundMixModifier(this, VolumeMix);
@@ -240,7 +248,13 @@ const FPauseMenuLanguage* UPauseMenuOptions::GetLanguage() const
 {
 	const TArray<FPauseMenuLanguage>& Languages = GetDefault<UPauseMenuSettings>()->Languages;
 	const FString& Chosen = GetDefault<UPauseMenuPreferences>()->Language;
-	const FPauseMenuLanguage* Found = Languages.FindByPredicate([&Chosen](const FPauseMenuLanguage& Language) { return Language.Culture == Chosen; });
+	const auto Find = [&Languages](const FString& Culture) { return Languages.FindByPredicate([&Culture](const FPauseMenuLanguage& Language) { return Language.Culture == Culture; }); };
+	const FPauseMenuLanguage* Found = Find(Chosen);
+	// Never chosen: the language of the player's system, when the game speaks it. The editor keeps the first one.
+	if (!Found && !GIsEditor)
+	{
+		Found = Find(FInternationalization::Get().GetDefaultLanguage()->GetTwoLetterISOLanguageName());
+	}
 	return Found ? Found : (Languages.Num() > 0 ? &Languages[0] : nullptr);
 }
 
@@ -252,7 +266,13 @@ void UPauseMenuOptions::ApplyLanguage() const
 		return;
 	}
 	GameText::UseOverrides(Language->bUseGameTexts);
-	// In the editor this would translate the editor itself.
+#if WITH_EDITOR
+	// Changing the culture would translate the editor itself: only the texts of the game are.
+	if (GIsEditor)
+	{
+		FTextLocalizationManager::Get().EnableGameLocalizationPreview(Language->Culture);
+	}
+#endif
 	if (!GIsEditor && !Language->Culture.IsEmpty() && !FInternationalization::Get().SetCurrentLanguageAndLocale(Language->Culture))
 	{
 		UE_LOG(LogPauseMenuOptions, Warning, TEXT("Culture '%s' is not in this build (Project Settings > Packaging > Localizations to Package)."), *Language->Culture);

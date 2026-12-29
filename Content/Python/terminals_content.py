@@ -20,6 +20,7 @@ import os
 import re
 import sys
 
+import game_text
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -97,7 +98,7 @@ def tags(*names):
 
 
 def text(s):
-    return unreal.Text(s)
+    return game_text.text(s)
 
 
 def make_asset(directory, name, cls):
