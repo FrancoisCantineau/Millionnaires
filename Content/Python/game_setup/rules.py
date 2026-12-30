@@ -560,7 +560,7 @@ def story(level, book):
     # The engineering terminal is part of the story, and of older guides: alone, it does not start this list.
     stations = ["Engineering"] + [t["id"] for t in story_terminals.TERMINALS]
     if not pages and not any("DA_Terminal_" + s in screens for s in stations[1:]):
-        book.absent("Histoire du vaisseau", "Poser des Story Document (Fragment Id, un mesh de papier) et les cinq terminaux de l'histoire, zone par zone (Docs/Histoire)")
+        book.absent("Histoire du vaisseau", "Poser des Story Document (Fragment Id, un mesh de papier) et les six terminaux de l'histoire, zone par zone (Docs/Histoire, Docs/Fin)")
         return
     placed = {}
     for page in pages:

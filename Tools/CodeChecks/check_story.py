@@ -114,6 +114,8 @@ for s in stations.values():
             if lock['knowledge'] not in tags:
                 say('%s: %s is declared nowhere' % (s['id'], lock['knowledge']))
         for label, kind, target, revealed in entries:
+            if kind not in ('PAGE', 'DOCUMENT', 'EXIT', 'ENDING'):
+                say('%s: "%s" has an unknown kind %s' % (s['id'], label, kind))
             if len(terminals.plain(label)) > COLUMNS:
                 say('%s: "%s" is too long for the screen' % (s['id'], label))
             if kind == 'DOCUMENT':

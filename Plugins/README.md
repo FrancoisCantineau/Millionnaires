@@ -107,6 +107,7 @@ Rules:
 | ApexCreature | One rare creature for the whole game: hunger on the game clock, travels from zone to zone without any level loaded, omens before it takes a body, leaves fed, starved, driven off or bored. Lures, a body made of light, bus events. Its body and AI are up to the game. Saved. | GameplayCore, SaveFramework, InteractionContracts |
 | RepairPoints | Things to repair on site by hand: hold the place for a while, noisy, pauses when the worker walks away and keeps its progress; recipes as data (parts used up, patched-up repairs that do not last, points to hold together); asked for by bridges (a mission, an incident); ready-made actor with a status light. | GameplayCore, InteractionContracts |
 | StoryArchive | A story told in fragments, as data: what was found (read, noticed, heard), leads to what was not, questions the player puts together, a page on screen to read. Saved. | GameplayCore, SaveFramework |
+| Endings | How a game can end, as data: stages of a final decision, choices with what the player must know, a wait on the game clock, epilogues that only tell what is true in this game. Never forced, the game goes on after. Saved. | GameplayCore, SaveFramework |
 | CrewVoices | What the characters say and when: a book of lines as data, chosen by the moment, who is there, their stress and who the player is; never the same twice in a row, silences, small talk. Text first, recorded voices later. Saved. | GameplayCore, SaveFramework |
 | Stealth | Hiding: exposure, noise meter, breath to hold, hiding spots, things to throw as a lure, noisy floors, background hum. Bridges tell the AI. Saved. | GameplayCore, LightSense, InteractionContracts, SaveFramework |
 
@@ -243,6 +244,8 @@ Rules:
 | PlayerHUDStoryBridge | A line on the HUD when a fragment joins the file, or when a question can be answered. PlayerHUD + StoryArchive. |
 | StoryShipLifeBridge | Story and ship life: notes and recorders open on the page of the story reader; Story Document, a note whose words come from the archive. |
 | StoryTerminalsBridge | Story and terminals: the file (questions, leads, timeline, putting the pieces together). |
+| EndingsTerminalsBridge | Endings and terminals: the choices of the final decision on a page of a terminal. |
+| EndingsShipWorldBridge | Endings and the save of the game: "New game" at the end of an epilogue. |
 | StoryDialogueBridge | Story and dialogue: fragments that are heard, on the radio with subtitles. |
 | PlayerHUDRepairBridge | A bar for the repair in progress, another for a point that only holds for a moment. PlayerHUD + RepairPoints. |
 | PlayerHUDDialogueBridge | The last radio messages, shown with the check key. The subtitle of the line being said stays that of DialogueSystem. PlayerHUD + DialogueSystem. |

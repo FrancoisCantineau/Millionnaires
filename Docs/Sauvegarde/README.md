@@ -57,6 +57,7 @@ Pour reprendre automatiquement au lancement : Project Settings > Ship World > Sa
 | Joueur : vie et psychose | `CombatSaveBridge` (nouveau) |
 | Relève et corps à terre | `PlayerRecoverySaveBridge` |
 | Histoire : fragments trouvés, questions conclues | `StoryArchive` |
+| Fin : où en est l'appel, remorqueur en route, choix faits, ce que l'épilogue racontera | Endings |
 | Moral, interphone, survivants, sabotage, quêtes, tutoriel, établi | leurs plugins |
 
 Désactiver un pont retire seulement sa ligne.

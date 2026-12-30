@@ -35,7 +35,7 @@ de la fenêtre :
 | Première ligne | Quoi faire |
 |---|---|
 | `TOUT EST BON` | Passer à la suite |
-| `41 tests : 38 réussis, 3 en échec` | Le jeu se lance quand même. Sous chaque `ÉCHEC`, la phrase en anglais après `>` dit ce qui n'est pas arrivé. Envoyer le rapport à Claude |
+| `44 tests : 41 réussis, 3 en échec` | Le jeu se lance quand même. Sous chaque `ÉCHEC`, la phrase en anglais après `>` dit ce qui n'est pas arrivé. Envoyer le rapport à Claude |
 | `AUCUN TEST N'A TOURNÉ` ou `LES TESTS N'ONT PAS PU TOURNER` | La raison est écrite juste après : pas compilé, module manquant, Unreal introuvable |
 
 « La même erreur dans plusieurs tests » se corrige d'abord : c'est souvent une seule cause. Si « Le petit monde des tests marche » échoue, c'est
@@ -177,6 +177,7 @@ Chacun a besoin d'un mesh, sinon il est invisible.
 |---|---|---|
 | Sabotage | `Sabotage Site`, `Sabotage Evidence Board`, six `Sabotage Suspect Card` | `Docs/Sabotage` |
 | Histoire du vaisseau | 19 `Story Document` et cinq terminaux, une question à la fois | `Docs/Histoire` |
+| Fin de la partie | Un sixième terminal, la balise de secours, aux machines | `Docs/Fin` |
 | Survivants barricadés | Un PNJ avec un `Survivor Component`, un `Survivor Intercom` à sa porte | `Docs/Sabotage` |
 | Équipiers à secourir | `Crew Rescue Director`, `Crew Rescue Site`, le tag d'acteur `Crew.RallyPoint` | `Docs/Ambiance` |
 | Moments d'équipage | `Crew Moment Spot` | `Docs/Equipage` |

@@ -415,7 +415,7 @@ def story(bay):
             mesh.set_static_mesh(P.cube)
             mesh.set_editor_property("relative_scale3d", unreal.Vector(0.3, 0.2, 0.03))
     cls = util.bp_class("/Game/20-Blueprints/Terminals/BP_Terminal") or util.native_class("Terminals", "TerminalActor")
-    for name, dx in (("Security", -350), ("ControlRoom", 350)):
+    for name, dx in (("Security", -350), ("ControlRoom", 350), ("Beacon", 0)):
         definition = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_" + name)
         term = P.spawn(cls, bay.L(dx, 850, 0), bay.yaw_to_hub, "Terminal_" + name,
                        props={"Zone": zone, "TerminalId": unreal.Name("TG_Story_" + name)})
@@ -424,9 +424,10 @@ def story(bay):
         elif not definition:
             util.note(bay.name, "warn", "DA_Terminal_%s missing: run py story_content.py and missions_content.py first" % name)
     bay.sign([
-        "Lire les pages : reutiliser ou s'eloigner pour les reposer. A gauche le poste de securite, a droite le dossier de bord.",
+        "Lire les pages : reutiliser ou s'eloigner pour les reposer. A gauche le poste de securite, au milieu la balise de secours, a droite le dossier de bord.",
         "story.status | story.find all | story.deduce all | story.reset",
         "La brochure donne le mot de passe du capitaine. Chaque page ouvre une piste au dossier.",
+        "Fin : ending.learn start, puis la balise | ending.arrive | ending.show Door, Dark, Nominal | ending.reset",
     ], z=480.0)
 
 

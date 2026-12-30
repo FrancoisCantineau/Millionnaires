@@ -2,7 +2,8 @@
 terminals_content.py, which takes its files here too. Texts are written with accents and lose them on screen, like
 everything these old machines print.
 
-pages: (id, title, text, lock, [(label, kind, target, revealed by knowledge)]). kind: PAGE, DOCUMENT, EXIT.
+pages: (id, title, text, lock, [(label, kind, target, revealed by knowledge)]). kind: PAGE, DOCUMENT, EXIT, or
+ENDING (the choices of endings.py open from the place "target", when the Endings plugin is there; else the label alone).
 lock: None or {"code", "knowledge", "hint", "lock_id"}.
 """
 import unicodedata
@@ -50,10 +51,17 @@ TERMINALS = [
          ("mail", "MESSAGERIE DU CAPITAINE", "",
           {"code": "EURYDICE0306", "knowledge": "Knowledge.Code.CaptainLog", "hint": "Son nom, et le jour où nous sommes partis. Jour puis mois.",
            "lock_id": "cmd00.captain"}, [
-              ("1 message en attente d'envoi", "DOCUMENT", "k_queue", "Knowledge.Story.Queue"),
+              ("Copie du message de J+214, 22:03", "DOCUMENT", "k_queue", "Knowledge.Story.Queue"),
+              ("", "ENDING", "Captain", None),
               ("Re: demande de retour anticipé", "DOCUMENT", "k_company", None),
               ("Rapport quotidien à la compagnie", "DOCUMENT", "c_daily", None),
               ("Journal de bord", "DOCUMENT", "k_log", None)]),
+     ]},
+    {"id": "Beacon", "system": "BALISE DE SECOURS - COMMANDE LOCALE", "station": "ENG-09", "zone": "Zone.Engine",
+     "pages": [
+         ("main", "BALISE DE SECOURS", "Alimentation : circuit auxiliaire. Antenne : prête. Signature : non demandée.", None, [
+             ("Aucun message à envoyer.", "ENDING", "Beacon", None),
+             ("Quitter", "EXIT", None, None)]),
      ]},
 ]
 

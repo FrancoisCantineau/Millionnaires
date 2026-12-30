@@ -47,6 +47,10 @@ struct SURVIVORS_API FSurvivorsSaveData
 
 	UPROPERTY(SaveGame)
 	TMap<FName, FSurvivorSaveEntry> Survivors;
+
+	/** What the player learned, for the deals that wait for it. */
+	UPROPERTY(SaveGame)
+	FGameplayTagContainer Known;
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnSurvivorRegistered, USurvivorComponent*);
@@ -60,6 +64,7 @@ class SURVIVORS_API USurvivorsSubsystem : public UGameInstanceSubsystem, public 
 
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
 
 	static USurvivorsSubsystem* Get(const UObject* WorldContextObject);
 
@@ -76,6 +81,10 @@ public:
 
 	const FSurvivorSaveEntry* FindEntry(FName SurvivorId) const { return Data.Survivors.Find(SurvivorId); }
 	void WriteEntry(FName SurvivorId, const FSurvivorSaveEntry& Entry);
+
+	/** The player learned this (Event.Knowledge.Learned, any sender). */
+	UFUNCTION(BlueprintPure, Category = "Survivors")
+	bool IsKnown(FGameplayTag Knowledge) const { return Knowledge.IsValid() && Data.Known.HasTagExact(Knowledge); }
 
 	/** Forgets every survivor's state (new game). Loaded survivors go back to their start. */
 	UFUNCTION(BlueprintCallable, Category = "Survivors")
@@ -97,4 +106,7 @@ public:
 private:
 	FSurvivorsSaveData Data;
 	TMap<FName, TWeakObjectPtr<USurvivorComponent>> Loaded;
+
+	FGameplayTag KnowledgeTag;
+	FDelegateHandle KnowledgeHandle;
 };

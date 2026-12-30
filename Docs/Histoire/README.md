@@ -1,6 +1,6 @@
 # L'histoire du vaisseau
 
-**Cette page dévoile tout.** Le joueur, lui, ne reçoit jamais ce récit : il le reconstitue avec 43 fragments. Rien n'est joué
+**Cette page dévoile tout.** Le joueur, lui, ne reçoit jamais ce récit : il le reconstitue avec 47 fragments. Rien n'est joué
 en cinématique, rien n'est obligatoire pour finir une mission.
 
 ## Ce qui s'est vraiment passé
@@ -41,7 +41,7 @@ Tout est écrit, tout se change dans un seul fichier. Rien de ceci n'est décid�
 4. **Le compte** : le vaisseau compte plus de monde qu'il n'en reste. Cela laisse entendre que les créatures sont d'anciens passagers, sans jamais le dire.
 5. **La nuit du gala** : la fête illuminée attire la lumière, et MERIDIAN enferme tout le monde par excès de prudence, pas par malveillance.
 6. **L'appel retenu**, et la signature qu'Isadora Lenoir possède sans le savoir. Cela ouvre une fin possible : envoyer l'appel, ou pas.
-   Rien n'est codé pour cela, le message reste en attente.
+   Cette fin est codée, et facile à retirer : `Docs/Fin`.
 7. **Le capitaine** : on perd sa trace à la balise. On peut le laisser disparu, trouver son corps, ou le retrouver vivant.
 8. **Les six mobiles** : l'assurance de Vandermeer, le deuil d'Isadora, les certificats vendus de Massa, les dettes de Roux, le secret de Brandt, les
    consignes de MERIDIAN.
@@ -109,6 +109,7 @@ Lancer d'abord `py setup_game.py` (ou `py story_content.py`). Puis, dans le nive
 | `DA_Terminal_Concierge` | Atrium (`Zone.Passenger.Atrium`) | aucun |
 | `DA_Terminal_Security` | Poste de sécurité (`Zone.Security`) | aucun |
 | `DA_Terminal_Captain` | Cabine du capitaine (`Zone.Command`) | `EURYDICE0306`, avec la brochure de bienvenue. Le message en attente ne s'affiche qu'une fois la question « Le compte » conclue |
+| `DA_Terminal_Beacon` | La balise de secours, aux machines (`Zone.Engine`), près de l'enregistreur `k_last` | aucun. Il sert à la fin de la partie (`Docs/Fin`) |
 
 `py check_level.py --step 9` dit ce qui manque. On peut commencer par une seule question : « Les nuits de la sous-station B » ne
 demande que le carnet de quart et le terminal d'ingénierie (avec la photo du bateau qui donne le mot de passe de Brandt, `Docs/Terminaux`). Le

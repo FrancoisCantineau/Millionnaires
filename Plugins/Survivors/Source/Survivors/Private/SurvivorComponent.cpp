@@ -193,9 +193,19 @@ const FSurvivorDeal* USurvivorComponent::FindCurrentDeal() const
 	{
 		return nullptr;
 	}
+	// First what the player's discoveries bring up.
+	const USurvivorsSubsystem* Survivors = USurvivorsSubsystem::Get(this);
 	for (const FSurvivorDeal& Deal : Definition->Deals)
 	{
-		if (Completed.Contains(Deal.DealId))
+		if (Deal.OnceKnown.IsValid() && Survivors && Survivors->IsKnown(Deal.OnceKnown) && !Survivors->IsKnown(Deal.UntilKnown)
+			&& Trust >= Deal.MinTrust && !Completed.Contains(Deal.DealId))
+		{
+			return &Deal;
+		}
+	}
+	for (const FSurvivorDeal& Deal : Definition->Deals)
+	{
+		if (Deal.OnceKnown.IsValid() || Completed.Contains(Deal.DealId) || (Survivors && Survivors->IsKnown(Deal.UntilKnown)))
 		{
 			continue;
 		}

@@ -204,6 +204,9 @@ Game,720802a73b2e,"Je me suis coupée en barricadant la porte. Une trousse de so
 Game,6b4161d70096,La page du journal du capitaine,The page from the captain's log,sabotage_content.py
 Game,fffa68fe393a,J'ai trouvé une page arrachée du journal du capitaine. Je vous la donne contre une trousse de soin.,I found a page torn from the captain's log. I'll give it to you for a first aid kit.,sabotage_content.py
 Game,9d93404c809d,Tenez. Le capitaine savait quelque chose.,Here. The captain knew something.,sabotage_content.py
+Game,55fd60176b6c,Sa signature sur l'appel de détresse,Her signature on the distress call,sabotage_content.py
+Game,f7bbebf5c728,"Vous avez trouvé son message... Il attend mon nom, c'est ça ? Papa aurait signé tout de suite. Laissez-moi une minute.","You found his message... It's waiting for my name, isn't it? Papa would have signed right away. Give me a minute.",sabotage_content.py
+Game,caa6a5f4ed0d,"Voilà. Lenoir, siège numéro quatre. Dites-leur qu'on aurait dû appeler plus tôt.","There. Lenoir, seat number four. Tell them we should have called sooner.",sabotage_content.py
 Game,aee74f1b9a96,"Il y a quelqu'un ? Ne partez pas, s'il vous plaît !","Is anybody there? Don't go, please!",sabotage_content.py
 Game,1b1b8ef39b9b,Revenez me voir. Je me sens moins seule quand vous passez.,Come back and see me. I feel less alone when you stop by.,sabotage_content.py
 Game,d31324211148,Je vous fais confiance. Entrez.,I trust you. Come in.,sabotage_content.py

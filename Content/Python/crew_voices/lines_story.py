@@ -104,4 +104,48 @@ LINES = {
         "Sofia: Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demandez pas tout de suite.",
         "Theo: Le capitaine est descendu avec cette question tout seul. On est plusieurs, nous. C'est déjà mieux.",
     ],
+
+    # ------------------------------------------------------------------------------------------
+    # The end of the game (ship_story/endings.py). They do not know what the player will choose, nor what the light is.
+    # ------------------------------------------------------------------------------------------
+    "Ending.Stage": [
+        "Ilya: Je ne vote pas. Un vote, on a vu ce que ça donne.",
+        "Sofia: Quoi qu'on décide, on ne le décide pas à jeun, tout seul, au milieu de la nuit. C'est tout ce que je demande.",
+        "Theo: Je fais du café. Les grandes décisions, ça se prend avec quelque chose de chaud dans les mains.",
+        "Bram: Nous suivrons. C'est un métier, suivre. On y met plus de soi qu'on ne croit.",
+        "Mara: Le vaisseau ne dit rien. D'habitude, il a un avis sur tout.",
+    ],
+    "Ending.Stage @Ending.Stage.Decision": [
+        "Nadia: Onze fois, il a posé la question. Moi, je n'ai même pas pensé à demander si quelqu'un avait appelé.",
+        "Ilya: Une signature dans les suites, ou une balise au fond des machines. Le capitaine a pris le second chemin. Il n'est pas remonté.",
+        "Mara: La balise des machines tourne sur l'auxiliaire. Je l'ai graissée moi-même, il y a deux ans. Elle partira.",
+        "Sofia: Mademoiselle Lenoir a peur du noir, pas des gens. Il faut juste rester assez longtemps derrière sa porte.",
+    ],
+    "Ending.Stage @Ending.Stage.Docked": [
+        "Nadia: Bel amarrage. Rien n'a tremblé. Ce sont de bons pilotes, et je voudrais qu'ils repartent entiers.",
+        "Theo: Il y a des gens derrière cette porte. Des gens normaux, qui ont mangé ce matin. Je ne sais plus comment on leur parle.",
+        "Ilya: Une porte, deux côtés. Je tiens celui-ci tant que rien n'est décidé.",
+        "Bram: Des visiteurs. Je n'ai plus une seule nappe présentable.",
+    ],
+    "Ending.Chosen": [
+        "Ilya: C'est fait. On vit avec.",
+        "Sofia: D'accord. Je respire. On respire tous, c'est déjà ça.",
+        "Theo: Je n'aurais pas su choisir. Je suis content qu'on ne m'ait pas demandé.",
+        "Bram: Très bien. Je préviens les autres. Je chercherai une façon élégante de le dire.",
+    ],
+    "Ending.Chosen @Ending.Choice.Plain": [
+        "Nadia: Il est parti. La porteuse est propre. J'avais oublié ce que ça fait, d'entendre quelqu'un écouter.",
+        "Ilya: Donc quelqu'un vient. On a une journée pour décider de ce qu'on lui ouvre.",
+        "Meridian: Message transmis tel que rédigé par le capitaine. Il n'est plus conservé.",
+    ],
+    "Ending.Chosen @Ending.Choice.Dark": [
+        "Nadia: Accoster dans le noir complet, aux instruments. S'ils acceptent, ce sont des fous, ou les meilleurs.",
+        "Mara: Une phrase. Il lui manquait une phrase, au capitaine, et elle était dans le carnet du chef.",
+        "Meridian: Message transmis, avec un ajout. L'ajout est plus long que la demande.",
+    ],
+    "Ending.Chosen @Ending.Choice.Erase": [
+        "Sofia: Lina ne saura pas. Personne ne viendra lui dire. Je vais marcher un peu.",
+        "Ilya: Personne n'entrera, rien ne sortira. C'est une consigne. J'ai connu pire, je crois.",
+        "Meridian: Message supprimé. Il ne reste aucun élément en attente.",
+    ],
 }
