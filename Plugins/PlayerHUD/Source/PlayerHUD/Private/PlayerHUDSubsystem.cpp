@@ -9,6 +9,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameplayTagContainer.h"
+#include "Input/PlayerDevice.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "PlayerHUDSettings.h"
@@ -427,6 +428,10 @@ void UPlayerHUDSubsystem::UpdateInput(const APlayerController& PC)
 	bCheckHeld = bCheck;
 
 	// The device in the player's hands, for the key names.
+	if (PlayerDevice::HasProvider())
+	{
+		return;
+	}
 	double MouseX = 0.0;
 	double MouseY = 0.0;
 	PC.GetInputMouseDelta(MouseX, MouseY);
@@ -447,34 +452,35 @@ void UPlayerHUDSubsystem::UpdateInput(const APlayerController& PC)
 	}
 }
 
-FText UPlayerHUDSubsystem::GetKeyText(const UInputAction* Action) const
+bool UPlayerHUDSubsystem::IsGamepadInHand() const
+{
+	return PlayerDevice::HasProvider() ? PlayerDevice::IsUsingGamepad() : bGamepad;
+}
+
+TArray<FKey> UPlayerHUDSubsystem::GetKeys(const UInputAction* Action) const
 {
 	const UWorld* World = GetWorld();
 	const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
 	const ULocalPlayer* Player = PC ? PC->GetLocalPlayer() : nullptr;
 	const UEnhancedInputLocalPlayerSubsystem* Input = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
-	if (!Input || !Action)
-	{
-		return FText::GetEmpty();
-	}
-	const TArray<FKey> Keys = Input->QueryKeysMappedToAction(Action);
-	const FKey* Best = Keys.FindByPredicate([this](const FKey& Key) { return Key.IsGamepadKey() == bGamepad; });
-	if (!Best && Keys.Num() > 0)
-	{
-		Best = &Keys[0];
-	}
-	return Best ? Best->GetDisplayName(/*bLongDisplayName*/ false) : FText::GetEmpty();
+	return Input && Action ? Input->QueryKeysMappedToAction(Action) : TArray<FKey>();
+}
+
+FText UPlayerHUDSubsystem::GetKeyText(const UInputAction* Action) const
+{
+	return PlayerDevice::GetActionKeyName(Action, GetKeys(Action), IsGamepadInHand());
+}
+
+void UPlayerHUDSubsystem::SetPromptKey(FHUDPrompt& InOutPrompt, const UInputAction* Action) const
+{
+	FKey Key;
+	InOutPrompt.Key = PlayerDevice::GetActionKeyName(Action, GetKeys(Action), IsGamepadInHand(), &Key);
+	InOutPrompt.KeyIcon = PlayerDevice::GetKeyIcon(Key);
 }
 
 FText UPlayerHUDSubsystem::GetCheckKeyText() const
 {
-	const TArray<FKey>& Keys = GetDefault<UPlayerHUDSettings>()->CheckKeys;
-	const FKey* Best = Keys.FindByPredicate([this](const FKey& Key) { return Key.IsGamepadKey() == bGamepad; });
-	if (!Best && Keys.Num() > 0)
-	{
-		Best = &Keys[0];
-	}
-	return Best ? Best->GetDisplayName(/*bLongDisplayName*/ false) : FText::GetEmpty();
+	return PlayerDevice::GetKeyName(PlayerDevice::PickKey(GetDefault<UPlayerHUDSettings>()->CheckKeys, IsGamepadInHand()));
 }
 
 bool UPlayerHUDSubsystem::ShouldShow(const FFade& Element, FName Id, bool bAlert) const

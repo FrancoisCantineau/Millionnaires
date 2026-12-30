@@ -31,6 +31,7 @@ INPUT_ACTIONS = "/Game/30-Game_Settings/Input/Actions"
 IMC_DEFAULT = "/Game/30-Game_Settings/Input/IMC_Default"
 INPUT_MAPPING = "/Game/20-Blueprints/Context/Data/InputMapping/DA_InputMapping_Character"
 TORCH_ACTION = "IA_GrowthTorch"
+OLD_TORCH_KEY_ACTION = "/Game/30-Game_Settings/Input/Actions/IA_EquipFlashlight"
 TORCH_KEY = "T"
 INCIDENT_DIR = "/Game/30-Game_Settings/Data/Incidents"
 INCIDENT_NAME = "DA_Incident_Growth"
@@ -154,6 +155,11 @@ def ensure_input():
         if mapped:
             log("%s already mapped in IMC_Default" % TORCH_ACTION)
         else:
+            # An action of the first prototype that nothing listens to any more was on the same key.
+            old = unreal.load_asset(OLD_TORCH_KEY_ACTION)
+            if old is not None and any(m.get_editor_property("action") == old for m in imc.get_editor_property("mappings")):
+                imc.unmap_all_keys_from_action(old)
+                log("IMC_Default: IA_EquipFlashlight no longer on %s (nothing used it)" % TORCH_KEY)
             key = unreal.Key()
             key.set_editor_property("key_name", TORCH_KEY)
             imc.map_key(action, key)

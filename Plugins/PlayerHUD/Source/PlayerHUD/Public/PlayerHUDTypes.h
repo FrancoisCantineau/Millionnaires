@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "PlayerHUDTypes.generated.h"
 
+class UTexture2D;
+
 /** When an element of the HUD is on screen. */
 UENUM(BlueprintType)
 enum class EHUDVisibility : uint8
@@ -166,6 +168,10 @@ struct PLAYERHUD_API FHUDPrompt
 	/** Key to press ("E"). Empty = no key box. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
 	FText Key;
+
+	/** Picture of the key, shown instead of its name. Whoever gives it keeps it loaded. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
+	TObjectPtr<UTexture2D> KeyIcon;
 };
 
 /** Work in progress (a repair...), under the prompt. */

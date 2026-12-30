@@ -6,6 +6,7 @@
 #include "TerminalSession.generated.h"
 
 class ATerminalActor;
+class FTerminalLetterGrid;
 class UTerminalDefinition;
 class UTerminalStep;
 class UTerminalSubsystem;
@@ -56,6 +57,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnTerminalSessionSound, ETerminalSound);
  * Keys: Up / Down select or scroll, Enter opens, 1-9 opens the n-th entry, Backspace erases or
  * goes back, Escape cancels / goes back / leaves, Tab types a password the player has learned,
  * Left / Right change camera, Y / O / N answer questions.
+ * With a gamepad in hand (PlayerDevice), a prompt shows letters to pick, and the help lines name its buttons.
  */
 UCLASS(BlueprintType)
 class TERMINALS_API UTerminalSession : public UObject
@@ -170,6 +172,11 @@ private:
 	/** Opens Lock (already open, rights, or a password prompt), then runs OnGranted. */
 	void RequestAccess(const FTerminalLock& Lock, FName LockKey, const FString& What, TFunction<void()> OnGranted);
 	void SubmitPrompt();
+	void TypeInPrompt(ETerminalKey Key, const FString& Char);
+	/** True if the letters took the key. OutKey and OutChar: what they typed, as if on a keyboard. */
+	bool PickLetter(ETerminalKey Key, ETerminalKey& OutKey, FString& OutChar);
+	/** The player took the keyboard, or the gamepad: other help lines. */
+	void HandleDeviceChanged();
 	void ShowMessage(const TArray<FString>& InLines, ETerminalLineStyle Style, TFunction<void()> OnDone = nullptr);
 	void StartBusy(const FString& Text, float Seconds, TFunction<void()> OnDone);
 	void ReturnToMenu();
@@ -236,6 +243,9 @@ private:
 	enum class EPromptKind : uint8 { Code, UserName, Password };
 	EPromptKind PromptKind = EPromptKind::Code;
 	FString Typed;
+	/** Letters to pick with a gamepad, under the prompt. */
+	TSharedPtr<FTerminalLetterGrid> Letters;
+	FDelegateHandle DeviceHandle;
 	FString PromptTitle;
 	FString PromptError;
 	FTerminalLock PromptLock;

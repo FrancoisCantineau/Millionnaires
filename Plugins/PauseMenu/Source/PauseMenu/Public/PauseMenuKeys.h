@@ -16,6 +16,8 @@ struct FPauseMenuKeyRow
 	FText Label;
 	FKey Default;
 	FKey Current;
+	/** The button to hold with it. Invalid: none. */
+	FKey HeldKey;
 
 	/** Where it is written: index of the context, index of the mapping. */
 	TArray<TPair<int32, int32>> Mappings;
@@ -44,6 +46,9 @@ public:
 	/** Puts the original keys back. */
 	void Stop();
 
+	/** The keys of one more context, whoever made it. Twice is harmless. */
+	void AddContext(UInputMappingContext* Context);
+
 	/** A key kept outside the mapping contexts (a setting...). Apply is called at once if the player changed it. */
 	void AddExternalKey(FName Id, const FText& Label, const FKey& Default, TFunction<void(const FKey&)> Apply);
 	/** Puts its original key back. */
@@ -64,6 +69,9 @@ private:
 	static FString GetPart(const FEnhancedActionKeyMapping& Mapping);
 	static FText MakeLabel(const FString& ActionName, const FString& Part);
 
+	/** False if there is nothing new in it. */
+	bool ReadContext(UInputMappingContext* Context);
+	void WriteChoices();
 	void Write(FPauseMenuKeyRow& Row, const FKey& Key);
 	/** The key kept for the row, else its own. */
 	FKey GetChosenKey(const FPauseMenuKeyRow& Row) const;

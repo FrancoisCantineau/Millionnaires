@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
+#include "InputCoreTypes.h"
 #include "PlayerHUDTypes.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "PlayerHUDSubsystem.generated.h"
@@ -93,6 +94,9 @@ public:
 	/** Key bound to an input action, for the device in the player's hands ("E", "A" on a pad). Empty if none. */
 	UFUNCTION(BlueprintPure, Category = "HUD")
 	FText GetKeyText(const UInputAction* Action) const;
+
+	/** Fills the key of Prompt: its name, and its picture if there is one. */
+	void SetPromptKey(FHUDPrompt& Prompt, const UInputAction* Action) const;
 
 	/** Name of the key that shows everything (Check Keys), for the device in the player's hands. */
 	FText GetCheckKeyText() const;
@@ -248,6 +252,11 @@ private:
 	float GatherCountdown = 0.f;
 	bool bGathering = false;
 	bool bGathered = false;
+	/** The keys mapped to Action now, and the device in the player's hands. */
+	TArray<FKey> GetKeys(const UInputAction* Action) const;
+	bool IsGamepadInHand() const;
+
+	/** Our own guess, when no plugin looks after the gamepad. */
 	bool bGamepad = false;
 	bool bCheckHeld = false;
 	bool bDemo = false;

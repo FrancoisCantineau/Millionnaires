@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Gamepad Support",
+	"Description": "Gives a whole game to the gamepad without touching its input assets: buttons for the actions that have none, a second use for each button while another is held, a steady look with the stick, names and icons of the buttons, vibrations, and a pointer moved with the stick on screens made for the mouse.",
+	"Category": "Gameplay|UI",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GamepadSupport",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

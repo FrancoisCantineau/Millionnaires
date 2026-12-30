@@ -13,6 +13,7 @@ public class GameplayCore : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"EnhancedInput",
+			"InputCore",
 			"DeveloperSettings"
 		});
 

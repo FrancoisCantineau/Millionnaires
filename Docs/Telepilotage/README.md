@@ -3,7 +3,7 @@
 Le joueur pilote des engins réels du vaisseau avec une petite manette à câble branchée sur une prise. Il ne quitte jamais son corps :
 
 - **Vue écran** : on se penche sur l'écran du poste, qui montre la caméra de l'engin comme une vieille image vidéo (basse définition, saccadée, teintée, lignes de balayage, neige quand le signal faiblit). Incrustations : nom, REC et heure, batterie, barres de signal, dégâts, alertes, cibles marquées avec leur distance, ce que l'engin vise (« [Clic G] Ouvrir la grille ») et les touches des capacités. La souris oriente la caméra de l'engin.
-- **Lever les yeux** (Q) : on regarde la pièce pour de vrai, manette en main (on la voit, avec son câble jusqu'au poste et son stick qui bouge). Les touches de déplacement pilotent toujours l'engin ; gauche/droite le font tourner comme une voiture télécommandée. Un engin sans caméra se pilote uniquement à vue (l'écran affiche « PAS DE VIDÉO »).
+- **Lever les yeux** (C, ou Y à la manette) : on regarde la pièce pour de vrai, manette en main (on la voit, avec son câble jusqu'au poste et son stick qui bouge). Les touches de déplacement pilotent toujours l'engin ; gauche/droite le font tourner comme une voiture télécommandée. Un engin sans caméra se pilote uniquement à vue (l'écran affiche « PAS DE VIDÉO »).
 - **Le corps reste exposé** : un coup reçu arrache le câble et ramène la vue au corps. En vue écran, on ne voit pas ce qui arrive derrière.
 
 ## Plugins
@@ -33,7 +33,9 @@ Désactiver un pont : la fonction correspondante disparaît, le reste marche. D�
 
 Sans courant (batterie vide, détruit), il lâche prise et tombe. Batterie vide loin de son dock : il faut aller le chercher (interagir : il retourne à son dock et s'y recharge). Détruit : réparer avec un objet de réparation (catégorie à régler sur le composant), plus tard à l'établi (pont Upgrades à faire).
 
-Autres touches en pilotage (touches de clavier QWERTY, réglables sur le composant Remote Operator) : Q vue écran / vue directe, Tab engin suivant du même poste, E débrancher.
+Autres touches en pilotage : C vue écran / vue directe, Tab engin suivant du même poste, E débrancher. À la manette : Y, RB et B ; les capacités sont sur RT, LT, X, A et la croix.
+
+L'engin se conduit avec **les touches de marche du joueur** (Z Q S D sur un clavier français), y compris si elles ont été changées dans le menu : le script les relie en remplissant `Walk Mapping` et `Walk Action` du composant Remote Operator. Vides, l'engin se conduit avec W A S D.
 
 ## Mise en place (éditeur)
 

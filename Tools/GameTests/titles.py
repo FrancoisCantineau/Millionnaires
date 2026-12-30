@@ -20,6 +20,8 @@ SYSTEMS = {
     "CrewTalents": "Talents de l'équipage",
     "Pacing": "Rythme de la partie",
     "Endings": "Fin de la partie",
+    "Gamepad": "Manette",
+    "Terminals": "Terminaux",
 }
 
 TITLES = {
@@ -67,4 +69,8 @@ TITLES = {
     "GameCheck.Endings.Decision": "L'appel part signé, ou de la balise ; le remorqueur arrive un jour après",
     "GameCheck.Endings.Epilogue": "L'épilogue ne raconte que cette partie, puis le jeu continue",
     "GameCheck.Endings.Save": "Le remorqueur en route revient avec la sauvegarde",
+    "GameCheck.Gamepad.HeldKey": "Un bouton, deux usages avec LB",
+    "GameCheck.Gamepad.Look": "Le stick tourne la vue à vitesse constante",
+    "GameCheck.Gamepad.Keys": "Les boutons affichés et leurs images",
+    "GameCheck.Terminals.LetterGrid": "Écrire un mot de passe à la manette",
 }

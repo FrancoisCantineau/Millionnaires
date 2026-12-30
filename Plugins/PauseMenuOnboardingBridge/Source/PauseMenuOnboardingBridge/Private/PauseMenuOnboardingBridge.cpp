@@ -6,6 +6,7 @@
 #include "InputCoreTypes.h"
 #include "OnboardingSettings.h"
 #include "OnboardingSubsystem.h"
+#include "Input/PlayerDevice.h"
 #include "PauseMenuOnboardingTags.h"
 #include "PauseMenuSettings.h"
 #include "PauseMenuSubsystem.h"
@@ -33,7 +34,7 @@ void UPauseMenuOnboardingBridge::OnWorldBeginPlay(UWorld& InWorld)
 		Onboarding->RegisterTextToken(this, TEXT("MenuKey"), []() -> FText
 		{
 			const UPauseMenuSettings* Settings = GetDefault<UPauseMenuSettings>();
-			return Settings->PauseKeys.Num() > 0 ? Settings->PauseKeys[0].GetDisplayName(/*bLongDisplayName*/ false) : FText::GetEmpty();
+			return PlayerDevice::GetKeyName(PlayerDevice::PickKey(Settings->PauseKeys, PlayerDevice::IsUsingGamepad()));
 		});
 	}
 }

@@ -85,6 +85,10 @@ struct ACCESSIBILITY_API FAccessibilityHoldAction
 	/** Stops when something else made the player stand up. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Hold")
 	bool bEndsWhenStanding = false;
+
+	/** Pressed once with a gamepad, unless the player prefers to hold (PlayerDevice::WantsPressOnce): a stick is hard to keep pushed in. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Hold")
+	bool bOnceWithGamepad = false;
 };
 
 /** What the game offers. What each player chose is in UAccessibilityPreferences. */

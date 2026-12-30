@@ -12,6 +12,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Input/PlayerDevice.h"
 #include "InputAction.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/ConfigCacheIni.h"
@@ -1201,7 +1202,7 @@ FText UOnboardingSubsystem::FormatHintText(const FText& Text, const UInputAction
 			const TArray<FKey> Keys = Input->QueryKeysMappedToAction(Action);
 			if (Keys.Num() > 0)
 			{
-				KeyText = Keys[0].GetDisplayName(/*bLongDisplayName*/ false);
+				KeyText = PlayerDevice::GetActionKeyName(Action, Keys, PlayerDevice::IsUsingGamepad());
 			}
 		}
 	}

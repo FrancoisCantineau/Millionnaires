@@ -7,7 +7,7 @@ Input glyphs: key icon sets, icon provider registry, glyph widget and the icon s
 ## Reference (generated from the code)
 
 **Kind:** Reusable  
-**Copy into another project:** `Plugins/InputGlyphCore`  
+**Copy into another project:** `Plugins/InputGlyphCore`, `Plugins/GameplayCore`  
 **Engine plugins:** EnhancedInput  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 

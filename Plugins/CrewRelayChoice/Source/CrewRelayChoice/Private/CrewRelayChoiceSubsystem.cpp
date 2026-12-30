@@ -5,6 +5,7 @@
 #include "CrewRelaySubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Input/PlayerDevice.h"
 
 namespace CrewRelayChoicePrivate
 {
@@ -53,6 +54,7 @@ bool UCrewRelayChoiceSubsystem::Show(const TArray<FCrewRelayCandidate>& Candidat
 	Widget->SetIsFocusable(true);
 	Widget->Start(this, Candidates, Seconds);
 	Widget->AddToViewport(CrewRelayChoicePrivate::ZOrder);
+	PlayerDevice::SetScreenReadsGamepad(Widget, true);
 	Player->FlushPressedKeys();
 	FInputModeUIOnly InputMode;
 	InputMode.SetWidgetToFocus(Widget->TakeWidget());
@@ -77,6 +79,7 @@ void UCrewRelayChoiceSubsystem::Close()
 		return;
 	}
 	Widget->RemoveFromParent();
+	PlayerDevice::SetScreenReadsGamepad(Widget, false);
 	Widget = nullptr;
 	const UWorld* World = GetWorld();
 	if (APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr)

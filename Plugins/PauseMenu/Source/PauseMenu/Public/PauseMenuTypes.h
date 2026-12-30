@@ -73,6 +73,8 @@ struct PAUSEMENU_API FPauseMenuRow
 	/** Returns what there is to tell the player (a key swapped with another action), or nothing. */
 	TFunction<FText(const FKey&)> SetKey;
 	bool bGamepadKey = false;
+	/** Shown with the key: the button to hold with it. */
+	FKey HeldKey;
 };
 
 struct FPauseMenuPageInfo

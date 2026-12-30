@@ -1,9 +1,13 @@
 #include "BatteryEffect.h"
 
 #include "FlashlightEquipmentComponent.h"
+#include "NativeGameplayTags.h"
+
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Consumable_Battery, "Consumable.Battery");
 
 UBatteryEffect::UBatteryEffect()
 {
+    EffectTags.AddTag(TAG_Consumable_Battery);
     EffectDescription = NSLOCTEXT("FlashlightConsumables", "Battery", "Recharges flashlight battery");
 }
 

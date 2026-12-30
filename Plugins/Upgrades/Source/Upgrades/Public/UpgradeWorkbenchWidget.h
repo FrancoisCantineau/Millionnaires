@@ -6,6 +6,7 @@
 #include "UpgradeWorkbenchWidget.generated.h"
 
 class AUpgradeWorkbench;
+class UButton;
 class UItemDefinition;
 class UScrollBox;
 class UTextBlock;
@@ -32,7 +33,7 @@ private:
  * The workbench screen. Subclass it in a Widget Blueprint to make the real one (use the Get...Offers
  * functions, Buy / Craft / Salvage, and the Refresh event); used as is (C++ class), it builds a plain
  * readable screen by itself, enough to play: one list of upgrades, recipes, salvage and jobs,
- * click a line to do it, Escape or the button to close.
+ * click a line to do it, Escape or the button to close; or up and down, Enter, all of it with a gamepad too.
  */
 UCLASS(Blueprintable)
 class UPGRADES_API UUpgradeWorkbenchWidget : public UUserWidget
@@ -85,7 +86,8 @@ protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
-	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+	/** Before the buttons: a click leaves the keyboard to one of them. */
+	virtual FReply NativeOnPreviewKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
 private:
 	enum class ERowKind : uint8 { Upgrade, Recipe, Salvage };
@@ -110,7 +112,13 @@ private:
 	FText DescribeOffer(const FUpgradeOffer& Offer) const;
 	UUpgradeSubsystem* GetUpgradeSubsystem() const;
 
+	void Select(int32 RowIndex);
+	void UpdateHint();
+
 	bool bBuiltInLayout = false;
+	/** Row lit for the keyboard and the gamepad. None until one of them is used. */
+	int32 SelectedRow = INDEX_NONE;
+	FDelegateHandle DeviceHandle;
 	/** Rows are rebuilt on the next tick, never inside a click on one of them. */
 	bool bRowsDirty = false;
 	float RefreshAccumulator = 0.f;
@@ -121,6 +129,13 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> MessageText;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTextBlock> HintText;
+
+	/** One for each row. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UButton>> RowButtons;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UUpgradeWorkbenchRowHandler>> RowHandlers;
