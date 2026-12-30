@@ -847,6 +847,7 @@ Millionnaires,StoryTerminals.Status.Deduced,COMPRIS,UNDERSTOOD,DefaultGame.ini
 Millionnaires,HUD.Story.Found,Versé au dossier de bord : {0},Added to the file: {0},DefaultGame.ini
 Millionnaires,HUD.Story.Ready,Il y a de quoi conclure : {0},Everything is there: {0},DefaultGame.ini
 Millionnaires,Ending.Next,"Entrée, ou un clic, pour continuer","Enter, or click, to go on",DefaultGame.ini
+Millionnaires,Ending.Next.Pad,{0} pour continuer,{0} to go on,DefaultGame.ini
 Millionnaires,Ending.GoOn,Rester à bord,Go on playing,DefaultGame.ini
 Millionnaires,Ending.NewGame,Nouvelle partie,New game,DefaultGame.ini
 Millionnaires,Ending.NewGame.Confirm,Tout recommencer,Start over,DefaultGame.ini

@@ -13,8 +13,8 @@ class UVerticalBox;
  * The epilogue: one paragraph at a time on black, then the title and what to do next. Keyboard, mouse or gamepad.
  * Used as is, it draws itself.
  *
- * Texts (Project Settings > Game Texts): Ending.Next, Ending.GoOn, Ending.NewGame, Ending.NewGame.Confirm,
- * Ending.NewGame.Warning, Ending.NewGame.Error.
+ * Texts (Project Settings > Game Texts): Ending.Next, Ending.Next.Pad, Ending.GoOn, Ending.NewGame,
+ * Ending.NewGame.Confirm, Ending.NewGame.Warning, Ending.NewGame.Error.
  */
 UCLASS(Blueprintable)
 class ENDINGS_API UEndingWidget : public UUserWidget
