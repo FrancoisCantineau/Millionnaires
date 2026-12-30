@@ -22,6 +22,7 @@ public class InputGlyphCore : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
+				"GameplayCore", // which device the player holds
 				"Slate",
 				"SlateCore",
 			}

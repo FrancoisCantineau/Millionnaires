@@ -221,7 +221,7 @@ Millionnaires,Upgrades.Done.Salvaged,{0} démonté,{0} taken apart,DefaultGame.i
 Millionnaires,Upgrades.Workbench.DefaultName,établi,workbench,DefaultGame.ini
 Millionnaires,Upgrades.Workbench.Prompt,Utiliser l'{0},Use the {0},DefaultGame.ini
 Millionnaires,Upgrades.Screen.Title,ÉTABLI,WORKBENCH,DefaultGame.ini
-Millionnaires,Upgrades.Screen.Hint,Cliquez une ligne pour la lancer. Tab ou Échap pour partir. L'horloge du vaisseau continue de tourner.,Click a line to do it. Escape to leave. The ship's clock keeps running.,DefaultGame.ini
+Millionnaires,Upgrades.Screen.Hint,"Cliquez une ligne pour la lancer, ou les flèches et Entrée. Échap pour partir. L'horloge du vaisseau continue de tourner.","Click a line to do it, or use the arrows and Enter. Escape to leave. The ship's clock keeps running.",DefaultGame.ini
 Millionnaires,Upgrades.Screen.Close,Partir,Leave,DefaultGame.ini
 Millionnaires,Upgrades.Screen.Money,{0}/{1} cr,{0}/{1} cr,DefaultGame.ini
 Millionnaires,Upgrades.Screen.Hours,{0} h de travail,{0} h of work,DefaultGame.ini
@@ -731,8 +731,8 @@ Millionnaires,PauseMenu.Reset,Revenir aux réglages d'origine,Back to the origin
 Millionnaires,PauseMenu.On,Oui,On,DefaultGame.ini
 Millionnaires,PauseMenu.Off,Non,Off,DefaultGame.ini
 Millionnaires,PauseMenu.Custom,Personnalisé,Custom,DefaultGame.ini
-Millionnaires,PauseMenu.Hint,"Entrée ou A : choisir    Gauche, droite : régler    Échap ou B : retour","Enter or A: choose    Left, right: change    Escape or B: back",DefaultGame.ini
-Millionnaires,PauseMenu.Hint.Listening,Échap ou Start : garder la touche actuelle,Escape or Start: keep the current key,DefaultGame.ini
+Millionnaires,PauseMenu.Hint,"Entrée : choisir    Gauche, droite : régler    Échap : retour","Enter: choose    Left, right: change    Escape: back",DefaultGame.ini
+Millionnaires,PauseMenu.Hint.Listening,Échap : garder la touche actuelle,Escape: keep the current key,DefaultGame.ini
 Millionnaires,PauseMenu.PressKey,Appuyez sur une touche...,Press a key...,DefaultGame.ini
 Millionnaires,PauseMenu.Page.Controls,Souris et manette,Mouse and stick,DefaultGame.ini
 Millionnaires,PauseMenu.MouseSensitivity,Sensibilité de la souris,Mouse sensitivity,DefaultGame.ini
@@ -1014,3 +1014,39 @@ Millionnaires,SoundCue.PipePing,Tintement de tuyau,A pipe pings,DefaultGame.ini
 Millionnaires,SoundCue.ChairDrag,Une chaise raclée,A chair scrapes,DefaultGame.ini
 Millionnaires,SoundCue.Glass,Des verres tintent,Glasses clink,DefaultGame.ini
 Millionnaires,SoundCue.MusicBox,Une boîte à musique,A music box,DefaultGame.ini
+Millionnaires,CrewRelayChoice.KeysPad,Haut / Bas : voir quelqu'un     {0} : y aller,Up / Down: look at someone     {0}: they go,DefaultGame.ini
+Millionnaires,Gamepad.Key.DPadDown,croix bas,D-pad down,DefaultGame.ini
+Millionnaires,Gamepad.Key.DPadLeft,croix gauche,D-pad left,DefaultGame.ini
+Millionnaires,Gamepad.Key.DPadRight,croix droite,D-pad right,DefaultGame.ini
+Millionnaires,Gamepad.Key.DPadUp,croix haut,D-pad up,DefaultGame.ini
+Millionnaires,Gamepad.Key.LeftStick,stick gauche,left stick,DefaultGame.ini
+Millionnaires,Gamepad.Key.RightStick,stick droit,right stick,DefaultGame.ini
+Millionnaires,HUD.QuickUse.NoBattery,Aucune pile de rechange,No spare battery,DefaultGame.ini
+Millionnaires,HUD.QuickUse.NoFood,Rien à manger,Nothing to eat,DefaultGame.ini
+Millionnaires,HUD.QuickUse.NoHealth,Rien pour se soigner,Nothing to treat a wound with,DefaultGame.ini
+Millionnaires,HUD.QuickUse.NotNeeded,Pas besoin pour l'instant,No need for that now,DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad,Manette,Gamepad,DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad.PressOnce,Courir et s'accroupir en un appui,Run and crouch with one press,DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad.PressOnce.Help,"Manette en main : un premier appui commence, un second arrête. Le clavier garde son propre choix, à la page Accessibilité.","Gamepad in hand: a first press starts, a second one stops. The keyboard keeps its own choice, on the Accessibility page.",DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad.Style,Nom des boutons,Names of the buttons,DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad.Style.PlayStation,PlayStation,PlayStation,DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad.Style.Xbox,Xbox,Xbox,DefaultGame.ini
+Millionnaires,PauseMenu.Gamepad.Vibration,Vibrations,Vibration,DefaultGame.ini
+Millionnaires,PauseMenu.Hint.Pad,"{0} : choisir    Gauche, droite : régler    {1} : retour","{0}: choose    Left, right: change    {1}: back",DefaultGame.ini
+Millionnaires,PauseMenu.Hint.Pad.Listening,{0} : garder le bouton actuel,{0}: keep the current button,DefaultGame.ini
+Millionnaires,PauseMenu.Key.Reserved,{0} se tient enfoncé pour donner aux autres boutons leur second usage.,{0} is held to give the other buttons their second use.,DefaultGame.ini
+Millionnaires,Terminals.AnyKey.Pad,APPUYEZ SUR {0},PRESS {0},DefaultGame.ini
+Millionnaires,Terminals.Footer.Camera.Pad,[GAUCHE/DROITE] CAMÉRA  [{0}] RETOUR,[LEFT/RIGHT] CAMERA  [{0}] BACK,DefaultGame.ini
+Millionnaires,Terminals.Footer.Confirm.Pad,[{0}/{1}] RÉPONDRE,[{0}/{1}] ANSWER,DefaultGame.ini
+Millionnaires,Terminals.Footer.Document.Pad,[HAUT/BAS] DÉFILER  [{0}] RETOUR,[UP/DOWN] SCROLL  [{0}] BACK,DefaultGame.ini
+Millionnaires,Terminals.Footer.Menu.Pad,[HAUT/BAS] CHOISIR  [{0}] OUVRIR  [{1}] RETOUR,[UP/DOWN] SELECT  [{0}] OPEN  [{1}] BACK,DefaultGame.ini
+Millionnaires,Terminals.Footer.Prompt.Pad,[{0}] TAPER  [{1}] EFFACER  [{2}] ANNULER,[{0}] TYPE  [{1}] ERASE  [{2}] CANCEL,DefaultGame.ini
+Millionnaires,Terminals.Footer.Step.Pad,[{0}] INTERROMPRE,[{0}] ABORT,DefaultGame.ini
+Millionnaires,Terminals.KnownCode.Pad,[{0}] TAPER LE CODE TROUVÉ,[{0}] TYPE THE CODE YOU FOUND,DefaultGame.ini
+Millionnaires,Terminals.Letters.Erase,EFFACER,ERASE,DefaultGame.ini
+Millionnaires,Terminals.Letters.Validate,VALIDER,VALIDATE,DefaultGame.ini
+Millionnaires,Terminals.YesNo.Pad,[{0}] OUI   [{1}] NON,[{0}] YES   [{1}] NO,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.FooterGear.Pad,{0} : DONNER / REPRENDRE   GAUCHE : ÉQUIPE,{0}: GIVE / TAKE BACK   LEFT: TEAM,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.FooterResult.Pad,{0} : RETOUR,{0}: BACK,DefaultGame.ini
+Millionnaires,TerminalsDispatch.File.FooterTeam.Pad,{0} : CHOISIR   DROITE : MATÉRIEL   GAUCHE : RETOUR,{0}: CHOOSE   RIGHT: GEAR   LEFT: BACK,DefaultGame.ini
+Millionnaires,Upgrades.Screen.HintPad,"Haut, bas : choisir. {0} : lancer. {1} : partir. L'horloge du vaisseau continue de tourner.","Up, down: choose. {0}: do it. {1}: leave. The ship's clock keeps running.",DefaultGame.ini

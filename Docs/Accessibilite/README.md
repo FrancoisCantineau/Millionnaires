@@ -13,6 +13,7 @@ qui n'y touche pas.
 | Secousses de la caméra | de 100 % à aucune : chocs, à-coups, ascenseurs |
 | Écrire les sons à l'écran | non, dangers et alertes, ou tous ; avec leur taille et un exemple dans le menu |
 | Maintenir ou appuyer une fois | au choix pour courir, s'accroupir, retenir son souffle, tourner la dynamo, chalumeau |
+| | manette en main, courir et s'accroupir sont déjà en un appui : réglage à part, voir [Manette](../Manette/README.md) |
 
 Déjà ailleurs dans les options, donc pas en double : taille et fond des sous-titres, taille et fond du HUD (page
 « Sous-titres et informations », un lien y mène), balancement de la marche, champ de vision, touches. Cette page gagne une

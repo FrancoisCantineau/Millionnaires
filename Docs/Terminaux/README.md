@@ -1,6 +1,6 @@
 # Terminaux rétro
 
-Des terminaux de contrôle au look cathodique (phosphore ambre, vert ou blanc, lignes de balayage, scintillement, halo, bande qui défile, texte tapé à la volée), utilisés uniquement au clavier. Inspirés de l'ambiance des vieux ordinateurs de bord, sans copier aucun jeu.
+Des terminaux de contrôle au look cathodique (phosphore ambre, vert ou blanc, lignes de balayage, scintillement, halo, bande qui défile, texte tapé à la volée), utilisés au clavier ou à la manette. Inspirés de l'ambiance des vieux ordinateurs de bord, sans copier aucun jeu.
 
 Plugin réutilisable `Terminals` + ponts : `TerminalsShipWorldBridge` (courant, portes, incidents), `TerminalsAccessBridge` (serrures, badges), `TerminalsZeroGravityBridge` (gravité), `TerminalsPassagesBridge` (ascenseurs, cloisons), `TerminalsPlanetWeatherBridge` (brouillage par la tempête). Désactiver un pont retire ses commandes, rien d'autre.
 
@@ -12,7 +12,7 @@ Plugin réutilisable `Terminals` + ponts : `TerminalsShipWorldBridge` (courant, 
 - **Agir sur le vaisseau** : couper, rétablir ou dériver le courant d'une zone (« payer en courant » : allumer un pont en plongeant un autre dans le noir), couper la gravité d'une soute, ouvrir une porte, déverrouiller une serrure, appeler un ascenseur, sceller des cloisons, voir les caméras. Les pannes réelles ne se réparent pas à distance : il faut aller sur place.
 - Le terminal **s'éteint** quand sa zone perd le courant et **se brouille** pendant certains incidents ou une tempête (texte illisible, perte de signal qui efface la saisie).
 
-Touches : Haut/Bas choisir, Entrée ouvrir, 1-9 choix direct, Retour arrière revenir, Échap annuler ou quitter, Tab taper un code connu, O/N répondre. En PIE, Échap arrête le jeu : utiliser Retour arrière.
+Touches : Haut/Bas choisir, Entrée ouvrir, 1-9 choix direct, Retour arrière revenir, Échap annuler ou quitter, Tab taper un code connu, O/N répondre. À la manette : croix, A et B, et une grille de lettres pour les mots de passe ([Manette](../Manette/README.md)). En PIE, Échap arrête le jeu : utiliser Retour arrière.
 
 Les mini-jeux ne sont pas prévus. Une entrée peut porter une « étape » (`UTerminalStep`) : c'est l'emplacement réservé pour plus tard (ex. redémarrage manuel sous la menace).
 

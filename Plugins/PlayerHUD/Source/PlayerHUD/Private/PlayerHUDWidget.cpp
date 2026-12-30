@@ -12,6 +12,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Engine/Texture2D.h"
 #include "PlayerHUDSettings.h"
 #include "PlayerHUDSubsystem.h"
 #include "Rendering/DrawElements.h"
@@ -242,6 +243,13 @@ TSharedRef<SWidget> UPlayerHUDWidget::RebuildWidget()
 		KeySlot->SetVerticalAlignment(VAlign_Center);
 		KeySlot->SetPadding(FMargin(0.f, 0.f, Scaled(9.f), 0.f));
 	}
+	PromptIcon = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
+	PromptIcon->SetDesiredSizeOverride(FVector2D(Scaled(Font * 2.4f), Scaled(Font * 2.4f)));
+	if (UHorizontalBoxSlot* IconSlot = PromptLine->AddChildToHorizontalBox(PromptIcon))
+	{
+		IconSlot->SetVerticalAlignment(VAlign_Center);
+		IconSlot->SetPadding(FMargin(0.f, 0.f, Scaled(9.f), 0.f));
+	}
 	if (UHorizontalBoxSlot* TextSlot = PromptLine->AddChildToHorizontalBox(PromptText))
 	{
 		TextSlot->SetVerticalAlignment(VAlign_Center);
@@ -445,7 +453,13 @@ void UPlayerHUDWidget::RefreshPrompt(const FHUDPrompt& Prompt, const TArray<FHUD
 {
 	SetTextIfNew(PromptText, Prompt.Text);
 	SetTextIfNew(PromptKey, Prompt.Key);
-	PromptKeyPlate->SetVisibility(Prompt.Key.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	const bool bIcon = Prompt.KeyIcon != nullptr;
+	if (bIcon && PromptIcon->GetBrush().GetResourceObject() != Prompt.KeyIcon)
+	{
+		PromptIcon->SetBrushFromTexture(Prompt.KeyIcon);
+	}
+	PromptIcon->SetVisibility(bIcon ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	PromptKeyPlate->SetVisibility(bIcon || Prompt.Key.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	if (Progress.Num() > 0)
 	{
 		// The player has two hands: the last work reported is the one shown.

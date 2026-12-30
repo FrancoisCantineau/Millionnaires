@@ -19,6 +19,8 @@ SYSTEMS = {
     "Weapons": "Armes",
     "CrewTalents": "Talents de l'équipage",
     "Pacing": "Rythme de la partie",
+    "Gamepad": "Manette",
+    "Terminals": "Terminaux",
 }
 
 TITLES = {
@@ -63,4 +65,8 @@ TITLES = {
     "GameCheck.CrewTalents.Stats": "Métiers, peurs et blessures changent le travail",
     "GameCheck.CrewTalents.Experience": "Expérience, affinités et leur sauvegarde",
     "GameCheck.Pacing.Hold": "Les pannes et créatures attendent leur tour",
+    "GameCheck.Gamepad.HeldKey": "Un bouton, deux usages avec LB",
+    "GameCheck.Gamepad.Look": "Le stick tourne la vue à vitesse constante",
+    "GameCheck.Gamepad.Keys": "Les boutons affichés et leurs images",
+    "GameCheck.Terminals.LetterGrid": "Écrire un mot de passe à la manette",
 }

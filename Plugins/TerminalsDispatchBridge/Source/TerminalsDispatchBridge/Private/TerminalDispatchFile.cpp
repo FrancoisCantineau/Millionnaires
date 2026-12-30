@@ -1,5 +1,6 @@
 #include "TerminalDispatchFile.h"
 
+#include "Input/PlayerDevice.h"
 #include "Dispatch/Agents/DispatchAgentProfile.h"
 #include "Dispatch/Core/DispatchServices.h"
 #include "Dispatch/Core/DispatchSubsystem.h"
@@ -373,6 +374,16 @@ void UTerminalStep_DispatchFile::ShowResult(const FText& Text, bool bGood)
 
 FText UTerminalStep_DispatchFile::GetFooter_Implementation() const
 {
+	if (PlayerDevice::IsUsingGamepad())
+	{
+		const FText Accept = PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Bottom);
+		switch (Pane)
+		{
+		case EPane::Team: return FText::Format(Txt(TEXT("TerminalsDispatch.File.FooterTeam.Pad"), LOCTEXT("FooterTeamPad", "{0}: CHOOSE   RIGHT: GEAR   LEFT: BACK")), Accept);
+		case EPane::Gear: return FText::Format(Txt(TEXT("TerminalsDispatch.File.FooterGear.Pad"), LOCTEXT("FooterGearPad", "{0}: GIVE / TAKE BACK   LEFT: TEAM")), Accept);
+		default: return FText::Format(Txt(TEXT("TerminalsDispatch.File.FooterResult.Pad"), LOCTEXT("FooterResultPad", "{0}: BACK")), Accept);
+		}
+	}
 	switch (Pane)
 	{
 	case EPane::Team: return Txt(TEXT("TerminalsDispatch.File.FooterTeam"), LOCTEXT("FooterTeam", "ENTER: CHOOSE   RIGHT: GEAR   LEFT: BACK"));

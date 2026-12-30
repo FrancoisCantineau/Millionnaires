@@ -26,6 +26,6 @@ void UPlayerHUDInteractionBridge::GatherHUD(UPlayerHUDSubsystem& HUD, APawn& Paw
 		bActionLoaded = true;
 		InteractAction = GetDefault<UPlayerHUDInteractionSettings>()->InteractAction.LoadSynchronous();
 	}
-	Prompt.Key = HUD.GetKeyText(InteractAction);
+	HUD.SetPromptKey(Prompt, InteractAction);
 	HUD.SetPrompt(Prompt);
 }

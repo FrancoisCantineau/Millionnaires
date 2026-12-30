@@ -20,6 +20,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Input/PlayerDevice.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
@@ -445,6 +446,33 @@ namespace RemoteInput
 		return Action;
 	}
 
+	/** False if Walk has no key in From. */
+	static bool CopyWalkKeys(UInputMappingContext* Context, UInputAction* Move, const UInputMappingContext* From, const UInputAction* Walk)
+	{
+		if (!From || !Walk)
+		{
+			return false;
+		}
+		bool bAny = false;
+		for (const FEnhancedActionKeyMapping& Source : From->GetMappings())
+		{
+			if (Source.Action != Walk || !Source.Key.IsValid())
+			{
+				continue;
+			}
+			FEnhancedActionKeyMapping& Copy = Context->MapKey(Move, Source.Key);
+			for (const TObjectPtr<UInputModifier>& Modifier : Source.Modifiers)
+			{
+				if (Modifier)
+				{
+					Copy.Modifiers.Add(DuplicateObject<UInputModifier>(Modifier, Context));
+				}
+			}
+			bAny = true;
+		}
+		return bAny;
+	}
+
 	static void MapMove(UInputMappingContext* Context, UInputAction* Move)
 	{
 		// W / S on Y (swizzle), S and A negated: the usual WASD to 2D axis.
@@ -471,21 +499,25 @@ UInputAction* URemoteOperatorComponent::GetUnplugAction() const { return UnplugA
 
 void URemoteOperatorComponent::BuildDefaultInput()
 {
-	if (RuntimeMove)
+	if (!RuntimeMove)
 	{
-		return;
+		RuntimeMove = RemoteInput::MakeAction(this, EInputActionValueType::Axis2D);
+		RuntimeLook = RemoteInput::MakeAction(this, EInputActionValueType::Axis2D);
+		RuntimeStickLook = RemoteInput::MakeAction(this, EInputActionValueType::Axis2D);
+		RuntimeToggle = RemoteInput::MakeAction(this, EInputActionValueType::Boolean);
+		RuntimeSwitch = RemoteInput::MakeAction(this, EInputActionValueType::Boolean);
+		RuntimeUnplug = RemoteInput::MakeAction(this, EInputActionValueType::Boolean);
 	}
-	RuntimeMove = RemoteInput::MakeAction(this, EInputActionValueType::Axis2D);
-	RuntimeLook = RemoteInput::MakeAction(this, EInputActionValueType::Axis2D);
-	RuntimeStickLook = RemoteInput::MakeAction(this, EInputActionValueType::Axis2D);
-	RuntimeToggle = RemoteInput::MakeAction(this, EInputActionValueType::Boolean);
-	RuntimeSwitch = RemoteInput::MakeAction(this, EInputActionValueType::Boolean);
-	RuntimeUnplug = RemoteInput::MakeAction(this, EInputActionValueType::Boolean);
+
+	// The keys each time: the player may have changed them in a menu.
 
 	auto Build = [this](bool bWithLook)
 	{
 		UInputMappingContext* Context = NewObject<UInputMappingContext>(this);
-		RemoteInput::MapMove(Context, GetMoveAction());
+		if (!RemoteInput::CopyWalkKeys(Context, GetMoveAction(), WalkMapping, WalkAction))
+		{
+			RemoteInput::MapMove(Context, GetMoveAction());
+		}
 		if (bWithLook)
 		{
 			Context->MapKey(GetLookAction(), EKeys::Mouse2D);
@@ -938,11 +970,8 @@ namespace RemoteFeedDraw
 
 	static FString KeyName(const URemoteAbility* Ability)
 	{
-		if (Ability->Key.IsValid())
-		{
-			return Ability->Key.GetDisplayName(false).ToString().ToUpper();
-		}
-		return Ability->GamepadKey.IsValid() ? Ability->GamepadKey.GetDisplayName(false).ToString().ToUpper() : FString(TEXT("?"));
+		const FKey& Key = Ability->GamepadKey.IsValid() && (PlayerDevice::IsUsingGamepad() || !Ability->Key.IsValid()) ? Ability->GamepadKey : Ability->Key;
+		return Key.IsValid() ? PlayerDevice::GetKeyName(Key).ToString().ToUpper() : FString(TEXT("?"));
 	}
 }
 

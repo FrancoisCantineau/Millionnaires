@@ -96,6 +96,7 @@ void UPauseMenuOptions::GatherControls(FPauseMenuRows& Out)
 				},
 				[this, Id](const FKey& Key) { return Keys ? Keys->SetKey(Id, Key) : FText::GetEmpty(); });
 			Added.Help = Help;
+			Added.HeldKey = Row.HeldKey;
 			if (&Row == &Keys->GetRows()[0])
 			{
 				Added.Reset = [this]() { if (Keys) { Keys->ResetAll(); } }; // once for all of them

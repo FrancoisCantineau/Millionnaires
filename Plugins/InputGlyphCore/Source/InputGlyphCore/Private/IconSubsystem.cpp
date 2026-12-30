@@ -6,10 +6,11 @@
 
 #include "EnhancedInputSubsystems.h"
 #include "Engine/Texture2D.h"
+#include "Input/PlayerDevice.h"
 
 UTexture2D* UIconSubsystem::GetIconForAction(const UInputAction* Action) const
 {
-	if (!Action || !IconSet) return nullptr;
+	if (!Action) return nullptr;
 
 	UWorld* World = GetWorld();
 	if (!World) return nullptr;
@@ -27,10 +28,10 @@ UTexture2D* UIconSubsystem::GetIconForAction(const UInputAction* Action) const
 
 	TArray<FKey> Keys = Subsystem->QueryKeysMappedToAction(Action);
 
-	if (Keys.Num() > 0)
+	const FKey Key = PlayerDevice::PickKey(Keys, PlayerDevice::IsUsingGamepad());
+	if (UTexture2D* Button = PlayerDevice::GetKeyIcon(Key))
 	{
-		return IconSet->GetIconForKey(Keys[0]);
+		return Button;
 	}
-
-	return nullptr;
+	return IconSet && Key.IsValid() ? IconSet->GetIconForKey(Key) : nullptr;
 }

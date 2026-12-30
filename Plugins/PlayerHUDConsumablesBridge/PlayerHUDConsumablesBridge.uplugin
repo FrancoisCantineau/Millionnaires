@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Player HUD ↔ Consumables (bridge)",
+	"Description": "A line on the HUD when the key to heal, eat or change the battery does nothing: no such item, or no need for it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PlayerHUDConsumablesBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "PlayerHUD", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -11,4 +11,8 @@ Bridge: a consumable effect that recharges the flashlight battery (Consumables +
 **Engine plugins:** EnhancedInput  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 
+### Gameplay tags it defines
+
+`Consumable.Battery`
+
 <!-- END GENERATED -->

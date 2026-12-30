@@ -11,6 +11,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Input/PlayerDevice.h"
 #include "PauseMenuKeys.h"
 #include "PauseMenuSettings.h"
 #include "PauseMenuSubsystem.h"
@@ -34,6 +35,13 @@ namespace PauseMenuWidgetPrivate
 
 	static bool IsAcceptKey(const FKey& Key) { return Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom; }
 	static bool IsBackKey(const FKey& Key) { return Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right; }
+
+	static FText GetKeyName(const FPauseMenuRow& Row)
+	{
+		const FKey Key = Row.GetKey();
+		// The engine's long names are better for a keyboard ("Left Shift"), not for a gamepad.
+		return Key.IsGamepadKey() ? PlayerDevice::GetKeyName(Key, Row.HeldKey) : Key.GetDisplayName();
+	}
 
 	static void SetFill(const FPauseMenuRowView& View, float Share)
 	{
@@ -198,6 +206,7 @@ void UPauseMenuWidget::BuildRows()
 
 FText UPauseMenuWidget::GetValueText(const FPauseMenuRow& Row, bool bListening) const
 {
+	using namespace PauseMenuWidgetPrivate;
 	switch (Row.Kind)
 	{
 	case EPauseMenuRow::Toggle:
@@ -212,7 +221,7 @@ FText UPauseMenuWidget::GetValueText(const FPauseMenuRow& Row, bool bListening) 
 		return Row.Choices.IsValidIndex(Index) ? Row.Choices[Index] : GameText::Get(TEXT("PauseMenu.Custom"), LOCTEXT("Custom", "Custom"));
 	}
 	case EPauseMenuRow::Key:
-		return bListening ? GameText::Get(TEXT("PauseMenu.PressKey"), LOCTEXT("PressKey", "Press a key...")) : Row.GetKey().GetDisplayName();
+		return bListening ? GameText::Get(TEXT("PauseMenu.PressKey"), LOCTEXT("PressKey", "Press a key...")) : GetKeyName(Row);
 	default:
 		return FText::GetEmpty();
 	}
@@ -260,9 +269,20 @@ void UPauseMenuWidget::UpdateRows()
 	const FText Help = Content.Rows.IsValidIndex(Selected) ? Content.Rows[Selected].Help : FText::GetEmpty();
 	HelpText->SetText(Notice.IsEmpty() ? Help : Notice);
 	HelpText->SetColorAndOpacity(FSlateColor(Notice.IsEmpty() ? DimColor : NoticeColor));
-	HintText->SetText(bListeningForKey
-		? GameText::Get(TEXT("PauseMenu.Hint.Listening"), LOCTEXT("HintListening", "Escape or Start: keep the current key"))
-		: GameText::Get(TEXT("PauseMenu.Hint"), LOCTEXT("Hint", "Enter or A: choose    Left, right: change    Escape or B: back")));
+	if (PlayerDevice::IsUsingGamepad())
+	{
+		HintText->SetText(bListeningForKey
+			? FText::Format(GameText::Get(TEXT("PauseMenu.Hint.Pad.Listening"), LOCTEXT("HintPadListening", "{0}: keep the current button")),
+				PlayerDevice::GetKeyName(EKeys::Gamepad_Special_Right))
+			: FText::Format(GameText::Get(TEXT("PauseMenu.Hint.Pad"), LOCTEXT("HintPad", "{0}: choose    Left, right: change    {1}: back")),
+				PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Bottom), PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Right)));
+	}
+	else
+	{
+		HintText->SetText(bListeningForKey
+			? GameText::Get(TEXT("PauseMenu.Hint.Listening"), LOCTEXT("HintListening", "Escape: keep the current key"))
+			: GameText::Get(TEXT("PauseMenu.Hint"), LOCTEXT("Hint", "Enter: choose    Left, right: change    Escape: back")));
+	}
 }
 
 void UPauseMenuWidget::Refresh(bool bForceRebuild)

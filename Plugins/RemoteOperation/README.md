@@ -24,7 +24,7 @@ Any pawn can be a machine: an android is a character with a Remote Operable comp
 
 ## Default keys (while driving)
 
-Move WASD / left stick, look mouse / right stick (screen view only), Q toggle screen/direct view, Tab next machine of the same port, E unplug. Abilities: Use LMB, Grab RMB, Lamp F, Scan R, Lure G, Hop Space (each ability has its own keys). Driving input sits at priority 50 over the pawn's own mappings and consumes these keys; other keys still reach the pawn.
+Move with the keys of Walk Action in Walk Mapping (the walking keys of the player; WASD / left stick when empty), look mouse / right stick (screen view only), C toggle screen/direct view, Tab next machine of the same port, E unplug. Abilities: Use LMB, Grab RMB, Lamp F, Scan R, Lure G, Hop Space (each ability has its own keys). Driving input sits at priority 50 over the pawn's own mappings and consumes these keys; other keys still reach the pawn.
 
 ## Signal
 

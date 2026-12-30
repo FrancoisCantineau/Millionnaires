@@ -12,6 +12,7 @@
 #include "CrewRelaySubsystem.h"
 #include "Input/Events.h"
 #include "InputCoreTypes.h"
+#include "Input/PlayerDevice.h"
 #include "Styling/CoreStyle.h"
 #include "Text/GameTextSettings.h"
 
@@ -82,7 +83,10 @@ TSharedRef<SWidget> UCrewRelayChoiceWidget::RebuildWidget()
 	Details->SetAutoWrapText(true);
 	AddTo(*Column, *Details, 24.f);
 	UTextBlock* Keys = MakeText(13, false, 0.6f);
-	Keys->SetText(GameText::Get(TEXT("CrewRelayChoice.Keys"), LOCTEXT("Keys", "Up / Down: look at someone     Enter: they go")));
+	Keys->SetText(PlayerDevice::IsUsingGamepad()
+		? FText::Format(GameText::Get(TEXT("CrewRelayChoice.KeysPad"), LOCTEXT("KeysPad", "Up / Down: look at someone     {0}: they go")),
+			PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Bottom))
+		: GameText::Get(TEXT("CrewRelayChoice.Keys"), LOCTEXT("Keys", "Up / Down: look at someone     Enter: they go")));
 	AddTo(*Column, *Keys, 24.f);
 
 	USizeBox* Limit = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());

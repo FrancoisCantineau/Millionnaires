@@ -34,7 +34,7 @@ ETerminalKey STerminalKeyboard::Translate(const FKey& Key)
 	if (Key == EKeys::PageUp || Key == EKeys::Gamepad_LeftShoulder) { return ETerminalKey::PageUp; }
 	if (Key == EKeys::PageDown || Key == EKeys::Gamepad_RightShoulder) { return ETerminalKey::PageDown; }
 	if (Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom) { return ETerminalKey::Enter; }
-	if (Key == EKeys::BackSpace || Key == EKeys::Delete) { return ETerminalKey::Erase; }
+	if (Key == EKeys::BackSpace || Key == EKeys::Delete || Key == EKeys::Gamepad_FaceButton_Left) { return ETerminalKey::Erase; }
 	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right || Key == EKeys::Gamepad_Special_Right) { return ETerminalKey::Cancel; }
 	if (Key == EKeys::Tab || Key == EKeys::Gamepad_FaceButton_Top) { return ETerminalKey::Complete; }
 	return ETerminalKey::None;

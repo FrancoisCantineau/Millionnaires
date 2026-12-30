@@ -18,7 +18,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint : tout es
 | Objet à lancer | `Throwable` | bas droite | en en ramassant un ; sinon avec V | `PlayerHUDStealthBridge` |
 | Arme tenue | `Weapon` | bas droite | en tirant, en changeant d'arme ; reste si elle est vide, enrayée ou cassée | `PlayerHUDWeaponsBridge` |
 | Mission | `Objective` | haut gauche | nouvelle mission, étape finie, pièce trouvée, situation qui empire | `PlayerHUDMissionBridge` |
-| Interaction | `Prompt` | sous le centre | quand on regarde un objet utilisable, avec la touche | `PlayerHUDInteractionBridge` |
+| Interaction | `Prompt` | sous le centre | quand on regarde un objet utilisable, avec la touche (ou le bouton de la manette, en image) | `PlayerHUDInteractionBridge` |
 | Réparation | `Prompt` | sous le centre | pendant le travail, et tant qu'un point « tient » | `PlayerHUDRepairBridge` |
 | Derniers messages radio | `Radio` | haut droite | seulement avec la touche V | `PlayerHUDDialogueBridge` |
 | Conseils du tutoriel | `Notices` | haut centre | tant que le conseil est utile | `PlayerHUDOnboardingBridge` |

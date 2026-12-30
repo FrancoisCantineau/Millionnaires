@@ -16,6 +16,8 @@
 		}
 	],
 	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true },
 		{ "Name": "InventorySystem", "Enabled": true },
 		{ "Name": "Consumables", "Enabled": true }
 	]
