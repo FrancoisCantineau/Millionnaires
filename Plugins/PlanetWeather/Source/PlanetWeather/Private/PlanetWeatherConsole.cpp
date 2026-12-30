@@ -100,7 +100,7 @@ static FAutoConsoleCommandWithWorldAndArgs GPlanetWeatherGlitch(
 		}
 	}));
 
-static FAutoConsoleCommandWithArgs GPlanetWeatherDebug(
+static FAutoConsoleCommand GPlanetWeatherDebug(
 	TEXT("weather.debug"),
 	TEXT("weather.debug 0/1: weather state on screen."),
 	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)

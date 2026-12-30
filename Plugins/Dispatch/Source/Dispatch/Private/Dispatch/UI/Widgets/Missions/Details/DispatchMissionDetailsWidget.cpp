@@ -13,6 +13,7 @@
 #include "Dispatch/Missions/DispatchMissionManagerComponent.h"
 #include "Dispatch/Core/DispatchSubsystem.h"
 #include "GameFramework/Pawn.h"
+#include "Text/GameTextSettings.h"
 
 void UDispatchMissionDetailsWidget::SetFromOffer(const FGuid& InOfferId, const FDispatchMissionOffer& Offer)
 {
@@ -45,7 +46,7 @@ void UDispatchMissionDetailsWidget::SetFromOffer(const FGuid& InOfferId, const F
     }
     else
     {
-        titleText = FText::FromString(TEXT("Mission"));
+        titleText = GameText::Get(TEXT("Dispatch.Mission"), NSLOCTEXT("Dispatch", "Dispatch.Mission", "Mission"));
         descriptionText = FText();
         iconTexture = nullptr;
 
@@ -91,7 +92,7 @@ void UDispatchMissionDetailsWidget::SetFromMission(const FGuid& InMissionId, con
     }
     else
     {
-        titleText = FText::FromString(TEXT("Mission"));
+        titleText = GameText::Get(TEXT("Dispatch.Mission"), NSLOCTEXT("Dispatch", "Dispatch.Mission", "Mission"));
         descriptionText = FText();
         iconTexture = nullptr;
 
@@ -344,21 +345,21 @@ void UDispatchMissionDetailsWidget::BuildDifficultyEntriesFromDifficulty(const F
     {
         FDispatchMissionDifficultyUIEntry Monster;
         Monster.metric = EDispatchMissionDifficultyMetric::MonsterChance;
-        Monster.title = FText::FromString(TEXT("Monster Chance"));
+        Monster.title = GameText::Get(TEXT("Dispatch.Chance.Monster"), NSLOCTEXT("Dispatch", "Dispatch.Chance.Monster", "Monster Chance"));
         Monster.maxSlots = 10;
         Monster.current = FMath::Clamp(Difficulty.monsterChance10, 0, Monster.maxSlots);
         difficultyEntries.Add(Monster);
 
         FDispatchMissionDifficultyUIEntry Loot;
         Loot.metric = EDispatchMissionDifficultyMetric::LootChance;
-        Loot.title = FText::FromString(TEXT("Loot Chance"));
+        Loot.title = GameText::Get(TEXT("Dispatch.Chance.Loot"), NSLOCTEXT("Dispatch", "Dispatch.Chance.Loot", "Loot Chance"));
         Loot.maxSlots = 10;
         Loot.current = FMath::Clamp(Difficulty.lootChance10, 0, Loot.maxSlots);
         difficultyEntries.Add(Loot);
 
         FDispatchMissionDifficultyUIEntry Comp;
         Comp.metric = EDispatchMissionDifficultyMetric::ComplicationChance;
-        Comp.title = FText::FromString(TEXT("Complication"));
+        Comp.title = GameText::Get(TEXT("Dispatch.Chance.Complication"), NSLOCTEXT("Dispatch", "Dispatch.Chance.Complication", "Complication"));
         Comp.maxSlots = 10;
         Comp.current = FMath::Clamp(Difficulty.complicationChance10, 0, Comp.maxSlots);
         difficultyEntries.Add(Comp);

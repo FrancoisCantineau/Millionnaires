@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Core/GameplayEventContext.h"
+#include "Engine/Engine.h"
  
 void UGameplayAction_CameraShake::Execute_Implementation(const FEventContext& Context)
 {

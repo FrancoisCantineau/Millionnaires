@@ -7,6 +7,7 @@
 #include "Map/Events/IncidentManager.h"
 #include "ShipWorldTags.h"
 #include "TimerManager.h"
+#include "Text/GameTextSettings.h"
 
 AShipPowerPanel::AShipPowerPanel()
 {
@@ -23,8 +24,9 @@ AShipPowerPanel::AShipPowerPanel()
 	StatusLight->SetCastShadows(false);
 	StatusLight->SetLightColor(PoweredColor);
 
-	RepairPrompt = NSLOCTEXT("ShipPowerPanel", "Repair", "R\u00E9tablir le courant");
-	PoweredPrompt = NSLOCTEXT("ShipPowerPanel", "Powered", "Alimentation r\u00E9tablie");
+	RepairPrompt = GameText::Get(TEXT("ShipPowerPanel.Repair"), NSLOCTEXT("ShipPowerPanel", "Repair", "Restore the power"));
+	BlockedPrompt = GameText::Get(TEXT("ShipPowerPanel.Blocked"), NSLOCTEXT("ShipPowerPanel", "Blocked", "The breakers trip again: deal with the zone first"));
+	PoweredPrompt = GameText::Get(TEXT("ShipPowerPanel.Powered"), NSLOCTEXT("ShipPowerPanel", "Powered", "Power restored"));
 }
 
 void AShipPowerPanel::BeginPlay()
@@ -39,7 +41,7 @@ void AShipPowerPanel::BeginPlay()
 
 	if (bCutPowerOnBeginPlay)
 	{
-		GetWorldTimerManager().SetTimer(CutTimer, this, &AShipPowerPanel::CutPower, FMath::Max(CutDelay, 0.01f), false);
+		GetWorldTimerManager().SetTimer(CutTimer, this, &AShipPowerPanel::CutPowerAtStart, FMath::Max(CutDelay, 0.01f), false);
 	}
 	RefreshStatus();
 }
@@ -53,6 +55,16 @@ void AShipPowerPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		IM->OnIncidentResolved.RemoveDynamic(this, &AShipPowerPanel::HandleIncidentChanged);
 	}
 	Super::EndPlay(EndPlayReason);
+}
+
+void AShipPowerPanel::CutPowerAtStart()
+{
+	UIncidentManager* IM = GetIncidentManager();
+	// Once per game: a cut already repaired must not come back with a loaded save.
+	if (IM && IM->ClaimStartingProblem(FName(*UWorld::RemovePIEPrefix(GetPathName()))))
+	{
+		CutPower();
+	}
 }
 
 void AShipPowerPanel::CutPower()
@@ -112,7 +124,17 @@ void AShipPowerPanel::Interact_Implementation(AActor* Interactor)
 
 FText AShipPowerPanel::GetInteractionDisplayName_Implementation() const
 {
-	return IsPowerCut() ? RepairPrompt : PoweredPrompt;
+	const UIncidentManager* IM = GetIncidentManager();
+	bool bFault = false;
+	bool bBlocked = false;
+	for (const FGameplayTag& Zone : Zones)
+	{
+		if (IM && IM->IsPowerCut(Zone))
+		{
+			(IM->CanRestorePower(Zone) ? bFault : bBlocked) = true;
+		}
+	}
+	return bFault ? RepairPrompt : (bBlocked ? BlockedPrompt : PoweredPrompt);
 }
 
 void AShipPowerPanel::RefreshStatus()

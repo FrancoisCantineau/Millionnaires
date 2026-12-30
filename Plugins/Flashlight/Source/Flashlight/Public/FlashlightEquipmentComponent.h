@@ -26,13 +26,19 @@ struct FLASHLIGHT_API FFlashlightSaveData
 
 	UPROPERTY()
 	bool bOn = false;
+
+	UPROPERTY()
+	bool bDimmed = false;
 };
 
 /**
  * A battery-powered flashlight carried by its owner. Creates a spot light attached to the owner's
  * camera (or root), drains the battery while on and dims the light as it empties.
  *
- * Reacts to ToggleInputTag when the owner forwards its input (IInputReceiverInterface).
+ * Two ways to make it last: dimmed (weaker, shorter, lasts longer, seen from less far), and a hand crank for
+ * a nearly dead battery (slow, noisy, only a little charge, so nobody is ever stuck in the dark).
+ *
+ * Reacts to ToggleInputTag, DimInputTag and CrankInputTag (held) when the owner forwards its input (IInputReceiverInterface).
  * Add it to the character in Blueprint; remove it and there is simply no flashlight.
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
@@ -58,6 +64,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight")
 	FGameplayTag ToggleInputTag;
 
+	/** Input tag that dims the light or gives it back its full beam. Defaults to Action.Flashlight.Dim. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight")
+	FGameplayTag DimInputTag;
+
+	/** Input tag that turns the crank while held. Defaults to Action.Flashlight.Crank. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight")
+	FGameplayTag CrankInputTag;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Battery", meta = (ClampMin = "1.0"))
 	float MaxBatteryCharge = 100.0f;
 
@@ -81,6 +95,36 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Light")
 	float AttenuationRadius = 3000.0f;
 
+	// --- Dimmed ---
+
+	/** Intensity once dimmed, as a part of the full beam. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Dimmed", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float DimIntensityScale = 0.25f;
+
+	/** Reach once dimmed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Dimmed", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float DimRangeScale = 0.45f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Dimmed", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float DimDrainScale = 0.4f;
+
+	// --- Crank ---
+
+	/** Percent given back per second of cranking. 0 = no crank. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Crank", meta = (ClampMin = "0.0"))
+	float CrankPerSecond = 2.5f;
+
+	/** The crank never charges beyond this percentage: a real battery stays worth finding. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Crank", meta = (ClampMin = "0.0", ClampMax = "100.0"))
+	float CrankMaxPercent = 25.f;
+
+	/** For the AI, every CrankNoiseInterval seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Crank", meta = (ClampMin = "0.0"))
+	float CrankLoudness = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Crank", meta = (ClampMin = "0.1", Units = "s"))
+	float CrankNoiseInterval = 0.8f;
+
 	/** Offset from the attach point (camera). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flashlight|Light")
 	FVector LightOffset = FVector(50.0f, 0.0f, 0.0f);
@@ -103,6 +147,23 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Flashlight")
 	void TurnOff();
+
+	/** Works lit or not: the next light is dimmed too. */
+	UFUNCTION(BlueprintCallable, Category = "Flashlight")
+	void SetDimmed(bool bNewDimmed);
+
+	UFUNCTION(BlueprintPure, Category = "Flashlight")
+	bool IsDimmed() const { return bDimmed; }
+
+	/** Starts turning the crank, until StopCrank or until it can give no more. False if it is no use. */
+	UFUNCTION(BlueprintCallable, Category = "Flashlight")
+	bool StartCrank();
+
+	UFUNCTION(BlueprintCallable, Category = "Flashlight")
+	void StopCrank();
+
+	UFUNCTION(BlueprintPure, Category = "Flashlight")
+	bool IsCranking() const { return bCranking; }
 
 	/** Battery level in percent (0-100). */
 	UFUNCTION(BlueprintPure, Category = "Flashlight")
@@ -201,10 +262,19 @@ private:
 	bool bLowBatteryAnnounced = false;
 	bool bEmptyBatteryAnnounced = false;
 
+	UPROPERTY(Transient)
+	bool bDimmed = false;
+
+	bool bCranking = false;
+	float CrankNoiseCountdown = 0.f;
+
 	FInputPressFilter TogglePress;
+	FInputPressFilter DimPress;
 
 	void CreateLightComponent();
 	void UpdateLightIntensity();
+	void ApplyRange();
+	void TickCrank(float DeltaTime);
 	void BroadcastBattery();
 	void PublishToggle(bool bOn) const;
 	void HandleThreatDisturb(const struct FEventContext& Context);

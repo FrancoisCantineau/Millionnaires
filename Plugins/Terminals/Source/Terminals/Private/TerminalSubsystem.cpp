@@ -183,6 +183,12 @@ FTerminalCommandStatus UTerminalSubsystem::GetCommandStatus(const FTerminalComma
 	return Handler ? Handler->GetStatus(Context) : FTerminalCommandStatus();
 }
 
+TArray<FTerminalEntry> UTerminalSubsystem::GetListEntries(const FTerminalCommandContext& Context) const
+{
+	const UTerminalCommandHandler* Handler = FindHandler(Context.Command.Command);
+	return Handler ? Handler->GetListEntries(Context) : TArray<FTerminalEntry>();
+}
+
 bool UTerminalSubsystem::HoldsBadge(AActor* User, const FGameplayTag& Badge) const
 {
 	if (!User || !Badge.IsValid())

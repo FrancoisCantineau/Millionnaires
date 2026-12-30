@@ -9,6 +9,8 @@
  */
 
 #include "Weapons/Components/Attack/BeamAttackModeComponent.h"
+#include "Weapons/Components/Attack/AttackModeComponentBase.h"
+#include "TimerManager.h"
 
 
 void UBeamAttackModeComponent::StartAttacking()

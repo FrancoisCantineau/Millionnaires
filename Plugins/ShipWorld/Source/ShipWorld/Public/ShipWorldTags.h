@@ -26,4 +26,12 @@ namespace ShipWorldTags
 	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Triggered);
 	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Escalated);
 	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Resolved);
+
+	/**
+	 * For systems that follow incidents by the bus alone. Broadcast Query (when a level starts, an actor
+	 * spawns): the manager answers at once with one Active per running incident, same context as Triggered.
+	 * Active is also published after a save is restored. It is a state, not news: no sound, no tension.
+	 */
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Query);
+	SHIPWORLD_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Incident_Active);
 }

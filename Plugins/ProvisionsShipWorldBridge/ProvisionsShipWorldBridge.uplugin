@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Provisions ↔ Ship World (bridge)",
+	"Description": "A cold room without power is a warm room: power cuts break the cold chain.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ProvisionsShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Provisions", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true }
+	]
+}

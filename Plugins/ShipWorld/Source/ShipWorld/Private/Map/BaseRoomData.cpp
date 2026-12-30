@@ -5,6 +5,7 @@
 #include "ShipWorldModule.h"
 #include "UObject/ObjectSaveContext.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/Level.h"
 
 // Sets default values
 ABaseRoomData::ABaseRoomData()

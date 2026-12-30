@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Endings ↔ Terminals (bridge)",
+	"Description": "The final decision on a terminal: where things stand, and the choices open from that place.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "EndingsTerminalsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Endings", "Enabled": true },
+		{ "Name": "Terminals", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

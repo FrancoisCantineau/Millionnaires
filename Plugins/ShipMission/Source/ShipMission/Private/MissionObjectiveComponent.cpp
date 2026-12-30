@@ -16,6 +16,8 @@ void UMissionObjectiveComponent::BeginPlay()
 	{
 		Missions->OnMissionStateChanged.AddDynamic(this, &UMissionObjectiveComponent::HandleMissionStateChanged);
 		Missions->OnObjectiveCompleted.AddDynamic(this, &UMissionObjectiveComponent::HandleObjectiveCompleted);
+		PlacedTag = ObjectiveTag;
+		Missions->AddPlacedObjective(PlacedTag);
 	}
 	RefreshPending();
 }
@@ -26,6 +28,7 @@ void UMissionObjectiveComponent::EndPlay(const EEndPlayReason::Type EndPlayReaso
 	{
 		Missions->OnMissionStateChanged.RemoveDynamic(this, &UMissionObjectiveComponent::HandleMissionStateChanged);
 		Missions->OnObjectiveCompleted.RemoveDynamic(this, &UMissionObjectiveComponent::HandleObjectiveCompleted);
+		Missions->RemovePlacedObjective(PlacedTag);
 	}
 	Super::EndPlay(EndPlayReason);
 }

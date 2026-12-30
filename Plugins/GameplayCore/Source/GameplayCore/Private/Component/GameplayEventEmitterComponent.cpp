@@ -1,6 +1,7 @@
 #include "Component/GameplayEventEmitterComponent.h"
 #include "GameplayCoreLog.h"
 #include "Event/GameplayEventBus.h"
+#include "Engine/GameInstance.h"
 
 void UGameplayEventEmitterComponent::Publish()
 {

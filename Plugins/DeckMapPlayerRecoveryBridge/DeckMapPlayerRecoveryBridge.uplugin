@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Deck Map ↔ Player Recovery (bridge)",
+	"Description": "Shows downed crew members on the deck maps. Without a mission route, the map leads to the nearest one; while carrying a body, to the closest infirmary bed.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DeckMapPlayerRecoveryBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "DeckMap", "Enabled": true },
+		{ "Name": "PlayerRecovery", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

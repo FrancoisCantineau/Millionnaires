@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "LightConfigStruct.generated.h"
 
+class USoundBase;
+
 
 class UNiagaraSystem;
 
@@ -86,7 +88,7 @@ struct FLampNiagaraConfig
 };
 
 
-USTRUCT(Blueprintable)
+USTRUCT(BlueprintType)
 struct FEmergencyLightConfig
 {
     GENERATED_BODY()

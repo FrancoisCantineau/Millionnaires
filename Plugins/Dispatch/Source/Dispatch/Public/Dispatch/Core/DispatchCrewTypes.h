@@ -161,6 +161,26 @@ struct DISPATCH_API FDispatchMissionSaveData
 	UPROPERTY(SaveGame) bool bRecalled = false;
 };
 
+/** An offer still on the board. */
+USTRUCT(BlueprintType)
+struct DISPATCH_API FDispatchOfferSaveData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(SaveGame) FGuid OfferId;
+	UPROPERTY(SaveGame) TSoftObjectPtr<UDispatchMissionDefinition> Definition;
+	UPROPERTY(SaveGame) EDispatchMissionMode Mode = EDispatchMissionMode::Dispatch;
+	UPROPERTY(SaveGame) EDispatchMissionLocation Location = EDispatchMissionLocation::Any;
+	UPROPERTY(SaveGame) FDispatchMissionTarget Target;
+	UPROPERTY(SaveGame) FDispatchMissionDifficulty Difficulty;
+	UPROPERTY(SaveGame) FVector WorldLocation = FVector::ZeroVector;
+	UPROPERTY(SaveGame) int32 DayCreated = 1;
+	UPROPERTY(SaveGame) int32 Seed = 0;
+	UPROPERTY(SaveGame) float TimeLimitSec = 0.f;
+	UPROPERTY(SaveGame) float TimeRemainingSec = 0.f;
+	UPROPERTY(SaveGame) bool bRequestedByPlayer = false;
+};
+
 USTRUCT(BlueprintType)
 struct DISPATCH_API FDispatchSaveData
 {
@@ -171,6 +191,7 @@ struct DISPATCH_API FDispatchSaveData
 	UPROPERTY(SaveGame) TArray<FDispatchAgentState> Crew;
 	UPROPERTY(SaveGame) TMap<FGameplayTag, float> StockpileResources;
 	UPROPERTY(SaveGame) TArray<FDispatchStockpileItem> StockpileItems;
+	UPROPERTY(SaveGame) TArray<FDispatchOfferSaveData> Offers;
 	UPROPERTY(SaveGame) TArray<FDispatchMissionSaveData> Missions;
 	UPROPERTY(SaveGame) TArray<FDispatchMissionReport> Reports;
 	UPROPERTY(SaveGame) TArray<FDispatchLogEntry> Log;

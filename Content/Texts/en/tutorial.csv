@@ -1,0 +1,187 @@
+Namespace,Key,Source,Translation,Where
+Game,105c652cebd0,Mara,Mara,onboarding_setup.py
+Game,90621c5d4759,"Vous pouvez marcher. Rien n'est cassé. Rien chez vous, en tout cas.","You can walk. Nothing is broken. Nothing of yours, at any rate.",onboarding_setup.py
+Game,4b737c6d6070,Avancer : {Key},Move: {Key},onboarding_setup.py
+Game,62a56877b26e,Marcher,Walking,onboarding_setup.py
+Game,aac7807c1e37,L'éclairage ne répond plus. Votre lampe est à la ceinture.,The lighting no longer responds. Your lamp is on your belt.,onboarding_setup.py
+Game,36f32a983333,Lampe : {Key},Lamp: {Key},onboarding_setup.py
+Game,e3f568637aec,"Gardez-la allumée. Les piles, en revanche, ne se gardent pas.","Keep it lit. Batteries, on the other hand, do not keep.",onboarding_setup.py
+Game,fc5eb20a719b,La lampe,The lamp,onboarding_setup.py
+Game,9c34e9d20a32,"Lampe : {Key}. Elle éclaire, elle tient certaines choses à distance, et elle use ses piles. Dans une salle éclairée, éteignez-la.","Lamp: {Key}. It lights the way, keeps certain things at a distance, and wears down its batteries. In a lit room, switch it off.",onboarding_setup.py
+Game,fc1ffbae882d,"Un appel interne. La console d'interphone, celle qui clignote.","An internal call. The intercom console, the one that is blinking.",onboarding_setup.py
+Game,cb1ed34d3e3d,Décrocher : bouton vert de la console d'interphone,Answer: green button on the intercom console,onboarding_setup.py
+Game,97aeda2b5ae6,L'interphone,The intercom,onboarding_setup.py
+Game,0fe107c2dc15,La console d'interphone clignote quand quelqu'un appelle d'une salle du vaisseau. Le bouton vert décroche.,The intercom console blinks when someone calls from a room on the ship. The green button answers.,onboarding_setup.py
+Game,bf063e13960a,Poser une question : boutons de la console,Ask a question: buttons on the console,onboarding_setup.py
+Game,b7b94454f848,Poser une question,Asking a question,onboarding_setup.py
+Game,e525db41723a,"On peut questionner qui appelle. Une voix, ça se copie. Un souvenir, beaucoup moins.","You can question a caller. A voice can be copied. A memory, much less so.",onboarding_setup.py
+Game,431319783e05,"Le tableau de bord sait ce qui lâche, où, et depuis quand. Ouvrez-le.","The status board knows what is failing, where, and since when. Open it.",onboarding_setup.py
+Game,f1335b7d53ca,Utiliser le terminal : {Key},Use the terminal: {Key},onboarding_setup.py
+Game,f95a6fd9f1ff,Le tableau de bord,The status board,onboarding_setup.py
+Game,2b0031cc8405,"Le terminal montre ce qui lâche, où, et depuis combien de temps. Rien n'attend : une panne laissée là s'aggrave.","The terminal shows what is failing, where, and for how long. Nothing waits: a fault left alone gets worse.",onboarding_setup.py
+Game,39ccb2f0d0c0,La route est sur l'écran de la carte,The route is on the map screen,onboarding_setup.py
+Game,de1e67108600,La carte du vaisseau,The ship map,onboarding_setup.py
+Game,e68535f0305c,"L'écran de la carte montre le vaisseau pont par pont : pannes en rouge, équipes, raccourcis, et la route de la mission en cours.","The map screen shows the ship deck by deck: faults in red, teams, shortcuts, and the route of the current mission.",onboarding_setup.py
+Game,3cfae2a981d1,"Il faut quelqu'un sur place. Vous. La carte connaît la route, et je reste dans votre oreille.","Someone has to be there in person. You. The map knows the route, and I remain in your ear.",onboarding_setup.py
+Game,caf587ebdf8a,Quittez la salle de commandes et suivez la route de la carte,Leave the control room and follow the route on the map,onboarding_setup.py
+Game,d5dc1ea18ae3,Partir réparer,Going out to repair,onboarding_setup.py
+Game,fb6f192e20a9,Une panne grave se répare sur place. L'horloge du vaisseau tourne pendant le trajet. On peut rentrer sans avoir réparé.,A serious fault is repaired on site. The ship's clock runs while you travel. You can come back without having repaired it.,onboarding_setup.py
+Game,dec51af05974,"Vie, piles, objectif : {HudKey}","Health, batteries, objective: {HudKey}",onboarding_setup.py
+Game,2473746af0b6,Se vérifier,Checking yourself,onboarding_setup.py
+Game,a6e77983a853,"Ce qui compte apparaît quand ça change, puis s'efface. Tout revoir, vie, piles, munitions et objectif : {HudKey}.","What matters appears when it changes, then fades. To see it all again, health, batteries, ammo and objective: {HudKey}.",onboarding_setup.py
+Game,1be6897eb6b8,Les casiers du personnel ne sont pas verrouillés. En principe.,Staff lockers are not locked. In principle.,onboarding_setup.py
+Game,15faff886599,Fouiller : {Key},Search: {Key},onboarding_setup.py
+Game,eb8d12fffc17,Fouiller,Searching,onboarding_setup.py
+Game,0ebdf67fff12,"Casiers, armoires et corps cachent piles, vivres, pièces et codes. Une salle fouillée le reste.","Lockers, cabinets and bodies hide batteries, food, parts and codes. A searched room stays searched.",onboarding_setup.py
+Game,7e60f3e43d79,Sac : {Key},Bag: {Key},onboarding_setup.py
+Game,5c1bb9c59f4a,Ce qu'on porte,What you carry,onboarding_setup.py
+Game,d8ae942833fe,"Sac : {Key}. On y utilise, on y équipe, on y pose. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal.","Bag: {Key}. Use things, equip them, put them down. Room is limited. What feeds or arms the crew is handed over at the terminal.",onboarding_setup.py
+Game,7bed07d8e9db,Verrouillé. Les codes sont dans la tête de l'équipage. Et dans les poches des morts.,Locked. The codes are in the crew's heads. And in the pockets of the dead.,onboarding_setup.py
+Game,43667dcf4b4f,"Un code s'apprend : documents, équipage, interphone","A code is learned: documents, crew, intercom",onboarding_setup.py
+Game,c93b839e5813,Les codes,Codes,onboarding_setup.py
+Game,9ea6e469f382,"Un code s'apprend : documents, équipage, interphone, poches des morts. Forcer une porte s'entend de loin.","A code is learned: documents, crew, intercom, the pockets of the dead. Forcing a door can be heard from afar.",onboarding_setup.py
+Game,1027fe5f4973,S'accroupir : {Key},Crouch: {Key},onboarding_setup.py
+Game,f5f7a8ca78ad,Passer en dessous,Getting underneath,onboarding_setup.py
+Game,96888e4ebf27,"S'accroupir : {Key}. Pour les gaines et les conduites, et pour qu'on vous entende moins.","Crouch: {Key}. For ducts and pipes, and to make yourself harder to hear.",onboarding_setup.py
+Game,4cb63aff66c6,"L'ascenseur ne répondra pas. L'échelle de service, si.",The elevator will not respond. The service ladder will.,onboarding_setup.py
+Game,ee862bb96ae9,Prendre l'échelle : {Key},Take the ladder: {Key},onboarding_setup.py
+Game,5632182b95d1,Les échelles,Ladders,onboarding_setup.py
+Game,2e6c2e1cf468,Les échelles et les puits relient les ponts quand les ascenseurs sont morts.,Ladders and shafts link the decks when the elevators are dead.,onboarding_setup.py
+Game,1ee7d4995f4f,Restez à portée jusqu'au bout. {Key} pour lâcher,Stay within reach until it is done. {Key} to let go,onboarding_setup.py
+Game,a4f1f50961d4,"Le travail fait est gardé. Cachez-vous s'il le faut, puis reprenez.","Work already done is kept. Hide if you must, then resume.",onboarding_setup.py
+Game,00861172bdf2,Réparer,Repairing,onboarding_setup.py
+Game,8aab9580736c,"Une réparation prend du temps et s'entend. On peut lâcher, se cacher, reprendre : le travail fait est gardé. Sans pièces, on bricole parfois.","A repair takes time and makes noise. You can let go, hide, resume: work already done is kept. Without parts, you can sometimes improvise.",onboarding_setup.py
+Game,9140ff352f8c,"Reste à rentrer. La carte montre le chemin, et ce qui aimait le noir l'a remarqué aussi.","Now you must come back. The map shows the way, and what liked the dark has noticed it too.",onboarding_setup.py
+Game,6f9d081585f1,Revenez à la salle de commandes,Return to the control room,onboarding_setup.py
+Game,f2c2d949d1e7,Rentrer,Coming home,onboarding_setup.py
+Game,48baef9a7419,Une réparation compte une fois de retour en salle de commandes. C'est là que la prime tombe et que l'équipage vous attend.,A repair counts once you are back in the control room. That is where the bonus is paid and where the crew is waiting for you.,onboarding_setup.py
+Game,f32ba0ee2615,Courir : {Key},Run: {Key},onboarding_setup.py
+Game,b029143b6ac3,Courir,Running,onboarding_setup.py
+Game,6909411eb356,"Courir : {Key}. Ça fatigue, et ça s'entend.","Run: {Key}. It is tiring, and it can be heard.",onboarding_setup.py
+Game,14d6752c691f,"Sauvegarder, régler le jeu : {MenuKey}","Save, change the settings: {MenuKey}",onboarding_setup.py
+Game,9ada14395d66,Sauvegarder,Saving,onboarding_setup.py
+Game,9b83c4461bbe,"Sauvegarder, changer les touches ou couper ces conseils : {MenuKey}. Une panne en cours ne vous attendra pas pour autant.","Save, change the keys or turn off these hints: {MenuKey}. A fault in progress will not wait for you all the same.",onboarding_setup.py
+Game,68a3bd1659b1,Les vivres baissent. L'équipage attend un ordre. Tout part du tableau de bord.,Food is running low. The crew awaits an order. Everything starts from the status board.,onboarding_setup.py
+Game,629b9cd00863,"Terminal : Équipage et expéditions, puis Envoyer une équipe","Terminal: Crew and expeditions, then Send a team",onboarding_setup.py
+Game,5aa6d84992f8,Ils partent. Je vous préviendrai s'ils appellent. S'ils peuvent appeler.,They are leaving. I will let you know if they call. If they are able to call.,onboarding_setup.py
+Game,41fd554c255d,Envoyer l'équipage,Sending the crew,onboarding_setup.py
+Game,d3b247c19022,"Page « Équipage et expéditions » : ouvrir une fiche, choisir qui part et avec quoi. Les réserves baissent chaque jour. Ceux qui partent risquent leur peau.","""Crew and expeditions"" page: open a file, choose who goes and with what. Stores go down every day. Those who go risk their lives.",onboarding_setup.py
+Game,78c52cfa638a,"Cette panne, vous pouvez y aller. Vous pouvez aussi envoyer quelqu'un, et vivre avec.","This fault, you can see to it yourself. You can also send someone, and live with it.",onboarding_setup.py
+Game,460f8d78f2e6,"Terminal : partir soi-même, ou ouvrir la fiche Équipage","Terminal: go yourself, or open the Crew file",onboarding_setup.py
+Game,c21027b9d2f1,"Y aller, ou envoyer","Going, or sending",onboarding_setup.py
+Game,6f3516aed32d,"Chaque panne se règle de deux façons : y aller soi-même, ou envoyer une équipe. Deux pannes à la fois, et il faut choisir.","Every fault can be settled in two ways: go yourself, or send a team. Two faults at once, and you must choose.",onboarding_setup.py
+Game,2221afc66245,Une équipe est rentrée. Son compte rendu est au tableau de bord.,A team is back. Its report is on the status board.,onboarding_setup.py
+Game,cb8c39cdcf35,Les comptes rendus,Reports,onboarding_setup.py
+Game,33ac1bf9fdf4,"Une équipe rentrée laisse un compte rendu au terminal : ce qu'elle rapporte, et dans quel état elle est.","A team that returns leaves a report at the terminal: what it brings back, and what state it is in.",onboarding_setup.py
+Game,422ed2eb1f87,"Vos poches ne nourrissent que vous. Déposez au terminal ce que vous rapportez, et tout le monde mange.","Your pockets feed only you. Hand over what you bring back at the terminal, and everyone eats.",onboarding_setup.py
+Game,ba54313940f6,"Terminal : Équipage et expéditions, puis Déposer ce que je porte","Terminal: Crew and expeditions, then Hand over what I'm carrying",onboarding_setup.py
+Game,fa5b41002ecd,Les réserves,Stores,onboarding_setup.py
+Game,8bec82d172a5,"Ce que vous rapportez ne nourrit et n'arme l'équipage qu'une fois déposé : terminal, Équipage et expéditions, Déposer.","What you bring back only feeds and arms the crew once handed over: terminal, Crew and expeditions, Hand over.",onboarding_setup.py
+Game,f764f2668a78,"Terminal : Vivres et serres, puis Décider des rations","Terminal: Food and greenhouses, then Set the rations",onboarding_setup.py
+Game,d46485ab4519,Les rations,Rations,onboarding_setup.py
+Game,1fbee2d8d18f,"Page « Vivres et serres » : rations pleines, réduites ou de survie. Moins manger fait durer, et use le moral et les gestes.","""Food and greenhouses"" page: full, reduced or survival rations. Eating less makes it last, and wears down morale and steady hands.",onboarding_setup.py
+Game,904db116ac11,"La serre est à l'arrêt, pas morte. Quelqu'un peut la relancer. Vous, ou une équipe.","The greenhouse is stopped, not dead. Someone can restart it. You, or a team.",onboarding_setup.py
+Game,a75f5a2e4b07,La serre,The greenhouse,onboarding_setup.py
+Game,de6d128c573a,"La serre est à l'arrêt, pas morte. Relancée, elle nourrit le bord. Il lui faut du courant, de l'eau et de l'engrais.","The greenhouse is stopped, not dead. Once restarted, it feeds the ship. It needs power, water and fertilizer.",onboarding_setup.py
+Game,24d390a41a76,"L'équipage n'a rien mangé de chaud depuis l'incident. Le moral, ça se soigne aussi.",The crew has eaten nothing hot since the incident. Morale needs treatment too.,onboarding_setup.py
+Game,1a4a2a5c16bd,Partagez un repas à la table du mess,Share a meal at the mess table,onboarding_setup.py
+Game,e32514c59aba,Le moral,Morale,onboarding_setup.py
+Game,0804dce0a230,"Un repas partagé, un disque, un souvenir rendu : le moral se soigne aussi, et une équipe qui va bien revient plus souvent.","A shared meal, a record, a keepsake returned: morale needs treatment too, and a team that is well comes back more often.",onboarding_setup.py
+Game,e20db289fd18,"Ce que vous ramenez ne sert à rien dans un sac. L'établi, lui, sait quoi en faire.",What you bring back is no use in a bag. The workbench knows what to do with it.,onboarding_setup.py
+Game,a24a7d2cd76a,L'établi,The workbench,onboarding_setup.py
+Game,678335727a3b,"L'établi change la ferraille en lampe qui dure, en chargeur plus gros, en arme qui tire encore. Une arme de trop s'y démonte.","The workbench turns scrap into a lamp that lasts, a bigger magazine, a weapon that still fires. A spare weapon can be stripped there.",onboarding_setup.py
+Game,4051ad9d554e,Ce que vous avez trouvé est au dossier de bord. Il faut deux morceaux pour faire une vérité. Au moins.,What you have found is in the ship's file. It takes two pieces to make a truth. At least.,onboarding_setup.py
+Game,eefb47b800c4,Le dossier de bord,The ship's file,onboarding_setup.py
+Game,e25f1071c42b,"Ce qu'on trouve s'écrit au dossier de bord. Deux fragments qui se répondent, et l'on comprend quelque chose.","What you find is written in the ship's file. Two fragments that answer each other, and something becomes clear.",onboarding_setup.py
+Game,ab01205a7e44,Ne courez pas. Il n'aime pas la lumière. Éclairez-le.,Do not run. It dislikes light. Put your lamp on it.,onboarding_setup.py
+Game,6505563889d4,Braquez la lampe sur la créature,Point the lamp at the creature,onboarding_setup.py
+Game,87cf6649b86f,Il ne bouge plus tant que la lumière le touche. Ça ne dure pas. Les piles non plus.,It stays still as long as the light touches it. That does not last. Neither do batteries.,onboarding_setup.py
+Game,cc5ccf2b5afa,Ceux que la lumière fige,Those the light freezes,onboarding_setup.py
+Game,c201aea2666d,"Certains se figent tant que la lumière les touche. Reculez sans les quitter des yeux. La lampe, elle, se vide.","Some freeze as long as the light touches them. Back away without taking your eyes off them. The lamp, meanwhile, drains.",onboarding_setup.py
+Game,407afc098490,Celui-là se cache quand on le regarde. Ne lui tournez pas le dos dans le noir.,This one hides when it is watched. Do not turn your back on it in the dark.,onboarding_setup.py
+Game,618cb7b16eb2,Celui qui se cache,The one that hides,onboarding_setup.py
+Game,bf5ca0af5d97,"L'un d'eux se cache quand on le regarde, et revient dans l'ombre, derrière. Dos au mur.","One of them hides when it is watched, and comes back in the shadows, behind you. Back to the wall.",onboarding_setup.py
+Game,80d9bc8ab1ce,"Celui-là n'a pas d'yeux. Il vous entend. Baissez-vous, et doucement.","This one has no eyes. It hears you. Get low, and go gently.",onboarding_setup.py
+Game,40d57a321f5a,Celui qui écoute,The one that listens,onboarding_setup.py
+Game,868b200645f1,"Un autre n'a pas d'yeux et chasse au bruit. Accroupi, on passe. Immobile aussi. Un objet lancé ailleurs, {Key}, l'attire.","Another has no eyes and hunts by sound. Crouched, you get by. Motionless too. An object thrown elsewhere, {Key}, draws it away.",onboarding_setup.py
+Game,bdc0da203592,"Quelque chose vous a entendu. Un casier, un dessous de lit : disparaissez.","Something heard you. A locker, the space under a bed: disappear.",onboarding_setup.py
+Game,4936497f6d32,Se cacher : {Key} devant un casier ou un lit,Hide: {Key} in front of a locker or a bed,onboarding_setup.py
+Game,1143fac407e6,Se cacher,Hiding,onboarding_setup.py
+Game,4ace2eb4096f,"Casier, dessous de lit : {Key} pour entrer et sortir. Ce qui vous a vu entrer ouvrira. Le reste écoute devant la porte.","Locker, under a bed: {Key} to get in and out. Whatever saw you go in will open it. The rest listens at the door.",onboarding_setup.py
+Game,bfad79f2ba1c,Retenir son souffle : maintenir {Key},Hold your breath: hold {Key},onboarding_setup.py
+Game,7331577e1b7e,Retenir son souffle,Holding your breath,onboarding_setup.py
+Game,12693a85c3b5,"Caché, on vous entend encore respirer. Retenir son souffle : {Key} maintenue. Neuf secondes au mieux, moins après une course.","Even hidden, your breathing can be heard. Hold your breath: hold {Key}. Nine seconds at best, less after a run.",onboarding_setup.py
+Game,c539c12985f2,Surtension autour de vous. Ce qui vient suit la lumière. Éteignez.,Power surge around you. What is coming follows the light. Switch off.,onboarding_setup.py
+Game,e2d0d8d04046,Éteindre la lampe : {Key},Turn off the lamp: {Key},onboarding_setup.py
+Game,d8e55cfaa06f,Restez dans le noir. Les lampes vous diront quand c'est fini.,Stay in the dark. The lamps will tell you when it is over.,onboarding_setup.py
+Game,f7a8e2aecee5,Quand les lampes brillent trop,When the lamps shine too bright,onboarding_setup.py
+Game,dd86928270fa,"Des lampes qui montent toutes seules annoncent quelque chose qui suit la lumière. Éteignez, attendez dans le noir. Une zone sans courant abrite.","Lamps that brighten by themselves announce something that follows the light. Switch off, wait in the dark. An unpowered zone is shelter.",onboarding_setup.py
+Game,ccb3d9d15883,"Un nid craint le feu, les explosifs et la lumière tenue dessus","A nest fears fire, explosives and a light held on it",onboarding_setup.py
+Game,20f5b62f6d5e,Les nids,Nests,onboarding_setup.py
+Game,9218d6f554dc,"Un nid grossit, essaime et mange les réserves. Feu, explosif ou lumière tenue dessus en viennent à bout. Une équipe aussi.","A nest grows, spreads and eats the stores. Fire, explosives or a light held on it will finish it. So will a team.",onboarding_setup.py
+Game,2ca3d63ce9e7,Quelque chose pousse dans les parois. Votre chalumeau l'arrête un temps. Il a vingt secondes de gaz.,Something is growing in the walls. Your blowtorch stops it for a while. It has twenty seconds of gas.,onboarding_setup.py
+Game,50c38d37d3c0,Chalumeau : maintenir {Key},Blowtorch: hold {Key},onboarding_setup.py
+Game,98f82a7aa5dc,Ce qui pousse,What is growing,onboarding_setup.py
+Game,bed023991269,"Le vaisseau est envahi zone après zone. La lame coupe, mais ça repousse. Le chalumeau, {Key} maintenue, tient plus longtemps.","The ship is being overrun zone after zone. The blade cuts, but it grows back. The blowtorch, hold {Key}, lasts longer.",onboarding_setup.py
+Game,710cfe079efa,Votre lampe faiblit. Les casiers de service gardent parfois des piles.,Your lamp is fading. Service lockers sometimes hold batteries.,onboarding_setup.py
+Game,a33d4c703c5d,Changer la pile : {Key},Change the battery: {Key},onboarding_setup.py
+Game,990ec467d4c4,Les piles,Batteries,onboarding_setup.py
+Game,44d7d685d2f2,Changer la pile : {Key}. Une lampe qui faiblit prévient avant de s'éteindre.,Change the battery: {Key}. A fading lamp gives warning before it goes out.,onboarding_setup.py
+Game,517ff8c540ef,"Plus de piles. Votre lampe a une dynamo. Elle est lente, et elle s'entend.","No more batteries. Your lamp has a crank. It is slow, and it can be heard.",onboarding_setup.py
+Game,d2e5eb0afc04,Dynamo : maintenir {Key},Crank: hold {Key},onboarding_setup.py
+Game,763c9ec779f2,La dynamo,The crank,onboarding_setup.py
+Game,713a0d38101a,"Sans piles, la lampe a une dynamo : {Key} maintenue. Elle rend peu de charge, et son cliquet s'entend.","Without batteries, the lamp has a crank: hold {Key}. It gives little charge, and its ratchet can be heard.",onboarding_setup.py
+Game,0eea51869797,Vous perdez du sang. Je l'entends à vos pas. Soignez-vous avant de repartir.,You are losing blood. I can hear it in your steps. Treat yourself before moving on.,onboarding_setup.py
+Game,49ba1b6a968e,Se soigner : {Key},Heal: {Key},onboarding_setup.py
+Game,fba1cb00392e,Se soigner,Healing,onboarding_setup.py
+Game,0744fe1b4367,"Se soigner : {Key}, avec ce qu'on a sur soi. Une blessure ne se referme pas toute seule.","Heal: {Key}, with whatever you have on you. A wound does not close by itself.",onboarding_setup.py
+Game,6bc4b735aeae,Votre glycémie baisse. Mangez quelque chose. Je ne peux pas le faire pour vous.,Your blood sugar is dropping. Eat something. I cannot do it for you.,onboarding_setup.py
+Game,a673b2960f0e,Manger : {Key},Eat: {Key},onboarding_setup.py
+Game,8c7b42b76925,Manger,Eating,onboarding_setup.py
+Game,8f6a43af164a,"Manger : {Key}. La faim affaiblit, et un ventre qui gronde s'entend.","Eat: {Key}. Hunger makes you weak, and a growling stomach can be heard.",onboarding_setup.py
+Game,83bd4b77c6c8,"Le corps est resté là où il est tombé, avec ses affaires. L'infirmerie peut encore le sauver.","The body remained where it fell, with its belongings. The infirmary can still save it.",onboarding_setup.py
+Game,9e6f100a9362,"Le corps est sur la carte : fouiller, porter, allonger sur un lit d'infirmerie","The body is on the map: search it, carry it, lay it on an infirmary bed",onboarding_setup.py
+Game,7da93c0edb41,Prendre la relève,Taking over,onboarding_setup.py
+Game,a6f697412053,"Qui tombe en mission est remplacé. Le corps garde ses affaires : on le fouille, on le porte. Un lit d'infirmerie peut encore le sauver.","Whoever falls on a mission is replaced. The body keeps its belongings: search it, carry it. An infirmary bed can still save it.",onboarding_setup.py
+Game,e286321da71b,Attaquer : {Key}. Chaque coup s'entend,Attack: {Key}. Every blow can be heard,onboarding_setup.py
+Game,49a1deef283a,Les armes,Weapons,onboarding_setup.py
+Game,b1762c4d8d9d,Une arme trouvée est déjà usée et presque vide. Deux au plus sur soi. Attaquer : {Key}. Tout ce qui vit autour l'entendra.,A weapon you find is already worn and nearly empty. Two at most on you. Attack: {Key}. Everything living nearby will hear it.,onboarding_setup.py
+Game,12c84a4e0902,Recharger : {Key},Reload: {Key},onboarding_setup.py
+Game,b10ee5111a48,Recharger,Reloading,onboarding_setup.py
+Game,5496f2743c13,"Recharger, ou débloquer une arme enrayée : {Key}.","Reload, or clear a jammed weapon: {Key}.",onboarding_setup.py
+Game,ba888aaaed1a,Arme enrayée : {Key},Weapon jammed: {Key},onboarding_setup.py
+Game,e829b03a8bb4,Une arme enrayée,A jammed weapon,onboarding_setup.py
+Game,d5baf4f12ec2,Cette arme vous lâchera un jour. Passez par l'établi avant.,This weapon will fail you one day. Stop by the workbench first.,onboarding_setup.py
+Game,3d7c7a6e989c,Une arme fatiguée,A tired weapon,onboarding_setup.py
+Game,a54f3dca0a36,"Une arme usée disperse et s'enraye, puis casse. L'établi la rafistole, un peu moins bien à chaque fois.","A worn weapon scatters and jams, then breaks. The workbench patches it up, a little less well each time.",onboarding_setup.py
+Game,dbc0951bfe4c,Raccourci repéré : la carte dit comment l'ouvrir,Shortcut spotted: the map tells how to open it,onboarding_setup.py
+Game,8df2e6211f0d,Les raccourcis,Shortcuts,onboarding_setup.py
+Game,61e68063d7ff,"Une porte barrée, une échelle repliée, un conduit encombré : ouverts une fois, ils le restent. La carte et le terminal disent comment.","A barred door, a folded ladder, a cluttered duct: opened once, they stay open. The map and the terminal tell you how.",onboarding_setup.py
+Game,bd3ca3c2ac1c,Les cloisons se sont scellées. Il y a une manivelle de secours. Elle s'entend de loin.,The bulkheads have sealed. There is an emergency crank. It can be heard from afar.,onboarding_setup.py
+Game,b94e34f083dc,Les cloisons,Bulkheads,onboarding_setup.py
+Game,ec26b096e119,"Une alerte scelle les cloisons. La manivelle de secours les rouvre, et s'entend de loin.","An alert seals the bulkheads. The emergency crank reopens them, and can be heard from afar.",onboarding_setup.py
+Game,ae0ad059de40,Plus de gravité dans votre section. Poussez-vous contre les parois. Doucement.,No more gravity in your section. Push off the walls. Gently.,onboarding_setup.py
+Game,021dbf7dbb36,Se propulser : {Key} contre une paroi,Push off: {Key} against a wall,onboarding_setup.py
+Game,971392787de6,"Voilà. Quand la gravité revient, elle revient d'un coup. Gardez une main sur quelque chose.","There. When gravity comes back, it comes back all at once. Keep one hand on something.",onboarding_setup.py
+Game,38d1f3447f9a,Sans gravité,Without gravity,onboarding_setup.py
+Game,babb70649c15,"Sans gravité, on flotte. Se pousser contre une paroi : {Key}. Quand elle revient, elle revient d'un coup.","Without gravity, you float. Push off a wall: {Key}. When it comes back, it comes back all at once.",onboarding_setup.py
+Game,eb1c9de7cf15,Quelqu'un derrière cette porte. Écoutez ce qu'il propose. Et ne le croyez pas sur parole.,Someone behind this door. Listen to what they offer. And do not take them at their word.,onboarding_setup.py
+Game,3e7080485eb2,Les survivants,Survivors,onboarding_setup.py
+Game,438921a250f5,"Des passagers barricadés marchandent, contre de l'argent ou des informations. Ils mentent parfois.","Barricaded passengers bargain, for money or for information. Sometimes they lie.",onboarding_setup.py
+Game,55ef3e4ca23b,Cette panne n'a rien d'accidentel. Le tableau d'enquête est en salle de commandes.,There is nothing accidental about this fault. The investigation board is in the control room.,onboarding_setup.py
+Game,ae7f22c98506,Ce n'est pas un accident,This is no accident,onboarding_setup.py
+Game,5ef91160f254,"Certaines pannes sont des sabotages. Les indices disent des choses de leur auteur, à reporter au tableau d'enquête.","Some faults are sabotage. The clues say things about whoever did it, to be noted on the investigation board.",onboarding_setup.py
+Game,ed54a9274553,"Officier ? Ici MERIDIAN. Vous avez perdu connaissance quatre heures. Le vaisseau aussi, d'une certaine façon.","Officer? This is MERIDIAN. You were unconscious for four hours. So was the ship, in a manner of speaking.",onboarding_setup.py
+Game,194953d6a9cf,Réveil,Waking up,onboarding_setup.py
+Game,78b4f9e1f587,Le noir,The dark,onboarding_setup.py
+Game,f17e8d01fee6,"Passerelle ? Mara, aux machines. La sous-station B chauffe, elle va lâcher. Il y a quelqu'un là-haut ?","Bridge? Mara, in engineering. Substation B is heating up, it's going to blow. Is anybody up there?",onboarding_setup.py
+Game,867d8ae7861c,"Ilya et Théo, avec moi. Sofia garde l'infirmerie. On est peu, et on fatigue.","Ilya and Théo, with me. Sofia's minding the infirmary. There aren't many of us, and we're getting tired.",onboarding_setup.py
+Game,7778433ca55e,"Salle des machines, pont technique. La porte du sas est bloquée, on passe par les gaines.","Engine room, technical deck. The airlock door is stuck, we're going through the ducts.",onboarding_setup.py
+Game,13b0c072d3ff,"Une preuve que c'est moi ? Trois soirs de suite aux cartes, avant l'incident. Vous me devez une bouteille.","Proof that it's me? Three nights in a row at cards, before the incident. You owe me a bottle.",onboarding_setup.py
+Game,f95bc8c454f3,Le premier appel,The first call,onboarding_setup.py
+Game,c22dc1a35b06,"La sous-station B vient de lâcher. Sans elle, le pont technique s'éteint. Et l'air avec.","Substation B has just failed. Without it, the technical deck goes dark. And its air goes too.",onboarding_setup.py
+Game,024847ac44de,La sous-station B,Substation B,onboarding_setup.py
+Game,78841e6c8186,Sur le terrain,In the field,onboarding_setup.py
+Game,1d612cac3563,Le retour,The return,onboarding_setup.py
+Game,a36b2ebb2e9d,"Vous connaissez le travail. Ce que je vous ai dit reste au tableau de bord, page Consignes.","You know the work now. What I told you stays on the status board, Guidance page.",onboarding_setup.py
+Game,e0d93a67a8e2,Premier quart,First watch,onboarding_setup.py

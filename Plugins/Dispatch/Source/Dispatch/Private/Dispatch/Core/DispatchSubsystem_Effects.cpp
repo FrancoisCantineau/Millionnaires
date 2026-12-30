@@ -33,7 +33,7 @@ void UDispatchSubsystem::DamageAgent(FName AgentId, float Damage01, const FGuid&
 	}
 	const UDispatchAgentProfile* Profile = Agent->Profile.LoadSynchronous();
 	const float Reduction = FMath::Clamp((Profile ? Profile->Toughness01 : 0.f) + GetAgentGearTotals(AgentId).Protection01, 0.f, 0.9f);
-	const float Damage = Damage01 * (1.f - Reduction);
+	const float Damage = Damage01 * (1.f - Reduction) * (CrewService ? FMath::Max(0.f, CrewService->GetDamageMultiplier(AgentId)) : 1.f);
 
 	Agent = FindAgent(AgentId);
 	const float Before = Agent->Health01;
@@ -76,7 +76,7 @@ void UDispatchSubsystem::DamageAgent(FName AgentId, float Damage01, const FGuid&
 	}
 }
 
-void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead)
+void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead, FGameplayTag KnownZone)
 {
 	FDispatchAgentState* Agent = FindAgent(AgentId);
 	if (!Agent || !Agent->IsAlive() || Agent->Status == EDispatchAgentStatus::Missing)
@@ -85,7 +85,7 @@ void UDispatchSubsystem::LoseAgent(FName AgentId, const FGuid& MissionId, bool b
 	}
 	const UDispatchSettings* Settings = GetDefault<UDispatchSettings>();
 
-	FGameplayTag Zone;
+	FGameplayTag Zone = KnownZone;
 	TArray<FName> Others;
 	if (FDispatchActiveMission* M = FindMissionMutable(MissionId))
 	{

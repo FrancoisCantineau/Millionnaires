@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Actions/GameplayActionBase.h"
+#include "Sound/SoundBase.h"
 #include "GameplayAction_PlaySound.generated.h"
 
 class USoundBase;

@@ -4,6 +4,7 @@
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
 #include "DispatchZoneBridgeLog.h"
 #include "Engine/GameInstance.h"
+#include "Text/GameTextSettings.h"
 #include "ZoneDefinition.h"
 #include "ZoneResourceSubsystem.h"
 #include "ZoneVolume.h"
@@ -52,7 +53,8 @@ void UDispatchZoneResourcesService::FillTargetFromZone(FGameplayTag Zone, FDispa
 		{
 			Name.RightChopInline(Dot + 1);
 		}
-		OutTarget.ZoneName = FText::FromString(Name);
+		// A repair can be needed where there is nothing to bring back, so without a Zone Definition.
+		OutTarget.ZoneName = GameText::Get(FName(*(TEXT("DispatchZone.Name.") + Zone.ToString())), FText::FromString(Name));
 	}
 	if (Zones)
 	{
@@ -198,6 +200,12 @@ void UDispatchZoneResourcesService::DiscoverZone_Implementation(FGameplayTag Zon
 	}
 }
 
+bool UDispatchZoneResourcesService::IsZoneKnown_Implementation(FGameplayTag Zone)
+{
+	const UZoneResourceSubsystem* Zones = GetZones();
+	return Zones && Zones->IsZoneKnown(Zone);
+}
+
 void UDispatchZoneResourcesService::OnAgentLost_Implementation(FName AgentId, FGameplayTag Zone, EDispatchAgentStatus Status)
 {
 	UZoneResourceSubsystem* Zones = GetZones();
@@ -223,6 +231,12 @@ bool UDispatchZoneResourcesService::GetZoneWorldLocation_Implementation(FGamepla
 		}
 	}
 	return false;
+}
+
+FGameplayTag UDispatchZoneResourcesService::FindZoneAtLocation_Implementation(FVector Location)
+{
+	const UZoneResourceSubsystem* Zones = GetZones();
+	return Zones ? Zones->FindZoneAtLocation(Location) : FGameplayTag();
 }
 
 void UDispatchZoneResourcesService::OnDaysPassed_Implementation(float Days)

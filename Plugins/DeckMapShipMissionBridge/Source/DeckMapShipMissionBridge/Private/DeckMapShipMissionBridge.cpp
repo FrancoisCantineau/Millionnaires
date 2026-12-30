@@ -12,24 +12,13 @@
 #include "MissionRunSubsystem.h"
 #include "TimerManager.h"
 #include "UObject/UObjectIterator.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "DeckMapShipMissionBridge"
 
 namespace
 {
 	const FName SourceName(TEXT("Mission"));
-
-	/** "Mission.Objective.RepairSubstation" -> "RepairSubstation". */
-	FText ObjectiveName(const FGameplayTag& Tag)
-	{
-		FString Name = Tag.ToString();
-		int32 Dot = INDEX_NONE;
-		if (Name.FindLastChar(TEXT('.'), Dot))
-		{
-			Name.RightChopInline(Dot + 1);
-		}
-		return FText::FromString(Name);
-	}
 }
 
 bool UDeckMapShipMissionBridge::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -91,7 +80,7 @@ void UDeckMapShipMissionBridge::Refresh()
 		Marker.Id = Owner->GetFName();
 		Marker.Kind = TEXT("Objective");
 		Marker.Glyph = TEXT("!");
-		Marker.Label = ObjectiveName(Objective->ObjectiveTag);
+		Marker.Label = Mission->GetObjectiveText(Objective->ObjectiveTag);
 		Marker.Detail = Mission->Title;
 		Marker.Anchor.bUseWorldLocation = true;
 		Marker.Anchor.WorldLocation = Owner->GetActorLocation();
@@ -111,11 +100,19 @@ void UDeckMapShipMissionBridge::Refresh()
 	Target.Priority = RoutePriority;
 	bool bHasTarget = false;
 
-	if (Nearest)
+	FMissionReturnHold Hold;
+	if (Missions->GetReturnHold(Hold) && Hold.Location.IsSet())
+	{
+		Target.Anchor.bUseWorldLocation = true;
+		Target.Anchor.WorldLocation = Hold.Location.GetValue();
+		Target.Label = FText::Format(GameText::Get(TEXT("DeckMapMission.GoObjective"), LOCTEXT("GoObjective", "{0}: {1}")), Mission->Title, Hold.Text);
+		bHasTarget = true;
+	}
+	else if (Nearest)
 	{
 		Target.Anchor.bUseWorldLocation = true;
 		Target.Anchor.WorldLocation = Nearest->GetActorLocation();
-		Target.Label = FText::Format(LOCTEXT("GoObjective", "{0} : {1}"), Mission->Title, ObjectiveName(NearestTag));
+		Target.Label = FText::Format(GameText::Get(TEXT("DeckMapMission.GoObjective"), LOCTEXT("GoObjective", "{0}: {1}")), Mission->Title, Mission->GetObjectiveText(NearestTag));
 		bHasTarget = true;
 	}
 	else if (Missions->GetState() == EMissionRunState::Returning && Mission->ReturnAreaTag.IsValid())
@@ -126,14 +123,14 @@ void UDeckMapShipMissionBridge::Refresh()
 			{
 				Target.Anchor.bUseWorldLocation = true;
 				Target.Anchor.WorldLocation = It->GetActorLocation();
-				Target.Label = FText::Format(LOCTEXT("GoBack", "{0} : retour"), Mission->Title);
+				Target.Label = FText::Format(GameText::Get(TEXT("DeckMapMission.GoBack"), LOCTEXT("GoBack", "{0}: way back")), Mission->Title);
 				bHasTarget = true;
 
 				FDeckMapMarker& Marker = Markers.AddDefaulted_GetRef();
 				Marker.Id = It->GetFName();
 				Marker.Kind = TEXT("Return");
 				Marker.Glyph = TEXT("R");
-				Marker.Label = LOCTEXT("ReturnArea", "Retour");
+				Marker.Label = GameText::Get(TEXT("DeckMapMission.ReturnArea"), LOCTEXT("ReturnArea", "Way back"));
 				Marker.Detail = Mission->Title;
 				Marker.Anchor = Target.Anchor;
 				Marker.Priority = 55;

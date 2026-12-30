@@ -71,6 +71,10 @@ protected:
 
 private:
 	TWeakObjectPtr<AActor> Repairer;
+
+	/** The worker had a controller when the work began: without one since, it is a body left behind.
+	 *  A machine driven from a distance may never have one. */
+	bool bWorkerWasControlled = false;
 	FText LastMessage;
 	float NoiseCountdown = 0.f;
 

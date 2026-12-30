@@ -1,7 +1,7 @@
 // Console commands to test the crew relay and the infirmary wake-up (not in shipping builds).
 //   crew.down        the controlled crew member goes down (relay if allowed, else wake up)
 //   crew.allow 0|1   force the relay allowed (as if a mission were running)
-//   crew.carry       picks up the closest downed body (needs a Body Carrier component)
+//   crew.carry       picks up the closest downed body
 //   crew.drop        drops the carried body (saved if close to an infirmary recovery point)
 //   crew.wakeup      black out and wake up at the best recovery point
 
@@ -35,7 +35,7 @@ static FAutoConsoleCommandWithWorldAndArgs GCrewDownCmd(
 		{
 			return;
 		}
-		if (URecoveryComponent* Recovery = Pawn ? Pawn->FindComponentByClass<URecoveryComponent>() : nullptr)
+		if (URecoveryComponent* Recovery = URecoveryComponent::FindOrAdd(Pawn))
 		{
 			Recovery->StartRecovery();
 		}
@@ -58,7 +58,7 @@ static FAutoConsoleCommandWithWorldAndArgs GCrewCarryCmd(
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
 	{
 		APawn* Pawn = PlayerRecoveryDebug::GetPlayerPawn(World);
-		if (UBodyCarrierComponent* Carrier = Pawn ? Pawn->FindComponentByClass<UBodyCarrierComponent>() : nullptr)
+		if (UBodyCarrierComponent* Carrier = UBodyCarrierComponent::FindOrAdd(Pawn))
 		{
 			Carrier->PickUpBody(Carrier->FindBodyInReach());
 		}
@@ -82,7 +82,7 @@ static FAutoConsoleCommandWithWorldAndArgs GCrewWakeUpCmd(
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
 	{
 		APawn* Pawn = PlayerRecoveryDebug::GetPlayerPawn(World);
-		if (URecoveryComponent* Recovery = Pawn ? Pawn->FindComponentByClass<URecoveryComponent>() : nullptr)
+		if (URecoveryComponent* Recovery = URecoveryComponent::FindOrAdd(Pawn))
 		{
 			Recovery->StartRecovery();
 		}

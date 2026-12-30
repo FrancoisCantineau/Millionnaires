@@ -17,10 +17,16 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UDispatchCrewRosterProvider` | The Dispatch crew as Player Recovery's roster. |
 
-### Event bus tags it reacts to or sends by name
+### Project Settings pages
 
-Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
+| Class | |
+|---|---|
+| `UDispatchPlayerRecoverySettings` | Project Settings > Game > Dispatch Player Recovery. |
 
-`Event.Mission.Aborted`, `Event.Mission.Failed`, `Event.Mission.Succeeded`
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`Crew.Relay.State`
 
 <!-- END GENERATED -->

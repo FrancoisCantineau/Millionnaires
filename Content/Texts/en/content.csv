@@ -1,0 +1,271 @@
+Namespace,Key,Source,Translation,Where
+Game,8a6e0e2ddb45,Le Fige,The Still One,creature_setup.py
+Game,5e8670c7c22a,Le Rodeur,The Prowler,creature_setup.py
+Game,9900426e4e85,L'Aveugle,The Blind One,creature_setup.py
+Game,c9992c5cd259,L'Echo,The Echo,creature_setup.py
+Game,319f8381db15,La Chose,The Thing,creature_setup.py
+Game,6ce3ac8f60ef,Balles de 9 mm,9 mm rounds,weapons_content.py
+Game,832694d06cee,"Le calibre de la sécurité. On les compte, on ne les gaspille pas.","Security's caliber. You count them, you don't waste them.",weapons_content.py
+Game,e3ed96221d42,Cartouches de chasse,Shotgun shells,weapons_content.py
+Game,334ae71294a5,"Chevrotine. Chacune vaut une vie, la vôtre ou la sienne.","Buckshot. Each one is worth a life, yours or its own.",weapons_content.py
+Game,e6d08417316b,Clous de coque,Hull nails,weapons_content.py
+Game,270415ae5d63,Pour fixer des plaques d'acier. Traversent aussi le reste.,Made to pin steel plates. They go through everything else too.,weapons_content.py
+Game,b7154653ee81,Fusées de détresse,Distress flares,weapons_content.py
+Game,422ad9b303f4,"Elles brûlent vingt secondes, même dans le vide.","They burn for twenty seconds, even in vacuum.",weapons_content.py
+Game,1e7a0edfa89c,Charges de dégagement,Clearing charges,weapons_content.py
+Game,a1b18b3bfcd7,Pour faire sauter une cloison bloquée. Reculez.,For blowing a jammed bulkhead. Stand back.,weapons_content.py
+Game,4091c0ddb36c,Cartouche de plasma,Plasma cartridge,weapons_content.py
+Game,762753a2583f,Trois découpes nettes par cartouche.,Three clean cuts per cartridge.,weapons_content.py
+Game,fb98cd81913f,mire tordue,bent sight,weapons_content.py
+Game,4147d7041074,canon scié,sawn-off,weapons_content.py
+Game,5aed30a4d0f2,étouffée au feutre,muffled with felt,weapons_content.py
+Game,b21fc8aeb2bd,ressort fatigué,tired spring,weapons_content.py
+Game,6dd570cc2b84,chargeur allongé,extended magazine,weapons_content.py
+Game,ff60bae92bb2,soignée par son propriétaire,well kept by its owner,weapons_content.py
+Game,66651049d649,rafistolée au ruban,patched with tape,weapons_content.py
+Game,03aec65d3b95,lestée,weighted,weapons_content.py
+Game,87d2da93239a,affûtée,sharpened,weapons_content.py
+Game,452d93a25a9c,rongée par la rouille,eaten by rust,weapons_content.py
+Game,7633470c99e8,Couteau de cuisine,Kitchen knife,weapons_content.py
+Game,c76e389b35d0,"Rapide, discret, et bien trop court.","Fast, quiet, and much too short.",weapons_content.py
+Game,0e0f7b697078,Ouvre les casiers et ce qui se met en travers.,"Opens lockers, and whatever gets in the way.",weapons_content.py
+Game,2237e61440c3,Clé de coque,Hull wrench,weapons_content.py
+Game,e74cd3943e26,"Quatre kilos d'acier. Lente, mais elle brise ce que la lumière a figé.","Four kilos of steel. Slow, but it shatters what the light has frozen.",weapons_content.py
+Game,9e64c1a6eae3,Matraque de sécurité,Security baton,weapons_content.py
+Game,96af588e5fd9,Faite pour les passagers ivres. Presque increvable.,Made for drunk passengers. Nearly indestructible.,weapons_content.py
+Game,a4a315c53744,Hache d'incendie,Fire axe,weapons_content.py
+Game,26b1db8963bb,"Derrière une vitre, à chaque pont. Un coup suffit souvent. Le manche ne tient pas longtemps.","Behind glass, on every deck. One blow is often enough. The handle won't last long.",weapons_content.py
+Game,03bc5c64b559,"L'arme des agents. Précis, bruyant, toujours presque vide.","The officers' sidearm. Accurate, loud, always nearly empty.",weapons_content.py
+Game,04b74176d0f3,Revolver du commandant,Captain's revolver,weapons_content.py
+Game,e4c25aa6fd6c,Une pièce de vitrine qui tire encore. Chaque balle se charge à la main.,A display piece that still fires. Each bullet is loaded by hand.,weapons_content.py
+Game,cf386bbad499,Pistolet-mitrailleur de sécurité,Security submachine gun,weapons_content.py
+Game,a2aaf863c129,Trois balles à chaque pression. Il vide une poche en une peur.,Three rounds with every pull. One scare and your pocket is empty.,weapons_content.py
+Game,2a835bdecd4f,"De près, il règle tout. De loin, il prévient tout le pont.","Up close, it settles everything. From afar, it warns the whole deck.",weapons_content.py
+Game,f5ee194ac228,Cloueur de coque,Hull nailer,weapons_content.py
+Game,67700cafa9cb,"Un outil. Silencieux, faible, et ses clous se trouvent dans tous les ateliers.","A tool. Quiet, weak, and every workshop has nails for it.",weapons_content.py
+Game,8546bf3e61d3,Pistolet de détresse,Flare gun,weapons_content.py
+Game,5f9a06802c1d,"Un seul coup, mais le feu fait fuir presque tout, et les nids brûlent.","A single shot, but almost everything flees from fire, and nests burn.",weapons_content.py
+Game,52ae3f6d1cd3,Découpeur à plasma,Plasma cutter,weapons_content.py
+Game,f4d8f2ec48d3,"Maintenir pour chauffer, relâcher pour trancher. Traverse tout ce qui est aligné.","Hold to heat, release to slice. Goes through everything in line.",weapons_content.py
+Game,250cb9de5ff5,Lanceur de charges,Charge launcher,weapons_content.py
+Game,daf56abe89c3,Prévu pour dégager les cloisons. Personne n'a jamais testé dans un couloir.,Meant for clearing bulkheads. Nobody ever tested it in a corridor.,weapons_content.py
+Game,a8691c9c0ec5,Ferraille,Scrap metal,upgrades_content.py
+Game,42f1a811f87e,"Tôles, équerres, morceaux de coque. Il y en a partout, il en faut toujours.","Sheet metal, brackets, bits of hull. It's everywhere, and there's never enough.",upgrades_content.py
+Game,53dc3e9b7dd6,Pièces mécaniques,Mechanical parts,upgrades_content.py
+Game,b83ec16106c9,"Ressorts, vis, goupilles. Les montres de luxe des passagers en sont pleines.","Springs, screws, pins. The passengers' luxury watches are full of them.",upgrades_content.py
+Game,f61ab36e67dc,Composants électroniques,Electronic components,upgrades_content.py
+Game,8a9f1d190992,Cartes et puces récupérées sur des terminaux morts.,Boards and chips salvaged from dead terminals.,upgrades_content.py
+Game,d0d6f7ae9ffc,Câble de cuivre,Copper cable,upgrades_content.py
+Game,c8bdfafa3a91,Arraché aux gaines techniques. Ça se trouve là où il fait noir.,Torn out of the service ducts. You find it where it's dark.,upgrades_content.py
+Game,3867756ae25e,Ruban adhésif,Duct tape,upgrades_content.py
+Game,cf8e47b90560,"Répare tout, un temps.","Fixes everything, for a while.",upgrades_content.py
+Game,4423dc902fca,Cellule d'énergie,Power cell,upgrades_content.py
+Game,955aefd4eeac,Une cellule encore chargée. Précieuse : la lampe en vit.,A cell with some charge left. Precious: the lamp lives on these.,upgrades_content.py
+Game,9ef017e6c2fe,Lentille optique,Optical lens,upgrades_content.py
+Game,56e704012ff3,Prise sur un appareil photo de passager ou une longue-vue de salon.,Taken from a passenger's camera or a lounge telescope.,upgrades_content.py
+Game,7dfddcf7bc3b,Supraconducteur,Superconductor,upgrades_content.py
+Game,442f19ddd941,"Une bobine de la sous-station. Rare, froide au toucher.","A coil from the substation. Rare, cold to the touch.",upgrades_content.py
+Game,8296b9dafbd7,Plan : lampe blindée,Blueprint: shielded lamp,upgrades_content.py
+Game,99e246ae75a9,Schéma d'un technicien : comment isoler une lampe des parasites. « Elles grésillent quand ça approche. »,"A technician's diagram: how to shield a lamp from interference. ""They crackle when it gets close.""",upgrades_content.py
+Game,dd76da47fca7,Manuel de l'armurier,The gunsmith's manual,upgrades_content.py
+Game,76c53e9fba78,"Le manuel d'entretien du poste de sécurité. Démontage complet, pièce par pièce.","The maintenance manual from the security post. Full strip-down, piece by piece.",upgrades_content.py
+Game,263d23d9d548,Batterie de la lampe,Lamp battery,upgrades_content.py
+Game,0d6fbc1e5900,"Une batterie plus grosse, puis plus sobre. La lampe, c'est ce qui tient les choses à distance.","A bigger battery, then a thriftier one. The lamp is what keeps things at a distance.",upgrades_content.py
+Game,c7a1a341e0eb,Capacité +50 %,Capacity +50%,upgrades_content.py
+Game,9775888baebb,Capacité +33 % (le double de l'origine),Capacity +33% (twice the original),upgrades_content.py
+Game,48b4de368bbe,"Régulateur : consommation -20 %, capacité +25 %","Regulator: drain -20%, capacity +25%",upgrades_content.py
+Game,614db174d5d3,Réflecteur et lentille,Reflector and lens,upgrades_content.py
+Game,ea5618bd408f,"Plus loin, plus fort. Une lumière plus vive fige mieux ce qui craint la lumière.","Farther, brighter. A stronger light does a better job of freezing what fears the light.",upgrades_content.py
+Game,ae809f9921db,"Portée +30 %, intensité +20 %","Range +30%, brightness +20%",upgrades_content.py
+Game,e94139064a74,"Faisceau concentré : portée +25 %, intensité +25 %, cône -15 %","Focused beam: range +25%, brightness +25%, cone -15%",upgrades_content.py
+Game,0ebd3d285693,Blindage de la lampe,Lamp shielding,upgrades_content.py
+Game,8f193288d0b9,La lampe grésille moins quand quelque chose approche. Elle grésille quand même.,The lamp crackles less when something gets close. It still crackles.,upgrades_content.py
+Game,dfbc45747812,Parasites -35 %,Interference -35%,upgrades_content.py
+Game,738ab2adbb4e,"Parasites -65 %, la lampe ne bégaie plus qu'à 7 % de batterie","Interference -65%, the lamp only stutters below 7% battery",upgrades_content.py
+Game,5db0d02e918b,Propulseurs de combinaison,Suit thrusters,upgrades_content.py
+Game,cf6bfd36289b,"Sans gravité, quelques secondes de poussée de plus font la différence entre une paroi et le vide.","Without gravity, a few more seconds of thrust make the difference between a wall and the void.",upgrades_content.py
+Game,157249c47aaf,Réservoir +50 %,Tank +50%,upgrades_content.py
+Game,c9142642aff8,"Poussée +30 %, recharge +50 %","Thrust +30%, recharge +50%",upgrades_content.py
+Game,1b85e3786cd7,Gants et renforts,Gloves and padding,upgrades_content.py
+Game,12baed18d82e,"S'agripper plus vite, se pousser plus fort, encaisser les chocs quand la gravité revient.","Grab on faster, push off harder, take the hit when gravity comes back.",upgrades_content.py
+Game,34936bc18a00,"Prise +40 %, poussée sur paroi +20 %","Grip +40%, wall push +20%",upgrades_content.py
+Game,cb4891d59d48,Renforts : les chocs blessent 30 % plus tard,Padding: impacts start to hurt 30% later,upgrades_content.py
+Game,874bdd7795eb,Entretien des armes,Weapon maintenance,upgrades_content.py
+Game,0cdea50dd585,"Graisse, ressorts neufs, culasses nettoyées. Pour toutes les armes.","Grease, new springs, clean breeches. For every weapon.",upgrades_content.py
+Game,ccf1b39da95f,"Usure -20 %, enrayages -30 %","Wear -20%, jams -30%",upgrades_content.py
+Game,1b40a13eb3a3,"Usure -20 %, désenrayage 40 % plus rapide","Wear -20%, jams cleared 40% faster",upgrades_content.py
+Game,1f2804965260,Carcasses renforcées,Reinforced frames,upgrades_content.py
+Game,69dc95bf3abc,"Les armes encaissent plus avant de casser, et restent précises en fin de vie.","Weapons take more before they break, and stay accurate to the end.",upgrades_content.py
+Game,a058528198f7,"Durabilité +25 %, dispersion des armes usées -15 %","Durability +25%, spread of worn weapons -15%",upgrades_content.py
+Game,b4799545c652,Durabilité +20 %,Durability +20%,upgrades_content.py
+Game,c61e768dbe92,Rafistoler une arme,Patch up a weapon,upgrades_content.py
+Game,d8cd1f024b19,"Remet en état l'arme en main, ou la plus usée (+35 de durabilité). À chaque rafistolage, elle remonte un peu moins haut.","Restores the weapon in hand, or the most worn one (+35 durability). Each patch-up brings it back a little less far.",upgrades_content.py
+Game,c91c414e66b1,Révision complète,Full overhaul,upgrades_content.py
+Game,2356621bc45b,"Démonte et remonte l'arme la plus usée : comme neuve, vieux rafistolages compris.","Strips and rebuilds the most worn weapon: good as new, old patch-ups included.",upgrades_content.py
+Game,f449829a153c,Démonter une arme,Strip a weapon,upgrades_content.py
+Game,35ca8d5403b2,Sacrifie une arme portée pour ses pièces : une cassée d'abord. Les balles restées dedans sont perdues.,Sacrifices a carried weapon for its parts: a broken one first. Any rounds left inside are lost.,upgrades_content.py
+Game,076397358262,Pile de lampe,Lamp battery cell,upgrades_content.py
+Game,516e1f790ba1,"Une cellule d'énergie, du câble, et la lampe repart.","One power cell, some cable, and the lamp is back.",upgrades_content.py
+Game,7158f79a9a99,Légumes de la serre,Greenhouse vegetables,food_content.py
+Game,0d89611ee34a,Pleins de terre et de lumière artificielle. Ne se gardent pas.,Full of soil and artificial light. They don't keep.,food_content.py
+Game,8cac4b4935d7,Conserve du Zénith,Zénith preserve,food_content.py
+Game,b936052d93f5,"Canard confit, étiquette dorée. Quelqu'un a payé cette boîte une fortune.","Duck confit, gold label. Somebody paid a fortune for this can.",food_content.py
+Game,b4df4e439a4f,Barre énergétique,Energy bar,food_content.py
+Game,2660574afdb1,"Goût caramel, d'après l'emballage.","Caramel flavor, according to the wrapper.",food_content.py
+Game,9a9d23942d3b,Ration avariée,Spoiled ration,food_content.py
+Game,e86cbe47231f,"Gonflée, tiède. Ça se mange si on n'a pas le choix. Les serres, elles, ne font pas les difficiles.","Swollen, lukewarm. You can eat it if you have no choice. The greenhouses aren't so picky.",food_content.py
+Game,3c620c334e24,Planet weather,Planet weather,planet_weather_setup.py
+Game,99896883422b,Surtension magnétique,Magnetic surge,planet_weather_setup.py
+Game,6e3b06590215,"La tempête a fait sauter les disjoncteurs de la zone : plus de courant, plus de lumière.","The storm tripped the zone's breakers: no more power, no more light.",planet_weather_setup.py
+Game,26abfb8d0f36,Surtension détectée. Coupure de courant dans une zone.,Power surge detected. Outage in one zone.,planet_weather_setup.py
+Game,6074b2d6d700,La surtension a endommagé le circuit de la zone.,The surge damaged the zone's circuit.,planet_weather_setup.py
+Game,b1613e8a68a0,Impact sur la coque,Hull impact,planet_weather_setup.py
+Game,4b927362af07,Un débris des anneaux a percé la coque. Les portes étanches de la zone se sont fermées.,A piece of ring debris punched through the hull. The zone's airtight doors have closed.,planet_weather_setup.py
+Game,dbdc2095b171,Colmater la brèche sur place.,Seal the breach on site.,planet_weather_setup.py
+Game,a11177c5bf31,Impact sur la coque. Fermeture des portes étanches.,Hull impact. Airtight doors closing.,planet_weather_setup.py
+Game,1a68adf79097,Tempête magnétique,Magnetic storm,planet_weather_setup.py
+Game,2169385e0cb0,"Des aurores s'allument aux pôles. Écrans, radio et lampes grésillent ; les créatures s'agitent.","Auroras light up at the poles. Screens, radio and lamps crackle; the creatures grow restless.",planet_weather_setup.py
+Game,8ff5f54b4f77,Grande tempête blanche,Great white storm,planet_weather_setup.py
+Game,914bc6df57a7,"Un orage géant se lève et fait le tour de la planète. Parasites radio, éclairs sur la face de nuit.","A giant thunderstorm rises and circles the planet. Radio static, lightning on the night side.",planet_weather_setup.py
+Game,08618f9e0068,Orage,Thunderstorm,planet_weather_setup.py
+Game,ee5414254062,Des éclairs éclatent sur la face sombre ; leurs flashs traversent les baies.,Lightning bursts on the dark side; its flashes come through the windows.,planet_weather_setup.py
+Game,e4911666f94f,Passage dans l'ombre,Passing into shadow,planet_weather_setup.py
+Game,ce1046fc5cfb,Le vaisseau passe dans l'ombre de la planète : plus de soleil par les baies. Les créatures en profitent.,The ship passes into the planet's shadow: no more sun through the windows. The creatures make the most of it.,planet_weather_setup.py
+Game,b5818a1843c2,Pluie de débris des anneaux,Shower of ring debris,planet_weather_setup.py
+Game,66accb2af4ef,"Le vaisseau traverse des débris des anneaux : impacts sur la coque, risque de brèche.","The ship is crossing ring debris: impacts on the hull, risk of a breach.",planet_weather_setup.py
+Game,9598c4934e73,Éruption solaire,Solar flare,planet_weather_setup.py
+Game,55ef59730589,"Le soleil s'embrase : lumière crue par les baies, électronique en panne par à-coups.","The sun flares up: harsh light through the windows, electronics failing in bursts.",planet_weather_setup.py
+Game,3ee3119cee38,Gravité instable,Unstable gravity,zero_gravity_setup.py
+Game,7605a32fdbcf,Le générateur de gravité de la zone décroche : la gravité coupe et revient sans prévenir.,The zone's gravity generator is losing its hold: gravity cuts out and comes back without warning.,zero_gravity_setup.py
+Game,efd0f3a7ce78,Redémarrer le générateur de gravité de la zone.,Restart the zone's gravity generator.,zero_gravity_setup.py
+Game,e1183f450ed0,Alerte : gravité artificielle instable. Accrochez-vous.,Warning: artificial gravity unstable. Hold on.,zero_gravity_setup.py
+Game,90f5f2064b4c,Alerte : perte totale de gravité.,Warning: total loss of gravity.,zero_gravity_setup.py
+Game,f789ea0ddf93,Gare Proue,Bow Station,metro_content.py
+Game,260a26087301,Gare Promenade,Promenade Station,metro_content.py
+Game,48af86c89292,Gare centrale,Central Station,metro_content.py
+Game,309c1edc3c93,Gare Serres,Greenhouse Station,metro_content.py
+Game,eb4a0d3e6a60,Gare Technique,Technical Station,metro_content.py
+Game,39779c4bb664,Terminus Moteurs,Engine Terminus,metro_content.py
+Game,e2f8d89ef834,Ligne 1,Line 1,metro_content.py
+Game,4c8568080be6,Énergie principale,Main power,metro_content.py
+Game,3b61757ce31d,Aiguillage (badge),Track switch (badge),metro_content.py
+Game,05b5e0fff31e,Rame A,Train A,metro_content.py
+Game,45b4892ceeef,Rame B,Train B,metro_content.py
+Game,cd48ba912305,Grappe de spores,Spore cluster,creature_nests_content.py
+Game,b8ff298cad5f,Une moisissure grise qui gonfle en grappes humides. Elle déteste la lumière et brûle comme du papier.,A gray mold that swells into wet clusters. It hates light and burns like paper.,creature_nests_content.py
+Game,159499c541aa,Couvée,Brood,creature_nests_content.py
+Game,145c1c32433a,"Une masse de chair tiède collée au plafond, qui respire. Quelque chose en sort quand on a le dos tourné.","A mass of warm flesh stuck to the ceiling, breathing. Something comes out of it when your back is turned.",creature_nests_content.py
+Game,b217404afdf3,Végétation dans les installations,Growth in the systems,organic_growth_setup.py
+Game,16c82b2f682a,"La chose qui pousse dans le vaisseau a pris la zone : racines dans les gaines, éclairage qui étouffe, portes qui ne ferment plus.","The thing growing in the ship has taken the zone: roots in the ducts, lights choking, doors that no longer close.",organic_growth_setup.py
+Game,cd6a4b64c46b,"Réparer sur place pour quelques heures, ou brûler la croissance et tuer son cœur pour de bon.","Repair on site for a few hours' respite, or burn the growth and kill its heart for good.",organic_growth_setup.py
+Game,060621b00936,Manette de télépilotage,Remote control pad,remote_operation_setup.py
+Game,1d50b444acf6,Petite manette à câble. Se branche sur un poste ou une prise pour piloter un drone ou un engin.,A small wired controller. Plugs into a station or a socket to steer a drone or a vehicle.,remote_operation_setup.py
+Game,2e0035f57383,poste de télépilotage,remote control station,remote_operation_setup.py
+Game,3ddcef24d4df,Drone araignée,Spider drone,remote_operation_setup.py
+Game,8f75365a5c0f,Voiturette,Cart,remote_operation_setup.py
+Game,aa705cb9000d,L'appel de detresse,The distress call,endings_content.py
+Game,b959c74ad34f,"Le message du capitaine est pret depuis la nuit du gala.\n\nIl peut partir tel qu'il l'a ecrit. Il peut partir avec une phrase de plus, si quelqu'un la trouve. Depuis sa messagerie, il peut aussi etre efface.\n\nLe navire qui l'entendra viendra s'amarrer, et demandera qu'on lui ouvre.","The captain's message has been ready since the night of the gala.\n\nIt can go out as he wrote it. It can go out with one more sentence, if someone finds it. From his mail, it can also be deleted.\n\nThe ship that hears it will come and dock, and will ask to be let in.",endings_content.py
+Game,f838e588c6c9,Envoyer l'appel tel quel,Send the call as it is,endings_content.py
+Game,9651f9559fd5,"""Cinq cents personnes a bord. Demandons assistance immediate.""\n\nQuelqu'un viendra.\n\nEnvoyer ?","""Five hundred people aboard. Request immediate assistance.""\n\nSomeone will come.\n\nSend it?",endings_content.py
+Game,a033112f904b,Message transmis.,Message sent.,endings_content.py
+Game,68ccfd27c8b0,"Article 12 : il manque la signature d'un membre du comite.\n\nLe siege d'Edouard Lenoir est passe a sa fille.\n\nLa balise de secours, aux machines, ne demande pas de signature.","Article 12: the signature of a committee member is missing.\n\nEdouard Lenoir's seat has passed to his daughter.\n\nThe emergency beacon, in the engine section, does not ask for a signature.",endings_content.py
+Game,100f1b19a66f,"Envoyer, avec une phrase de plus","Send it, with one more sentence",endings_content.py
+Game,7556b2ddf313,"""Venez tous feux eteints. Ne buvez rien. N'ouvrez qu'a ceux qui disent leur nom.""\n\nEnvoyer ?","""Come with all lights out. Drink nothing. Open only to those who say their name.""\n\nSend it?",endings_content.py
+Game,81c3b03a122c,"Message transmis, avec l'ajout.","Message sent, with the addition.",endings_content.py
+Game,34926c877132,"Il manque les mots.\n\nLe capitaine cherchait une phrase qui les ferait venir sans danger. Pour l'ecrire, il faut comprendre ce que la lumiere cherche dans la sous-station B, et d'ou vient ce qui pousse.","The words are missing.\n\nThe captain was looking for a sentence that would bring them here safely. To write it, you must understand what the light is after in substation B, and where the growth comes from.",endings_content.py
+Game,28eb3d33b015,Effacer l'appel,Delete the call,endings_content.py
+Game,5ea3b4d6e129,Personne ne saura. Personne ne viendra.\n\nCe choix ne se reprend pas. Effacer ?,No one will know. No one will come.\n\nThis choice cannot be undone. Delete it?,endings_content.py
+Game,c2b967d6ad68,Message supprime.,Message deleted.,endings_content.py
+Game,8ca92aec718e,L'Orphee est en route,The Orphee is on its way,endings_content.py
+Game,5df986e76139,"Remorqueur Orphee, quatre personnes. Une journee de route.\n\nIls ont allume tous leurs projecteurs, pour qu'on les voie arriver.","Tug Orphee, four people. One day out.\n\nThey have turned on all their floodlights, so we can see them coming.",endings_content.py
+Game,fa6f5af7aca8,"Remorqueur Orphee, quatre personnes. Une journee de route.\n\nIls naviguent tous feux eteints. On ne les verra pas arriver.","Tug Orphee, four people. One day out.\n\nThey are flying with all lights out. We will not see them coming.",endings_content.py
+Game,e8cb8c6b4888,L'Orphee est a quai,The Orphee has docked,endings_content.py
+Game,ea0102a037a9,"Le sas est ferme de l'interieur. Quatre personnes attendent de l'autre cote, dans la lumiere de leurs projecteurs.\n\nRien ne presse. Ils ont dit qu'ils attendraient.","The airlock is locked from the inside. Four people are waiting on the other side, in the light of their floodlights.\n\nThere is no hurry. They said they would wait.",endings_content.py
+Game,d482ade47c32,Ouvrir le sas,Open the airlock,endings_content.py
+Game,329086e73cbc,Tout le monde partira. Tout ce qui respire.\n\nOuvrir ?,Everyone will leave. Everything that breathes.\n\nOpen?,endings_content.py
+Game,ed1e1fcde4df,Ouverture en cours.,Opening.,endings_content.py
+Game,7453e56ee1ad,Leur dire que tout va bien,Tell them all is well,endings_content.py
+Game,cbdb7300e0a1,"""Fausse alerte. Etat nominal. Bonne route.""\n\nIls repartiront. Ils ne reviendront pas.\n\nLes renvoyer ?","""False alarm. Status nominal. Safe travels.""\n\nThey will leave. They will not come back.\n\nSend them away?",endings_content.py
+Game,23203f3549ec,Message transmis. Le remorqueur retire ses amarres.,Message sent. The tug is casting off.,endings_content.py
+Game,86bf770c1f58,"Le sas est ferme de l'interieur. Quatre personnes attendent de l'autre cote, dans le noir, sans un mot.\n\nRien ne presse. Ils ont dit qu'ils attendraient.","The airlock is locked from the inside. Four people are waiting on the other side, in the dark, without a word.\n\nThere is no hurry. They said they would wait.",endings_content.py
+Game,b3d5007df479,"Eteindre le vaisseau, et ouvrir","Turn off the ship, and open",endings_content.py
+Game,1d4eed4c1e46,"Un pont apres l'autre, jusqu'au dernier. Puis le sas.\n\nOuvrir ?","One deck after another, down to the last. Then the airlock.\n\nOpen?",endings_content.py
+Game,7c84d67c0cb3,Extinction en cours.,Shutting down the lights.,endings_content.py
+Game,532d39123084,Aucun message en attente,No pending message,endings_content.py
+Game,8d2ae647420f,Aucun message en attente. Aucun navire a proximite.\n\nEtat general : nominal.,No pending message. No ship nearby.\n\nGeneral status: nominal.,endings_content.py
+Game,e74f5e371e1b,La porte ouverte,The Open Door,endings_content.py
+Game,98277ddf4e56,Le sas est encore fermé. Rien de tout cela n'a eu lieu.,The airlock is still closed. None of this has happened.,endings_content.py
+Game,393d6986531f,"Le sas met quarante secondes à s'ouvrir.\n\nDe l'autre côté, il y a quatre personnes en combinaison orange, une civière pliée, et une lumière très blanche.","The airlock takes forty seconds to open.\n\nOn the other side there are four people in orange suits, a folded stretcher, and a very white light.",endings_content.py
+Game,35ae46f442f3,Ils demandent où sont les blessés.\n\nC'est la première chose qu'ils demandent. On se regarde. Personne ne sait par qui commencer.,They ask where the wounded are.\n\nIt's the first thing they ask. We look at each other. No one knows who to start with.,endings_content.py
+Game,8487bc7001b2,"Des portes s'ouvrent dans les suites. Ceux qui négociaient à travers le bois sortent un par un, en clignant des yeux. Ils ont mis leur manteau.","Doors open in the suites. The people who bargained through the wood come out one by one, blinking. They have put their coats on.",endings_content.py
+Game,ef1ded70a198,"Dans les suites, aucune porte ne s'ouvre. On n'était jamais allé y frapper.\n\nQuelqu'un crie dans le couloir que le bateau s'en va. On attend un peu. On s'en va.","In the suites, no door opens. We had never gone and knocked.\n\nSomeone shouts down the corridor that the boat is leaving. We wait a little. We go.",endings_content.py
+Game,8a50c6a3ffa1,L'équipage fait passer ses morts avant les bagages. Aucun passager ne proteste.,The crew carries its dead through before the luggage. No passenger complains.,endings_content.py
+Game,52e95fd2a5a1,"L'équipage embarque le dernier. On se compte à la main, deux fois, comme au départ. Il n'y a personne à porter.","The crew boards last. We count ourselves by hand, twice, like on departure day. There is no one to carry.",endings_content.py
+Game,ac2dd4730905,"On donne un nom aux secours, celui qui coupait le courant. Ils le notent sur un formulaire.\n\nIl n'y avait pas de case prévue pour ça.","We give the rescuers a name, the one who kept cutting the power. They write it down on a form.\n\nThere was no box for that.",endings_content.py
+Game,127d46a36c74,"On n'a jamais su qui coupait le courant.\n\nSi c'est quelqu'un qui est monté avec les autres, il a dit merci, comme tout le monde.","We never found out who kept cutting the power.\n\nIf it was someone who boarded with the others, they said thank you, like everyone else.",endings_content.py
+Game,cf2a056ef2f6,"À bord de l'Orphée, un matelot compte les passagers pour répartir l'air. Il mesure ce que tout le monde respire.\n\nIl recommence deux fois. Il trouve plus de monde qu'il n'en est monté.","Aboard the Orphée, a sailor counts the passengers to share out the air, by measuring what everyone breathes.\n\nTwo more tries give the same answer. There are more people than came aboard.",endings_content.py
+Game,2ca5b3e8a5be,"Trois semaines plus tard, un port d'Europe signale une consommation anormale. Onze pour cent de trop.\n\nTous les quais sont illuminés. C'est pour les accueillir.","Three weeks later, a port on Europa reports abnormal consumption. Eleven percent too much.\n\nEvery dock is lit up. It's to welcome them.",endings_content.py
+Game,32c22b1cb456,Tous feux éteints,All Lights Out,endings_content.py
+Game,ccf83b8b0f29,"On éteint l'Eurydice un pont après l'autre, comme Brandt le faisait la nuit.\n\nSur le dernier, la lumière hésite devant le sas. Elle n'y trouve rien à boire. Elle remonte vers les salons vides.","We turn off the Eurydice one deck after another, the way Brandt did at night.\n\nOn the last one, the light hesitates at the airlock. It finds nothing there to drink. It goes back up to the empty lounges.",endings_content.py
+Game,59868a32b902,"On passe un par un, dans le noir, en disant son nom à voix haute. De l'autre côté, quelqu'un le répète et le note.\n\nMERIDIAN demande qu'on ajoute la colonne à son registre.","We go through one by one, in the dark, saying our names out loud. On the other side, someone repeats each one and writes it down.\n\nMERIDIAN asks for the column to be added to its register.",endings_content.py
+Game,eede02f76fcd,"Ceux des suites ont soufflé leurs bougies eux-mêmes. On connaissait leurs voix, à force de parler à travers les portes. C'est ce qui les a fait entrer.","The people from the suites blew out their own candles. We knew their voices, from talking through the doors. That's what got them in.",endings_content.py
+Game,242af2ace731,On appelle dans le couloir des suites. Des gens répondent.\n\nOn n'a jamais entendu leurs voix avant ce soir. On ne peut pas savoir. On referme.,We call down the corridor of the suites. People answer.\n\nWe have never heard their voices before tonight. There is no way to know. We close the door again.,endings_content.py
+Game,c49ffa6713a0,"On lit aussi le nom des morts de l'équipage, pour que le compte soit juste.","We also read out the names of the crew's dead, so the count is right.",endings_content.py
+Game,bfef132bcf86,"L'équipage passe le dernier. Il n'a pas de mort à nommer. On le vérifie à voix basse, deux fois.","The crew goes last. It has no dead to name. We check, in low voices, twice.",endings_content.py
+Game,44cd9a3f8538,"On rend aussi le nom de celui qui coupait le courant. Pour une fois, le noir vient de nous.","We also hand over the name of the one who kept cutting the power. For once, the dark is our doing.",endings_content.py
+Game,5eee6b8a199b,"Quelqu'un, pendant des jours, a coupé le courant de ce vaisseau. On n'a pas trouvé qui.\n\nCe soir, tout le monde l'a fait.","For days, someone cut the power on this ship. We never found out who.\n\nTonight, everyone did.",endings_content.py
+Game,c093c77ff7b2,"À la fin, il reste des voix derrière la porte. Elles disent des noms, elles aussi. Très juste.\n\nCe sont des noms déjà donnés.",At the end there are still voices behind the door. They are saying names too. Very well.\n\nThey are names already given.,endings_content.py
+Game,50dd51449e4d,"L'Orphée ne rallume qu'au bout d'une heure. Personne n'a emporté d'eau.\n\nPuis quarante jours de quarantaine, dans un dock sans fenêtre. Personne ne se plaint des lampes.","The Orphée doesn't turn its lights back on for an hour. No one brought any water.\n\nThen forty days of quarantine, in a dock without a window. No one complains about the lamps.",endings_content.py
+Game,1957e88eef22,"Dernier rapport de l'Eurydice, vingt heures précises.\n\nEffectif attendu : 500. Manquants : voir la liste des noms.\n\nLa compagnie a une question.","Last report from the Eurydice, eight in the evening exactly.\n\nExpected headcount: 500. Missing: see the list of names.\n\nThe company has a question.",endings_content.py
+Game,a131557cce07,État nominal,Status Nominal,endings_content.py
+Game,3ada90cd42a0,La nuit continue. Quelqu'un doit bien tenir la salle de commandes.,The night goes on. Someone has to mind the control room.,endings_content.py
+Game,e11031ad6b57,Le message met une seconde à disparaître. Il avait attendu tout ce temps une signature.,"The message takes one second to disappear. All this time, it had been waiting for a signature.",endings_content.py
+Game,ffc87173fcbd,"L'Orphée reste encore onze minutes à quai. Puis son pilote souhaite une bonne traversée à tout le monde, et les amarres se détachent.","The Orphée stays docked for eleven more minutes. Then its pilot wishes everyone a pleasant crossing, and the moorings come loose.",endings_content.py
+Game,86b13175b258,"À vingt heures, MERIDIAN envoie son rapport à la compagnie. État général : nominal.\n\nC'est la première fois que quelqu'un, à bord, l'a dit avant elle.","At eight in the evening, MERIDIAN sends its report to the company. General status: nominal.\n\nIt's the first time someone aboard has said so before it did.",endings_content.py
+Game,a5ff8dbb2e65,"Dans les suites, on continue d'aller frapper aux portes. On dit son nom avant, pour qu'ils sachent que c'est quelqu'un.","In the suites, we still go and knock on doors. We say our name first, so they know it's someone.",endings_content.py
+Game,c949cb36015f,"Dans les suites, on frappe de l'intérieur, certaines nuits. On n'y est jamais allé. On n'y va pas.","In the suites, some nights, there is knocking from the inside. We never went there. We don't go.",endings_content.py
+Game,29fd70c12fd4,"À table, l'équipage garde les places des absents. On met les couverts. C'est plus simple que d'expliquer.","At the table, the crew keeps the places of those who are gone. We lay their cutlery. It's simpler than explaining.",endings_content.py
+Game,d44ecdf05b1e,"L'équipage dîne ensemble, tous les soirs. On parle de tout, sauf du sas.","The crew has dinner together, every night. We talk about everything except the airlock.",endings_content.py
+Game,ea09a0b83529,"On sait qui coupait le courant. À la longue, on lui dit bonjour.","We know who was cutting the power. After a while, we say good morning to them.",endings_content.py
+Game,5340635e78f7,Les coupures continuent. On ne cherche plus qui.,The outages go on. We no longer ask who.,endings_content.py
+Game,46486063a85a,"À J+365, la fortune de trois cent douze résidents cesse d'appartenir à un pays. MERIDIAN diffuse une annonce, avec ses félicitations.\n\nElle souhaite une bonne soirée aux six cent quarante personnes à bord.","On D+365, the fortunes of three hundred and twelve residents stop belonging to any country. MERIDIAN makes an announcement, with its congratulations.\n\nIt wishes a good evening to the six hundred and forty people aboard.",endings_content.py
+Game,1f17883c346b,"Personne ne viendra. Sur Europe, les ports sont pleins de lumière, et tout le monde y dort bien.","No one will come. On Europa, the ports are full of light, and everyone there sleeps well.",endings_content.py
+Game,927d23408317,Porte de service de la base,Base service door,shortcuts_content.py
+Game,99f013598f55,Barrée côté gaines techniques.,Barred from the service ducts side.,shortcuts_content.py
+Game,443b21a7f277,"C'est toi, derrière le mur ? Cette porte n'avait pas bougé depuis le départ. On rentre par là, maintenant.","Is that you, behind the wall? That door hadn't moved since we left port. We come home this way now.",shortcuts_content.py
+Game,345edaa7f55d,Conduit de la sous-station,Substation duct,shortcuts_content.py
+Game,c25565138a00,"Encombré : à dégager, d'un côté ou de l'autre.","Cluttered: to be cleared, from one side or the other.",shortcuts_content.py
+Game,0287787a6f7b,Conduit de la sous-station : passage rétabli. Largeur non réglementaire.,Substation duct: passage restored. Width below regulations.,shortcuts_content.py
+Game,6508944c595f,Conduit des cuisines,Kitchen duct,shortcuts_content.py
+Game,f8bb1bc95037,Trappe sous la scène,Trapdoor under the stage,shortcuts_content.py
+Game,fd4508132df9,Encombrée de décors : à dégager.,Cluttered with scenery: to be cleared.,shortcuts_content.py
+Game,86d5748f7125,Tu es sorti sous la scène du théâtre ? J'aurais payé pour voir ça.,You came out under the theater stage? I'd have paid to see that.,shortcuts_content.py
+Game,083cde28f366,Conduit de la soute,Cargo hold duct,shortcuts_content.py
+Game,7d7ad87c4527,Galerie des tuyères,Nozzle gallery,shortcuts_content.py
+Game,5ec9544ac339,Verrouillée côté machines.,Locked from the engine side.,shortcuts_content.py
+Game,6d952b932a2a,Galerie des tuyères ouverte. La température y est compatible avec un passage bref.,Nozzle gallery open. Its temperature is compatible with a brief passage.,shortcuts_content.py
+Game,71a7b3b60ac3,Monte-charge des machines,Engine freight lift,shortcuts_content.py
+Game,f89995ef9952,"Hors service : son relais est à refaire, en bas, côté machines.","Out of service: its relay needs rebuilding, down below, on the engine side.",shortcuts_content.py
+Game,9b9d00d2d244,Le monte-charge remonte ! Des machines à la rotonde sans traverser tout le vaisseau. Tu te rends compte ?,The freight lift is coming up! From the engines to the rotunda without crossing the whole ship. Can you believe it?,shortcuts_content.py
+Game,97b8540945c5,Conduit de refroidissement,Cooling duct,shortcuts_content.py
+Game,bd2e76b30dda,Encombré de givre et de débris : à dégager.,Cluttered with frost and debris: to be cleared.,shortcuts_content.py
+Game,927baa438767,Échelle de secours des suites,Suites emergency ladder,shortcuts_content.py
+Game,a94b9f0c0cfb,"Repliée : elle se décroche d'en haut, côté suites.","Folded: it unhooks from above, on the suites side.",shortcuts_content.py
+Game,2a0f9ce0158c,Trappe du jardin,Garden hatch,shortcuts_content.py
+Game,4d7126306608,"S'ouvre par en dessous, depuis le pont technique.","Opens from below, from the technical deck.",shortcuts_content.py
+Game,67bb489166fa,Trappe de la cuisine,Kitchen hatch,shortcuts_content.py
+Game,c4fd022f197f,"S'ouvre depuis le conduit, en dessous.","Opens from the duct, underneath.",shortcuts_content.py
+Game,a09ff9938901,Porte arrière de l'infirmerie,Infirmary back door,shortcuts_content.py
+Game,7ad9a63c917a,Barrée côté infirmerie.,Barred from the infirmary side.,shortcuts_content.py
+Game,c8360f649620,Porte de service de la laverie,Laundry service door,shortcuts_content.py
+Game,8a9277a81a82,Barrée côté laverie.,Barred from the laundry side.,shortcuts_content.py
+Game,f0e3742cf04f,Échelle de la serre,Greenhouse ladder,shortcuts_content.py
+Game,0f18ad1ae479,Repliée : elle se décroche depuis la serre.,Folded: it unhooks from the greenhouse.,shortcuts_content.py
+Game,840b1015930c,Refaire le relais du monte-charge,Rebuild the freight lift relay,shortcuts_content.py
+Game,51f09eb4ba99,La Veilleuse,The Nightlight,apex_creature_setup.py
+Game,d438d1d27135,Trousse de soin,First aid kit,apply_retouches.py
+Game,8ed857373c6e,Soigne une partie de la vie.,Restores part of your health.,apply_retouches.py
+Game,f05b60f223cb,Ration,Ration,apply_retouches.py
+Game,4d8e4ec07b13,Calme la faim.,Takes the edge off hunger.,apply_retouches.py
+Game,8970c3317475,Pile,Battery,apply_retouches.py
+Game,1c2d9198437b,Recharge la lampe torche.,Recharges the flashlight.,apply_retouches.py

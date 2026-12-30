@@ -8,7 +8,7 @@ actor it places is tagged TestGallery and wiped first).
 Editor console:   py tg_build.py            (rebuild and save)
                   py tg_build.py --nosave   (rebuild only)
 Run the content scripts first (creatures, dispatch, service, sabotage, upgrades, onboarding, weather,
-zero gravity, crew moments, deck map): the bays use their assets and say so in the report when one is
+zero gravity, crew moments, deck map, metro, nests, organic growth, traversal moves): the bays use their assets and say so in the report when one is
 missing. Report: Saved/TestGallery/report.txt. Plan and checks: Docs/TestGallery/README.md.
 """
 import os
@@ -92,6 +92,10 @@ NORTH = [
     ("Mission", "MISSION ET RETOUR", bays_world.mission),
     ("Infirmary", "INFIRMERIE ET RELAIS D'EQUIPAGE", bays_world.infirmary),
     ("Terminals", "TERMINAUX RETRO", bays_world.terminals),
+    ("Nests", "NIDS DE CREATURES", bays_systems.nests),
+    ("Repair", "MISSIONS QUI S'ENCHAINENT", bays_world.repair),
+    ("Shortcuts", "RACCOURCIS A OUVRIR", bays_world.shortcuts),
+    ("Story", "HISTOIRE DU VAISSEAU", bays_world.story),
 ]
 SOUTH = [
     ("Loot", "CASIERS ET LOOT", bays_systems.loot),
@@ -106,6 +110,11 @@ SOUTH = [
     ("Creatures", "CREATURES (ENCLOS)", bays_systems.creatures),
     ("Dispatch", "DISPATCH ET CARTE DU VAISSEAU", bays_systems.dispatch),
     ("Drone", "DRONE TELEPILOTE", bays_systems.drone),
+    ("Growth", "VAISSEAU ORGANIQUE", bays_systems.growth),
+    ("Apex", "LA VEILLEUSE (CREATURE SIGNATURE)", bays_systems.apex),
+    ("Farm", "SERRE ET VIVRES", bays_systems.farm),
+    ("Weapons", "ARMES, USURE ET RATELIER", bays_systems.weapons),
+    ("Stealth", "DISCRETION", bays_systems.stealth),
 ]
 
 
@@ -158,6 +167,10 @@ def run(save=True):
                 util.note(name, "ok", "built")
             except Exception as exc:  # one bay failing must not stop the others
                 util.note(name, "warn", "builder failed: %s" % exc)
+        for index in range(len(row), count):    # one side has fewer bays: close the front
+            P.at("Hub")
+            bay = Bay(P, "Hub", "", index, side)
+            P.box(bay.L(0, WALL * 0.5, HEIGHT * 0.5), (BAY_W + BAY_GAP, WALL, HEIGHT), "NoBay")
     world_settings(world)
 
     util.log("Placed %d actor(s)." % P.count)

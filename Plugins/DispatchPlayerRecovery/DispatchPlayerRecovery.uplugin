@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Dispatch ↔ Player Recovery (bridge)",
-	"Description": "When the player's crew member goes down during an important mission, the next one taken over comes from the Dispatch crew (available, not hurt, not too scared). The fallen one is missing until the body is brought back to the infirmary. Disable it and Player Recovery uses its fallback roster.",
+	"Description": "When the player's crew member goes down during an important mission, the next one taken over comes from the Dispatch crew (the fittest one able to go out). The fallen one is missing in that zone until the body is brought back to the infirmary (or a rescue team finds them), then hurt for a while. Disable it and Player Recovery uses its fallback roster.",
 	"Category": "Gameplay|Bridges",
 	"CreatedBy": "François",
 	"CanContainContent": false,

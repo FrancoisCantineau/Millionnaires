@@ -1,0 +1,36 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature Nests ↔ Combat (bridge)",
+	"Description": "Weapons hurt nests: bullets and blows (impact) on a nest actor, explosions (radial damage) on every nest in their radius, with the weapon's damage. Disable it and only hazards and engine damage hurt nests.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureNestsCombatBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "CombatCore",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayAbilities",
+			"Enabled": true
+		}
+	]
+}

@@ -20,6 +20,9 @@ public:
 
 	/** False when this condition can never be met in this build (a plugin it reads is missing). */
 	virtual bool IsAvailable() const { return true; }
+
+	/** Bus events whose last time this condition reads (UOnboardingSubsystem::GetLastEventTime): the subsystem keeps, and saves, only those. */
+	virtual void GetWatchedEvents(FGameplayTagContainer& OutEvents) const {}
 };
 
 /** Some lessons are learned (or one of them, if not bAll). */
@@ -71,6 +74,22 @@ public:
 	virtual bool IsMet_Implementation(const FOnboardingContext& Context) const override;
 };
 
+/**
+ * A scenario is running and has not come to this beat yet: in Hold While, it keeps a lesson for later
+ * in the opening, whatever happens before. Never met once the scenario is over or skipped.
+ */
+UCLASS(meta = (DisplayName = "Before Scenario Beat"))
+class ONBOARDING_API UOnboardingCondition_BeforeBeat : public UOnboardingCondition
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, Category = "Condition")
+	FName BeatId;
+
+	virtual bool IsMet_Implementation(const FOnboardingContext& Context) const override;
+};
+
 /** The opposite of another condition. */
 UCLASS(meta = (DisplayName = "Not"))
 class ONBOARDING_API UOnboardingCondition_Not : public UOnboardingCondition
@@ -83,4 +102,32 @@ public:
 
 	virtual bool IsMet_Implementation(const FOnboardingContext& Context) const override;
 	virtual bool IsAvailable() const override;
+	virtual void GetWatchedEvents(FGameplayTagContainer& OutEvents) const override;
+};
+
+/**
+ * One of the Since events happened, and none of the Until events after it: away on a mission (left,
+ * not back yet), a creature near (arrived, not gone). Saved with the game.
+ */
+UCLASS(meta = (DisplayName = "Between Events"))
+class ONBOARDING_API UOnboardingCondition_BetweenEvents : public UOnboardingCondition
+{
+	GENERATED_BODY()
+
+public:
+	/** Exact bus event tags. */
+	UPROPERTY(EditAnywhere, Category = "Condition")
+	FGameplayTagContainer Since;
+
+	/** Exact bus event tags. */
+	UPROPERTY(EditAnywhere, Category = "Condition")
+	FGameplayTagContainer Until;
+
+	/** Stops being true this long after the Since event, even without an Until event (0 = never). */
+	UPROPERTY(EditAnywhere, Category = "Condition", meta = (ClampMin = "0.0", Units = "s"))
+	float ForSeconds = 0.f;
+
+	virtual bool IsMet_Implementation(const FOnboardingContext& Context) const override;
+	virtual bool IsAvailable() const override;
+	virtual void GetWatchedEvents(FGameplayTagContainer& OutEvents) const override;
 };

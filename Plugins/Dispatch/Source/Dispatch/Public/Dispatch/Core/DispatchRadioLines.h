@@ -98,6 +98,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Radio")
 	FText GetResourceName(FGameplayTag Resource) const;
 
+	/** Name of the property Lines is ("Departure"). None for lines that are not one of these lists. */
+	FName FindListName(const TArray<FDispatchRadioLine>& Lines) const;
+
 	/** Fills empty lists with short English defaults (used when no asset is set). */
 	void FillMissingWithDefaults();
 };

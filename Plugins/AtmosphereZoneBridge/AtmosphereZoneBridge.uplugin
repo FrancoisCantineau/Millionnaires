@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Atmosphere ↔ Zone Resources (bridge)",
+	"Description": "Every zone volume gets the ambience of its zone (and its variant without power) from a table in the config: no ambience volume to place by hand. Ambience volumes placed by hand win. Disable it and only those are heard.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AtmosphereZoneBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Atmosphere", "Enabled": true },
+		{ "Name": "ZoneResources", "Enabled": true }
+	]
+}

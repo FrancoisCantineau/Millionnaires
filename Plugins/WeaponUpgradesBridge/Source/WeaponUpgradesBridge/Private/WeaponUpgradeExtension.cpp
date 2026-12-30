@@ -20,7 +20,9 @@ namespace WeaponUpgradeTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Stat_Weapon_JamChance, "Stat.Weapon.JamChance", "Jam chance of a worn weapon.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Stat_Weapon_JamClearTime, "Stat.Weapon.JamClearTime", "Seconds to clear a jam.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Stat_Weapon_Spread, "Stat.Weapon.Spread", "Spread multiplier of a worn weapon.");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Upgrade_Action_RepairWeapon, "Upgrade.Action.RepairWeapon", "Recipe action: repair the most worn weapon carried.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Upgrade_Action_RepairWeapon, "Upgrade.Action.RepairWeapon", "Recipe action: makeshift repair of a carried weapon.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Upgrade_Action_OverhaulWeapon, "Upgrade.Action.OverhaulWeapon", "Recipe action: a carried weapon as new.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Upgrade_Action_StripWeapon, "Upgrade.Action.StripWeapon", "Recipe action: take a carried weapon apart.");
 }
 
 void UWeaponUpgradeExtension::ApplyUpgrades(AActor* Actor)
@@ -97,52 +99,120 @@ void UWeaponUpgradeExtension::ApplyToWeapon(AWeaponBase* Weapon)
 
 bool UWeaponUpgradeExtension::HandlesAction(FGameplayTag Action) const
 {
-	return Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_RepairWeapon);
+	return Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_RepairWeapon)
+		|| Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_OverhaulWeapon)
+		|| Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_StripWeapon);
 }
 
 bool UWeaponUpgradeExtension::CanPerformAction(FGameplayTag Action, const AActor* User, FText& OutReason) const
 {
-	if (!FindMostWorn(User))
+	if (Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_StripWeapon))
 	{
-		OutReason = GameText::Get(TEXT("Upgrades.Reason.NothingToRepair"), LOCTEXT("NothingToRepair", "No worn weapon on you"));
-		return false;
+		if (!FindToStrip(User))
+		{
+			OutReason = GameText::Get(TEXT("Upgrades.Reason.NothingToStrip"), LOCTEXT("NothingToStrip", "No weapon to take apart"));
+			return false;
+		}
+		return true;
 	}
-	return true;
+	const bool bOverhaul = Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_OverhaulWeapon);
+	if (FindToRepair(User, bOverhaul))
+	{
+		return true;
+	}
+	OutReason = !bOverhaul && FindToRepair(User, /*bOverhaul*/ true)
+		? GameText::Get(TEXT("Upgrades.Reason.NeedsOverhaul"), LOCTEXT("NeedsOverhaul", "Patched too many times: it needs an overhaul"))
+		: GameText::Get(TEXT("Upgrades.Reason.NothingToRepair"), LOCTEXT("NothingToRepair", "No worn weapon on you"));
+	return false;
 }
 
 void UWeaponUpgradeExtension::PerformAction(FGameplayTag Action, float Magnitude, AActor* User, AActor* Station)
 {
-	if (UWeaponDurabilityComponent* Durability = FindMostWorn(User))
+	if (Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_StripWeapon))
 	{
-		if (Magnitude <= 0.f)
+		UWeaponsManagerComponent* Manager = User ? User->FindComponentByClass<UWeaponsManagerComponent>() : nullptr;
+		if (AWeaponBase* Weapon = Manager ? FindToStrip(User) : nullptr)
 		{
-			Durability->SetDurability(Durability->MaxDurability);
+			FWeaponState Unused;
+			Manager->RemoveWeapon(Weapon, Unused);
 		}
-		else
-		{
-			Durability->Repair(Magnitude);
-		}
+		return;
+	}
+	const bool bOverhaul = Magnitude <= 0.f || Action.MatchesTagExact(WeaponUpgradeTags::Upgrade_Action_OverhaulWeapon);
+	UWeaponDurabilityComponent* Durability = FindToRepair(User, bOverhaul);
+	if (!Durability)
+	{
+		return;
+	}
+	if (bOverhaul)
+	{
+		Durability->Overhaul();
+	}
+	else
+	{
+		Durability->PatchUp(Magnitude);
 	}
 }
 
-UWeaponDurabilityComponent* UWeaponUpgradeExtension::FindMostWorn(const AActor* Actor)
+UWeaponDurabilityComponent* UWeaponUpgradeExtension::FindToRepair(const AActor* Actor, bool bOverhaul)
 {
 	const UWeaponsManagerComponent* Manager = Actor ? Actor->FindComponentByClass<UWeaponsManagerComponent>() : nullptr;
 	if (!Manager)
 	{
 		return nullptr;
 	}
-	UWeaponDurabilityComponent* Worst = nullptr;
-	for (AWeaponBase* Weapon : Manager->GetAllWeapons())
+	auto Needs = [bOverhaul](const UWeaponDurabilityComponent* Durability)
 	{
-		UWeaponDurabilityComponent* Durability = Weapon ? Weapon->FindComponentByClass<UWeaponDurabilityComponent>() : nullptr;
-		if (Durability && Durability->GetDurabilityPercent() < 0.999f
-			&& (!Worst || Durability->GetDurabilityPercent() < Worst->GetDurabilityPercent()))
+		return Durability && (bOverhaul
+			? Durability->GetDurabilityPercent() < 0.999f || Durability->RepairCeiling < 0.999f || Durability->IsJammed()
+			: Durability->CanPatchUp());
+	};
+	UWeaponDurabilityComponent* Worst = nullptr;
+	for (const AWeaponBase* Weapon : Manager->GetAllWeapons())
+	{
+		UWeaponDurabilityComponent* Durability = Weapon ? Weapon->GetDurability() : nullptr;
+		if (!Needs(Durability))
+		{
+			continue;
+		}
+		if (Weapon == Manager->GetEquippedWeapon())
+		{
+			return Durability;
+		}
+		if (!Worst || Durability->GetDurabilityPercent() < Worst->GetDurabilityPercent())
 		{
 			Worst = Durability;
 		}
 	}
 	return Worst;
+}
+
+AWeaponBase* UWeaponUpgradeExtension::FindToStrip(const AActor* Actor)
+{
+	const UWeaponsManagerComponent* Manager = Actor ? Actor->FindComponentByClass<UWeaponsManagerComponent>() : nullptr;
+	if (!Manager)
+	{
+		return nullptr;
+	}
+	const TArray<AWeaponBase*> Weapons = Manager->GetAllWeapons();
+	AWeaponBase* Best = nullptr;
+	float BestScore = 0.f;
+	for (AWeaponBase* Weapon : Weapons)
+	{
+		const UWeaponDurabilityComponent* Durability = Weapon ? Weapon->GetDurability() : nullptr;
+		if (!Durability)
+		{
+			continue;
+		}
+		const bool bSpared = Weapon == Manager->GetEquippedWeapon() && !Durability->IsBroken() && Weapons.Num() > 1;
+		const float Score = 1.01f - Durability->GetDurabilityPercent();
+		if (!bSpared && (!Best || Score > BestScore))
+		{
+			Best = Weapon;
+			BestScore = Score;
+		}
+	}
+	return Best;
 }
 
 #undef LOCTEXT_NAMESPACE

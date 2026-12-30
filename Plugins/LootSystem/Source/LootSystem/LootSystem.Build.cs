@@ -17,10 +17,5 @@ public class LootSystem : ModuleRules
 			"InteractionContracts",  // containers are interactable and lockable
 			"SaveFramework"          // ULootSubsystem is a global saveable (ISaveable in a public header)
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"               // UAISense_Hearing::ReportNoiseEvent when searching
-		});
 	}
 }

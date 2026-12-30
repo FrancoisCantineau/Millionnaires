@@ -18,6 +18,7 @@ with the same zone where the player has to go and repair it.
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -97,7 +98,7 @@ def ensure_component(bp_path, response_name):
         return False
     bp = unreal.load_asset(bp_path)
     if bp is None:
-        log("%s not found, skipped" % bp_path)
+        log("! %s not found, skipped" % bp_path)
         return False
     name = bp_path.rsplit("/", 1)[-1]
     subsystem = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -133,7 +134,7 @@ def ensure_creatures():
     for bp_name, response in CREATURES.items():
         path = CREATURE_DIR + "/" + bp_name
         if not unreal.EditorAssetLibrary.does_asset_exist(path):
-            log("%s not found (run creature_setup.py first), skipped" % bp_name)
+            log("! %s not found (run creature_setup.py first), skipped" % bp_name)
             continue
         ensure_component(path, response)
 
@@ -143,7 +144,7 @@ def ensure_stalker_lunge():
     archetype = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     cls = getattr(unreal, "CreatureBehavior_ZeroGravityLunge", None)
     if archetype is None or cls is None:
-        log("DA_Creature_Stalker or the Zero-G Lunge behaviour not found, skipped")
+        log("! DA_Creature_Stalker or the Zero-G Lunge behaviour not found, skipped")
         return
     behaviors = list(archetype.get_editor_property("behaviors"))
     if any(b is not None and b.get_class().get_name() == "CreatureBehavior_ZeroGravityLunge" for b in behaviors):
@@ -178,19 +179,19 @@ def ensure_incident():
     if tag:
         asset.set_editor_property("incident_tag", tag)
     set_props(asset, {
-        "title": unreal.Text("Gravité instable"),
-        "description": unreal.Text("Le générateur de gravité de la zone décroche : "
+        "title": game_text.text("Gravité instable"),
+        "description": game_text.text("Le générateur de gravité de la zone décroche : "
                                    "la gravité coupe et revient sans prévenir."),
-        "resolution_hint": unreal.Text("Redémarrer le générateur de gravité de la zone."),
+        "resolution_hint": game_text.text("Redémarrer le générateur de gravité de la zone."),
         "initial_severity": unreal.ShipIncidentSeverity.MINOR,
         "affected_systems": tag_container("Incident.AffectsSystem.Gravity"),
-        "announcement": unreal.Text("Alerte : gravité artificielle instable. Accrochez-vous."),
+        "announcement": game_text.text("Alerte : gravité artificielle instable. Accrochez-vous."),
     })
     stage = unreal.IncidentEscalationStage()
     set_props(stage, {
         "after_seconds": 240.0,
         "severity": unreal.ShipIncidentSeverity.MAJOR,
-        "announcement": unreal.Text("Alerte : perte totale de gravité."),
+        "announcement": game_text.text("Alerte : perte totale de gravité."),
     })
     asset.set_editor_property("escalation", [stage])
     save(path)

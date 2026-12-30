@@ -17,4 +17,10 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UDeckMapShipWorldBridge` | PROJECT GLUE between ShipWorld and DeckMap: every active incident with a zone becomes a zone state on the maps (source "ShipWorld"). |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`DeckMapShipWorld.Incident`, `DeckMapShipWorld.PowerCut`
+
 <!-- END GENERATED -->

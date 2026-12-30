@@ -18,6 +18,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "Dispatch"
 
@@ -157,8 +158,8 @@ bool UDispatchSubsystem::BuildOffer(UDispatchMissionDefinition* Definition, int3
 		if (OutReason)
 		{
 			*OutReason = Definition->haulResource.IsValid()
-				? FText::Format(LOCTEXT("NoZoneWith", "No known place still has {0} (or the team is already there)."), GetRadioLines()->GetResourceName(Definition->haulResource))
-				: LOCTEXT("NoZone", "No place available for this mission right now.");
+				? FText::Format(GameText::Get(TEXT("Dispatch.Why.NoZoneWith"), LOCTEXT("NoZoneWith", "No known place still has {0} (or the team is already there).")), GetRadioLines()->GetResourceName(Definition->haulResource))
+				: GameText::Get(TEXT("Dispatch.Why.NoZone"), LOCTEXT("NoZone", "No place available for this mission right now."));
 		}
 		return false;
 	}
@@ -217,6 +218,10 @@ void UDispatchSubsystem::GenerateOffer()
 		if (!Def->bRepeatable && CompletedOnce.Contains(TSoftObjectPtr<UDispatchMissionDefinition>(Def)))
 		{
 			continue;
+		}
+		if (IsScoutingKnownPlace(Def))
+		{
+			continue; // the player got there first
 		}
 		int32 Running = 0;
 		for (const FDispatchMissionOffer& O : Offers)
@@ -294,12 +299,20 @@ FGuid UDispatchSubsystem::CreateOfferInZone(UDispatchMissionDefinition* Definiti
 	return CreateOffer(Definition, bRequestedByPlayer);
 }
 
+bool UDispatchSubsystem::CanRequestResource(FGameplayTag Resource) const
+{
+	return Resource.IsValid() && Definitions.ContainsByPredicate([&Resource](const TObjectPtr<UDispatchMissionDefinition>& Def)
+	{
+		return Def && Def->bRequestable && Def->haulResource.IsValid() && (Def->haulResource.MatchesTag(Resource) || Resource.MatchesTag(Def->haulResource));
+	});
+}
+
 FGuid UDispatchSubsystem::RequestMissionForResource(FGameplayTag Resource, FText& OutReason)
 {
 	OutReason = FText::GetEmpty();
 	if (!Resource.IsValid())
 	{
-		OutReason = LOCTEXT("NoResource", "Nothing asked.");
+		OutReason = GameText::Get(TEXT("Dispatch.Why.NoResource"), LOCTEXT("NoResource", "Nothing asked."));
 		return FGuid();
 	}
 
@@ -324,7 +337,7 @@ FGuid UDispatchSubsystem::RequestMissionForResource(FGameplayTag Resource, FText
 	}
 	if (Candidates.Num() == 0)
 	{
-		OutReason = FText::Format(LOCTEXT("NoMissionFor", "No mission brings back {0}."), GetRadioLines()->GetResourceName(Resource));
+		OutReason = FText::Format(GameText::Get(TEXT("Dispatch.Why.NoMissionFor"), LOCTEXT("NoMissionFor", "No mission brings back {0}.")), GetRadioLines()->GetResourceName(Resource));
 		return FGuid();
 	}
 	Candidates.Sort([](const UDispatchMissionDefinition& A, const UDispatchMissionDefinition& B) { return A.offerWeight > B.offerWeight; });
@@ -379,7 +392,14 @@ void UDispatchSubsystem::TickOffers(float DeltaSeconds)
 	TimeUntilNextOffer -= DeltaSeconds;
 	if (TimeUntilNextOffer <= 0.f)
 	{
-		if (Offers.Num() < GetDefault<UDispatchSettings>()->MaxOpenOffers)
+		// Script-only offers (repairs, purges) don't take the place of the regular missions: during a
+		// crisis they would fill the board and the ship would never be offered food again.
+		int32 RegularOffers = 0;
+		for (const FDispatchMissionOffer& Offer : Offers)
+		{
+			RegularOffers += (Offer.definition && Offer.definition->bScriptOnly) ? 0 : 1;
+		}
+		if (RegularOffers < GetDefault<UDispatchSettings>()->MaxOpenOffers)
 		{
 			GenerateOffer();
 		}
@@ -411,7 +431,7 @@ float UDispatchSubsystem::ComputeSuccessChance(const UDispatchMissionDefinition*
 	};
 
 	OutBreakdown.baseChance01 = FMath::Clamp(Model.baseSuccessChance01, 0.f, 1.f);
-	AddTerm(LOCTEXT("TermBase", "Base"), OutBreakdown.baseChance01);
+	AddTerm(GameText::Get(TEXT("Dispatch.TermBase"), LOCTEXT("TermBase", "Base")), OutBreakdown.baseChance01);
 
 	int32 PenaltyValue10 = 0;
 	switch (Model.difficultyPenaltyMetric)
@@ -422,7 +442,7 @@ float UDispatchSubsystem::ComputeSuccessChance(const UDispatchMissionDefinition*
 	default: break;
 	}
 	OutBreakdown.difficultyPenalty01 = FMath::Max(0.f, PenaltyValue10 * FMath::Max(0.f, Model.difficultyPenaltyPerPoint10));
-	AddTerm(LOCTEXT("TermDifficulty", "Difficulty"), -OutBreakdown.difficultyPenalty01);
+	AddTerm(GameText::Get(TEXT("Dispatch.TermDifficulty"), LOCTEXT("TermDifficulty", "Difficulty")), -OutBreakdown.difficultyPenalty01);
 
 	TMap<EDispatchMissionSkill, float> Weights = Model.skillWeights;
 	if (Weights.Num() == 0)
@@ -468,15 +488,15 @@ float UDispatchSubsystem::ComputeSuccessChance(const UDispatchMissionDefinition*
 		WoundSum += 1.f - Agent->Health01;
 	}
 
-	AddTerm(LOCTEXT("TermSkills", "Skills"), OutBreakdown.skillBonus01);
-	AddTerm(LOCTEXT("TermAffinity", "Knows the place"), OutBreakdown.affinityBonus01);
-	AddTerm(LOCTEXT("TermGear", "Gear"), OutBreakdown.equipmentBonus01);
+	AddTerm(GameText::Get(TEXT("Dispatch.TermSkills"), LOCTEXT("TermSkills", "Skills")), OutBreakdown.skillBonus01);
+	AddTerm(GameText::Get(TEXT("Dispatch.TermAffinity"), LOCTEXT("TermAffinity", "Knows the place")), OutBreakdown.affinityBonus01);
+	AddTerm(GameText::Get(TEXT("Dispatch.TermGear"), LOCTEXT("TermGear", "Gear")), OutBreakdown.equipmentBonus01);
 
 	float TeamBonus = 0.f;
 	if (Counted > 1)
 	{
 		TeamBonus = (Counted - 1) * Settings->TeamSizeBonusPerExtraAgent;
-		AddTerm(LOCTEXT("TermTeam", "Team size"), TeamBonus);
+		AddTerm(GameText::Get(TEXT("Dispatch.TermTeam"), LOCTEXT("TermTeam", "Team size")), TeamBonus);
 	}
 
 	if (Counted > 0)
@@ -484,14 +504,32 @@ float UDispatchSubsystem::ComputeSuccessChance(const UDispatchMissionDefinition*
 		OutBreakdown.conditionPenalty01 = (StressSum / Counted) * Settings->StressPenaltyWeight
 			+ (FatigueSum / Counted) * Settings->FatiguePenaltyWeight
 			+ (WoundSum / Counted) * Settings->WoundPenaltyWeight;
-		AddTerm(LOCTEXT("TermCondition", "Fear, fatigue, wounds"), -OutBreakdown.conditionPenalty01);
+		AddTerm(GameText::Get(TEXT("Dispatch.TermCondition"), LOCTEXT("TermCondition", "Fear, fatigue, wounds")), -OutBreakdown.conditionPenalty01);
 	}
 
 	const float Danger = ZoneService ? ZoneService->GetZoneDanger(Target) : Target.Danger01;
 	OutBreakdown.zoneDangerPenalty01 = FMath::Clamp(Danger, 0.f, 1.f) * Settings->ZoneDangerPenaltyWeight;
-	AddTerm(LOCTEXT("TermDanger", "Zone danger"), -OutBreakdown.zoneDangerPenalty01);
+	AddTerm(GameText::Get(TEXT("Dispatch.TermDanger"), LOCTEXT("TermDanger", "Zone danger")), -OutBreakdown.zoneDangerPenalty01);
 
-	const float Raw = OutBreakdown.baseChance01 + OutBreakdown.skillBonus01 + OutBreakdown.affinityBonus01 + OutBreakdown.equipmentBonus01 + TeamBonus
+	float CrewModifier = 0.f;
+	for (const TPair<FName, TPair<FText, float>>& Pair : CrewSuccessModifiers)
+	{
+		CrewModifier += Pair.Value.Value;
+		AddTerm(Pair.Value.Key, Pair.Value.Value);
+	}
+
+	if (CrewService && Counted > 0)
+	{
+		TArray<FDispatchChanceTerm> CrewTerms;
+		CrewService->GetChanceTerms(Definition, Target, AgentIds, CrewTerms);
+		for (const FDispatchChanceTerm& Term : CrewTerms)
+		{
+			CrewModifier += Term.Value01;
+			AddTerm(Term.Label, Term.Value01);
+		}
+	}
+
+	const float Raw = OutBreakdown.baseChance01 + OutBreakdown.skillBonus01 + OutBreakdown.affinityBonus01 + OutBreakdown.equipmentBonus01 + TeamBonus + CrewModifier
 		- OutBreakdown.difficultyPenalty01 - OutBreakdown.conditionPenalty01 - OutBreakdown.zoneDangerPenalty01;
 	OutBreakdown.finalChance01 = FMath::Clamp(Raw, FMath::Min(Model.clampMin01, Model.clampMax01), FMath::Max(Model.clampMin01, Model.clampMax01));
 	return OutBreakdown.finalChance01;

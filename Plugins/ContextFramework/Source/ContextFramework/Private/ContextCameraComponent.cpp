@@ -9,6 +9,8 @@
 #include "GameFramework/PlayerController.h"
 
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/SkeletalMeshComponent.h"
 
 UContextCameraComponent::UContextCameraComponent()
 {

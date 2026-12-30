@@ -288,37 +288,38 @@ void AShopKiosk::SetPowered(bool bNewPowered)
 	RefreshPower();
 }
 
-void AShopKiosk::HandleIncident(const FEventContext& Context, bool bStarted)
+void AShopKiosk::HandleIncident(const FEventContext& Context, bool bActive)
 {
-	const FGameplayTag PowerSystem = ShopKioskPrivate::RuntimeTag(TEXT("Incident.AffectsSystem.Power"));
-	if (!PowerZone.IsValid() || (PowerSystem.IsValid() && !Context.AdditionalTags.HasTag(PowerSystem)))
+	if (!PowerZone.IsValid())
 	{
 		return;
 	}
+	const FGameplayTag PowerSystem = ShopKioskPrivate::RuntimeTag(TEXT("Incident.AffectsSystem.Power"));
 	const FGameplayTag ZoneRoot = ShopKioskPrivate::RuntimeTag(TEXT("Zone"));
-	FGameplayTag IncidentZone;
+	bool bCuts = bActive && (!PowerSystem.IsValid() || Context.AdditionalTags.HasTag(PowerSystem));
 	for (const FGameplayTag& Tag : Context.AdditionalTags)
 	{
 		if (ZoneRoot.IsValid() && Tag.MatchesTag(ZoneRoot))
 		{
-			IncidentZone = Tag;
+			// No zone = ship-wide; otherwise the cut must cover our zone (hierarchical).
+			bCuts = bCuts && PowerZone.MatchesTag(Tag);
 			break;
 		}
 	}
-	// No zone = ship-wide; otherwise the cut must cover our zone (hierarchical).
-	if (IncidentZone.IsValid() && !PowerZone.MatchesTag(IncidentZone))
+	if (bCuts)
 	{
-		return;
+		CuttingIncidents.Add(Context.Name);
 	}
-	const FGameplayTag Key = IncidentZone.IsValid() ? IncidentZone : ZoneRoot;
-	int32& Count = CutZones.FindOrAdd(Key);
-	Count = FMath::Max(0, Count + (bStarted ? 1 : -1));
-	if (Count == 0)
+	else
 	{
-		CutZones.Remove(Key);
+		CuttingIncidents.Remove(Context.Name);
 	}
-	bCutByIncident = CutZones.Num() > 0;
-	RefreshPower();
+	const bool bCut = CuttingIncidents.Num() > 0;
+	if (bCut != bCutByIncident)
+	{
+		bCutByIncident = bCut;
+		RefreshPower();
+	}
 }
 
 void AShopKiosk::RefreshPower()

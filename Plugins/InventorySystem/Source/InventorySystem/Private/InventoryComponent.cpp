@@ -21,6 +21,23 @@ void UInventoryComponent::BeginPlay()
 	}
 }
 
+int32 UInventoryComponent::SetExtraSlots(int32 Extra)
+{
+	ExtraSlots = Extra;
+	const int32 Before = Slots.Num();
+	int32 Wanted = FMath::Max(1, NumSlots + ExtraSlots);
+	// Up to the last slot with something in it.
+	const int32 LastUsed = Slots.FindLastByPredicate([](const FInventorySlot& Slot) { return !Slot.IsEmpty(); });
+	Wanted = FMath::Max(Wanted, LastUsed + 1);
+	Slots.SetNum(Wanted);
+	if (Slots.Num() != Before)
+	{
+		OnInventoryChanged();
+		OnInventoryChangedDelegate.Broadcast();
+	}
+	return Slots.Num();
+}
+
 bool UInventoryComponent::IsItemAllowed(const UItemDefinition* Item) const
 {
 	return Item != nullptr;
@@ -305,6 +322,7 @@ FInventorySaveData UInventoryComponent::CaptureSaveData() const
 void UInventoryComponent::RestoreSaveData(const FInventorySaveData& SaveData)
 {
 	Slots = SaveData.Slots;
-	Slots.SetNum(FMath::Max(NumSlots, Slots.Num()));
+	Slots.SetNum(FMath::Max3(1, NumSlots + ExtraSlots, Slots.Num()));
 	OnInventoryChanged();
+	OnInventoryChangedDelegate.Broadcast();
 }

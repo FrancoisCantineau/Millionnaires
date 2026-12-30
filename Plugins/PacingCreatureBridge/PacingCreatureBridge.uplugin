@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pacing Director ↔ Creature AI (bridge)",
+	"Description": "Creatures get bolder as the tension rises and when nothing has happened for too long, shyer when the player is in a bad way.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PacingCreatureBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "CreatureAI", "Enabled": true },
+		{ "Name": "PacingDirector", "Enabled": true }
+	]
+}

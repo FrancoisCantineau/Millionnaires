@@ -20,6 +20,7 @@ SwirlTwist, FlowRate, StormBrightness, AuroraLatitude...) on a material instance
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -69,7 +70,7 @@ TEXT_KEYS = {"display_name", "description", "title", "resolution_hint", "announc
 def set_props(obj, props):
     for key, value in props.items():
         if key in TEXT_KEYS and isinstance(value, str):
-            value = unreal.Text(value)
+            value = game_text.text(value)
         try:
             obj.set_editor_property(key, value)
         except Exception as exc:  # a renamed property must not stop the whole setup
@@ -346,6 +347,14 @@ def build_incidents():
             "affected_systems": tag_container("Incident.AffectsSystem.Power", "Incident.AffectsSystem.Light"),
             "announcement": "Surtension détectée. Coupure de courant dans une zone.",
         })
+        # A Dispatch team only repairs a Major power cut: left alone, this one becomes one.
+        surge_stage = unreal.IncidentEscalationStage()
+        set_props(surge_stage, {
+            "after_seconds": 300.0,
+            "severity": unreal.ShipIncidentSeverity.MAJOR,
+            "announcement": "La surtension a endommagé le circuit de la zone.",
+        })
+        set_props(surge, {"escalation": [surge_stage]})
         save(surge.get_path_name())
         log("+ DA_Incident_WeatherSurge")
     breach = make_data_asset("DA_Incident_HullImpact", cls)

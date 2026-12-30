@@ -15,6 +15,9 @@
 #include "Weapons/Projectiles/Enum/ProjectileEnum.h"
 #include "ProjectileData.generated.h"
 
+class UParticleSystem;
+class USoundBase;
+
 /** Data of a projectile: type, penetration, impact and trail effects, impact sound and decal. */
 UCLASS()
 class WEAPONSYSTEM_API UProjectileData : public UDataAsset

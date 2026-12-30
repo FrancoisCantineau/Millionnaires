@@ -11,6 +11,8 @@
 #include "Components/ArrowComponent.h"
 #include "NativeGameplayTags.h"
 #include "Event/GameplayEventBus.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "DrawDebugHelpers.h"
 
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Move, "Action.Move");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Traversal_Started, "Event.Traversal.Started");

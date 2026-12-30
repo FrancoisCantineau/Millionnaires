@@ -544,6 +544,29 @@ void URemoteOperableComponent::Recover(AActor* By)
 	RemoteOperationEvents::Publish(this, RemoteOperationTags::Event_Remote_MachineRecovered, Owner, By, Owner->GetActorLocation());
 }
 
+FRemoteMachineSaveData URemoteOperableComponent::GetSaveData() const
+{
+	FRemoteMachineSaveData Data;
+	Data.State = State == ERemoteMachineState::Linked ? ERemoteMachineState::Idle : State;
+	Data.Battery = Battery;
+	Data.Integrity = Integrity;
+	Data.Dock = DockTransform;
+	return Data;
+}
+
+void URemoteOperableComponent::RestoreSaveData(const FRemoteMachineSaveData& Data)
+{
+	if (URemoteOperatorComponent* Op = Operator.Get())
+	{
+		Op->Unplug(ERemoteUnlinkReason::Forced);
+	}
+	Battery = FMath::Clamp(Data.Battery, 0.0f, 1.0f);
+	Integrity = FMath::Clamp(Data.Integrity, 0.0f, MaxIntegrity);
+	DockTransform = Data.Dock;
+	SetState(Data.State == ERemoteMachineState::Linked ? ERemoteMachineState::Idle : Data.State);
+	SetPowered(false);
+}
+
 void URemoteOperableComponent::Repair()
 {
 	Integrity = MaxIntegrity;

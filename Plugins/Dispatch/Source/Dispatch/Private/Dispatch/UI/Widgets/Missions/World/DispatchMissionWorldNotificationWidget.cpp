@@ -8,6 +8,7 @@
 #include "Dispatch/UI/Widgets/Missions/World/DispatchMissionWorldNotificationWidget.h"
 
 #include "Dispatch/Missions/DispatchMissionDefinition.h"
+#include "Text/GameTextSettings.h"
 
 void UDispatchMissionWorldNotificationWidget::SetFromOffer(const FDispatchMissionOffer& Offer)
 {
@@ -23,7 +24,7 @@ void UDispatchMissionWorldNotificationWidget::SetFromOffer(const FDispatchMissio
     }
     else
     {
-        titleText = FText::FromString(TEXT("Mission"));
+        titleText = GameText::Get(TEXT("Dispatch.Mission"), NSLOCTEXT("Dispatch", "Dispatch.Mission", "Mission"));
         iconTexture = nullptr;
     }
 

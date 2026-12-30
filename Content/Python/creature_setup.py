@@ -20,6 +20,7 @@ each, set the console variable creature.Debug 1 and lightsense.Debug 1 to watch 
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -206,7 +207,7 @@ def ensure_archetypes():
         factory = unreal.DataAssetFactory()
         factory.set_editor_property("data_asset_class", unreal.CreatureArchetype)
         asset = tools.create_asset(asset_name, CREATURE_DIR, unreal.CreatureArchetype, factory)
-        asset.set_editor_property("display_name", unreal.Text(display))
+        asset.set_editor_property("display_name", game_text.text(display))
         archetype_tag = make_tag(tag)
         if archetype_tag:
             asset.set_editor_property("archetype_tag", archetype_tag)

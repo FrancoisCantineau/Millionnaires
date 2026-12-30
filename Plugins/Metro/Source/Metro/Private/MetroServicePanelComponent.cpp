@@ -1,11 +1,12 @@
 #include "MetroServicePanelComponent.h"
 
 #include "Components/AudioComponent.h"
+#include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "MetroNetworkSubsystem.h"
 #include "MetroSettings.h"
 #include "MetroStation.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "SplineFollowerComponent.h"
 #include "Text/GameTextSettings.h"
@@ -162,6 +163,8 @@ void UMetroServicePanelComponent::StartRepair(AActor* Interactor)
 		return;
 	}
 	Repairer = Interactor;
+	const APawn* RepairerPawn = Cast<APawn>(Interactor);
+	bWorkerWasControlled = RepairerPawn && RepairerPawn->GetController();
 	NoiseCountdown = 0.f;
 	SetComponentTickEnabled(true);
 
@@ -201,7 +204,10 @@ void UMetroServicePanelComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	UMetroNetworkSubsystem* Metro = UMetroNetworkSubsystem::Get(this);
 	AActor* Worker = Repairer.Get();
 	const FName Target = GetTargetId();
-	if (!Metro || !Worker || !Metro->IsTrainBrokenDown(Target)
+	// Down for good: the body stays there, another crew member has taken over.
+	const APawn* WorkerPawn = Cast<APawn>(Worker);
+	const bool bLeftBehind = bWorkerWasControlled && WorkerPawn && !WorkerPawn->GetController();
+	if (!Metro || !Worker || bLeftBehind || !Metro->IsTrainBrokenDown(Target)
 		|| FVector::Dist(Worker->GetActorLocation(), GetComponentLocation()) > Settings->RepairReach)
 	{
 		// Walked away, or someone else (a Dispatch team) finished it.
@@ -214,7 +220,7 @@ void UMetroServicePanelComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	if (NoiseCountdown <= 0.f && Settings->RepairNoiseLoudness > 0.f)
 	{
 		NoiseCountdown = Settings->RepairNoiseInterval;
-		UAISense_Hearing::ReportNoiseEvent(this, GetComponentLocation(), Settings->RepairNoiseLoudness, Worker, 0.f, TEXT("MetroRepair"));
+		UGameplayNoiseSubsystem::Report(this, GetComponentLocation(), Settings->RepairNoiseLoudness, Worker, 0.f, TEXT("MetroRepair"));
 	}
 
 	const float Progress = Metro->AddRepairProgress(Target, DeltaTime / FMath::Max(1.f, Settings->TrainRepairSeconds), Worker);

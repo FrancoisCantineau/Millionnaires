@@ -5,7 +5,7 @@ bridges). Every step is independent and never overwrites what exists. Summary in
 (category LogPython, prefix [remote]).
 
 Steps
- 1. Player (BP_MillionnairePlayerBase): adds a Remote Operator component (drives machines).
+ 1. Player (BP_MillionnairePlayerBase): adds a Remote Operator component (drives machines), with the keys of IA_Move.
  2. Item DA_Item_RemoteController in /Game/30-Game_Settings/Data/Item: the controller ("manette de
     telepilotage"), category Item.Tool.RemoteController. Put it in a locker or the control room.
  3. Material M_RemoteScreen in /Game/10-Arts/Materials/RemoteOperation: unlit, texture parameter
@@ -19,11 +19,14 @@ Testing without the item: console remote.IgnoreController 1. Debug link: remote.
 """
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
 
 PLAYER_BP = "/Game/20-Blueprints/Player/BP_MillionnairePlayerBase"
+IMC_DEFAULT = "/Game/30-Game_Settings/Input/IMC_Default"
+WALK_ACTION = "/Game/30-Game_Settings/Input/Actions/IA_Move"
 ITEM_DIR = "/Game/30-Game_Settings/Data/Item"
 ITEM_NAME = "DA_Item_RemoteController"
 MATERIAL_DIR = "/Game/10-Arts/Materials/RemoteOperation"
@@ -92,8 +95,14 @@ def ensure_player():
         return
     subsystem = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     handles = subsystem.k2_gather_subobject_data_for_blueprint(bp)
-    if find_component_template(handles, cls.static_class()):
-        log("player already has a Remote Operator, kept as is")
+    template = find_component_template(handles, cls.static_class())
+    if template:
+        log("player already has a Remote Operator")
+        if DRY:
+            log("would give it the walking keys")
+        elif follow_walking_keys(template):
+            unreal.BlueprintEditorLibrary.compile_blueprint(bp)
+            save(PLAYER_BP)
         return
     if DRY:
         log("would add a Remote Operator to the player")
@@ -104,9 +113,27 @@ def ensure_player():
         fail("could not add the Remote Operator to the player: %s" % why)
         return
     subsystem.rename_subobject(handle, unreal.Text("RemoteOperator"))
+    template = find_component_template([handle], cls.static_class())
+    if template:
+        follow_walking_keys(template)
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     save(PLAYER_BP)
     log("player: Remote Operator added")
+
+
+def follow_walking_keys(component):
+    """The machines are driven with the keys the player walks with (Z Q S D on a French keyboard)."""
+    if component.get_editor_property("walk_mapping") and component.get_editor_property("walk_action"):
+        return False
+    mapping = unreal.load_asset(IMC_DEFAULT)
+    action = unreal.load_asset(WALK_ACTION)
+    if mapping is None or action is None:
+        fail("missing %s or %s: set Walk Mapping and Walk Action of the Remote Operator by hand" % (IMC_DEFAULT, WALK_ACTION))
+        return False
+    setp(component, "walk_mapping", mapping)
+    setp(component, "walk_action", action)
+    log("Remote Operator: driven with the walking keys")
+    return True
 
 
 # 2. Controller item ---------------------------------------------------------------------------
@@ -128,8 +155,8 @@ def ensure_item():
     if asset is None:
         fail("could not create " + path)
         return
-    setp(asset, "DisplayName", unreal.Text("Manette de télépilotage"))
-    setp(asset, "Description", unreal.Text("Petite manette à câble. Se branche sur un poste ou une prise pour piloter un drone ou un engin."))
+    setp(asset, "DisplayName", game_text.text("Manette de télépilotage"))
+    setp(asset, "Description", game_text.text("Petite manette à câble. Se branche sur un poste ou une prise pour piloter un drone ou un engin."))
     setp(asset, "Categories", tag_container("Item.Tool.RemoteController"))
     save(path)
     log("created " + path)
@@ -195,7 +222,7 @@ def set_operable_name(bp, text):
     cdo = unreal.get_default_object(bp.generated_class())
     try:
         operable = cdo.get_editor_property("operable")
-        setp(operable, "display_name", unreal.Text(text))
+        setp(operable, "display_name", game_text.text(text))
     except Exception as exc:
         fail("%s: could not name the machine: %s" % (bp.get_name(), exc))
 
@@ -207,7 +234,7 @@ def ensure_blueprints(material):
         cdo = unreal.get_default_object(terminal.generated_class())
         if material:
             setp(cdo, "screen_material", material)
-        setp(cdo, "terminal_name", unreal.Text("poste de télépilotage"))
+        setp(cdo, "terminal_name", game_text.text("poste de télépilotage"))
         unreal.BlueprintEditorLibrary.compile_blueprint(terminal)
         save(BP_DIR + "/BP_RemoteTerminal")
         log("created BP_RemoteTerminal")

@@ -38,6 +38,9 @@ public:
 	 */
 	void SetPendingState(FName Key, const FInstancedStruct& State);
 
+	/** Drops the pending state of one key (it belongs to something that is gone for good). */
+	void RemovePendingState(FName Key) { Pending.Remove(Key); }
+
 	/** Drops every pending state (new game). */
 	void ClearPendingStates() { Pending.Reset(); }
 

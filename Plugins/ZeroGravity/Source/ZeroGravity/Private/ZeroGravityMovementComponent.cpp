@@ -256,7 +256,7 @@ void UZeroGravityMovementComponent::StartFloating()
 	Saved.BrakingFriction = Movement->BrakingFriction;
 	Saved.bUseSeparateBrakingFriction = Movement->bUseSeparateBrakingFriction;
 
-	if (OwnerCharacter->bIsCrouched)
+	if (OwnerCharacter->IsCrouched())
 	{
 		OwnerCharacter->UnCrouch();
 	}

@@ -1,6 +1,6 @@
 # GameplayCore
 
-Shared, dependency-free primitives used by every gameplay plugin: gameplay event bus and event context, input receiver contract (IInputReceiverInterface, FInputPressFilter), action gate contract (IActionGateInterface), weighted random helpers.
+Shared, dependency-free primitives used by every gameplay plugin: gameplay event bus and event context, input receiver contract (IInputReceiverInterface, FInputPressFilter), action gate contract (IActionGateInterface), one place to report the noises an AI can hear (UGameplayNoiseSubsystem), weighted random helpers.
 
 <!-- BEGIN GENERATED -->
 
@@ -22,7 +22,9 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | Class | |
 |---|---|
 | `UGameClockSubsystem` | The game's own clock: time that only moves while the game runs (stops when the game is paused, follows time dilation, can be sped up, slowed down or jumped forward). |
+| `UGameplayBeatSubsystem` | "May I strike now?" Whatever is about to happen to the player on its own (a breakdown, a creature showing itself, a call, a sound in the dark) asks here first, so that one place can keep things from all happening at o... |
 | `UGameplayEventBus` | Bus pub/sub per Gameplay Tag. |
+| `UGameplayNoiseSubsystem` | The one way to make a noise the AI can hear. |
 
 ### Interfaces to implement
 
@@ -43,6 +45,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UGameClockSettings` | Project Settings > Game > Game Clock. |
 | `UGameTextSettings` | Project Settings > Game > Game Texts. |
+
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`GameClock.Display`
 
 ### Gameplay tags it defines
 

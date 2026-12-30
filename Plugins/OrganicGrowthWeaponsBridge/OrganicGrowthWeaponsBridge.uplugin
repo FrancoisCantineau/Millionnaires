@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Organic Growth ↔ Weapons (bridge)",
+	"Description": "Weapons hurt the growth: blades cut it, fire burns it, clubs barely bruise it, bullets go through it. Cutting growth dulls and gums up blades (extra wear on the weapon's durability).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrganicGrowthWeaponsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "OrganicGrowth", "Enabled": true },
+		{ "Name": "WeaponSystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

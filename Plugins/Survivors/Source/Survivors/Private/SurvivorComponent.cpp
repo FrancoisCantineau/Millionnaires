@@ -13,6 +13,7 @@
 #include "SurvivorsSubsystem.h"
 #include "SurvivorsTags.h"
 #include "Text/GameTextSettings.h"
+#include "Sound/SoundBase.h"
 
 #define LOCTEXT_NAMESPACE "Survivor"
 
@@ -110,9 +111,14 @@ void USurvivorComponent::Talk(AActor* Player, AActor* Via)
 	if (bAway || State == ESurvivorState::Gone || State == ESurvivorState::Dead)
 	{
 		Publish(SurvivorsTags::Event_Survivor_NoAnswer, Player);
-		if (bDebugSubtitles && GEngine)
+		const FText NoAnswer = GameText::Get(TEXT("Survivors.NoAnswer"), LOCTEXT("NoAnswer", "(No answer.)"));
+		if (const USurvivorsSubsystem* Survivors = USurvivorsSubsystem::Get(this); Survivors && Survivors->OnAnyLineSpoken.IsBound())
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Silver, GameText::Get(TEXT("Survivors.NoAnswer"), LOCTEXT("NoAnswer", "(No answer.)")).ToString());
+			Survivors->OnAnyLineSpoken.Broadcast(FText::GetEmpty(), NoAnswer, nullptr, Via ? Via : GetOwner());
+		}
+		else if (bDebugSubtitles && GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Silver, NoAnswer.ToString());
 		}
 		return;
 	}
@@ -187,9 +193,19 @@ const FSurvivorDeal* USurvivorComponent::FindCurrentDeal() const
 	{
 		return nullptr;
 	}
+	// First what the player's discoveries bring up.
+	const USurvivorsSubsystem* Survivors = USurvivorsSubsystem::Get(this);
 	for (const FSurvivorDeal& Deal : Definition->Deals)
 	{
-		if (Completed.Contains(Deal.DealId))
+		if (Deal.OnceKnown.IsValid() && Survivors && Survivors->IsKnown(Deal.OnceKnown) && !Survivors->IsKnown(Deal.UntilKnown)
+			&& Trust >= Deal.MinTrust && !Completed.Contains(Deal.DealId))
+		{
+			return &Deal;
+		}
+	}
+	for (const FSurvivorDeal& Deal : Definition->Deals)
+	{
+		if (Deal.OnceKnown.IsValid() || Completed.Contains(Deal.DealId) || (Survivors && Survivors->IsKnown(Deal.UntilKnown)))
 		{
 			continue;
 		}
@@ -263,7 +279,11 @@ void USurvivorComponent::Speak(const FSurvivorLine& Line, AActor* Via)
 			: UGameplayStatics::SpawnSoundAttached(Line.Voice, Owner->GetRootComponent());
 	}
 	OnLineSpoken.Broadcast(Line.Subtitle, Line.Voice);
-	if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
+	if (const USurvivorsSubsystem* Survivors = USurvivorsSubsystem::Get(this); Survivors && Survivors->OnAnyLineSpoken.IsBound())
+	{
+		Survivors->OnAnyLineSpoken.Broadcast(GetDisplayName(), Line.Subtitle, Line.Voice, Via ? Via : Owner);
+	}
+	else if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
 	{
 		const FText Name = GetDisplayName();
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::White, FString::Printf(TEXT("%s : %s"), *Name.ToString(), *Line.Subtitle.ToString()));

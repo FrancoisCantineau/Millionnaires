@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Weapons ↔ Save (bridge)",
+	"Description": "Bridge: saves the weapons a character carries and the ones lying around, each with its wear, repair ceiling, rounds, jam and quirks. WeaponSystem + SaveFramework.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "WeaponSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "WeaponSystem", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

@@ -7,7 +7,7 @@ Firing while floating pushes the shooter backwards, opposite to where they aim. 
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/ZeroGravityWeaponsBridge`, `Plugins/WeaponSystem`, `Plugins/GameplayCore`, `Plugins/CombatCore`, `Plugins/ZeroGravity`, `Plugins/ContextFramework`  
+**Copy into another project:** `Plugins/ZeroGravityWeaponsBridge`, `Plugins/WeaponSystem`, `Plugins/InteractionContracts`, `Plugins/GameplayCore`, `Plugins/CombatCore`, `Plugins/ZeroGravity`, `Plugins/ContextFramework`  
 **Engine plugins:** EnhancedInput, GameplayAbilities, Niagara  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 

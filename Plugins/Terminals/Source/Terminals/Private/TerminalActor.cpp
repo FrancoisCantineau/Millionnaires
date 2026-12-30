@@ -26,7 +26,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 
 #define LOCTEXT_NAMESPACE "Terminals"
@@ -191,11 +191,16 @@ void ATerminalActor::BeginUse(AActor* InUser)
 		InstallKeyboard(Cast<APlayerController>(Pawn->GetController()));
 	}
 
-	// Thrown out when hit, grabbed...
+	// Thrown out when going down, hit...
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
 	{
-		for (const FGameplayTag& Tag : UTerminalSettings::Get()->ExitOnEvents)
+		for (const FName& EventName : UTerminalSettings::Get()->ExitOnEvents)
 		{
+			const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(EventName, false);
+			if (!Tag.IsValid())
+			{
+				continue; // the plugin that publishes it is off
+			}
 			TWeakObjectPtr<ATerminalActor> WeakThis(this);
 			const FDelegateHandle Handle = Bus->SubscribeNative(Tag, this, [WeakThis](const FEventContext& Context)
 			{
@@ -442,8 +447,8 @@ void ATerminalActor::HandleSessionSound(ETerminalSound Sound)
 		PlaySound(AlarmSound, Settings->AlarmSound);
 		if (AlarmLoudness > 0.f)
 		{
-			UAISense_Hearing::ReportNoiseEvent(this, GetActorLocation(), AlarmLoudness, User.IsValid() ? User.Get() : this, AlarmRange,
-				FName(TEXT("TerminalAlarm")));
+			UGameplayNoiseSubsystem::Report(this, GetActorLocation(), AlarmLoudness, User.IsValid() ? User.Get() : this, AlarmRange,
+				TEXT("TerminalAlarm"));
 		}
 		break;
 	}

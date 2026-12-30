@@ -126,6 +126,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GameLocalization",
+			"Enabled": true
+		},
+		{
 			"Name": "SaveFramework",
 			"Enabled": true
 		},
@@ -151,6 +155,34 @@
 		},
 		{
 			"Name": "DispatchMetroBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ShortcutsDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ShortcutsMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TraversalMovesShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapShortcutsBridge",
 			"Enabled": true
 		},
 		{
@@ -316,6 +348,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "DispatchWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "WeaponSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "ShopUpgradesBridge",
 			"Enabled": true
 		},
@@ -381,6 +425,50 @@
 		},
 		{
 			"Name": "DeckMapShipMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DeckMapPlayerRecoveryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryInteractionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoverySaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerRecoveryMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ItemSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CombatSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RemoteOperationSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "InventorySaveBridge",
 			"Enabled": true
 		},
 		{
@@ -492,6 +580,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "OnboardingCombatBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "OnboardingDeckMapBridge",
 			"Enabled": true
 		},
@@ -573,6 +665,522 @@
 		},
 		{
 			"Name": "TraversalMovesCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreature",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureAIBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureFlashlightBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureNestsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureGrowthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureMetroBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexCreatureDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsLightSenseBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CreatureNestsGrowthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowth",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthPassagesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthDeckMapBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OrganicGrowthShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SoundReactions",
+			"Enabled": true
+		},
+		{
+			"Name": "SoundReactionsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "AtmosphereZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPoints",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "GameLoopChecks",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "RepairPointsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaign",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaignShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionCampaignZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionSaveBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "MissionShopBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "DispatchDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "IntercomDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingShipBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "OnboardingDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUD",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenu",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuPlayerHUDBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuCameraFeelBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuOnboardingBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Accessibility",
+			"Enabled": true
+		},
+		{
+			"Name": "AccessibilitySoundBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "AccessibilityIntercomBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuAccessibilityBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "GamepadSupport",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDConsumablesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuGamepadBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreen",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenConsumablesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenItemsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDItemsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDNeedsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDFlashlightBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDInteractionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDRepairBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDShortcutsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDOnboardingBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "SurvivorsDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRescueDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewMomentsDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoices",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesMissionBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewVoicesPlayerRecoveryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Stealth",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StealthFlashlightBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDStealthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Hydroponics",
+			"Enabled": true
+		},
+		{
+			"Name": "Provisions",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsGrowthBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "HydroponicsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ProvisionsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ProvisionsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "ProvisionsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsProvisionsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsOnboardingBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "TerminalsHydroponicsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "NeedsNoise",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryArchive",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryShipLifeBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryTerminalsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "StoryDialogueBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDStoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "Endings",
+			"Enabled": true
+		},
+		{
+			"Name": "EndingsTerminalsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "EndingsShipWorldBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingDirector",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingAtmosphereBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingCreatureBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingShipLifeBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PacingCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalents",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsDispatchBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsPlayerRecoveryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsZoneBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsRepairBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewTalentsInventoryBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDCrewTalentsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "CrewRelayChoice",
 			"Enabled": true
 		}
 	],

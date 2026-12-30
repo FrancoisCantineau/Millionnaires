@@ -22,6 +22,7 @@
 #include "Abilities/GameplayAbilityTypes.h"
 
 #include "Weapons/Components/Resources/WeaponResourceComponentBase.h"
+#include "TimerManager.h"
 
 // Sets default values for this component's properties
 UAttackModeComponentBase::UAttackModeComponentBase()
@@ -111,6 +112,7 @@ float UAttackModeComponentBase::GetAttackCooldown() const
 			Rate = OwnerWeapon->WeaponData->AttackRate;
 		}
 	}
+	Rate *= OwnerWeapon ? OwnerWeapon->GetStatMods().Rate : 1.f;
 	return Rate > 0.f ? 1.f / Rate : 0.f;
 }
 
@@ -131,6 +133,15 @@ void UAttackModeComponentBase::StopAttacking()
 	
 }
 
+void UAttackModeComponentBase::AbortAttacking()
+{
+	bIsAttacking = false;
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(ReattackTimer);
+	}
+}
+
 void UAttackModeComponentBase::Attack()
 {
 	if (!OwnerWeapon)
@@ -142,6 +153,14 @@ void UAttackModeComponentBase::Attack()
 	{
 		TimeOfLastAttack = World->GetTimeSeconds();
 	}
+
+	// Data weapons attack by themselves; weapon Blueprints ask the owner's fire ability.
+	if (OwnerWeapon->UsesNativeFire())
+	{
+		OwnerWeapon->FireNative(DamagesMultiplier);
+		return;
+	}
+
 	AActor* WeaponOwner = OwnerWeapon->GetOwner(); // Le joueur
 	UAbilitySystemComponent* OwnerASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(WeaponOwner);
     
@@ -172,7 +191,7 @@ bool UAttackModeComponentBase::CanAttack() const
 	}
 	if (const UWeaponResourceComponentBase* Resource = OwnerWeapon->GetResourceComponent())
 	{
-		if (Resource->IsReloading())
+		if (Resource->IsReloading() && !Resource->CanInterruptReload())
 		{
 			return false;
 		}

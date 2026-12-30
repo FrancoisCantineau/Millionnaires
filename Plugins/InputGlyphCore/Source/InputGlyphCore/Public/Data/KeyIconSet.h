@@ -5,6 +5,8 @@
 #include "InputCoreTypes.h"
 #include "KeyIconSet.generated.h"
 
+class UTexture2D;
+
 /**
  * High-level glyph abstraction (UI-friendly, device-agnostic)
  */

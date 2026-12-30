@@ -27,6 +27,9 @@ class PLAYERRECOVERY_API URecoveryComponent : public UActorComponent
 public:
 	URecoveryComponent();
 
+	/** The recovery component of Actor, added with its defaults if it has none. */
+	static URecoveryComponent* FindOrAdd(AActor* Actor);
+
 	/** Starts the black-out sequence. Ignored while one is running. */
 	UFUNCTION(BlueprintCallable, Category = "Recovery")
 	void StartRecovery();

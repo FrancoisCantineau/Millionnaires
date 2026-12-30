@@ -3,6 +3,7 @@
 
 #include "Weapons/Components/Executor/HitBoxExecutor.h"
 #include "Weapons/WeaponBase.h"
+#include "Components/BoxComponent.h"
 
 void UHitBoxExecutor::Initialize(AWeaponBase* Weapon)
 {
@@ -25,6 +26,10 @@ void UHitBoxExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 {
 	Super::ExecuteAttack(ContextStruct);
 
+	if (!Hitbox_Main)
+	{
+		return;
+	}
 	AlreadyHitActors.Empty();
 	Hitbox_Main->SetGenerateOverlapEvents(true);
 	Hitbox_Main->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
@@ -36,7 +41,7 @@ void UHitBoxExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 void UHitBoxExecutor::OnOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 BodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (OtherActor != OwnerWeapon->Owner && OtherActor != OwnerWeapon && !AlreadyHitActors.Contains(OtherActor))
+	if (OtherActor != OwnerWeapon->GetOwner() && OtherActor != OwnerWeapon && !AlreadyHitActors.Contains(OtherActor))
 	{
 		AlreadyHitActors.Add(OtherActor);
 
@@ -49,5 +54,8 @@ void UHitBoxExecutor::OnOverlap(UPrimitiveComponent* OverlappedComp, AActor* Oth
 void UHitBoxExecutor::EndAttackExecution()
 {
 	Super::EndAttackExecution();
-	Hitbox_Main->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Hitbox_Main)
+	{
+		Hitbox_Main->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 }

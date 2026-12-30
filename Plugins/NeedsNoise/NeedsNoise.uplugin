@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Needs ↔ AI Hearing (bridge)",
+	"Description": "A starving stomach is heard: now and then, a famished player makes a noise that creatures hear.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "NeedsNoise",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "NeedsSystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -13,13 +13,15 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Sound/SoundBase.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "RecruitableCrew"
 
 URecruitableCrewComponent::URecruitableCrewComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
-	DisplayName = LOCTEXT("DefaultName", "Membre d'\u00E9quipage");
+	DisplayName = GameText::Get(TEXT("CrewRescue.DefaultName"), LOCTEXT("DefaultName", "Crew member"));
 }
 
 // --- Lifetime ---------------------------------------------------------------------------------
@@ -30,6 +32,31 @@ void URecruitableCrewComponent::BeginPlay()
 	// Next tick: a director spawning this NPC configures it right after spawn (Blueprint-added
 	// components only exist once spawning finished).
 	GetWorld()->GetTimerManager().SetTimerForNextTick(this, &URecruitableCrewComponent::StartRescue);
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		RestoredHandle = Crew->OnRestored.AddUObject(this, &URecruitableCrewComponent::HandleRestored);
+	}
+}
+
+void URecruitableCrewComponent::HandleRestored()
+{
+	FTimerManager& Timers = GetWorld()->GetTimerManager();
+	Timers.ClearTimer(DistressTimer);
+	Timers.ClearTimer(ContactTimer);
+	Timers.ClearTimer(ReturnTimer);
+	UnansweredCalls = 0;
+	RescueState = ECrewRescueState::Lost;
+	// Next tick: the Dispatch has its own state by then.
+	Timers.SetTimerForNextTick(this, &URecruitableCrewComponent::StartRescue);
+}
+
+void URecruitableCrewComponent::AnnounceArrival()
+{
+	UCrewRescueSubsystem* Crew = GetCrewSubsystem();
+	if (!Crew || CrewId.IsNone() || Crew->MarkArrived(CrewId))
+	{
+		Publish(CrewRescueTags::Event_Crew_Arrived, nullptr, Profile, CrewTag);
+	}
 }
 
 void URecruitableCrewComponent::ConfigurePlacement(FName InCrewId, AActor* InRoomDoor, UObject* InProfile)
@@ -55,6 +82,7 @@ void URecruitableCrewComponent::StartRescue()
 	{
 		// Already hired in this save: it is in the control room, not here.
 		RescueState = ECrewRescueState::Arrived;
+		AnnounceArrival(); // saved on the way back
 		if (AActor* Owner = GetOwner())
 		{
 			Owner->SetLifeSpan(0.1f);
@@ -89,6 +117,10 @@ void URecruitableCrewComponent::EndPlay(const EEndPlayReason::Type EndPlayReason
 		World->GetTimerManager().ClearTimer(DistressTimer);
 		World->GetTimerManager().ClearTimer(ContactTimer);
 		World->GetTimerManager().ClearTimer(ReturnTimer);
+	}
+	if (UCrewRescueSubsystem* Crew = GetCrewSubsystem())
+	{
+		Crew->OnRestored.Remove(RestoredHandle);
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -240,7 +272,11 @@ void URecruitableCrewComponent::Speak(const FCrewLine& Line)
 	LastSpokeTime = GetWorld()->GetTimeSeconds();
 	LastLine = Line;
 	OnLineSpoken.Broadcast(Line.Subtitle, Line.Voice);
-	if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
+	if (const UCrewRescueSubsystem* Crew = GetCrewSubsystem(); Crew && Crew->OnAnyLineSpoken.IsBound())
+	{
+		Crew->OnAnyLineSpoken.Broadcast(DisplayName, Line.Subtitle, Line.Voice, Owner);
+	}
+	else if (bDebugSubtitles && GEngine && !Line.Subtitle.IsEmpty())
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 4.f, FColor::White, FString::Printf(TEXT("%s : %s"), *DisplayName.ToString(), *Line.Subtitle.ToString()));
 	}
@@ -284,17 +320,17 @@ FText URecruitableCrewComponent::GetInteractionDisplayName_Implementation() cons
 	switch (RescueState)
 	{
 	case ECrewRescueState::Lost:
-		return FText::Format(LOCTEXT("PromptLost", "Parler \u00E0 {0}"), DisplayName);
+		return FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Talk"), LOCTEXT("PromptLost", "Talk to {0}")), DisplayName);
 	case ECrewRescueState::Found:
 	{
 		AActor* Viewer = const_cast<AActor*>(GetLocalPlayerPawn());
 		if (const UCrewRecruitRequirement* Unmet = GetUnmetRequirement(Viewer))
 		{
 			return Unmet->UnmetText.IsEmpty()
-				? FText::Format(LOCTEXT("PromptWaiting", "{0} ne peut pas encore vous suivre"), DisplayName)
-				: FText::Format(LOCTEXT("PromptNeeds", "{0} : {1}"), DisplayName, Unmet->UnmetText);
+				? FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Waiting"), LOCTEXT("PromptWaiting", "{0} can't follow you yet")), DisplayName)
+				: FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Needs"), LOCTEXT("PromptNeeds", "{0}: {1}")), DisplayName, Unmet->UnmetText);
 		}
-		return FText::Format(LOCTEXT("PromptRecruit", "Engager {0}"), DisplayName);
+		return FText::Format(GameText::Get(TEXT("CrewRescue.Prompt.Recruit"), LOCTEXT("PromptRecruit", "Recruit {0}")), DisplayName);
 	}
 	default:
 		return FText::GetEmpty();
@@ -359,7 +395,7 @@ void URecruitableCrewComponent::UpdateReturn()
 	{
 		GetWorld()->GetTimerManager().ClearTimer(ReturnTimer);
 		SetRescueState(ECrewRescueState::Arrived);
-		Publish(CrewRescueTags::Event_Crew_Arrived, nullptr, Profile, CrewTag);
+		AnnounceArrival();
 		Owner->Destroy();
 	};
 

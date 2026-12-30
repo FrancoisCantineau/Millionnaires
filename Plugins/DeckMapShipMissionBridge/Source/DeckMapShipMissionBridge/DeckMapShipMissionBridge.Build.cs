@@ -13,6 +13,7 @@ public class DeckMapShipMissionBridge : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"GameplayCore",
 			"DeckMap",
 			"ShipMission"
 		});

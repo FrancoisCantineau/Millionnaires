@@ -4,6 +4,7 @@
 #include "Actions/GameplayAction_Delay.h"
 #include "Actions/GameplayActionRuntime.h"
 #include "Core/GameplayEventContext.h"
+#include "TimerManager.h"
 
 void UGameplayAction_Delay::ExecuteLatent_Implementation(UGameplayActionRuntime* ActionRuntime, const FEventContext& Context)
 {

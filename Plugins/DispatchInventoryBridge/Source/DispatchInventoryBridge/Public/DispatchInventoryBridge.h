@@ -43,7 +43,8 @@ public:
 	float UnitsPerItem = 1.f;
 };
 
-/** Reads gear stats from inventory items (Dispatch Gear fragment), then from Dispatch gear assets. */
+/** Reads gear stats from inventory items (Dispatch Gear fragment), then from Dispatch gear assets.
+ *  Also moves things between the player's inventories and the control room. */
 UCLASS()
 class DISPATCHINVENTORYBRIDGE_API UDispatchInventoryLoadoutService : public UDispatchLoadoutService
 {
@@ -51,6 +52,11 @@ class DISPATCHINVENTORYBRIDGE_API UDispatchInventoryLoadoutService : public UDis
 
 public:
 	virtual bool GetGearStats_Implementation(const TSoftObjectPtr<UObject>& Item, FDispatchGearStats& OutStats) override;
+	virtual bool SupportsPlayerItems_Implementation() override { return true; }
+	virtual void GetPlayerItems_Implementation(AActor* Player, TArray<FDispatchHaulEntry>& OutItems) override;
+	virtual bool DepositPlayerItem_Implementation(AActor* Player, const TSoftObjectPtr<UObject>& Item, FDispatchHaulEntry& OutDeposited) override;
+	virtual bool CanPlayerCarry_Implementation(const TSoftObjectPtr<UObject>& Item) override;
+	virtual bool GivePlayerItem_Implementation(AActor* Player, int32 StockpileIndex) override;
 };
 
 /** Installs the inventory loadout service in the Dispatch. Nothing to place. */
@@ -90,6 +96,15 @@ public:
 	/** Takes up to Count items from the Dispatch armory line StockpileIndex into the inventory. Returns how many moved. */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Inventory", meta = (WorldContext = "WorldContextObject"))
 	static int32 WithdrawFromDispatch(const UObject* WorldContextObject, UInventoryComponent* Inventory, int32 StockpileIndex, int32 Count = 1);
+
+	/** Takes up to Count of a supply item (Dispatch Supply fragment) out of the stores, into the inventories of
+	 *  Player: rounds the crew brought back, rations. Returns how many. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Inventory")
+	static int32 TakeSupplies(AActor* Player, UItemDefinition* Item, int32 Count = 1);
+
+	/** How many of a supply item the stores can still give. */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory", meta = (WorldContext = "WorldContextObject"))
+	static int32 CountSuppliesLeft(const UObject* WorldContextObject, const UItemDefinition* Item);
 
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Inventory")
 	static bool IsDispatchGear(const UItemDefinition* Item);

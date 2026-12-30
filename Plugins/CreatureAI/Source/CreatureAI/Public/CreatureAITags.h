@@ -20,8 +20,12 @@ namespace CreatureAITags
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Lure);       // a lure sound was played
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Disturb);    // lights near Location should sputter (see bridges)
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Spawned);    // the director spawned a creature (signature)
+	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Heard);      // heard the player, does not know where they are yet
+	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Wounded);    // badly hurt, runs away
+	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Threat_Killed);     // died
 
 	/** Pacing phases published by an ambience director (shared names, declared here too). */
+	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Atmosphere_BuildUp);
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Atmosphere_Lull);
 	CREATUREAI_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Atmosphere_Peak);
 

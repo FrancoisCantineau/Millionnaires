@@ -8,6 +8,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Input/PlayerDevice.h"
 #include "InputCoreTypes.h"
 #include "ItemDefinition.h"
 #include "Text/GameTextSettings.h"
@@ -44,6 +45,7 @@ namespace UpgradeWorkbenchWidgetPrivate
 
 	const FLinearColor TitleColor(0.95f, 0.85f, 0.6f);
 	const FLinearColor RowBackground(0.05f, 0.055f, 0.06f, 1.f);
+	const FLinearColor SelectedBackground(0.30f, 0.25f, 0.13f, 1.f);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -172,9 +174,16 @@ void UUpgradeWorkbenchWidget::NativeConstruct()
 	{
 		Upgrades->OnUpgradesChanged.AddUniqueDynamic(this, &UUpgradeWorkbenchWidget::HandleUpgradesChanged);
 	}
+	DeviceHandle = PlayerDevice::OnChanged().AddUObject(this, &UUpgradeWorkbenchWidget::UpdateHint);
 	if (bBuiltInLayout)
 	{
+		PlayerDevice::SetScreenReadsGamepad(this, true);
 		RebuildDefaultRows();
+		if (PlayerDevice::IsUsingGamepad())
+		{
+			Select(0);
+		}
+		UpdateHint();
 	}
 	else
 	{
@@ -184,6 +193,8 @@ void UUpgradeWorkbenchWidget::NativeConstruct()
 
 void UUpgradeWorkbenchWidget::NativeDestruct()
 {
+	PlayerDevice::SetScreenReadsGamepad(this, false);
+	PlayerDevice::OnChanged().Remove(DeviceHandle);
 	if (UUpgradeSubsystem* Upgrades = GetUpgradeSubsystem())
 	{
 		Upgrades->OnUpgradesChanged.RemoveDynamic(this, &UUpgradeWorkbenchWidget::HandleUpgradesChanged);
@@ -212,7 +223,7 @@ void UUpgradeWorkbenchWidget::NativeTick(const FGeometry& MyGeometry, float InDe
 	}
 }
 
-FReply UUpgradeWorkbenchWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+FReply UUpgradeWorkbenchWidget::NativeOnPreviewKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
 	const FKey Key = InKeyEvent.GetKey();
 	if (Key == EKeys::Escape || Key == EKeys::Tab || Key == EKeys::Gamepad_FaceButton_Right)
@@ -220,7 +231,59 @@ FReply UUpgradeWorkbenchWidget::NativeOnKeyDown(const FGeometry& InGeometry, con
 		CloseWorkbench();
 		return FReply::Handled();
 	}
-	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
+	if (!bBuiltInLayout)
+	{
+		return Super::NativeOnPreviewKeyDown(InGeometry, InKeyEvent);
+	}
+	const int32 Count = Rows.Num();
+	if (Key == EKeys::Up || Key == EKeys::Gamepad_DPad_Up || Key == EKeys::Gamepad_LeftStick_Up)
+	{
+		Select(Count > 0 ? (FMath::Max(SelectedRow, 0) + Count - 1) % Count : INDEX_NONE);
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Down || Key == EKeys::Gamepad_DPad_Down || Key == EKeys::Gamepad_LeftStick_Down)
+	{
+		Select(Count > 0 ? (SelectedRow + 1) % Count : INDEX_NONE);
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom)
+	{
+		if (!InKeyEvent.IsRepeat()) // the button that opened the workbench, still held
+		{
+			HandleRowClicked(SelectedRow);
+		}
+		return FReply::Handled();
+	}
+	return Super::NativeOnPreviewKeyDown(InGeometry, InKeyEvent);
+}
+
+void UUpgradeWorkbenchWidget::Select(int32 RowIndex)
+{
+	using namespace UpgradeWorkbenchWidgetPrivate;
+	SelectedRow = RowButtons.IsValidIndex(RowIndex) ? RowIndex : INDEX_NONE;
+	for (int32 Index = 0; Index < RowButtons.Num(); ++Index)
+	{
+		if (RowButtons[Index])
+		{
+			RowButtons[Index]->SetBackgroundColor(Index == SelectedRow ? SelectedBackground : RowBackground);
+		}
+	}
+	if (List && SelectedRow != INDEX_NONE)
+	{
+		List->ScrollWidgetIntoView(RowButtons[SelectedRow], /*AnimateScroll*/ false);
+	}
+}
+
+void UUpgradeWorkbenchWidget::UpdateHint()
+{
+	if (!HintText)
+	{
+		return;
+	}
+	HintText->SetText(PlayerDevice::IsUsingGamepad()
+		? FText::Format(GameText::Get(TEXT("Upgrades.Screen.HintPad"), LOCTEXT("HintPad", "Up, down: choose. {0}: do it. {1}: leave. The ship's clock keeps running.")),
+			PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Bottom), PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Right))
+		: GameText::Get(TEXT("Upgrades.Screen.Hint"), LOCTEXT("Hint", "Click a line to do it, or use the arrows and Enter. Escape to leave. The ship's clock keeps running.")));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -259,9 +322,9 @@ void UUpgradeWorkbenchWidget::BuildDefaultLayout()
 	UTextBlock* Title = MakeText(WidgetTree, Name, 30, TitleColor);
 	Column->AddChildToVerticalBox(Title)->SetPadding(FMargin(0.f, 0.f, 0.f, 6.f));
 
-	UTextBlock* Hint = MakeText(WidgetTree, GameText::Get(TEXT("Upgrades.Screen.Hint"),
-		LOCTEXT("Hint", "Click a line to do it. Escape to leave. The ship's clock keeps running.")), 14, FLinearColor(0.6f, 0.6f, 0.6f));
-	Column->AddChildToVerticalBox(Hint)->SetPadding(FMargin(0.f, 0.f, 0.f, 6.f));
+	HintText = MakeText(WidgetTree, FText::GetEmpty(), 14, FLinearColor(0.6f, 0.6f, 0.6f));
+	UpdateHint();
+	Column->AddChildToVerticalBox(HintText)->SetPadding(FMargin(0.f, 0.f, 0.f, 6.f));
 
 	MessageText = MakeText(WidgetTree, FText::GetEmpty(), 18, FLinearColor(1.f, 0.9f, 0.5f));
 	Column->AddChildToVerticalBox(MessageText)->SetPadding(FMargin(0.f, 0.f, 0.f, 12.f));
@@ -297,7 +360,8 @@ void UUpgradeWorkbenchWidget::AddRow(const FRow& Row, const FText& Text, bool bE
 	Handler->Setup(this, Rows.Num());
 	RowHandlers.Add(Handler);
 	Button->OnClicked.AddUniqueDynamic(Handler, &UUpgradeWorkbenchRowHandler::HandleClicked);
-	Button->SetBackgroundColor(RowBackground);
+	Button->SetBackgroundColor(Rows.Num() == SelectedRow ? SelectedBackground : RowBackground);
+	RowButtons.Add(Button);
 	UTextBlock* Label = MakeText(WidgetTree, Text, 16, bEnabled ? FLinearColor(0.9f, 0.9f, 0.9f) : FLinearColor(0.55f, 0.55f, 0.55f));
 	Button->AddChild(Label);
 	Rows.Add(Row);
@@ -359,6 +423,7 @@ void UUpgradeWorkbenchWidget::RebuildDefaultRows()
 	List->ClearChildren();
 	Rows.Reset();
 	RowHandlers.Reset();
+	RowButtons.Reset();
 
 	const TArray<FUpgradeOffer> UpgradeOffers = GetUpgradeOffers();
 	if (UpgradeOffers.Num() > 0)
@@ -418,6 +483,8 @@ void UUpgradeWorkbenchWidget::RebuildDefaultRows()
 	{
 		AddSectionTitle(GameText::Get(TEXT("Upgrades.Screen.Empty"), LOCTEXT("Empty", "Nothing to do here yet. Bring back materials and plans.")));
 	}
+	SelectedRow = Rows.IsEmpty() ? INDEX_NONE : FMath::Min(SelectedRow, Rows.Num() - 1);
+	Select(SelectedRow);
 	List->SetScrollOffset(Scroll);
 }
 

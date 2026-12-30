@@ -3,6 +3,8 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Data/TraversalTypes.h"
+#include "Text/GameTextSettings.h"
+#include "TraversalActor.h"
 
 
 ALadderActor::ALadderActor()
@@ -66,7 +68,7 @@ void ALadderActor::HandleTraversalNotify(
 
 FText ALadderActor::GetInteractionDisplayName_Implementation() const
 {
-	return FText::FromString("Climb");
+	return GameText::Get(TEXT("Traversal.Climb"), NSLOCTEXT("TraversalSystem", "Climb", "Climb"));
 }
 
 void ALadderActor::HandleTraversalInput(UTraversalComponent* Component, const FVector2D& Input)

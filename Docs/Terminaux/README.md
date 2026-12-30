@@ -1,6 +1,6 @@
 # Terminaux rétro
 
-Des terminaux de contrôle au look cathodique (phosphore ambre, vert ou blanc, lignes de balayage, scintillement, halo, bande qui défile, texte tapé à la volée), utilisés uniquement au clavier. Inspirés de l'ambiance des vieux ordinateurs de bord, sans copier aucun jeu.
+Des terminaux de contrôle au look cathodique (phosphore ambre, vert ou blanc, lignes de balayage, scintillement, halo, bande qui défile, texte tapé à la volée), utilisés au clavier ou à la manette. Inspirés de l'ambiance des vieux ordinateurs de bord, sans copier aucun jeu.
 
 Plugin réutilisable `Terminals` + ponts : `TerminalsShipWorldBridge` (courant, portes, incidents), `TerminalsAccessBridge` (serrures, badges), `TerminalsZeroGravityBridge` (gravité), `TerminalsPassagesBridge` (ascenseurs, cloisons), `TerminalsPlanetWeatherBridge` (brouillage par la tempête). Désactiver un pont retire ses commandes, rien d'autre.
 
@@ -12,7 +12,7 @@ Plugin réutilisable `Terminals` + ponts : `TerminalsShipWorldBridge` (courant, 
 - **Agir sur le vaisseau** : couper, rétablir ou dériver le courant d'une zone (« payer en courant » : allumer un pont en plongeant un autre dans le noir), couper la gravité d'une soute, ouvrir une porte, déverrouiller une serrure, appeler un ascenseur, sceller des cloisons, voir les caméras. Les pannes réelles ne se réparent pas à distance : il faut aller sur place.
 - Le terminal **s'éteint** quand sa zone perd le courant et **se brouille** pendant certains incidents ou une tempête (texte illisible, perte de signal qui efface la saisie).
 
-Touches : Haut/Bas choisir, Entrée ouvrir, 1-9 choix direct, Retour arrière revenir, Échap annuler ou quitter, Tab taper un code connu, O/N répondre. En PIE, Échap arrête le jeu : utiliser Retour arrière.
+Touches : Haut/Bas choisir, Entrée ouvrir, 1-9 choix direct, Retour arrière revenir, Échap annuler ou quitter, Tab taper un code connu, O/N répondre. À la manette : croix, A et B, et une grille de lettres pour les mots de passe ([Manette](../Manette/README.md)). En PIE, Échap arrête le jeu : utiliser Retour arrière.
 
 Les mini-jeux ne sont pas prévus. Une entrée peut porter une « étape » (`UTerminalStep`) : c'est l'emplacement réservé pour plus tard (ex. redémarrage manuel sous la menace).
 
@@ -23,6 +23,7 @@ Les mini-jeux ne sont pas prévus. Une entrée peut porter une « étape » (`UT
 - **Documents** : titre, expéditeur, date, texte, `Teaches` (savoirs appris en le lisant).
 - **Comptes** : utilisateur, mot de passe (un verrou, donc avec son savoir), badge, droits, page d'accueil.
 - **Commandes** : un tag de commande + cible (`Target`, `Target B`), lien vers un acteur (`Link`, rempli sur l'acteur placé dans `Linked Actors`), étage, valeur, délai.
+- **Liste** (`Kind` = List) : l'entrée est remplacée par des lignes vivantes données par la commande (missions en attente...). Son libellé ne s'affiche que quand il n'y a rien.
 
 Commandes disponibles :
 
@@ -32,9 +33,13 @@ Commandes disponibles :
 | `Terminal.Command.CallFunction` | Appelle une fonction sans paramètre de l'acteur lié |
 | `Terminal.Command.PublishEvent` / `Learn` | Publie un événement / apprend un savoir (`Target`) |
 | `Terminal.Command.Ship.Power.Cut` / `Restore` / `Toggle` | Courant de la zone `Target` |
-| `Terminal.Command.Ship.Power.Reroute` | Alimente `Target` en coupant `Target B` |
+| `Terminal.Command.Ship.Power.Reroute` | Alimente `Target` en coupant `Target B` (refusé si un incendie ou la végétation coupe `Target`) |
 | `Terminal.Command.Ship.Door.Open` / `Close` | Porte du vaisseau liée |
 | `Terminal.Command.Ship.Incidents` | Liste des incidents |
+| `Terminal.Command.Mission.List` (entrée **List**) / `Take` / `Report` | Missions en attente et en cours, en prendre une, lire ses objectifs |
+| `Terminal.Command.Story.Threads` / `Timeline` (entrées **List**) | Le dossier de bord : questions, pistes, chronologie (`Docs/Histoire`) |
+| `Terminal.Command.Dispatch.Offers` / `Teams` / `Request` (entrées **List**) | Expéditions proposées avec la meilleure équipe, équipes dehors, ressources à chercher |
+| `Terminal.Command.Dispatch.Crew` / `Stores` | État de l'équipage, réserves |
 | `Terminal.Command.Access.Unlock` / `Lock` | Serrure d'accès liée (`UAccessLockComponent`) |
 | `Terminal.Command.Gravity.Off` / `Unstable` / `Normal` / `Toggle` | Gravité de la zone `Target` (vide = tout le vaisseau) |
 | `Terminal.Command.Passages.Elevator.Call` / `Seal` / `Unseal` / `Bulkhead.Open` / `Open` | Ascenseurs, cloisons, passages |

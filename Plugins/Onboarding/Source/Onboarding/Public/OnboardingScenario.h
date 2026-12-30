@@ -53,7 +53,8 @@ struct ONBOARDING_API FOnboardingBeat
 /**
  * The opening of a game, beat after beat (wake-up, the console, the first call, the first mission...).
  * Started on the first play (Project Settings > Onboarding), by Request.Onboarding.StartScenario
- * (Name = ScenarioId) or the console. Saved where it is; on load the current beat starts again.
+ * (Name = ScenarioId) or the console. Saved where it is; on load the current beat goes on: its
+ * clock keeps its time, its lessons open again, only the actions marked Run When Resumed run again.
  * Skipping runs the actions marked Run When Skipped of every remaining beat.
  */
 UCLASS(BlueprintType)

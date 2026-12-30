@@ -13,6 +13,8 @@
 #include "WeaponSystemModule.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Weapons/Components/Executor/AttackExecutorBase.h"
 
 void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 {
@@ -25,9 +27,14 @@ void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 	Super::ExecuteAttack(ContextStruct);
 
 	USkeletalMeshComponent* Mesh = OwnerWeapon->GetWeaponMesh();
-	FVector MuzzleLocation = Mesh->GetSocketLocation(MuzzleSocketName);
-	FVector SpawnLocation = OwnerWeapon->GetWeaponMesh()->GetSocketLocation(MuzzleSocketName);
-	FRotator MuzzleRotation =  OwnerWeapon->GetWeaponMesh()->GetSocketRotation(MuzzleSocketName);
+	FVector SpawnLocation = Mesh->GetSocketLocation(MuzzleSocketName);
+	FRotator MuzzleRotation = Mesh->GetSocketRotation(MuzzleSocketName);
+	if (ContextStruct.bUseAim)
+	{
+		// In front of the eyes, a little below: it flies where the shooter looks.
+		MuzzleRotation = ContextStruct.AimDirection.Rotation();
+		SpawnLocation = ContextStruct.AimStart + ContextStruct.AimDirection.GetSafeNormal() * 60.f - FVector(0.f, 0.f, 10.f);
+	}
 	
 	int32 Num = FMath::Max(ContextStruct.ProjectileCount, 1);
 	float TotalSpread = ContextStruct.SpreadAngle;
@@ -56,60 +63,5 @@ void UProjectileExecutor::ExecuteAttack(FWeaponContextStruct ContextStruct)
 			Projectile->InitializeProjectile(CurrentDamageData);
 		}
 	}
-	/*
-	if (!OwnerWeapon || !ProjectileClass)
-	{
-		UE_LOG(LogWeaponSystem, Warning, TEXT("ProjectileExecutor: Missing weapon or projectile class"));
-		return;
-	}
-
-	
-	if (MuzzleFlash)
-	{
-		UGameplayStatics::SpawnEmitterAttached(
-			MuzzleFlash, 
-			OwnerWeapon->GetWeaponMesh(), 
-			MuzzleSocketName
-		);
-	}
-    
-	if (FireSound)
-	{
-		UGameplayStatics::PlaySoundAtLocation(
-			OwnerWeapon->GetWorld(), 
-			FireSound, 
-			OwnerWeapon->GetActorLocation()
-		);
-	}
-
-
-	FVector SpawnLocation = OwnerWeapon->GetWeaponMesh()->GetSocketLocation(MuzzleSocketName);
-	FRotator SpawnRotation = OwnerWeapon->GetWeaponMesh()->GetSocketRotation(MuzzleSocketName);
-    
-	
-	if (bUseSpread)
-	{
-		float RandomPitch = FMath::RandRange(-SpreadAngle, SpreadAngle);
-		float RandomYaw = FMath::RandRange(-SpreadAngle, SpreadAngle);
-		SpawnRotation.Pitch += RandomPitch;
-		SpawnRotation.Yaw += RandomYaw;
-	}
-    
-
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = OwnerWeapon.Get();
-	SpawnParams.Instigator = Cast<APawn>(OwnerWeapon->GetOwner());
-    
-	AProjectileBase* Projectile = OwnerWeapon->GetWorld()->SpawnActor<AProjectileBase>(
-		ProjectileClass, 
-		SpawnLocation, 
-		SpawnRotation, 
-		SpawnParams
-	);
-    
-	if (Projectile)
-	{
-		Projectile->OnProjectileHit.AddDynamic(this, &UProjectileExecutor::OnHit);
-	}*/
 	EndAttackExecution();
 }

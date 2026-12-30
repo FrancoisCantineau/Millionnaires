@@ -6,6 +6,7 @@
 #include "CreatureSpotFinder.h"
 #include "FunctionLibrary/VisibilityLibrary.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -16,6 +17,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "GameFramework/Controller.h"
 
 namespace
 {
@@ -114,7 +116,7 @@ void UCreatureDirectorSubsystem::BindEventBus()
 	}
 
 	const UCreatureAISettings* Settings = UCreatureAISettings::Get();
-	TArray<FGameplayTag> Listened = { CreatureAITags::Event_Atmosphere_Lull, CreatureAITags::Event_Atmosphere_Peak };
+	TArray<FGameplayTag> Listened = { CreatureAITags::Event_Atmosphere_BuildUp, CreatureAITags::Event_Atmosphere_Lull, CreatureAITags::Event_Atmosphere_Peak };
 	auto AddByName = [&Listened](FName Name)
 	{
 		if (!Name.IsNone())
@@ -167,6 +169,11 @@ void UCreatureDirectorSubsystem::HandleBusEvent(const FEventContext& Context)
 	{
 		bPeak = true;
 		bLull = false;
+	}
+	else if (Tag == CreatureAITags::Event_Atmosphere_BuildUp)
+	{
+		bLull = false;
+		bPeak = false;
 	}
 	else if (Tag.GetTagName() == Settings->PressureEventTag)
 	{
@@ -313,6 +320,11 @@ bool UCreatureDirectorSubsystem::TryAcquireToken(FGameplayTag Token, const UObje
 		{
 			return false;
 		}
+		if (UGameplayBeatSubsystem::GetWait(World, TEXT("Reveal"), TEXT("Creatures")) > 0.0f)
+		{
+			return false;
+		}
+		UGameplayBeatSubsystem::Report(World, TEXT("Reveal"), TEXT("Creatures"));
 		LastRevealTime = Now;
 	}
 	else if (Token == CreatureAITags::Token_Attack)

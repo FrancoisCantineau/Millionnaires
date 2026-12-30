@@ -18,6 +18,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Event/GameplayEventBus.h"
+#include "Comfort/PlayerComfort.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
@@ -246,6 +247,7 @@ void UCreatureBrainComponent::PlayCreatureSound(USoundBase* Sound, float VolumeM
 	if (Sound && Self)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, Self->GetActorLocation(), VolumeMultiplier);
+		PlayerComfort::ReportSound(Self, Sound);
 	}
 }
 

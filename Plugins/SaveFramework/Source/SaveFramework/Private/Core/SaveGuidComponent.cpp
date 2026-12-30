@@ -5,6 +5,7 @@
 #include "Runtime/SaveFrameworkWorldState.h"
 #include "GameFramework/Actor.h"
 #include "Engine/GameInstance.h"
+#include "UObject/Package.h"
 
 USaveGuidComponent::USaveGuidComponent()
 {
@@ -103,7 +104,7 @@ void USaveGuidComponent::DepositStateIntoWorldState()
 			Patch.bHasActive = true;
 			Patch.bActive = !Owner->IsHidden();
 			WorldState->SetState(SaveId, Patch);
-			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: deposited transform for %s at %s"), *Owner->GetName(), *Patch.Transform.GetLocation().ToString());
+			UE_LOG(LogSaveFramework, Verbose, TEXT("SaveFramework [DEBUG]: deposited transform for %s at %s"), *Owner->GetName(), *Patch.Transform.GetLocation().ToString());
 		}
 
 		// Custom state is always the actor's own responsibility to get
@@ -133,13 +134,16 @@ void USaveGuidComponent::ClaimStateFromWorldState()
 		FSaveableGenericState PendingState;
 		if (WorldState->ClaimState(SaveId, PendingState))
 		{
-			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: claimed transform for %s at %s"), *Owner->GetName(), *PendingState.Transform.GetLocation().ToString());
-			ApplyTransform(PendingState.Transform);
-			ApplyActive(PendingState.bActive);
+			UE_LOG(LogSaveFramework, Verbose, TEXT("SaveFramework [DEBUG]: claimed transform for %s at %s"), *Owner->GetName(), *PendingState.Transform.GetLocation().ToString());
+			if (bAutoTrackGenericState)
+			{
+				ApplyTransform(PendingState.Transform);
+				ApplyActive(PendingState.bActive);
+			}
 		}
 		else
 		{
-			UE_LOG(LogSaveFramework, Warning, TEXT("SaveFramework [DEBUG]: nothing pending for %s, keeping current transform"), *Owner->GetName());
+			UE_LOG(LogSaveFramework, Verbose, TEXT("SaveFramework [DEBUG]: nothing pending for %s, keeping current transform"), *Owner->GetName());
 		}
 
 		if (Owner->Implements<USaveable>())

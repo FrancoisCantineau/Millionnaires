@@ -32,6 +32,8 @@ public :
 	
 	virtual void StopAttacking() override;
 
+	virtual void AbortAttacking() override;
+
 	
 	virtual void Attack() override;
 
@@ -39,7 +41,7 @@ public :
 
 protected :
 
-	int ShotsFired;
+	int ShotsFired = 0;
 	
 	FTimerHandle BurstTimerHandle;
 };

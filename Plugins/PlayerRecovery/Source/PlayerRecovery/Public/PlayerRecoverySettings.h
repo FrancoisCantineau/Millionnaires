@@ -19,6 +19,7 @@ struct PLAYERRECOVERY_API FCrewRelayFallbackMember
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Crew")
 	FText DisplayName;
 
+	/** Empty = same pawn class as the one that went down. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Crew")
 	TSoftClassPtr<APawn> PawnClass;
 };
@@ -48,6 +49,17 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (EditCondition = "bCrewRelayEnabled"))
 	FGameplayTagContainer RelayEndEvents;
 
+	/**
+	 * Crew id of the character the player starts the game with, when its pawn has no Crew Member
+	 * component (or one without an id): its body can then be found, carried and saved like the others.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay")
+	FName StartingCrewId = TEXT("Player");
+
+	/** Its name (empty = the id). */
+	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay")
+	FText StartingCrewName;
+
 	/** Crew used when no roster provider is registered (no Dispatch). */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (TitleProperty = "CrewId"))
 	TArray<FCrewRelayFallbackMember> FallbackRoster;
@@ -58,6 +70,10 @@ public:
 	/** Black screen with the name of the next crew member. */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "0.0", Units = "s"))
 	float RelayBlackScreenTime = 2.f;
+
+	/** Time to choose who takes over, when something shows the choice (CrewRelayChoice). Then the best one goes. */
+	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "1.0", Units = "s"))
+	float RelayChoiceTime = 25.f;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Crew Relay", meta = (ClampMin = "0.0", Units = "s"))
 	float RelayFadeInTime = 2.f;

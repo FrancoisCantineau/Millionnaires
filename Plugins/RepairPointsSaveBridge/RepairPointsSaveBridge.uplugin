@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Repair Points ↔ Save (bridge)",
+	"Description": "Saves the work done on the repair points: progress, parts already used, points held for their group, and the ones that started broken and were repaired.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RepairPointsSaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RepairPoints", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

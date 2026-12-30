@@ -18,10 +18,5 @@ public class Metro : ModuleRules
 			"InteractionContracts",  // station consoles and repair hatches are interactable (public header)
 			"SaveFramework"          // ISaveable in a public header
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"               // emergency braking and repairs are heard by the AI (AISense_Hearing)
-		});
 	}
 }

@@ -2,10 +2,10 @@
 
 #include "Event/GameplayEventBus.h"
 #include "LockableInterface.h"
-#include "Text/GameTextSettings.h"
 #include "TerminalSubsystem.h"
 #include "TerminalTags.h"
 #include "TerminalsLog.h"
+#include "TerminalText.h"
 
 #include "GameFramework/Actor.h"
 
@@ -13,10 +13,7 @@
 
 namespace TerminalBuiltinPrivate
 {
-	static FText Txt(const TCHAR* Key, const FText& Default)
-	{
-		return GameText::Get(FName(Key), Default);
-	}
+	using TerminalText::Txt;
 
 	static FText NotLinked()
 	{

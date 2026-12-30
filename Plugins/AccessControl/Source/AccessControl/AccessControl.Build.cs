@@ -17,10 +17,5 @@ public class AccessControl : ModuleRules
 			"InteractionContracts",  // the lock is interactable, the owner is lockable
 			"SaveFramework"          // unlocked locks and learned codes (ISaveable in a public header)
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule"               // forcing a lock is heard by the AI
-		});
 	}
 }

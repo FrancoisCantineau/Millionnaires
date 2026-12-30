@@ -17,6 +17,10 @@
 	],
 	"Plugins": [
 		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		},
+		{
 			"Name": "DaySequence",
 			"Enabled": true
 		}

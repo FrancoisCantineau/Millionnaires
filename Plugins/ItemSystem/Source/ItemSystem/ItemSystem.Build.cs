@@ -12,7 +12,10 @@ public class ItemSystem : ModuleRules
 			{
 				"Core",
 				"CoreUObject",
+				"DeveloperSettings",
 				"Engine",
+				"GameplayCore",
+				"GameplayTags",
 				"InteractionContracts",
 				"InventorySystem",
 			}

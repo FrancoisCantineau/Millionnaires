@@ -1,0 +1,318 @@
+Namespace,Key,Source,Translation,Where
+Game,b3100dd0e9f4,Répare un tiers plus vite que les autres.,Repairs a third faster than the others.,crew_talents_content.py
+Game,685ce3a6afb8,Fille des machines,Raised among the machines,crew_talents_content.py
+Game,7520b82b8a2d,Chez elle dans les zones industrielles.,At home in the industrial zones.,crew_talents_content.py
+Game,76a0b9350e35,Doigts gelés,Frozen fingers,crew_talents_content.py
+Game,c4968f71071c,"Dans le froid, ses mains ne suivent plus.","In the cold, her hands stop keeping up.",crew_talents_content.py
+Game,fd6166ae1902,"Vise mieux, recharge plus vite, encaisse.","Aims better, reloads faster, takes a beating.",crew_talents_content.py
+Game,e0b80def5652,Sang-froid,Cool head,crew_talents_content.py
+Game,9bf0c97008b8,Garde son calme là où il y a des créatures.,Stays calm where there are creatures.,crew_talents_content.py
+Game,30c2d92c9896,Vieille blessure,Old injury,crew_talents_content.py
+Game,b596d77566ca,Son genou le ralentit et l'empêche de trop porter.,His knee slows him down and stops him from carrying much.,crew_talents_content.py
+Game,b60aa23574b3,"Ses soins rendent moitié plus. Avec elle, les autres sont moins blessés.","Her care heals half as much again. With her, the others get hurt less.",crew_talents_content.py
+Game,9caf5be4984b,Ne laisse personne,Leaves no one,crew_talents_content.py
+Game,3050b08c9f31,Meilleure quand il y a quelqu'un à sauver.,At her best when there is someone to save.,crew_talents_content.py
+Game,88c6941d91ae,Peur du noir,Afraid of the dark,crew_talents_content.py
+Game,124b34986b5a,Tremble et s'épuise dans les zones sans lumière.,Shakes and tires in zones without light.,crew_talents_content.py
+Game,ff4d28e44055,Des années à porter des caisses : un tiers de charge en plus.,Years of carrying crates: a third more load.,crew_talents_content.py
+Game,bac391d918e0,Connaît les réserves,Knows the stores,crew_talents_content.py
+Game,266aee1f041b,Sait où chercher quand il faut rapporter quelque chose.,Knows where to look when something has to be brought back.,crew_talents_content.py
+Game,6fbc853e86fe,Claustrophobe,Claustrophobic,crew_talents_content.py
+Game,171d315dec62,Perd ses moyens dans les endroits exigus ou scellés.,Goes to pieces in cramped or sealed places.,crew_talents_content.py
+Game,46222ad1f3c6,"Trouve toujours le chemin le plus court, et vise juste.","Always finds the shortest way, and shoots straight.",crew_talents_content.py
+Game,c0d02172f1dc,Électronique de bord,Onboard electronics,crew_talents_content.py
+Game,1f6b98b83fcd,À l'aise sur les réparations et dans les zones industrielles.,At ease with repairs and in the industrial zones.,crew_talents_content.py
+Game,9360527d7d93,Ne supporte plus d'être seule,Can't bear to be alone anymore,crew_talents_content.py
+Game,eb3635db1f4b,Trop de jours sans voir personne. Envoyez quelqu'un avec elle.,Too many days without seeing anyone. Send someone with her.,crew_talents_content.py
+Game,e339ec9577ee,Rassure ceux qui partent avec lui.,Reassures those who go with him.,crew_talents_content.py
+Game,06d31165a16c,Connaît chaque suite,Knows every suite,crew_talents_content.py
+Game,ceea74c155ec,Passe partout chez les passagers et l'équipage.,Gets in anywhere in passenger and crew areas.,crew_talents_content.py
+Game,1a39cdb4fbc7,Froussard,Easily scared,crew_talents_content.py
+Game,676492b3abb3,"Dans le noir ou près des créatures, il panique et se fait blesser.","In the dark or near creatures, he panics and gets hurt.",crew_talents_content.py
+Game,3b2d18fcf496,"Rien d'exceptionnel, mais sait tout faire.","Nothing exceptional, but can do everything.",crew_talents_content.py
+Game,e40a28e1ade6,Meneur d'équipe,Team leader,crew_talents_content.py
+Game,4de0a6d60690,Les autres travaillent mieux sous ses ordres.,The others work better under their orders.,crew_talents_content.py
+Game,89a5f7ac27f5,Des années au bureau,Years behind a desk,crew_talents_content.py
+Game,aed4aa5c5818,N'a pas l'habitude de porter.,Not used to carrying.,crew_talents_content.py
+Game,2039956b1308,Bras abîmé,Injured arm,crew_talents_content.py
+Game,fb01b9645937,"Vise mal et porte moins, le temps que ça guérisse.",Aims badly and carries less until it heals.,crew_talents_content.py
+Game,814264ccea32,Jambe abîmée,Injured leg,crew_talents_content.py
+Game,c0af13bd1f2e,"Avance lentement et porte moins, le temps que ça guérisse.",Moves slowly and carries less until it heals.,crew_talents_content.py
+Game,e766b006ce72,Commotion,Concussion,crew_talents_content.py
+Game,4fc40991c356,"Travaille lentement, le temps que ça guérisse.",Works slowly until it heals.,crew_talents_content.py
+Game,39ebf1cb1dee,Un verre au bar.,A drink at the bar.,service_setup.py
+Game,288acdb86616,Un café.,A coffee.,service_setup.py
+Game,11a436886f62,Premiers soins.,First aid.,service_setup.py
+Game,2d2a0ff13eb9,"La cuvée de la maison, comme toujours.","The house vintage, as always.",service_setup.py
+Game,c49fc5f4b7f3,"Un instant, je vous prépare cela.","One moment, I'll prepare that for you.",service_setup.py
+Game,8bd2dcdc7a10,La cave est vide. Je suis navré.,The cellar is empty. I am terribly sorry.,service_setup.py
+Game,a307ee96f4ba,"Vous avez assez bu, il me semble.","You have had enough to drink, I believe.",service_setup.py
+Game,420346250f8d,Avec les compliments du capitaine.,With the captain's compliments.,service_setup.py
+Game,2129fdbcc0b7,Santé. Il en reste si peu pour trinquer.,Cheers. There are so few of us left to toast.,service_setup.py
+Game,c53c4926fae8,Un verre,A drink,service_setup.py
+Game,e3c95539de41,Mme Delacroix n'est pas descendue dîner depuis… je ne sais plus. C'est inhabituel.,Mrs. Delacroix hasn't come down to dinner since… I can't recall. That is unusual.,service_setup.py
+Game,7658f4b2b530,Le personnel de la cuisine a quitté son poste en pleine nuit. Personne ne m'a prévenu.,The kitchen staff left their posts in the middle of the night. Nobody informed me.,service_setup.py
+Game,301f0512af82,On a entendu frapper dans les conduits du pont technique. Les passagers se sont plaints.,Knocking was heard in the technical deck ducts. The passengers complained.,service_setup.py
+Game,45636b50144f,Le gala du pont 3 est toujours affiché. Plus personne ne s'est présenté.,The deck 3 gala is still on the program. Nobody has turned up since.,service_setup.py
+Game,cc08dbbeace3,Des nouvelles du bord,News from on board,service_setup.py
+Game,59a4677b1cbe,Tout de suite.,Right away.,service_setup.py
+Game,86bd6df7a033,Bien sûr.,Of course.,service_setup.py
+Game,4baa1922093a,Je suis à vous dans un instant.,I'll be with you in a moment.,service_setup.py
+Game,554ace65b371,Encore une belle soirée à bord.,Another lovely evening on board.,service_setup.py
+Game,8972a59f3e01,"Le bar reste ouvert, quoi qu'il arrive.","The bar stays open, come what may.",service_setup.py
+Game,e2faefbe54a4,Vous êtes mon premier client depuis bien longtemps.,You are my first customer in a very long time.,service_setup.py
+Game,c064c85522ae,Bonsoir. Le bar est ouvert.,Good evening. The bar is open.,service_setup.py
+Game,15fe5194025d,Bonsoir Madame Delacroix. Bonsoir Madame Delacroix.,"Good evening, Mrs. Delacroix. Good evening, Mrs. Delacroix.",service_setup.py
+Game,05cb825a5c3d,Le bar est ouvert. Le bar est ouvert. Le bar est,The bar is open. The bar is open. The bar is,service_setup.py
+Game,8c539ada9631,Votre cabine a été libérée. Votre cabine a été libérée.,Your cabin has been vacated. Your cabin has been vacated.,service_setup.py
+Game,a72debed5807,Gaston,Gaston,service_setup.py
+Game,495d4eefc44b,Nettoyage demandé.,Cleaning requested.,service_setup.py
+Game,6bc316120dae,Nettoyer ici,Clean here,service_setup.py
+Game,0bb929ef6aeb,Bien reçu.,Understood.,service_setup.py
+Game,e095fc33273d,"Attention, sol glissant.","Caution, slippery floor.",service_setup.py
+Game,e59dd2bb137e,Merci de ne pas marcher sur les zones humides.,Please do not walk on wet areas.,service_setup.py
+Game,c198b22beea0,Reprise du cycle d'entretien.,Resuming maintenance cycle.,service_setup.py
+Game,4f32a6686f3e,"Attention, sol, sol glissant.","Caution, floor, slippery floor.",service_setup.py
+Game,af1e11f72143,Tache détectée. Tache détectée. Tache.,Stain detected. Stain detected. Stain.,service_setup.py
+Game,281e2f465db8,Robot d'entretien,Cleaning robot,service_setup.py
+Game,8898fb32d267,"Je m'en occupe, monsieur.","I'll take care of it, sir.",service_setup.py
+Game,a0600e8cae18,Vous n'avez rien à me confier.,You have nothing to entrust to me.,service_setup.py
+Game,285bbe69384f,Déposer mes objets de valeur,Deposit my valuables,service_setup.py
+Game,e3479d5ebe9b,Je vais les chercher.,I'll go and fetch them.,service_setup.py
+Game,cb278e2ac5aa,Le casier est vide.,The locker is empty.,service_setup.py
+Game,5dee7488c1ef,"Vos affaires, monsieur.","Your belongings, sir.",service_setup.py
+Game,1f61145fa290,Rapporter mes objets,Bring back my things,service_setup.py
+Game,27645ea2a0f5,"Un client à la fois, je vous prie.","One customer at a time, please.",service_setup.py
+Game,299e6c99ff41,Bagages ? Objets de valeur ? Je m'occupe de tout.,Luggage? Valuables? I'll take care of everything.,service_setup.py
+Game,5a702f2ef145,Service de conciergerie disponible.,Concierge service available.,service_setup.py
+Game,0e447ad013a1,Vos bagages ont été... ont été...,Your luggage has been... has been...,service_setup.py
+Game,104363d47a39,Chambre... chambre quatre cent...,Room... room four hundred...,service_setup.py
+Game,3b20e86ca4e4,Groom,Bellhop,service_setup.py
+Game,d035e87822dc,"Suivez-moi, je vous prie.","Follow me, please.",service_setup.py
+Game,36553a0c2b88,"Par ici, s'il vous plaît.","This way, please.",service_setup.py
+Game,78096ffec9e9,Ne vous éloignez pas.,Please stay close.,service_setup.py
+Game,eef1e207c0bb,Nous y sommes. Bonne visite.,Here we are. Enjoy your visit.,service_setup.py
+Game,b26ef1418f2b,Me guider,Guide me,service_setup.py
+Game,6c861cfa8c23,Bienvenue à bord. Puis-je vous orienter ?,Welcome aboard. May I help you find your way?,service_setup.py
+Game,f926261883aa,Accueil des passagers : en service.,Passenger reception: in service.,service_setup.py
+Game,279079ac061e,Suivez-moi. Suivez-moi. Suivez-moi.,Follow me. Follow me. Follow me.,service_setup.py
+Game,346ab2ebb90a,Ne vous éloignez pas du groupe.,Please stay with the group.,service_setup.py
+Game,2f350de1e5b2,Hôtesse,Hostess,service_setup.py
+Game,2d8bcf6307f3,Room service. Je suis en route.,Room service. I'm on my way.,service_setup.py
+Game,057a73e1ef76,Les cuisines n'ont plus rien à servir.,The kitchens have nothing left to serve.,service_setup.py
+Game,721e516d1a84,Vous n'avez plus de place pour le plateau.,You have no room for the tray.,service_setup.py
+Game,ee3eeebc2d04,Votre plateau. Bon appétit.,Your tray. Enjoy your meal.,service_setup.py
+Game,6e8fda14fdcc,Room service,Room service,service_setup.py
+Game,02ba20e3f6c1,Une commande est déjà en cours.,An order is already in progress.,service_setup.py
+Game,7716a6029507,Room service disponible.,Room service available.,service_setup.py
+Game,87096e55ca35,Votre commande est en route. En route. En route.,Your order is on its way. On its way. On its way.,service_setup.py
+Game,ccb86f49f8fa,Préparation en cours…,Preparing…,service_setup.py
+Game,1c0ab49afee9,Réservoir vide.,Tank empty.,service_setup.py
+Game,c03ff0f12000,Bonne journée.,Have a nice day.,service_setup.py
+Game,1422f97fe341,Cartouche épuisée. Contactez l'équipage.,Cartridge empty. Please contact the crew.,service_setup.py
+Game,751c3c850ea2,Un café,A coffee,service_setup.py
+Game,fc9bf877e6cc,Prête.,Ready.,service_setup.py
+Game,328fd9f2bf6c,Préparation. Préparation. Prépa,Preparing. Preparing. Prepa,service_setup.py
+Game,becb751a8112,Machine à café,Coffee machine,service_setup.py
+Game,65dc8e499614,Rupture de stock.,Out of stock.,service_setup.py
+Game,6b91a72ae452,Vos poches sont pleines.,Your pockets are full.,service_setup.py
+Game,d9d65cdbdbf6,Un en-cas,A snack,service_setup.py
+Game,7b604dc017ef,Merci de votre achat. Merci de votre achat.,Thank you for your purchase. Thank you for your purchase.,service_setup.py
+Game,001978626046,Distributeur,Vending machine,service_setup.py
+Game,f681f18e84e8,Analyse en cours. Ne bougez pas.,Scan in progress. Do not move.,service_setup.py
+Game,3547da4fb0fe,Stock médical épuisé.,Medical supplies exhausted.,service_setup.py
+Game,1f1cb557901e,Aucune blessure détectée.,No injury detected.,service_setup.py
+Game,d3a09334b32d,Soins terminés. Évitez tout effort.,Treatment complete. Avoid all exertion.,service_setup.py
+Game,d3c620be4188,Premiers soins,First aid,service_setup.py
+Game,18a55004d6f7,Unité médicale opérationnelle.,Medical unit operational.,service_setup.py
+Game,ccb03d3f2e08,Analyse. Analyse. Aucun signe vital.,Scanning. Scanning. No vital signs.,service_setup.py
+Game,1ae76004a306,Pharmacie automatique,Automatic pharmacy,service_setup.py
+Game,293a6081d95b,Crédits,Credits,sabotage_content.py
+Game,3fd199aec256,Puces de crédit du bord. Rares depuis l'incident.,Shipboard credit chips. Rare since the incident.,sabotage_content.py
+Game,0d2309aeb904,Crédits ?,Credits?,sabotage_content.py
+Game,1582d08d0004,"Des jetons du casino du bord, maquillés en puces de crédit. Sans valeur.","Tokens from the ship's casino, dressed up as credit chips. Worthless.",sabotage_content.py
+Game,b9dc656d457f,Insuline,Insulin,sabotage_content.py
+Game,a8cc615c154d,"Un stylo d'insuline, encore froid. Quelqu'un en a besoin.","An insulin pen, still cold. Somebody needs it.",sabotage_content.py
+Game,951229a5e399,Accès non autorisé,Unauthorized access,sabotage_content.py
+Game,ec654dc4ffc8,Une présence a été détectée dans une zone fermée.,A presence has been detected in a closed zone.,sabotage_content.py
+Game,a206a84a0a2d,"Aller voir sur place, vite.","Go and see for yourself, fast.",sabotage_content.py
+Game,3b37f87b10a2,Enquête : les pannes du gala,Investigation: the gala outages,sabotage_content.py
+Game,2287df6ebfda,fume le cigare,smokes cigars,sabotage_content.py
+Game,a941cea5a212,Un mégot de cigare,A cigar stub,sabotage_content.py
+Game,29e9719ec09b,"Encore tiède, écrasé contre le boîtier. Quelqu'un a pris son temps.","Still warm, crushed against the casing. Somebody took their time.",sabotage_content.py
+Game,7f9a0665240b,est gaucher,is left-handed,sabotage_content.py
+Game,ccd94fab84e9,Un câble sectionné,A severed cable,sabotage_content.py
+Game,937e4f92a630,Les entailles partent de la droite vers la gauche : la main d'un gaucher.,The cuts run from right to left: a left-hander's work.,sabotage_content.py
+Game,1e4b572e0483,a un badge d'accès technique,has a technical access badge,sabotage_content.py
+Game,70a0b087a6f6,Le journal de la porte,The door log,sabotage_content.py
+Game,90227edb4196,« Badge technique valide. Accès accordé. » Aucune effraction.,"""Technical badge valid. Access granted."" No sign of a break-in.",sabotage_content.py
+Game,b7fe591222ee,porte un parfum de luxe,wears an expensive perfume,sabotage_content.py
+Game,617daa9a89ba,Une odeur de parfum,A trace of perfume,sabotage_content.py
+Game,afe0599b2efb,"Lourde, sucrée, hors de prix. Elle flotte encore près du disjoncteur.","Heavy, sweet, outrageously expensive. It still hangs near the breaker.",sabotage_content.py
+Game,b51e512f4117,s'y connaît en électricité,knows their way around electricity,sabotage_content.py
+Game,30a4aa3b20c8,Un disjoncteur shunté,A bypassed breaker,sabotage_content.py
+Game,3e05f35e92a5,"Travail propre, fils dénudés à la bonne longueur. Un professionnel.","Clean work, wires stripped to the right length. A professional.",sabotage_content.py
+Game,30ae2cd91117,"agit à distance, par le réseau du vaisseau","acts remotely, through the ship's network",sabotage_content.py
+Game,448beecd9da0,Un ordre de coupure,A shutdown order,sabotage_content.py
+Game,f47dfd44d527,La console affiche un ordre envoyé par le réseau. Personne n'est venu ici.,The console shows an order sent over the network. Nobody came here.,sabotage_content.py
+Game,b6642a7b1591,est grand et lourd,is tall and heavy,sabotage_content.py
+Game,7f4490f2a52a,Une grille tordue,A bent grate,sabotage_content.py
+Game,1d4000c4ca4b,La grille du conduit a cédé sous un poids important.,The duct grate gave way under a considerable weight.,sabotage_content.py
+Game,dbb6e8921e90,porte des gants de cuir,wears leather gloves,sabotage_content.py
+Game,183c2862a0aa,Des traces de gants,Glove marks,sabotage_content.py
+Game,45f6976143d6,Aucune empreinte. Juste le grain d'un cuir fin sur la poussière.,No fingerprints. Just the grain of fine leather in the dust.,sabotage_content.py
+Game,0b0ebf06d563,Cornelius Vandermeer,Cornelius Vandermeer,sabotage_content.py
+Game,97a844fa3df7,"Magnat du fret spatial, barricadé dans la suite Orion. Il en veut à la compagnie.","Space freight magnate, barricaded in the Orion suite. He holds a grudge against the company.",sabotage_content.py
+Game,c529de672a12,Isadora Lenoir,Isadora Lenoir,sabotage_content.py
+Game,5a6ea031cf97,"Héritière, terrifiée par le noir. Son père possédait un tiers du vaisseau.","Heiress, terrified of the dark. Her father owned a third of the ship.",sabotage_content.py
+Game,0067e2b22fae,Dr Aurelio Massa,Dr. Aurelio Massa,sabotage_content.py
+Game,b9fe049248f6,"Chirurgien esthétique des passagers. Calme, trop calme.","The passengers' cosmetic surgeon. Calm, too calm.",sabotage_content.py
+Game,5f269e235642,Valentin Roux,Valentin Roux,sabotage_content.py
+Game,2c69ab41f216,"Croupier du casino. Il trafiquait les tables, dit-on.",Casino croupier. They say he rigged the tables.,sabotage_content.py
+Game,c62659adc4b4,Hugo Brandt,Hugo Brandt,sabotage_content.py
+Game,f276238b710d,"Chef mécanicien, porté disparu depuis l'incident. Il avait les clés de tout.","Chief engineer, missing since the incident. He had the keys to everything.",sabotage_content.py
+Game,72a739c491cf,MERIDIAN,MERIDIAN,sabotage_content.py
+Game,40e918493fae,"L'IA du vaisseau. Elle répond à tout, poliment. Elle contrôle tout, aussi.","The ship's AI. It answers everything, politely. It controls everything, too.",sabotage_content.py
+Game,3362253d5821,"Magnat du fret spatial, barricadé dans la suite Orion.","Space freight magnate, barricaded in the Orion suite.",sabotage_content.py
+Game,e4f4d1a26e6a,"Sans insuline je suis mort dans deux jours. Le restaurant, vous dis-je !","Without insulin I'm dead in two days. The restaurant, I tell you!",sabotage_content.py
+Game,71a606667daf,Insuline contre 150 crédits,Insulin for 150 credits,sabotage_content.py
+Game,7152bd02c988,"Vous êtes de l'équipage ? Enfin. Je suis diabétique, mon insuline est restée au restaurant. Rapportez-la-moi : cent cinquante crédits.","You're with the crew? At last. I'm diabetic, and my insulin is still at the restaurant. Bring it to me: a hundred and fifty credits.",sabotage_content.py
+Game,a19540fa9f4e,"Voilà votre argent. Comptez-le, si vous voulez.","There's your money. Count it, if you like.",sabotage_content.py
+Game,f28dc4b8a7f6,Deux rations. Je ne parle pas le ventre vide.,Two rations. I don't talk on an empty stomach.,sabotage_content.py
+Game,8f8c472fb0fe,Un repas contre ce qu'il sait,A meal for what he knows,sabotage_content.py
+Game,d36ebd185438,"Ces pannes ne sont pas des accidents, j'en sais quelque chose. Deux rations, et je parle.","These outages are no accidents, I know a thing or two about it. Two rations, and I talk.",sabotage_content.py
+Game,20dbef97d35d,Écoutez bien.,Listen closely.,sabotage_content.py
+Game,329dab595c2c,Une trousse de soin d'abord.,A first aid kit first.,sabotage_content.py
+Game,19c44ca036fe,Le code du coffre Orion contre une trousse de soin,The Orion safe code for a first aid kit,sabotage_content.py
+Game,abed0384745e,Le coffre du salon Orion est plein. Je vous donne le code contre une trousse de soin.,The safe in the Orion lounge is full. I'll give you the code for a first aid kit.,sabotage_content.py
+Game,89470ce4c7c8,Le code. Ne dites pas que ça vient de moi.,The code. Don't tell anyone it came from me.,sabotage_content.py
+Game,a699b54e4db4,"Qui est là ? Si vous êtes armé, restez où vous êtes.","Who's there? If you're armed, stay where you are.",sabotage_content.py
+Game,4ab850cacd61,Je n'ai plus rien pour vous. Laissez-moi.,I have nothing left for you. Leave me alone.,sabotage_content.py
+Game,0bf988328cba,Vous croyez que je vais ouvrir ? Jamais.,You think I'm going to open up? Never.,sabotage_content.py
+Game,501aa0c9f072,Bon. Entrez. Mais ne touchez à rien.,Fine. Come in. But don't touch anything.,sabotage_content.py
+Game,e68b75c677d7,Vous m'avez accusé devant tout le monde. Allez au diable.,You accused me in front of everyone. Go to hell.,sabotage_content.py
+Game,6456c09e8365,Mes avocats vous ruineront.,My lawyers will ruin you.,sabotage_content.py
+Game,ec5523c6b33e,"Héritière, enfermée dans sa suite depuis la première coupure.","Heiress, shut in her suite since the first outage.",sabotage_content.py
+Game,54870517c85c,Il fait toujours noir ici. S'il vous plaît.,It's still dark in here. Please.,sabotage_content.py
+Game,493bda8e4236,Rallumer le pont des suites,Bring the lights back on the suites deck,sabotage_content.py
+Game,3a25033e6261,"Il fait noir, si noir... Rallumez la lumière de notre pont, je vous en supplie. Je vous paierai.","It's dark, so dark... Turn the lights back on, on our deck, I beg you. I'll pay you.",sabotage_content.py
+Game,8772e419d953,"La lumière... Merci. Prenez ça, c'est tout ce que j'ai sur moi.","The light... Thank you. Take this, it's all I have on me.",sabotage_content.py
+Game,1a3df4ca4490,Ce qu'elle a vu,What she saw,sabotage_content.py
+Game,547cb7aa6134,"J'ai vu quelqu'un passer dans le couloir, la nuit de la première panne.","I saw someone go by in the corridor, the night of the first outage.",sabotage_content.py
+Game,c568db2226ff,Je n'oublierai jamais ça.,I'll never forget it.,sabotage_content.py
+Game,720802a73b2e,"Je me suis coupée en barricadant la porte. Une trousse de soin, s'il vous plaît.","I cut myself barricading the door. A first aid kit, please.",sabotage_content.py
+Game,6b4161d70096,La page du journal du capitaine,The page from the captain's log,sabotage_content.py
+Game,fffa68fe393a,J'ai trouvé une page arrachée du journal du capitaine. Je vous la donne contre une trousse de soin.,I found a page torn from the captain's log. I'll give it to you for a first aid kit.,sabotage_content.py
+Game,9d93404c809d,Tenez. Le capitaine savait quelque chose.,Here. The captain knew something.,sabotage_content.py
+Game,55fd60176b6c,Sa signature sur l'appel de détresse,Her signature on the distress call,sabotage_content.py
+Game,f7bbebf5c728,"Vous avez trouvé son message... Il attend mon nom, c'est ça ? Papa aurait signé tout de suite. Laissez-moi une minute.","You found his message... It's waiting for my name, isn't it? Papa would have signed right away. Give me a minute.",sabotage_content.py
+Game,caa6a5f4ed0d,"Voilà. Lenoir, siège numéro quatre. Dites-leur qu'on aurait dû appeler plus tôt.","There. Lenoir, seat number four. Tell them we should have called sooner.",sabotage_content.py
+Game,aee74f1b9a96,"Il y a quelqu'un ? Ne partez pas, s'il vous plaît !","Is anybody there? Don't go, please!",sabotage_content.py
+Game,1b1b8ef39b9b,Revenez me voir. Je me sens moins seule quand vous passez.,Come back and see me. I feel less alone when you stop by.,sabotage_content.py
+Game,d31324211148,Je vous fais confiance. Entrez.,I trust you. Come in.,sabotage_content.py
+Game,a3788975d734,Comment avez-vous pu croire ça de moi ?,How could you believe that of me?,sabotage_content.py
+Game,6eae3a5b062c,...,...,sabotage_content.py
+Game,d8d400db7d83,"Chirurgien des passagers, retranché dans son cabinet.","The passengers' surgeon, holed up in his office.",sabotage_content.py
+Game,87bc605c1c10,"Une trousse de soin, je ne demande pas grand-chose.","A first aid kit, I'm not asking for much.",sabotage_content.py
+Game,4246e4027a60,Le code de la pharmacie contre une trousse,The pharmacy code for a kit,sabotage_content.py
+Game,70ae0dfc3e39,"Je connais le code de la pharmacie des passagers. Une trousse de soin, et il est à vous.","I know the code to the passengers' pharmacy. One first aid kit, and it's yours.",sabotage_content.py
+Game,fa107c2ffd37,"Le code. Prenez ce qu'il vous faut, il n'y a plus personne à soigner.","The code. Take what you need, there's nobody left to treat.",sabotage_content.py
+Game,48a13df876ac,"Le code... Ah, je ne suis plus très sûr des deux derniers chiffres.","The code... Ah, I'm no longer quite sure of the last two digits.",sabotage_content.py
+Game,26ba07f153a6,"Deux piles. La lumière, c'est la vie, ici.","Two batteries. Light is life, in here.",sabotage_content.py
+Game,da78aed1fc36,Deux piles contre son avis,Two batteries for his opinion,sabotage_content.py
+Game,900fe5535079,"Ma lampe va lâcher. Deux piles, et je vous dis ce que je pense de ces pannes.","My lamp is about to die. Two batteries, and I'll tell you what I think of these outages.",sabotage_content.py
+Game,c4379dce8f67,Voici mon diagnostic.,Here is my diagnosis.,sabotage_content.py
+Game,0c7029a29e90,"Docteur Massa. Vous n'êtes pas blessé, j'espère ?","Doctor Massa. You're not hurt, I hope?",sabotage_content.py
+Game,d536d1998e27,"Je n'ai rien d'autre à vous proposer, mon ami.","I have nothing else to offer you, my friend.",sabotage_content.py
+Game,e169c57260c9,Entrez donc. Ne faites pas attention au désordre.,Do come in. Pay no attention to the mess.,sabotage_content.py
+Game,7a40b2ec24b2,Je n'ai plus rien à vous dire.,I have nothing more to say to you.,sabotage_content.py
+Game,378c999b0451,"Vous faites une erreur, vous savez.","You are making a mistake, you know.",sabotage_content.py
+Game,b61ae71a7341,"Croupier du casino, caché dans la réserve des jetons.","Casino croupier, hiding in the token vault.",sabotage_content.py
+Game,886b64c8914e,"Deux piles, l'ami. Pas une de moins.","Two batteries, friend. Not one less.",sabotage_content.py
+Game,761abc7c046e,Des piles pour sa radio,Batteries for his radio,sabotage_content.py
+Game,5b5419417765,"J'écoute la radio du bord, j'entends des choses. Deux piles pour ma radio, je vous paie soixante.","I listen to the ship's radio, I hear things. Two batteries for my radio, I'll pay you sixty.",sabotage_content.py
+Game,75602d0f363d,Marché conclu. Les comptes sont bons.,Deal. We're square.,sabotage_content.py
+Game,636dd8f90633,"Cent crédits. Je ne fais pas crédit, justement.","A hundred credits. And no, I don't give credit.",sabotage_content.py
+Game,f8b65d0c3cab,Une info contre 100 crédits,A tip for 100 credits,sabotage_content.py
+Game,f85ab824a17c,"Vous voulez savoir qui joue avec les disjoncteurs ? Cent crédits. Ici, tout se paie.",You want to know who's playing with the breakers? A hundred credits. Everything has a price in here.,sabotage_content.py
+Game,045b38c0cd25,Faites vos jeux.,Place your bets.,sabotage_content.py
+Game,9a296180e953,"Doucement, doucement. On peut s'arranger, vous et moi.","Easy, easy. We can work something out, you and me.",sabotage_content.py
+Game,e1d0fd556d9f,La banque est fermée pour ce soir.,The bank is closed for tonight.,sabotage_content.py
+Game,0ddf168e387d,"Allez, entrez. On est entre gens de confiance.","Go on, come in. We're all trustworthy people here.",sabotage_content.py
+Game,9b298bf0f0ca,Vous avez perdu. La maison ne vous parle plus.,You lost. The house is no longer speaking to you.,sabotage_content.py
+Game,3e9149992b55,"Rien ne va plus, hein ?","No more bets, huh?",sabotage_content.py
+Game,fa7b3df41d73,"Haricots en conserve, version gala. J'ai mis du poivre, c'est tout ce qui reste de festif.","Canned beans, gala edition. I put pepper on it, that's all that's left of the party.",crew_moments_setup.py
+Game,d4e64dcf0d3c,Ça a le goût de la cale.,It tastes like the bilge.,crew_moments_setup.py
+Game,9471527a8f6b,Mangez quand même. Je ne recouds pas les gens qui tombent d'inanition.,Eat it anyway. I don't stitch up people who pass out from hunger.,crew_moments_setup.py
+Game,df2254768cdd,Une ration chacun. Pas plus. Je compte les boîtes tous les soirs.,One ration each. No more. I count the cans every night.,crew_moments_setup.py
+Game,910a187f527f,"Nadia doit être furieuse, coincée là-haut sans sa navette.","Nadia must be furious, stuck up there without her shuttle.",crew_moments_setup.py
+Game,3bab12c57d4d,Sa navette ?,Her shuttle?,crew_moments_setup.py
+Game,7aaaa6c5c862,"La Pétrel. Comme l'oiseau que son père dessinait sur ses lettres. Si tu l'appelles « la navette », elle te reprend.","The Pétrel. Like the bird her father used to draw on his letters. Call it ""the shuttle"" and she'll correct you.",crew_moments_setup.py
+Game,a84aec6ac018,"Si un jour elle t'appelle, demande-lui. Elle répondra « la Pétrel » avant même que tu finisses ta question.","If she ever calls you, ask her. She'll say ""the Pétrel"" before you've even finished the question.",crew_moments_setup.py
+Game,d5feb8c00b4b,"Bram fredonnait toujours en faisant ses rondes. « Les Marées de Titan ». Faux, en plus.","Bram was always humming on his rounds. ""The Tides of Titan"". Off-key, too.",crew_moments_setup.py
+Game,ac10325fb594,"Il chantait faux exprès, pour que les passagers sourient. Ça marchait.","He sang off-key on purpose, to make the passengers smile. It worked.",crew_moments_setup.py
+Game,9aec89ff2acf,"S'il est encore vivant, il la fredonne quelque part. Je te le garantis.","If he's still alive, he's humming it somewhere. I guarantee it.",crew_moments_setup.py
+Game,70dfdb498a7b,L'armurerie de la sécurité. Le casier du fond a un clavier. Dix-neuf zéro sept.,The security armory. The locker at the back has a keypad. Nineteen oh seven.,crew_moments_setup.py
+Game,10d7d466d8ff,Tu nous le dis seulement maintenant ?,And you're only telling us now?,crew_moments_setup.py
+Game,8d0ee7db58ec,Je voulais savoir à qui je le disais. Ne gaspillez rien là-dedans.,I wanted to know who I was telling. Don't waste anything in there.,crew_moments_setup.py
+Game,e4fb4368e599,Il y a une chambre froide de secours sous le pont des cuisines. Porte soudée depuis la révision.,There's a backup cold store under the kitchen deck. Door welded shut since the overhaul.,crew_moments_setup.py
+Game,5188fd002659,"Soudée, ça se découpe.",Welded things can be cut.,crew_moments_setup.py
+Game,a8195f786708,"Si elle n'a pas dégelé, on tient une semaine de plus. Si elle a dégelé... on ne l'ouvre pas.","If it hasn't thawed, we last another week. If it has thawed... we don't open it.",crew_moments_setup.py
+Game,9b54a385a3bf,La sous-station B. Le disjoncteur n'a pas sauté tout seul.,Substation B. That breaker didn't trip by itself.,crew_moments_setup.py
+Game,84ac53a41988,Quelqu'un a retiré le fusible. À la main. Il y avait des traces de gants.,Somebody pulled the fuse. By hand. There were glove marks.,crew_moments_setup.py
+Game,dc17da2f7164,"Quelqu'un qui savait où chercher, donc.","Somebody who knew where to look, then.",crew_moments_setup.py
+Game,263c47112462,"Ou quelque chose. Mangez, je ne veux plus en parler.","Or something. Eat, I don't want to talk about it anymore.",crew_moments_setup.py
+Game,e3e64ffe5fe4,"Vous savez ce que mangeaient les passagers, au gala ? Du homard. Du vrai.","You know what the passengers were eating, at the gala? Lobster. Real lobster.",crew_moments_setup.py
+Game,76db463652aa,Et regarde où ça les a menés.,And look where it got them.,crew_moments_setup.py
+Game,645d5cde7246,"Ça ne me fait plus envie, tout à coup.",Suddenly I don't fancy it anymore.,crew_moments_setup.py
+Game,3f9a18418fbe,Le recycleur d'air fait un bruit de baleine depuis ce matin.,The air recycler's been making a noise like a whale since this morning.,crew_moments_setup.py
+Game,0c9991fc8885,Tant que c'est le recycleur.,As long as it's the recycler.,crew_moments_setup.py
+Game,54346e2657a3,"...Personne n'a envie de vérifier, hein.","...Nobody wants to go and check, huh.",crew_moments_setup.py
+Game,1edc28030228,On devrait faire ça plus souvent. Manger ensemble. Ça ressemble presque à une vie.,We should do this more often. Eat together. It almost feels like a life.,crew_moments_setup.py
+Game,cb6e95f139dd,Presque. Il manque le pain.,Almost. The bread's missing.,crew_moments_setup.py
+Game,44f43bd5af6b,Ça fait du bien d'entendre autre chose que les ventilateurs.,It's good to hear something other than the fans.,crew_moments_setup.py
+Game,4003ba4e1aea,Monte le son. Que ça couvre le reste.,Turn it up. Let it drown out the rest.,crew_moments_setup.py
+Game,1a9ecf1fd0b4,"Mon père réparait des juke-box sur Ganymède. Celui-là, il le mettait le dimanche.","My father repaired jukeboxes on Ganymede. This one, he used to play it on Sundays.",crew_moments_setup.py
+Game,86fb6604010c,"Il disait qu'une machine qui joue de la musique, c'est une machine qui a une âme.",He used to say a machine that plays music is a machine with a soul.,crew_moments_setup.py
+Game,30a7ad9a6aae,"Et le vaisseau, il a une âme ?","And the ship, does it have a soul?",crew_moments_setup.py
+Game,c3cb938b64f6,"Le vaisseau, il a faim. C'est différent.",The ship is hungry. That's different.,crew_moments_setup.py
+Game,a2eca25cc406,C'est la chanson de Bram...,That's Bram's song...,crew_moments_setup.py
+Game,5ef499e0f7b9,"Si on le retrouve, je le laisserai la chanter faux autant qu'il veut.","If we find him, I'll let him sing it off-key as much as he wants.",crew_moments_setup.py
+Game,804b27812334,Lina... Où est-ce que tu l'as trouvée ? Elle était dans mon casier de l'infirmerie.,Lina... Where did you find it? It was in my locker in the infirmary.,crew_moments_setup.py
+Game,8be744c5770d,Elle a six ans là-dessus. Elle en a neuf maintenant. Elle m'attend sur Europe.,She's six in this one. She's nine now. She's waiting for me on Europa.,crew_moments_setup.py
+Game,4522852ff6af,"L'armoire à pharmacie de l'infirmerie... le code, c'est sa date de naissance. Zéro quatre, douze.","The medicine cabinet in the infirmary... the code is her date of birth. Zero four, twelve.",crew_moments_setup.py
+Game,1f40fd967782,"Mes plaques. Je les avais laissées sur un corps, pour qu'on sache qui il était. Ce n'était pas moi, finalement.","My tags. I'd left them on a body, so they'd know who it was. It wasn't me, in the end.",crew_moments_setup.py
+Game,a8e7f839667b,"Merci. Je dormirai peut-être, cette nuit.",Thank you. Maybe I'll sleep tonight.,crew_moments_setup.py
+Game,e13538cbfa88,Mon carnet ! Trente ans de recettes de ma grand-mère...,My notebook! Thirty years of my grandmother's recipes...,crew_moments_setup.py
+Game,cc55e6988f86,"Attends. Page douze. J'avais noté une réserve, derrière le four de la boulangerie. Des farines, du sucre. Personne n'y pense jamais.","Wait. Page twelve. I'd written down a stash, behind the bakery oven. Flour, sugar. Nobody ever thinks of it.",crew_moments_setup.py
+Game,429f17f5d0e9,"La Pétrel ! La petite... Mon père l'avait taillée dans du bois d'Europe. Il n'y a pas de bois sur Europe, il l'avait fait venir.","The Pétrel! The little one... My father carved it out of wood from Europa. There's no wood on Europa, he had it shipped in.",crew_moments_setup.py
+Game,baa10e00c468,Je la remettrai au tableau de bord. Le jour où on repartira.,I'll put it back on the dashboard. The day we leave again.,crew_moments_setup.py
+Game,302b8a517dfa,"Si les pompes font un bruit bizarre, réveille-moi. Bizarre comment ? Tu sauras.","If the pumps make a strange noise, wake me up. Strange how? You'll know.",crew_moments_setup.py
+Game,1e2308b15b45,"Je dors avec une chaussure. Si tu entends l'autre tomber, c'est que je suis déjà debout.","I sleep with one shoe on. If you hear the other one drop, I'm already on my feet.",crew_moments_setup.py
+Game,9cac6a4e43ca,"Deux heures. Si quelqu'un saigne, tu me réveilles. Même si c'est toi.","Two hours. If anyone's bleeding, you wake me. Even if it's you.",crew_moments_setup.py
+Game,38d65de84c6c,Ne touche pas aux conserves pendant que je dors. Je les ai comptées.,Don't touch the cans while I'm asleep. I counted them.,crew_moments_setup.py
+Game,cb4a844dbda0,Réveille-moi s'il se passe quoi que ce soit. N'importe quoi.,Wake me if anything happens. Anything at all.,crew_moments_setup.py
+Game,68be3da2a7da,Ici Nadia... quelqu'un m'entend ? Je suis enfermée. Je n'ose pas faire de bruit.,This is Nadia... can anybody hear me? I'm locked in. I don't dare make a sound.,crew_moments_setup.py
+Game,a41c229e2102,"Je t'entends mal... viens, c'est tout.",I can barely hear you... just come.,crew_moments_setup.py
+Game,bbd3e35f9f74,Nadia,Nadia,crew_moments_setup.py
+Game,067bce120a2f,"Personne. Enfin... j'espère. Il y a eu des pas, tout à l'heure.","Nobody. Well... I hope. There were footsteps, a while ago.",crew_moments_setup.py
+Game,05ec5743e354,"La Pétrel ! Ma navette s'appelle la Pétrel. Viens me chercher, s'il te plaît.","The Pétrel! My shuttle is called the Pétrel. Come and get me, please.",crew_moments_setup.py
+Game,857cbddb67d5,"C'est Bram, chef steward. Il y a des passagers avec moi... non. Il y en avait.","This is Bram, chief steward. I have passengers with me... no. I had some.",crew_moments_setup.py
+Game,87581bfb94e5,"Pardon, la ligne grésille. Répète ?","Sorry, the line is crackling. Say again?",crew_moments_setup.py
+Game,a718c80c7d32,Bram,Bram,crew_moments_setup.py
+Game,e546a82076b3,Plus personne. Je les avais enfermés pour les protéger. Je ne sais plus où.,Nobody anymore. I had locked them in to protect them. I no longer know where.,crew_moments_setup.py
+Game,6db038fe68ef,"(Il fredonne, faux.) « Les Marées de Titan »... Ça te va, comme preuve ?","(He hums, off-key.) ""The Tides of Titan""... Will that do, as proof?",crew_moments_setup.py
+Game,25f49665c069,Nuit au Belvédère,Night at the Belvedere,crew_moments_setup.py
+Game,356f6c2f87ba,Disque : Nuit au Belvédère,Record: Night at the Belvedere,crew_moments_setup.py
+Game,dafc3e5b0c25,"Un vinyle de jazz, la pochette tachée de champagne.","A jazz vinyl, its sleeve stained with champagne.",crew_moments_setup.py
+Game,2d6ab74cb795,Les Marées de Titan,The Tides of Titan,crew_moments_setup.py
+Game,62be331e8bd7,Disque : Les Marées de Titan,Record: The Tides of Titan,crew_moments_setup.py
+Game,57f0c9f36eda,Une vieille chanson que tout le personnel connaît par cœur.,An old song the whole staff knows by heart.,crew_moments_setup.py
+Game,43a71f7c6c00,Photo d'une petite fille,Photo of a little girl,crew_moments_setup.py
+Game,6eec09d40b27,"Au dos : « Lina, 6 ans. Reviens vite, maman. »","On the back: ""Lina, age 6. Come home soon, Mommy.""",crew_moments_setup.py
+Game,08961a8c0425,Plaques militaires,Dog tags,crew_moments_setup.py
+Game,b3e80596d502,"Deux plaques sur une chaînette. VARGA, I.","Two tags on a chain. VARGA, I.",crew_moments_setup.py
+Game,902fc298088d,Carnet de recettes,Recipe notebook,crew_moments_setup.py
+Game,6410dc90dc55,"Écriture serrée, taches de gras. Trente ans de cuisine.","Cramped handwriting, grease stains. Thirty years of cooking.",crew_moments_setup.py
+Game,38b154a37eee,Figurine de navette,Shuttle figurine,crew_moments_setup.py
+Game,e8dd6f83f0a7,Une navette taillée dans le bois. Sur l'aile : « Pétrel ».,"A shuttle carved out of wood. On the wing: ""Pétrel"".",crew_moments_setup.py

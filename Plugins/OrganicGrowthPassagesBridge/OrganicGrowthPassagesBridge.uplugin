@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Organic Growth ↔ Passages (bridge)",
+	"Description": "The growth blocks and opens passages: bulkheads of a consumed zone are sealed shut by it (reason Passage.Seal.Growth), and a breach the growth eats open opens the passages that share its link tags (a grille, a hatch) for good.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrganicGrowthPassagesBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "OrganicGrowth", "Enabled": true },
+		{ "Name": "Passages", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

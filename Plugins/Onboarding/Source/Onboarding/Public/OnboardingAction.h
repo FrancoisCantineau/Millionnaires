@@ -21,6 +21,10 @@ public:
 	/** Also run when the scenario is skipped, so the world ends up as if the beat was played (a door unlocked, a mission given). */
 	UPROPERTY(EditAnywhere, Category = "Action")
 	bool bRunWhenSkipped = false;
+
+	/** In a beat's On Started: also run when the beat goes on after a load, or in another body (a call that must ring again). Lines and world changes stay off, they already happened. */
+	UPROPERTY(EditAnywhere, Category = "Action")
+	bool bRunWhenResumed = false;
 };
 
 /** Says a line (voice + subtitle). */

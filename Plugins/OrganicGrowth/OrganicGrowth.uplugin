@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Organic Growth",
+	"Description": "A living growth that spreads through the areas of a level with game time: it starts from hearts, grows, spreads to neighbouring areas, creeps over walls, closes doorways with obstructions and eats through panels (breaches that open new paths). It can be cut back (regrows) or burnt (stays away longer); killing a heart makes its area wither. Area levels, hearts and cleared growth are saved. Event bus events, a hand torch component and console commands.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrganicGrowth",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

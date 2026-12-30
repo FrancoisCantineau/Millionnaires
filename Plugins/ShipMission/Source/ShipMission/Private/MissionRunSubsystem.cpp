@@ -63,31 +63,43 @@ bool UMissionRunSubsystem::StartMission(UMissionDefinition* Mission)
 		return false;
 	}
 
-	if (Offers.Remove(Mission) > 0)
+	// A mission that waited on the dashboard keeps its clock and what already happened.
+	FMissionProgress Progress;
+	Progress.StartTime = Now();
+	const int32 OfferIndex = FindOffer(Mission);
+	const bool bWasOffered = OfferIndex != INDEX_NONE;
+	if (bWasOffered)
 	{
-		OnOffersChanged.Broadcast();
+		Progress = Offers[OfferIndex];
+		Offers.RemoveAt(OfferIndex);
 	}
 
 	ActiveMission = Mission;
-	CompletedObjectives.Reset();
-	FiredCues.Reset();
-	EventObjectiveCounts.Reset();
-	StartTime = Now();
+	CompletedObjectives = Progress.CompletedObjectives;
+	FiredCues = Progress.FiredCues;
+	EventObjectiveCounts = Progress.EventCounts;
+	StartTime = Progress.StartTime;
 	ClockOffset = 0.0;
-	PressureLevel = 0;
+	PressureLevel = Progress.PressureLevel;
 	bLeftStartArea = false;
+	State = EMissionRunState::None; // the last mission's end: starting again must be announced
 
 	World->GetTimerManager().SetTimer(TickHandle, this, &UMissionRunSubsystem::TickMission, ShipMission::TickInterval, true);
 	SubscribeEventObjectives();
 
-	UE_LOG(LogShipMission, Log, TEXT("Mission %s started: the ship clock runs."), *Mission->GetName());
+	UE_LOG(LogShipMission, Log, TEXT("Mission %s started, %.0f s after its problem appeared."), *Mission->GetName(), GetElapsedTime());
 
 	const bool bInStartArea = AreasInside.Contains(GetStartArea());
 	SetState(bInStartArea ? EMissionRunState::Ready : EMissionRunState::Outbound);
+	if (bWasOffered)
+	{
+		OnOffersChanged.Broadcast();
+	}
 	Publish(TAG_Event_Mission_Started);
 	FireCues(EMissionCueTrigger::OnMissionStarted);
+	CatchUpEscalation();
 
-	if (IsMissionRunning() && !bInStartArea)
+	if (ActiveMission == Mission && IsMissionRunning() && !bInStartArea)
 	{
 		// The problem appeared while the player was already out.
 		bLeftStartArea = true;
@@ -102,6 +114,83 @@ bool UMissionRunSubsystem::StartMission(UMissionDefinition* Mission)
 		}
 	}
 	return true;
+}
+
+bool UMissionRunSubsystem::CanTakeMission(const UMissionDefinition* Mission) const
+{
+	if (!Mission)
+	{
+		return false;
+	}
+	return !IsMissionRunning() || (State == EMissionRunState::Ready && ActiveMission != Mission);
+}
+
+bool UMissionRunSubsystem::TakeMission(UMissionDefinition* Mission)
+{
+	if (!CanTakeMission(Mission))
+	{
+		return false;
+	}
+	if (IsMissionRunning())
+	{
+		// Not gone yet: the other problem waits on the dashboard, with the time already lost.
+		MoveRunningToOffers();
+	}
+	return StartMission(Mission);
+}
+
+void UMissionRunSubsystem::MoveRunningToOffers()
+{
+	const FMissionProgress Previous = MakeProgress();
+	Publish(TAG_Event_Mission_Aborted);
+	FinishMission(EMissionRunState::Aborted);
+	const int32 Known = FindOffer(Previous.Mission);
+	if (Known == INDEX_NONE)
+	{
+		Offers.Add(Previous);
+	}
+	else
+	{
+		Offers[Known] = Previous; // a listener offered it again: keep its clock
+	}
+	OnOffersChanged.Broadcast();
+}
+
+bool UMissionRunSubsystem::PostponeMission()
+{
+	if (!ActiveMission || (State != EMissionRunState::Ready && State != EMissionRunState::Outbound))
+	{
+		return false;
+	}
+	MoveRunningToOffers();
+	return true;
+}
+
+void UMissionRunSubsystem::ResolveMissionExternally()
+{
+	if (!IsMissionRunning() || State == EMissionRunState::Returning)
+	{
+		return;
+	}
+	if (State == EMissionRunState::Ready)
+	{
+		AbortMission();
+		return;
+	}
+	// Several passes: an objective of a later step only opens once the ones before are done.
+	const UMissionDefinition* Mission = ActiveMission;
+	const FGameplayTagContainer Required = Mission->GetRequiredObjectives();
+	for (int32 Pass = 0; Pass < Required.Num(); ++Pass)
+	{
+		for (const FGameplayTag& Objective : Required)
+		{
+			if (ActiveMission != Mission || !IsMissionRunning() || State == EMissionRunState::Returning)
+			{
+				return; // done, or a listener ended the mission or started another
+			}
+			CompleteObjective(Objective); // ignored when already done
+		}
+	}
 }
 
 void UMissionRunSubsystem::AbortMission()
@@ -126,6 +215,43 @@ void UMissionRunSubsystem::FailMission()
 	FinishMission(EMissionRunState::Failed);
 }
 
+bool UMissionRunSubsystem::LoseMission(UMissionDefinition* Mission)
+{
+	if (!Mission)
+	{
+		return false;
+	}
+	if (IsMissionRunning() && ActiveMission == Mission)
+	{
+		FailMission();
+		return true;
+	}
+	if (!WithdrawOffer(Mission))
+	{
+		return false;
+	}
+	UE_LOG(LogShipMission, Log, TEXT("Mission %s lost: nobody went in time."), *Mission->GetName());
+	// Not Event.Mission.Failed: that one ends the running mission for those who listen (crew relay).
+	PublishFor(Mission, TAG_Event_Mission_Lost, FGameplayTag(), /*bWithPayload*/ true);
+	const TArray<FMissionCue> Cues = Mission->Cues; // copy: a listener could change the data asset
+	for (const FMissionCue& Cue : Cues)
+	{
+		if (Cue.Trigger == EMissionCueTrigger::OnFailed)
+		{
+			PlayCue(Mission, Cue);
+		}
+	}
+	return true;
+}
+
+void UMissionRunSubsystem::PlayCue(UMissionDefinition* Mission, const FMissionCue& InCue)
+{
+	FMissionCue Cue = InCue;
+	OnEditCue.Broadcast(Mission, Cue);
+	OnMissionCue.Broadcast(Mission, Cue);
+	PublishFor(Mission, TAG_Event_Mission_Cue, Cue.CueTag, /*bWithPayload*/ false);
+}
+
 void UMissionRunSubsystem::CompleteObjective(FGameplayTag ObjectiveTag)
 {
 	if (!IsObjectivePending(ObjectiveTag))
@@ -140,8 +266,8 @@ void UMissionRunSubsystem::CompleteObjective(FGameplayTag ObjectiveTag)
 	Publish(TAG_Event_Mission_ObjectiveCompleted, ObjectiveTag);
 	FireCues(EMissionCueTrigger::OnObjectiveCompleted, ObjectiveTag);
 
-	// A cue listener may have ended the mission from Blueprint.
-	if (!ActiveMission || !IsMissionRunning())
+	// A listener may have ended the mission, or completed the last objective (already returning).
+	if (!ActiveMission || !IsMissionRunning() || State == EMissionRunState::Returning)
 	{
 		return;
 	}
@@ -246,7 +372,8 @@ bool UMissionRunSubsystem::IsObjectivePending(FGameplayTag ObjectiveTag) const
 		&& IsMissionRunning()
 		&& ObjectiveTag.IsValid()
 		&& ActiveMission->GetRequiredObjectives().HasTagExact(ObjectiveTag)
-		&& !CompletedObjectives.HasTagExact(ObjectiveTag);
+		&& !CompletedObjectives.HasTagExact(ObjectiveTag)
+		&& ActiveMission->IsObjectiveOpen(ObjectiveTag, CompletedObjectives);
 }
 
 // ------------------------------------------------------------------
@@ -274,7 +401,8 @@ void UMissionRunSubsystem::TickMission()
 
 void UMissionRunSubsystem::TrySucceed()
 {
-	if (State == EMissionRunState::Returning && AreasInside.Contains(GetReturnArea()))
+	FMissionReturnHold Hold;
+	if (State == EMissionRunState::Returning && AreasInside.Contains(GetReturnArea()) && !GetReturnHold(Hold))
 	{
 		UE_LOG(LogShipMission, Log, TEXT("Mission %s succeeded after %.0f s."),
 			ActiveMission ? *ActiveMission->GetName() : TEXT("?"), GetElapsedTime());
@@ -285,8 +413,24 @@ void UMissionRunSubsystem::TrySucceed()
 	}
 }
 
+void UMissionRunSubsystem::SetReturnHolder(FName Holder)
+{
+	if (State == EMissionRunState::Returning)
+	{
+		ReturnHolder = Holder;
+		TrySucceed();
+	}
+}
+
+bool UMissionRunSubsystem::GetReturnHold(FMissionReturnHold& OutHold) const
+{
+	return State == EMissionRunState::Returning && !ReturnHolder.IsNone()
+		&& DescribeReturnHold.IsBound() && DescribeReturnHold.Execute(ReturnHolder, OutHold);
+}
+
 void UMissionRunSubsystem::FinishMission(EMissionRunState FinalState)
 {
+	ReturnHolder = NAME_None;
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().ClearTimer(TickHandle);
@@ -343,7 +487,22 @@ void UMissionRunSubsystem::FireCues(EMissionCueTrigger Trigger, FGameplayTag Fil
 	}
 }
 
-void UMissionRunSubsystem::FireCue(int32 CueIndex)
+void UMissionRunSubsystem::CatchUpEscalation()
+{
+	const UMissionDefinition* Mission = ActiveMission;
+	const float Elapsed = GetElapsedTime();
+	for (int32 Index = 0; Mission && ActiveMission == Mission && IsMissionRunning() && Index < Mission->Cues.Num(); ++Index)
+	{
+		const FMissionCue& Cue = Mission->Cues[Index];
+		// Steps due right now (0 s) are not late: the tick says them normally.
+		if (Cue.Trigger == EMissionCueTrigger::AtElapsed && Cue.ElapsedSeconds + 1.f < Elapsed && !FiredCues.Contains(Index))
+		{
+			FireCue(Index, /*bSilent*/ true);
+		}
+	}
+}
+
+void UMissionRunSubsystem::FireCue(int32 CueIndex, bool bSilent)
 {
 	if (!ActiveMission || !ActiveMission->Cues.IsValidIndex(CueIndex))
 	{
@@ -353,7 +512,12 @@ void UMissionRunSubsystem::FireCue(int32 CueIndex)
 	FiredCues.Add(CueIndex);
 
 	// Copy: a listener could change the data asset's array while we broadcast.
-	const FMissionCue Cue = ActiveMission->Cues[CueIndex];
+	FMissionCue Cue = ActiveMission->Cues[CueIndex];
+	if (bSilent)
+	{
+		Cue.Voice = nullptr;
+		Cue.Subtitle = FText::GetEmpty();
+	}
 	UE_LOG(LogShipMission, Verbose, TEXT("Cue %d fired (%s)."), CueIndex, *Cue.CueTag.ToString());
 
 	if (Cue.bRaisesPressure)
@@ -363,11 +527,17 @@ void UMissionRunSubsystem::FireCue(int32 CueIndex)
 		Publish(TAG_Event_Mission_PressureRaised);
 	}
 
+	OnEditCue.Broadcast(ActiveMission, Cue);
 	OnMissionCue.Broadcast(ActiveMission, Cue);
 	Publish(TAG_Event_Mission_Cue, Cue.CueTag);
 }
 
 void UMissionRunSubsystem::Publish(const FGameplayTag& EventTag, const FGameplayTag& ExtraTag) const
+{
+	PublishFor(ActiveMission, EventTag, ExtraTag, /*bWithPayload*/ false);
+}
+
+void UMissionRunSubsystem::PublishFor(UMissionDefinition* Mission, const FGameplayTag& EventTag, const FGameplayTag& ExtraTag, bool bWithPayload) const
 {
 	const UWorld* World = GetWorld();
 	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
@@ -380,13 +550,17 @@ void UMissionRunSubsystem::Publish(const FGameplayTag& EventTag, const FGameplay
 	FEventContext Context;
 	Context.EventTag = EventTag;
 	Context.WorldTimeSeconds = World->GetTimeSeconds();
-	if (ActiveMission && ActiveMission->MissionTag.IsValid())
+	if (Mission && Mission->MissionTag.IsValid())
 	{
-		Context.AdditionalTags.AddTag(ActiveMission->MissionTag);
+		Context.AdditionalTags.AddTag(Mission->MissionTag);
 	}
 	if (ExtraTag.IsValid())
 	{
 		Context.AdditionalTags.AddTag(ExtraTag);
+	}
+	if (bWithPayload)
+	{
+		Context.Payload = Mission;
 	}
 	Bus->Broadcast(EventTag, Context);
 }
@@ -422,6 +596,10 @@ void UMissionRunSubsystem::HandleClockRebased(double Delta)
 {
 	// The elapsed time of the run stays the same when a save moves the clock.
 	StartTime += Delta;
+	for (FMissionProgress& Offer : Offers)
+	{
+		Offer.StartTime += Delta;
+	}
 }
 
 // ------------------------------------------------------------------
@@ -430,11 +608,13 @@ void UMissionRunSubsystem::HandleClockRebased(double Delta)
 
 bool UMissionRunSubsystem::OfferMission(UMissionDefinition* Mission)
 {
-	if (!Mission || Offers.Contains(Mission) || (IsMissionRunning() && ActiveMission == Mission))
+	if (!Mission || IsMissionOffered(Mission) || (IsMissionRunning() && ActiveMission == Mission))
 	{
 		return false;
 	}
-	Offers.Add(Mission);
+	FMissionProgress& Offer = Offers.AddDefaulted_GetRef();
+	Offer.Mission = Mission;
+	Offer.StartTime = Now();
 	UE_LOG(LogShipMission, Log, TEXT("Mission %s offered on the dashboard."), *Mission->GetName());
 
 	if (UGameplayEventBus* Bus = UGameplayEventBus::Get(GetWorld()))
@@ -454,10 +634,12 @@ bool UMissionRunSubsystem::OfferMission(UMissionDefinition* Mission)
 
 bool UMissionRunSubsystem::WithdrawOffer(UMissionDefinition* Mission)
 {
-	if (Offers.Remove(Mission) == 0)
+	const int32 Index = FindOffer(Mission);
+	if (Index == INDEX_NONE)
 	{
 		return false;
 	}
+	Offers.RemoveAt(Index);
 	OnOffersChanged.Broadcast();
 	return true;
 }
@@ -465,19 +647,233 @@ bool UMissionRunSubsystem::WithdrawOffer(UMissionDefinition* Mission)
 TArray<UMissionDefinition*> UMissionRunSubsystem::GetOfferedMissions() const
 {
 	TArray<UMissionDefinition*> Result;
-	for (UMissionDefinition* Mission : Offers)
+	for (const FMissionProgress& Offer : Offers)
 	{
-		if (Mission)
+		if (Offer.Mission)
 		{
-			Result.Add(Mission);
+			Result.Add(Offer.Mission);
 		}
 	}
 	return Result;
 }
 
+int32 UMissionRunSubsystem::FindOffer(const UMissionDefinition* Mission) const
+{
+	return Offers.IndexOfByPredicate([Mission](const FMissionProgress& Offer) { return Mission && Offer.Mission == Mission; });
+}
+
+float UMissionRunSubsystem::GetTimeSinceProblem(const UMissionDefinition* Mission) const
+{
+	if (Mission && Mission == ActiveMission && IsMissionRunning())
+	{
+		return GetElapsedTime();
+	}
+	const int32 Index = FindOffer(Mission);
+	return Index != INDEX_NONE ? static_cast<float>(Now() - Offers[Index].StartTime) : 0.f;
+}
+
 bool UMissionRunSubsystem::IsMissionOffered(const UMissionDefinition* Mission) const
 {
-	return Mission && Offers.Contains(Mission);
+	return FindOffer(Mission) != INDEX_NONE;
+}
+
+void UMissionRunSubsystem::SetMissionNote(const UMissionDefinition* Mission, FName Source, const FText& Status, const TArray<FText>& Lines, bool bHelpOnTheWay)
+{
+	if (!Mission)
+	{
+		return;
+	}
+	const bool bEmpty = Status.IsEmpty() && Lines.IsEmpty();
+	TArray<FMissionNote>* Existing = Notes.Find(Mission);
+	if (bEmpty)
+	{
+		if (Existing)
+		{
+			Existing->RemoveAll([Source](const FMissionNote& Note) { return Note.Source == Source; });
+			if (Existing->IsEmpty())
+			{
+				Notes.Remove(Mission);
+			}
+		}
+		return;
+	}
+	TArray<FMissionNote>& List = Existing ? *Existing : Notes.Add(Mission);
+	FMissionNote* Note = List.FindByPredicate([Source](const FMissionNote& Other) { return Other.Source == Source; });
+	if (!Note)
+	{
+		Note = &List.AddDefaulted_GetRef();
+		Note->Source = Source;
+	}
+	Note->Status = Status;
+	Note->Lines = Lines;
+	Note->bHelpOnTheWay = bHelpOnTheWay;
+}
+
+bool UMissionRunSubsystem::IsHelpOnTheWay(const UMissionDefinition* Mission) const
+{
+	const TArray<FMissionNote>* Found = Mission ? Notes.Find(Mission) : nullptr;
+	return Found && Found->ContainsByPredicate([](const FMissionNote& Note) { return Note.bHelpOnTheWay; });
+}
+
+TArray<FMissionNote> UMissionRunSubsystem::GetMissionNotes(const UMissionDefinition* Mission) const
+{
+	const TArray<FMissionNote>* Found = Mission ? Notes.Find(Mission) : nullptr;
+	return Found ? *Found : TArray<FMissionNote>();
+}
+
+// ------------------------------------------------------------------
+// What the level holds
+// ------------------------------------------------------------------
+
+bool UMissionRunSubsystem::AreObjectivesPlaced(const UMissionDefinition* Mission) const
+{
+	if (!Mission)
+	{
+		return false;
+	}
+	for (const FGameplayTag& Objective : Mission->ObjectiveTags)
+	{
+		if (!PlacedObjectives.Contains(Objective))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void UMissionRunSubsystem::AddPlacedObjective(const FGameplayTag& ObjectiveTag)
+{
+	if (ObjectiveTag.IsValid())
+	{
+		PlacedObjectives.FindOrAdd(ObjectiveTag)++;
+		OnObjectivesPlaced.Broadcast();
+	}
+}
+
+void UMissionRunSubsystem::RemovePlacedObjective(const FGameplayTag& ObjectiveTag)
+{
+	int32* Count = PlacedObjectives.Find(ObjectiveTag);
+	if (Count && --(*Count) <= 0)
+	{
+		PlacedObjectives.Remove(ObjectiveTag);
+	}
+}
+
+// ------------------------------------------------------------------
+// Save
+// ------------------------------------------------------------------
+
+FMissionProgress UMissionRunSubsystem::MakeProgress() const
+{
+	FMissionProgress Progress;
+	Progress.Mission = ActiveMission;
+	Progress.StartTime = StartTime - ClockOffset;
+	Progress.FiredCues = FiredCues;
+	Progress.PressureLevel = PressureLevel;
+	Progress.CompletedObjectives = CompletedObjectives;
+	Progress.EventCounts = EventObjectiveCounts;
+	return Progress;
+}
+
+FMissionProgressSaveData UMissionRunSubsystem::ToSaveData(const FMissionProgress& Progress, double Now)
+{
+	FMissionProgressSaveData Data;
+	Data.Mission = Progress.Mission.Get();
+	Data.ElapsedSeconds = Now - Progress.StartTime;
+	Data.FiredCues = Progress.FiredCues.Array();
+	Data.PressureLevel = Progress.PressureLevel;
+	Data.CompletedObjectives = Progress.CompletedObjectives;
+	Data.EventCounts = Progress.EventCounts;
+	return Data;
+}
+
+bool UMissionRunSubsystem::FromSaveData(const FMissionProgressSaveData& Data, double Now, FMissionProgress& OutProgress)
+{
+	OutProgress = FMissionProgress();
+	OutProgress.Mission = Data.Mission.LoadSynchronous();
+	if (!OutProgress.Mission)
+	{
+		return false;
+	}
+	OutProgress.StartTime = Now - Data.ElapsedSeconds;
+	for (const int32 Index : Data.FiredCues)
+	{
+		OutProgress.FiredCues.Add(Index);
+	}
+	OutProgress.PressureLevel = Data.PressureLevel;
+	OutProgress.CompletedObjectives = Data.CompletedObjectives;
+	OutProgress.EventCounts = Data.EventCounts;
+	return true;
+}
+
+FMissionRunSaveData UMissionRunSubsystem::GetSaveData() const
+{
+	FMissionRunSaveData Data;
+	const double Time = Now();
+	for (const FMissionProgress& Offer : Offers)
+	{
+		Data.Offers.Add(ToSaveData(Offer, Time));
+	}
+	if (ActiveMission && IsMissionRunning())
+	{
+		Data.State = State;
+		Data.Running = ToSaveData(MakeProgress(), Time);
+		Data.bLeftStartArea = bLeftStartArea;
+		Data.ReturnHolder = ReturnHolder;
+	}
+	return Data;
+}
+
+void UMissionRunSubsystem::RestoreSaveData(const FMissionRunSaveData& Data)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	const double Time = Now();
+
+	// What ran here belongs to the time line we leave: gone, without the cost of a failure.
+	if (IsMissionRunning())
+	{
+		Publish(TAG_Event_Mission_Aborted);
+	}
+	World->GetTimerManager().ClearTimer(TickHandle);
+	UnsubscribeEventObjectives();
+	ActiveMission = nullptr;
+	ReturnHolder = NAME_None;
+	SetState(EMissionRunState::None);
+
+	Offers.Reset();
+	for (const FMissionProgressSaveData& Saved : Data.Offers)
+	{
+		FMissionProgress Offer;
+		if (FromSaveData(Saved, Time, Offer))
+		{
+			Offers.Add(Offer);
+		}
+	}
+
+	FMissionProgress Running;
+	if (Data.State != EMissionRunState::None && FromSaveData(Data.Running, Time, Running))
+	{
+		ActiveMission = Running.Mission;
+		StartTime = Running.StartTime;
+		ClockOffset = 0.0;
+		FiredCues = Running.FiredCues;
+		PressureLevel = Running.PressureLevel;
+		CompletedObjectives = Running.CompletedObjectives;
+		EventObjectiveCounts = Running.EventCounts;
+		bLeftStartArea = Data.bLeftStartArea;
+		ReturnHolder = Data.ReturnHolder;
+
+		World->GetTimerManager().SetTimer(TickHandle, this, &UMissionRunSubsystem::TickMission, ShipMission::TickInterval, true);
+		SubscribeEventObjectives();
+		SetState(Data.State);
+		// The systems that only know a mission runs by this event (crew relay) need it again.
+		Publish(TAG_Event_Mission_Started);
+	}
+	OnOffersChanged.Broadcast();
 }
 
 // ------------------------------------------------------------------

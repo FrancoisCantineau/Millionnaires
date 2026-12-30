@@ -52,7 +52,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Creature.Archetype`, `Creature.Archetype.Lightbound`, `Creature.Archetype.Listener`, `Creature.Archetype.Mimic`, `Creature.Archetype.Signature`, `Creature.Archetype.Stalker`, `Creature.State.Ambush`, `Creature.State.Awakened`, `Creature.State.Emboldened`, `Creature.State.Frozen`, `Creature.State.Hidden`, `Creature.State.Hunting`, `Creature.State.Revealed`, `Creature.Token.Attack`, `Creature.Token.Reveal`, `Creature.Token.ShadowStep`, `Event.Atmosphere.Lull`, `Event.Atmosphere.Peak`, `Event.Threat.Attack`, `Event.Threat.Disturb`, `Event.Threat.Frozen`, `Event.Threat.Hunting`, `Event.Threat.Lost`, `Event.Threat.Lure`, `Event.Threat.Moved`, `Event.Threat.Noticed`, `Event.Threat.Reappeared`, `Event.Threat.Seen`, `Event.Threat.Spawned`
+`Creature.Archetype`, `Creature.Archetype.Lightbound`, `Creature.Archetype.Listener`, `Creature.Archetype.Mimic`, `Creature.Archetype.Signature`, `Creature.Archetype.Stalker`, `Creature.State.Ambush`, `Creature.State.Awakened`, `Creature.State.Emboldened`, `Creature.State.Frozen`, `Creature.State.Hidden`, `Creature.State.Hunting`, `Creature.State.Revealed`, `Creature.Token.Attack`, `Creature.Token.Reveal`, `Creature.Token.ShadowStep`, `Event.Atmosphere.BuildUp`, `Event.Atmosphere.Lull`, `Event.Atmosphere.Peak`, `Event.Threat.Attack`, `Event.Threat.Disturb`, `Event.Threat.Frozen`, `Event.Threat.Heard`, `Event.Threat.Hunting`, `Event.Threat.Killed`, `Event.Threat.Lost`, `Event.Threat.Lure`, `Event.Threat.Moved`, `Event.Threat.Noticed`, `Event.Threat.Reappeared`, `Event.Threat.Seen`, `Event.Threat.Spawned`, `Event.Threat.Wounded`
 
 ### Event bus tags it reacts to or sends by name
 

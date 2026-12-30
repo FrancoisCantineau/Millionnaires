@@ -198,6 +198,23 @@ void UDeckMapSubsystem::SetLinkBlocked(FName LinkId, bool bBlocked)
 	++Revision;
 }
 
+void UDeckMapSubsystem::SetLinkBothWays(FName LinkId, bool bBothWays)
+{
+	if (LinkId.IsNone() || BothWaysLinks.Contains(LinkId) == bBothWays)
+	{
+		return;
+	}
+	if (bBothWays)
+	{
+		BothWaysLinks.Add(LinkId);
+	}
+	else
+	{
+		BothWaysLinks.Remove(LinkId);
+	}
+	++Revision;
+}
+
 bool UDeckMapSubsystem::IsLinkUsable(const UDeckMapDefinition& Map, const FDeckMapLink& Link) const
 {
 	if (BlockedLinks.Contains(Link.Id))
@@ -296,7 +313,8 @@ TArray<FName> UDeckMapSubsystem::ComputeRouteIds(const UDeckMapDefinition& Map) 
 
 	return Map.FindRoute(FromRoom, ToRoom,
 		[this, &Map](const FDeckMapLink& Link) { return IsLinkUsable(Map, Link); },
-		[this, &Map](FName RoomId) { return !GetRoomState(Map, RoomId).bBlocked; });
+		[this, &Map](FName RoomId) { return !GetRoomState(Map, RoomId).bBlocked; },
+		[this](const FDeckMapLink& Link) { return !Link.bOneWay || IsLinkBothWays(Link.Id); });
 }
 
 TArray<FDeckMapRoomRef> UDeckMapSubsystem::ComputeRoute(UDeckMapDefinition* Map) const

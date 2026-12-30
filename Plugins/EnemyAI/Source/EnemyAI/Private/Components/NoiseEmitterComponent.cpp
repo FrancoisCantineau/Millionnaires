@@ -4,7 +4,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 
 UNoiseEmitterComponent::UNoiseEmitterComponent()
 {
@@ -64,7 +64,7 @@ void UNoiseEmitterComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	StepTimer = 0.0f;
 
 	float Loudness = FMath::GetMappedRangeValueClamped(FVector2D(SilentSpeed, FMath::Max(LoudSpeed, SilentSpeed + 1.0f)), FVector2D(0.15f, 1.0f), Speed) * MaxStepLoudness;
-	if (Character && Character->bIsCrouched)
+	if (Character && Character->IsCrouched())
 	{
 		Loudness *= CrouchMultiplier;
 	}
@@ -90,5 +90,5 @@ void UNoiseEmitterComponent::ReportNoise(FVector Location, float Loudness, float
 	{
 		return;
 	}
-	UAISense_Hearing::ReportNoiseEvent(Owner->GetWorld(), Location, FinalLoudness, Owner, MaxRange, Tag);
+	UGameplayNoiseSubsystem::Report(Owner->GetWorld(), Location, FinalLoudness, Owner, MaxRange, Tag);
 }

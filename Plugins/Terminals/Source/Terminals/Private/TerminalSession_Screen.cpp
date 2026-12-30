@@ -2,21 +2,28 @@
 
 #include "TerminalSession.h"
 
-#include "Text/GameTextSettings.h"
+#include "Input/PlayerDevice.h"
 #include "TerminalActor.h"
 #include "TerminalDefinition.h"
+#include "TerminalLetterGrid.h"
 #include "TerminalSettings.h"
 #include "TerminalStep.h"
 #include "TerminalSubsystem.h"
+#include "TerminalText.h"
 
 #define LOCTEXT_NAMESPACE "Terminals"
 
 namespace TerminalScreenPrivate
 {
-	static FText Txt(const TCHAR* Key, const FText& Default)
+	using TerminalText::Txt;
+
+	/** The button's name on a gamepad. */
+	static FText Pad(const FKey& Key)
 	{
-		return GameText::Get(FName(Key), Default);
+		return PlayerDevice::GetKeyName(Key);
 	}
+	static FText PadA() { return Pad(EKeys::Gamepad_FaceButton_Bottom); }
+	static FText PadB() { return Pad(EKeys::Gamepad_FaceButton_Right); }
 }
 
 using namespace TerminalScreenPrivate;
@@ -63,10 +70,14 @@ void UTerminalSession::RebuildScreen(bool bAnimateText)
 		Out.Lines.Add(FTerminalLine());
 		AddWrapped(Out, ConfirmQuestion, ETerminalLineStyle::Bright);
 		Out.Lines.Add(FTerminalLine());
-		Out.Lines.Add(FTerminalLine(Display(Txt(TEXT("Terminals.YesNo"), LOCTEXT("YesNo", "[Y] YES   [N] NO")))));
+		Out.Lines.Add(FTerminalLine(Display(PlayerDevice::IsUsingGamepad()
+			? FText::Format(Txt(TEXT("Terminals.YesNo.Pad"), LOCTEXT("YesNoPad", "[{0}] YES   [{1}] NO")), PadA(), PadB())
+			: Txt(TEXT("Terminals.YesNo"), LOCTEXT("YesNo", "[Y] YES   [N] NO")))));
 		Out.CursorLine = Out.Lines.Num() - 1;
 		Out.CursorColumn = Out.Lines.Last().Text.Len() + 1;
-		Out.Footer = Display(Txt(TEXT("Terminals.Footer.Confirm"), LOCTEXT("FooterConfirm", "[Y/N] ANSWER")));
+		Out.Footer = Display(PlayerDevice::IsUsingGamepad()
+			? FText::Format(Txt(TEXT("Terminals.Footer.Confirm.Pad"), LOCTEXT("FooterConfirmPad", "[{0}/{1}] ANSWER")), PadA(), PadB())
+			: Txt(TEXT("Terminals.Footer.Confirm"), LOCTEXT("FooterConfirm", "[Y/N] ANSWER")));
 		break;
 
 	case ETerminalMode::Busy:
@@ -84,7 +95,9 @@ void UTerminalSession::RebuildScreen(bool bAnimateText)
 			Out.Lines.Add(FTerminalLine(Line, MessageStyle));
 		}
 		Out.Lines.Add(FTerminalLine());
-		Out.Lines.Add(FTerminalLine(Display(Txt(TEXT("Terminals.AnyKey"), LOCTEXT("AnyKey", "PRESS ANY KEY"))), ETerminalLineStyle::Dim));
+		Out.Lines.Add(FTerminalLine(Display(PlayerDevice::IsUsingGamepad()
+			? FText::Format(Txt(TEXT("Terminals.AnyKey.Pad"), LOCTEXT("AnyKeyPad", "PRESS {0}")), PadA())
+			: Txt(TEXT("Terminals.AnyKey"), LOCTEXT("AnyKey", "PRESS ANY KEY"))), ETerminalLineStyle::Dim));
 		Out.CursorLine = Out.Lines.Num() - 1;
 		Out.CursorColumn = Out.Lines.Last().Text.Len() + 1;
 		break;
@@ -99,7 +112,9 @@ void UTerminalSession::RebuildScreen(bool bAnimateText)
 		{
 			Out.Lines = ActiveStep->BuildLines(this);
 			const FText Footer = ActiveStep->GetFooter();
-			Out.Footer = Display(Footer.IsEmpty() ? Txt(TEXT("Terminals.Footer.Step"), LOCTEXT("FooterStep", "[ESC] ABORT")) : Footer);
+			Out.Footer = Display(!Footer.IsEmpty() ? Footer : (PlayerDevice::IsUsingGamepad()
+				? FText::Format(Txt(TEXT("Terminals.Footer.Step.Pad"), LOCTEXT("FooterStepPad", "[{0}] ABORT")), PadB())
+				: Txt(TEXT("Terminals.Footer.Step"), LOCTEXT("FooterStep", "[ESC] ABORT"))));
 		}
 		break;
 
@@ -223,12 +238,14 @@ void UTerminalSession::BuildMenu(FTerminalScreen& Out)
 	{
 		Out.Lines.Add(EntryLines[i]);
 	}
-	Out.Footer = Display(Txt(TEXT("Terminals.Footer.Menu"), LOCTEXT("FooterMenu", "[UP/DOWN] SELECT  [ENTER] OPEN  [BACKSPACE] BACK")));
+	Out.Footer = Display(PlayerDevice::IsUsingGamepad()
+		? FText::Format(Txt(TEXT("Terminals.Footer.Menu.Pad"), LOCTEXT("FooterMenuPad", "[UP/DOWN] SELECT  [{0}] OPEN  [{1}] BACK")), PadA(), PadB())
+		: Txt(TEXT("Terminals.Footer.Menu"), LOCTEXT("FooterMenu", "[UP/DOWN] SELECT  [ENTER] OPEN  [BACKSPACE] BACK")));
 }
 
 void UTerminalSession::BuildDocument(FTerminalScreen& Out)
 {
-	const FTerminalDocument* Doc = Definition ? Definition->FindDocument(OpenDocumentId) : nullptr;
+	const FTerminalDocument* Doc = OpenDocumentId.IsNone() ? &LiveDocument : (Definition ? Definition->FindDocument(OpenDocumentId) : nullptr);
 	if (!Doc)
 	{
 		return;
@@ -267,7 +284,9 @@ void UTerminalSession::BuildDocument(FTerminalScreen& Out)
 	{
 		Out.HeaderRight = FString::Printf(TEXT("%d-%d / %d"), DocumentScroll + 1, FMath::Min(All.Num(), DocumentScroll + Rows), All.Num());
 	}
-	Out.Footer = Display(Txt(TEXT("Terminals.Footer.Document"), LOCTEXT("FooterDocument", "[UP/DOWN] SCROLL  [BACKSPACE] BACK")));
+	Out.Footer = Display(PlayerDevice::IsUsingGamepad()
+		? FText::Format(Txt(TEXT("Terminals.Footer.Document.Pad"), LOCTEXT("FooterDocumentPad", "[UP/DOWN] SCROLL  [{0}] BACK")), PadB())
+		: Txt(TEXT("Terminals.Footer.Document"), LOCTEXT("FooterDocument", "[UP/DOWN] SCROLL  [BACKSPACE] BACK")));
 }
 
 void UTerminalSession::BuildPrompt(FTerminalScreen& Out)
@@ -307,6 +326,18 @@ void UTerminalSession::BuildPrompt(FTerminalScreen& Out)
 	Out.CursorLine = Out.Lines.Num() - 1;
 	Out.CursorColumn = Out.Lines.Last().Text.Len();
 
+	const bool bPad = PlayerDevice::IsUsingGamepad();
+	if (bPad)
+	{
+		Out.Lines.Add(FTerminalLine());
+		const FTerminalLetterGrid First;
+		for (const FString& Line : (Letters ? *Letters : First).Draw(Display(Txt(TEXT("Terminals.Letters.Erase"), LOCTEXT("LettersErase", "ERASE"))),
+			Display(Txt(TEXT("Terminals.Letters.Validate"), LOCTEXT("LettersValidate", "VALIDATE")))))
+		{
+			Out.Lines.Add(FTerminalLine(Line));
+		}
+	}
+
 	if (!PromptError.IsEmpty())
 	{
 		Out.Lines.Add(FTerminalLine());
@@ -318,9 +349,13 @@ void UTerminalSession::BuildPrompt(FTerminalScreen& Out)
 	if (bCanComplete)
 	{
 		Out.Lines.Add(FTerminalLine());
-		AddWrapped(Out, Display(Txt(TEXT("Terminals.KnownCode"), LOCTEXT("KnownCode", "[TAB] TYPE THE CODE YOU FOUND"))), ETerminalLineStyle::Dim);
+		AddWrapped(Out, Display(bPad
+			? FText::Format(Txt(TEXT("Terminals.KnownCode.Pad"), LOCTEXT("KnownCodePad", "[{0}] TYPE THE CODE YOU FOUND")), Pad(EKeys::Gamepad_FaceButton_Top))
+			: Txt(TEXT("Terminals.KnownCode"), LOCTEXT("KnownCode", "[TAB] TYPE THE CODE YOU FOUND"))), ETerminalLineStyle::Dim);
 	}
-	Out.Footer = Display(Txt(TEXT("Terminals.Footer.Prompt"), LOCTEXT("FooterPrompt", "[ENTER] VALIDATE  [ESC] CANCEL")));
+	Out.Footer = Display(bPad
+		? FText::Format(Txt(TEXT("Terminals.Footer.Prompt.Pad"), LOCTEXT("FooterPromptPad", "[{0}] TYPE  [{1}] ERASE  [{2}] CANCEL")), PadA(), Pad(EKeys::Gamepad_FaceButton_Left), PadB())
+		: Txt(TEXT("Terminals.Footer.Prompt"), LOCTEXT("FooterPrompt", "[ENTER] VALIDATE  [ESC] CANCEL")));
 }
 
 void UTerminalSession::BuildCamera(FTerminalScreen& Out)
@@ -329,7 +364,9 @@ void UTerminalSession::BuildCamera(FTerminalScreen& Out)
 	const int32 Index = Links.IndexOfByKey(CameraLink);
 	Out.Header = Display(FString::Printf(TEXT("CAM %02d  %s"), Index + 1, *CameraLink.ToString()));
 	Out.HeaderRight = FMath::Fmod(ModeTime, 1.f) < 0.6f ? Display(Txt(TEXT("Terminals.Rec"), LOCTEXT("Rec", "REC"))) + TEXT(" *") : FString();
-	Out.Footer = Display(Txt(TEXT("Terminals.Footer.Camera"), LOCTEXT("FooterCamera", "[LEFT/RIGHT] CAMERA  [BACKSPACE] BACK")));
+	Out.Footer = Display(PlayerDevice::IsUsingGamepad()
+		? FText::Format(Txt(TEXT("Terminals.Footer.Camera.Pad"), LOCTEXT("FooterCameraPad", "[LEFT/RIGHT] CAMERA  [{0}] BACK")), PadB())
+		: Txt(TEXT("Terminals.Footer.Camera"), LOCTEXT("FooterCamera", "[LEFT/RIGHT] CAMERA  [BACKSPACE] BACK")));
 }
 
 #undef LOCTEXT_NAMESPACE

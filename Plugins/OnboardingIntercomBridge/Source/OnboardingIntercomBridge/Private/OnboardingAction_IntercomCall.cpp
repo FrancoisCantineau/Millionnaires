@@ -1,11 +1,13 @@
 #include "OnboardingAction_IntercomCall.h"
 
 #include "EngineUtils.h"
+#include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "IntercomStation.h"
 #include "IntercomSubsystem.h"
 #include "OnboardingAnchorComponent.h"
 #include "OnboardingSubsystem.h"
+#include "OnboardingTags.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogOnboardingIntercom, Log, All);
 
@@ -15,6 +17,7 @@ void UOnboardingAction_IntercomCall::Execute_Implementation(const FOnboardingCon
 	UWorld* World = Context.Subsystem ? Context.Subsystem->GetWorld() : nullptr;
 	if (!Intercom || !World || CallerId.IsNone())
 	{
+		GiveUp(Context);
 		return;
 	}
 	if (bSkipIfLive && Intercom->HasLiveCallFrom(CallerId))
@@ -28,6 +31,7 @@ void UOnboardingAction_IntercomCall::Execute_Implementation(const FOnboardingCon
 	Request.Opening = Opening;
 	Request.Answers = Answers;
 	Request.Attempts = Attempts;
+	Request.bRingsNow = true; // the scenario waits for it
 
 	if (!OriginStationName.IsEmpty())
 	{
@@ -60,5 +64,23 @@ void UOnboardingAction_IntercomCall::Execute_Implementation(const FOnboardingCon
 	if (Intercom->PlaceCall(Request) == 0)
 	{
 		UE_LOG(LogOnboardingIntercom, Warning, TEXT("Call from %s not placed (no working console or origin station)."), *CallerId.ToString());
+		GiveUp(Context);
+	}
+}
+
+void UOnboardingAction_IntercomCall::GiveUp(const FOnboardingContext& Context) const
+{
+	if (!Context.Subsystem)
+	{
+		return;
+	}
+	if (!RadioLine.IsEmpty() && Context.Subsystem->GetHintMode() != EOnboardingHintMode::Off)
+	{
+		Context.Subsystem->Say(RadioLine);
+	}
+	UGameplayEventBus* Bus = UGameplayEventBus::Get(Context.Subsystem);
+	if (Bus && !NoCallCue.IsNone())
+	{
+		Bus->PublishEventWithDetails(OnboardingTags::Event_Onboarding_Cue, Context.Player, FGameplayTagContainer(), 0.f, NoCallCue);
 	}
 }

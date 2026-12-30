@@ -29,10 +29,10 @@ class DIALOGUESYSTEM_API UDialogueComponent : public UActorComponent
 public:
 	UDialogueComponent();
 
-	/** SpeakingActor is optional context for your own wiring (e.g. computing distance-to-player
+	/** InSpeakingActor is optional context for your own wiring (e.g. computing distance-to-player
 	 *  to decide whether to relay onto speakers) — the plugin itself never reads it. */
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
-	void StartDialogue(UDialogueDataAsset* Dialogue, AActor* SpeakingActor = nullptr);
+	void StartDialogue(UDialogueDataAsset* Dialogue, AActor* InSpeakingActor = nullptr);
 
 	/** Call when the current node is a branching node and the player picked one. Index refers to
 	 *  the array most recently passed to OnChoicesPresented (already filtered by RequiredTags),

@@ -1,0 +1,26 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Dispatch ↔ Weapons (bridge)",
+	"Description": "Bridge: the weapons in the player's hands go to the control room armory and back with their wear, so the crew leaves with the weapons the player found. Brings a placeable armory rack. Dispatch + InventoryWeapons.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "DispatchWeaponsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "InventoryWeapons", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "WeaponSystem", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

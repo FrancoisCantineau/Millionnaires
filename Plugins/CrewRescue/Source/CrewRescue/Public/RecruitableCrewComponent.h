@@ -175,6 +175,7 @@ private:
 	FTimerHandle DistressTimer;
 	FTimerHandle ContactTimer;
 	FTimerHandle ReturnTimer;
+	FDelegateHandle RestoredHandle;
 	double LastSpokeTime = -100.0;
 	FCrewLine LastLine;
 	int32 UnansweredCalls = 0;
@@ -184,6 +185,9 @@ private:
 
 	UCrewRescueSubsystem* GetCrewSubsystem() const;
 	void StartRescue();
+	/** A save was loaded: starts over from what it says. */
+	void HandleRestored();
+	void AnnounceArrival();
 	void SetRescueState(ECrewRescueState NewState);
 	void CallForHelp();
 	void CheckContact();

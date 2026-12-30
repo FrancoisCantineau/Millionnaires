@@ -227,6 +227,22 @@ void UDispatchEffect_RecruitSurvivor::Apply(FDispatchEffectContext& Context) con
 		return;
 	}
 
+	TArray<FName> Missing;
+	if (bFindsMissingAgents)
+	{
+		const FDispatchActiveMission* Mission = Context.Dispatch->FindMissionMutable(Context.MissionId);
+		const FGameplayTag Zone = Mission ? Mission->target.Zone : FGameplayTag();
+		for (const FDispatchAgentState& State : Context.Dispatch->GetMissingAgents())
+		{
+			if (Zone.IsValid() && State.LastKnownZone.IsValid() && (Zone.MatchesTag(State.LastKnownZone) || State.LastKnownZone.MatchesTag(Zone)))
+			{
+				Context.Dispatch->ReturnMissingAgent(State.AgentId, FoundHealth01);
+				return;
+			}
+			Missing.Add(State.AgentId);
+		}
+	}
+
 	TArray<UDispatchAgentProfile*> Pool;
 	for (const TSoftObjectPtr<UDispatchAgentProfile>& Soft : Candidates)
 	{
@@ -257,6 +273,10 @@ void UDispatchEffect_RecruitSurvivor::Apply(FDispatchEffectContext& Context) con
 	}
 	if (Pool.Num() == 0)
 	{
+		if (Missing.Num() > 0)
+		{
+			Context.Dispatch->ReturnMissingAgent(Missing[Context.Rng->RandRange(0, Missing.Num() - 1)], FoundHealth01);
+		}
 		return;
 	}
 	Context.Dispatch->RecruitAgent(Pool[Context.Rng->RandRange(0, Pool.Num() - 1)]);

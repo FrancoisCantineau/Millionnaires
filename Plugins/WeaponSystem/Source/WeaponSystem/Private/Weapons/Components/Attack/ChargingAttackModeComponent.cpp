@@ -18,12 +18,16 @@ void UChargingAttackModeComponent::TickComponent(float DeltaTime, ELevelTick Tic
 	if (bIsCharging)
 	{
 		float ChargeDuration = GetWorld()->GetTimeSeconds() - ChargeStartTime;
-		CurrentChargeRatio = FMath::Clamp(ChargeDuration / MaxChargeTime, 0.f, 1.f);
+		CurrentChargeRatio = MaxChargeTime > 0.f ? FMath::Clamp(ChargeDuration / MaxChargeTime, 0.f, 1.f) : 1.f;
 	}
 }
 
 void UChargingAttackModeComponent::StartAttacking()
 {
+	if (!CanAttack())
+	{
+		return; // reloading, or too soon after the last attack
+	}
 	bIsAttacking = true;
 	bIsCharging = true;
 	ChargeStartTime = GetWorld()->GetTimeSeconds();
@@ -36,7 +40,8 @@ void UChargingAttackModeComponent::StopAttacking()
 	{
 		bIsCharging = false;
 
-		DamagesMultiplier = CurrentChargeRatio;
+		// 0 would mean the default damage for the damage calculation: a tap still does a little.
+		DamagesMultiplier = FMath::Max(CurrentChargeRatio, MinChargeDamage);
 
 		Attack();
 		

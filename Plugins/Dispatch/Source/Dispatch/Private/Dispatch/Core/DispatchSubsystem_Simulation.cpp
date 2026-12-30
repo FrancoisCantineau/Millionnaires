@@ -88,7 +88,25 @@ float UDispatchSubsystem::RollStageDuration(const FDispatchActiveMission& Missio
 		// A faster way there (the metro, a shortcut), given by a bridge.
 		Duration *= GetTravelTimeMultiplier(Mission.target.Zone);
 	}
+	if (CrewService)
+	{
+		Duration *= FMath::Clamp(CrewService->GetDurationMultiplier(Mission, State), 0.25f, 4.f);
+	}
 	return FMath::Max(0.1f, Duration);
+}
+
+void UDispatchSubsystem::SetCrewSuccessModifier(FName Source, float Delta01, const FText& Label)
+{
+	if (Source.IsNone())
+	{
+		return;
+	}
+	if (FMath::IsNearlyZero(Delta01, 0.001f))
+	{
+		CrewSuccessModifiers.Remove(Source);
+		return;
+	}
+	CrewSuccessModifiers.Add(Source, TPair<FText, float>(Label, Delta01));
 }
 
 void UDispatchSubsystem::SetTravelTimeMultiplier(FName Source, FGameplayTag Zone, float Multiplier)
@@ -123,7 +141,9 @@ float UDispatchSubsystem::GetTravelTimeMultiplier(FGameplayTag Zone) const
 	{
 		return 1.f;
 	}
-	float Result = 1.f;
+	// Two faster ways (the metro, shortcuts) are a choice, not a sum: the team takes the best one.
+	float Fastest = 1.f;
+	float Slowdown = 1.f;
 	for (const TPair<FName, TMap<FGameplayTag, float>>& Source : TravelMultipliers)
 	{
 		// Most specific zone of this source that reaches Zone (Zone.Food reaches Zone.Food.Kitchen).
@@ -141,9 +161,16 @@ float UDispatchSubsystem::GetTravelTimeMultiplier(FGameplayTag Zone) const
 				}
 			}
 		}
-		Result *= Best;
+		if (Best < 1.f)
+		{
+			Fastest = FMath::Min(Fastest, Best);
+		}
+		else
+		{
+			Slowdown *= Best;
+		}
 	}
-	return FMath::Max(0.05f, Result);
+	return FMath::Max(0.05f, Fastest * Slowdown);
 }
 
 FName UDispatchSubsystem::EventIdOf(const UDispatchMissionEvent* Event, int32 Index) const
@@ -539,6 +566,10 @@ void UDispatchSubsystem::FinishMission(const FGuid& MissionId)
 	Report.AgentIds = M->agentIds;
 	Report.Haul = Outcome == EDispatchMissionOutcome::Wipeout ? TArray<FDispatchHaulEntry>() : M->haul;
 	Report.FinishedTime = ElapsedSeconds;
+	for (int32 i = FMath::Max(0, M->log.Num() - DispatchPrivate::MaxReportLog); i < M->log.Num(); ++i)
+	{
+		Report.Log.Add(M->log[i]);
+	}
 	const TArray<FName> Returning = M->activeAgentIds;
 	const UDispatchMissionDefinition* Def = M->definition;
 	const FGameplayTag Zone = M->target.Zone;

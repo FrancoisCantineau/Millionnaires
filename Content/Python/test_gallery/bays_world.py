@@ -26,7 +26,8 @@ def hub(bay):
         "Chaque baie a sa zone Zone.Test.<Baie> : ship.powercut Zone.Test.<Baie> la teste",
         "Horloge : clock.status | clock.scale 20 | clock.advancehours 2",
         "Tension : atmo.tension.debug 1 | atmo.scare | atmo.tension.add 0.5",
-        "Tutoriel : onboarding.list | onboarding.reset | onboarding.mode full",
+        "Rythme (coupe ici) : pacing.on 1 | pacing.debug 1 | pacing.phase rising | pacing.nudge 2 | pacing.history",
+        "Tutoriel : onboarding.list | onboarding.reset | onboarding.mode full | onboarding.open Dashboard",
         "Sante : test.damage 30 | test.heal 30 | Textes : text.list",
     ], dy=80.0, z=300.0)
 
@@ -215,13 +216,28 @@ def weather(bay):
 
 
 def metro(bay):
+    """The network without a line: a station console to restart, the rest from the console."""
+    P = bay.P
     bay.shell()
-    util.note(bay.name, "todo", "Metro: a line needs a spline actor with Metro Line + stations: test it in "
-                                "L_TestProcedural1 (line already built) until BP_MetroLine exists")
+    station = P.native("Metro", "MetroStation", bay.L(0, 1000, 0), bay.yaw_to_hub, "Station",
+                       props={"StationId": unreal.Name("g_cen")})
+    if station:
+        P.box(bay.L(0, 1060, 60), (120, 60, 120), "Desk")
+        panel = util.add_component(station, "MetroServicePanelComponent", "Console", bay.name)
+        if panel:
+            util.setp(panel, "relative_location", unreal.Vector(0, 0, 110))
+            util.setp(panel, "box_extent", unreal.Vector(60, 60, 40))
+    if util.asset("/Game/30-Game_Settings/Data/Metro/DA_MetroNetwork_Ship") is None:
+        util.note(bay.name, "warn", "DA_MetroNetwork_Ship missing: run py metro_content.py first")
+    util.note(bay.name, "todo", "Metro: trains need a real line (spline, stations, train): test them in "
+                                "L_TestProcedural1 with their network ids set")
     bay.sign([
-        "Le metro se teste dans L_TestProcedural1 (ligne montee).",
-        "ship.powercut Zone.Metro : lignes retenues (MetroShipWorldBridge). ship.powerrestore.",
-    ])
+        "Pupitre : remettre la Gare centrale (g_cen, endormie) en service. metro.list avant et apres.",
+        "ship.powercut Zone.Quarter.Station : le pupitre repond 'pas de courant'. ship.powerrestore",
+        "metro.cut l93 | metro.uncut | metro.damage l92 | metro.break rame_a : incidents et offres Dispatch",
+        "metro.repair l92 | metro.unlock Shortcut.Metro.Switch | metro.route g_cen g_tec",
+        "Rames, annonces a quai et tunnel : L_TestProcedural1 (ligne montee).",
+    ], dy=30.0, z=420.0)
 
 
 def mission(bay):
@@ -231,11 +247,144 @@ def mission(bay):
              props={"AreaTag": util.tag("Area.Test.Start")})
     P.native("ShipMission", "MissionAreaVolume", bay.L(350, 900, 150), label="ReturnArea", scale=(4, 4, 3),
              props={"AreaTag": util.tag("Area.Test.Return")})
-    util.note(bay.name, "todo", "Mission: create DA_Mission_Test (start Area.Test.Start, return Area.Test.Return, "
-                                "one objective tag) and an actor with a Mission Objective component")
+    zone = util.tag(bay.zone)
+    relay = P.native("RepairPoints", "RepairPoint", bay.L(0, 1200, 50), bay.yaw_to_hub, "Relay")
+    if relay:
+        mesh = relay.get_editor_property("mesh")
+        util.setp(mesh, "StaticMesh", util.asset(util.CUBE))
+        point = relay.get_editor_property("repair")
+        util.setp(point, "RepairTag", util.tag("Objective.Test.Relay"))
+        util.setp(point, "ProblemTag", util.tag("Incident.Power"))
+        util.setp(point, "Zone", zone)
+        util.setp(point, "RepairSeconds", 8.0)
+        objective = util.add_component(relay, "MissionObjectiveComponent", "Objective", bay.name)
+        if objective:
+            util.setp(objective, "ObjectiveTag", util.tag("Objective.Test.Relay"))
+    terminal = P.native("Terminals", "TerminalActor", bay.L(-350, 550, 0), bay.yaw_to_hub, "Dashboard",
+                        props={"TerminalId": unreal.Name("TG_Dashboard"), "bNeedsPower": False})
+    dashboard = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_ControlRoom")
+    if terminal and dashboard:
+        util.setp(terminal, "Definition", dashboard)
+    elif not dashboard:
+        util.note(bay.name, "warn", "DA_Terminal_ControlRoom missing: run py missions_content.py first, then rebuild")
     bay.sign([
-        "mission.start /Game/30-Game_Settings/Data/Missions/DA_Mission_Test | mission.status",
-        "mission.complete <Objectif> | mission.advance 600 (escalade) | mission.fail | mission.abort",
+        "ship.powercut Zone.Test.Mission : la mission arrive au tableau de bord (terminal TG_Dashboard).",
+        "Sortir de la zone de depart, reparer le relais (8 s, bruyant), revenir : courant et prime.",
+        "mission.status | mission.take 1 | mission.advance 600 (escalade) | mission.fail | repair.list",
+    ])
+
+
+def repair(bay):
+    """Missions that follow each other: valves to hold together, then a repair in two steps with parts."""
+    P = bay.P
+    bay.shell()
+    P.native("ShipMission", "MissionAreaVolume", bay.L(-450, 250, 150), label="Area", scale=(2.5, 2.5, 3),
+             props={"AreaTag": util.tag("Area.Test.Repair")})
+    zone = util.tag(bay.zone)
+    points = (("ValveA", -550), ("ValveB", 550), ("Purge", -150), ("Module", 150))
+    for name, dx in points:
+        # As in a real level: the tag of the repair on both components, the recipe does the rest.
+        actor = P.native("RepairPoints", "RepairPoint", bay.L(dx, 1100, 50), bay.yaw_to_hub, name)
+        if not actor:
+            continue
+        util.setp(actor.get_editor_property("mesh"), "StaticMesh", util.asset(util.CUBE))
+        point = actor.get_editor_property("repair")
+        util.setp(point, "RepairTag", util.tag("Objective.Test." + name))
+        util.setp(point, "Zone", zone)
+        objective = util.add_component(actor, "MissionObjectiveComponent", "Objective", bay.name)
+        if objective:
+            util.setp(objective, "ObjectiveTag", util.tag("Objective.Test." + name))
+    item_cls = util.native_class("ItemSystem", "ItemActor")
+    for i, key in enumerate(("Tape", "PowerCell")):
+        mat = util.asset("/Game/30-Game_Settings/Data/Upgrades/Materials/DA_Mat_" + key)
+        item = P.spawn(item_cls, bay.L(100 + i * 100, 700, 60), label="Part_" + key)
+        if item and mat:
+            util.setp(item, "Item", mat)
+            util.setp(item, "StackAmount", 1)
+    terminal = P.native("Terminals", "TerminalActor", bay.L(-450, 500, 0), bay.yaw_to_hub, "Dashboard",
+                        props={"TerminalId": unreal.Name("TG_RepairBoard"), "bNeedsPower": False})
+    dashboard = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_ControlRoom")
+    if terminal and dashboard:
+        util.setp(terminal, "Definition", dashboard)
+    if not util.asset("/Game/30-Game_Settings/Data/Campaigns/DA_Campaign_Test"):
+        util.note(bay.name, "warn", "DA_Campaign_Test missing: run py campaign_content.py first, then rebuild")
+    bay.sign([
+        "campaign.start DA_Campaign_Test : deux vannes (murs gauche et droit) a bloquer en moins de 20 s, 90 s en tout.",
+        "Ne rien faire = perdue, puis mission en deux etapes : purger, changer le module (pieces au sol).",
+        "Sans les pieces : bricoler, plus long, et la panne revient au bout d'une minute.",
+        "campaign.status | campaign.lose Hold | mission.status | repair.list | campaign.stop",
+    ])
+
+
+def shortcuts(bay):
+    """One of each kind: a barred door, a folding ladder, debris to clear, an elevator to power again."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    mezzanine(bay, 100, 700, 700, 1200)
+
+    # Door in a partition: barred on the back side, the way round is open on the right.
+    P.box(bay.L(-620, 600, 150), (160, 20, 300), "PartitionA")
+    P.box(bay.L(-300, 600, 150), (240, 20, 300), "PartitionB")
+    door = P.native("ShipShortcuts", "ShortcutDoor", bay.L(-480, 600, 0), bay.yaw_to_back, "BarredDoor")
+    if door:
+        util.setp(door.get_editor_property("shortcut"), "ShortcutTag", util.tag("Shortcut.Test.Door"))
+        for part, loc, scale in (("leaf", (0, 0, 110), (0.1, 1.2, 2.2)), ("bar", (12, 0, 110), (0.06, 1.4, 0.12))):
+            mesh = door.get_editor_property(part)
+            util.setp(mesh, "StaticMesh", util.asset(util.CUBE))
+            util.setp(mesh, "RelativeLocation", unreal.Vector(*loc))
+            util.setp(mesh, "RelativeScale3D", unreal.Vector(*scale))
+        # The cube has its pivot in the middle: it slides instead of turning.
+        util.setp(door, "LeafRotation", unreal.Rotator())
+        util.setp(door, "LeafOffset", unreal.Vector(0, 125, 0))
+
+    # Folding ladder at the edge of the upper floor, and the volume to climb it once down.
+    climb = P.native("TraversalMoves", "TraversalLadderVolume", bay.L(250, 670, 250), bay.yaw_to_hub, "DropLadderClimb",
+                     scale=(1.0, 1.0, 1.25))
+    ladder = P.native("ShipShortcuts", "ShortcutLadder", bay.L(250, 690, MEZZANINE_Z), bay.yaw_to_hub, "DropLadder")
+    if ladder:
+        shortcut = ladder.get_editor_property("shortcut")
+        util.setp(shortcut, "ShortcutTag", util.tag("Shortcut.Test.Ladder"))
+        util.setp(shortcut, "LinkedActors", [climb] if climb else [])
+        mesh = ladder.get_editor_property("ladder")
+        util.setp(mesh, "StaticMesh", util.asset(util.CUBE))
+        util.setp(mesh, "RelativeLocation", unreal.Vector(0, 0, 80))
+        util.setp(mesh, "RelativeScale3D", unreal.Vector(0.08, 0.5, 3.2))
+        util.setp(ladder, "DropOffset", unreal.Vector(0, 0, -320))
+
+    # A short duct filled with crates, two pieces to take away.
+    P.box(bay.L(-120, 850, 130), (20, 300, 260), "DuctWallA")
+    P.box(bay.L(20, 850, 130), (20, 300, 260), "DuctWallB")
+    pieces = [P.box(bay.L(-50, 830 + i * 45, 45), (100, 40, 90), "Crate%d" % i) for i in range(2)]
+    debris = P.native("ShipShortcuts", "ShortcutDebris", bay.L(-50, 850, 50), bay.yaw_to_hub, "Debris",
+                      props={"Pieces": pieces})
+    if debris:
+        util.setp(debris.get_editor_property("shortcut"), "ShortcutTag", util.tag("Shortcut.Test.Debris"))
+
+    # Elevator out of service until the relay next to it is repaired.
+    stops = []
+    for h, name in ((0.0, "Bas"), (MEZZANINE_Z, "Haut")):
+        s = unreal.PassageElevatorStop() if hasattr(unreal, "PassageElevatorStop") else None
+        if s:
+            util.setp(s, "Height", h)
+            util.setp(s, "DisplayName", unreal.Text(name))
+            stops.append(s)
+    P.native("Passages", "PassageElevator", bay.L(550, 550, 0), bay.yaw_to_hub, "FreightElevator",
+             props={"Stops": stops, "Zone": zone, "PassageId": unreal.Name("TG_FreightElevator"),
+                    "LinkTag": util.tag("Shortcut.Test.Elevator"), "bShuttleMode": True})
+    relay = P.native("RepairPoints", "RepairPoint", bay.L(350, 400, 50), bay.yaw_to_hub, "Relay")
+    if relay:
+        util.setp(relay.get_editor_property("mesh"), "StaticMesh", util.asset(util.CUBE))
+        point = relay.get_editor_property("repair")
+        util.setp(point, "RepairTag", util.tag("Shortcut.Test.Elevator"))
+        util.setp(point, "RepairSeconds", 5.0)
+    # Always there, to reach the upper floor before the ladder has dropped.
+    P.native("TraversalMoves", "TraversalLadderVolume", bay.L(420, 670, 250), bay.yaw_to_hub, "WayUp",
+             scale=(1.0, 1.0, 1.25))
+    bay.sign([
+        "Porte : barree cote fond (contourner a droite). Echelle : la decrocher d'en haut (monter par l'echelle libre x420).",
+        "Debris : deux morceaux, des deux cotes. Ascenseur : hors service, refaire le relais (5 s).",
+        "shortcut.list | shortcut.reset | shortcut.open all | shortcut.way | shortcut.block Shortcut.Base.ServiceDoor",
     ])
 
 
@@ -247,9 +396,39 @@ def infirmary(bay):
     P.native("PlayerRecovery", "CrewRelayStart", bay.L(400, 300, 50), bay.yaw_to_hub, "RelayStart")
     P.box(bay.L(-300, 1000, 40), (200, 90, 80), "Bed")
     bay.sign([
-        "crew.allow 1 puis crew.down : un autre equipier reprend (lecon 'Prendre le relais').",
-        "crew.carry / crew.drop pres de l'infirmerie : l'equipier est sauve | crew.wakeup | test.damage 200",
+        "crew.allow 1 puis test.damage 200 (ou crew.down) : un autre equipier reprend a l'entree.",
+        "Interagir avec le corps : fouiller, puis porter. Interagir pres du lit : l'equipier est sauve.",
+        "Sans crew.allow : reveil ici, 6 h plus tard | crew.carry, crew.drop, crew.wakeup",
     ])
+
+
+def story(bay):
+    """The story in fragments: pages to read, a terminal of the story, and the file that puts them together."""
+    P = bay.P
+    bay.shell()
+    zone = util.tag(bay.zone)
+    for i, key in enumerate(("v_brochure", "b_notebook", "g_speech", "k_last")):
+        page = P.native("StoryShipLifeBridge", "StoryDocument", bay.L(-450 + i * 300, 350, 100), bay.yaw_to_hub, "Page_" + key,
+                        props={"FragmentId": unreal.Name(key)})
+        mesh = page.get_editor_property("mesh") if page else None
+        if mesh:
+            mesh.set_static_mesh(P.cube)
+            mesh.set_editor_property("relative_scale3d", unreal.Vector(0.3, 0.2, 0.03))
+    cls = util.bp_class("/Game/20-Blueprints/Terminals/BP_Terminal") or util.native_class("Terminals", "TerminalActor")
+    for name, dx in (("Security", -350), ("ControlRoom", 350), ("Beacon", 0)):
+        definition = util.asset("/Game/30-Game_Settings/Data/Terminals/DA_Terminal_" + name)
+        term = P.spawn(cls, bay.L(dx, 850, 0), bay.yaw_to_hub, "Terminal_" + name,
+                       props={"Zone": zone, "TerminalId": unreal.Name("TG_Story_" + name)})
+        if term and definition:
+            util.setp(term, "Definition", definition)
+        elif not definition:
+            util.note(bay.name, "warn", "DA_Terminal_%s missing: run py story_content.py and missions_content.py first" % name)
+    bay.sign([
+        "Lire les pages : reutiliser ou s'eloigner pour les reposer. A gauche le poste de securite, au milieu la balise de secours, a droite le dossier de bord.",
+        "story.status | story.find all | story.deduce all | story.reset",
+        "La brochure donne le mot de passe du capitaine. Chaque page ouvre une piste au dossier.",
+        "Fin : ending.learn start, puis la balise | ending.arrive | ending.show Door, Dark, Nominal | ending.reset",
+    ], z=480.0)
 
 
 def terminals(bay):

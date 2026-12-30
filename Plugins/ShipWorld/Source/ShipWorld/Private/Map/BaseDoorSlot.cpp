@@ -3,6 +3,7 @@
 
 #include "Map/BaseDoorSlot.h"
 #include "Map/BaseRoomData.h"
+#include "Engine/Level.h"
 
 // Sets default values
 ABaseDoorSlot::ABaseDoorSlot()
@@ -55,7 +56,10 @@ void ABaseDoorSlot::NotifyRoomData(AActor* ExcludeActor)
 			}
 		}
 	}
-	LevelRoomData->CacheDoorTransforms(ExcludeActor);
+	if (LevelRoomData) // a door placed in a level without room data (test maps)
+	{
+		LevelRoomData->CacheDoorTransforms(ExcludeActor);
+	}
 }
 
 #endif

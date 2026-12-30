@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 namespace ShipIncidents
 {
@@ -32,10 +33,10 @@ namespace ShipIncidents
 		Systems.AddTag(ShipWorldTags::Incident_AffectsSystem_Door);
 	}
 
+	/** An electrical fault. A fire or a growth may cut the power too, but no breaker puts them out. */
 	static bool IsPowerIncident(const FShipIncident& Incident)
 	{
-		return Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power)
-			|| Incident.AffectedSystems.HasTagExact(ShipWorldTags::Incident_AffectsSystem_Power);
+		return Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power);
 	}
 
 	/** Zone matches Filter exactly, or is a sub-zone of it when bIncludeSubZones. An empty filter matches all. */
@@ -57,7 +58,7 @@ void UIncidentManager::Initialize(FSubsystemCollectionBase& Collection)
 {
 	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
 	UGameClockSubsystem* Clock = Collection.InitializeDependency<UGameClockSubsystem>();
-	Collection.InitializeDependency<UGameplayEventBus>();
+	UGameplayEventBus* Bus = Collection.InitializeDependency<UGameplayEventBus>();
 	Super::Initialize(Collection);
 
 	if (Registry)
@@ -69,10 +70,26 @@ void UIncidentManager::Initialize(FSubsystemCollectionBase& Collection)
 	{
 		Clock->OnTimeRebased.AddDynamic(this, &UIncidentManager::HandleClockRebased);
 	}
+	if (Bus)
+	{
+		TWeakObjectPtr<UIncidentManager> WeakThis(this);
+		QueryHandle = Bus->SubscribeNative(ShipWorldTags::Event_Incident_Query, this, [WeakThis](const FEventContext&)
+		{
+			if (const UIncidentManager* Self = WeakThis.Get())
+			{
+				Self->PublishActiveIncidents();
+			}
+		});
+	}
 }
 
 void UIncidentManager::Deinitialize()
 {
+	if (UGameplayEventBus* Bus = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameplayEventBus>() : nullptr)
+	{
+		Bus->Unsubscribe(ShipWorldTags::Event_Incident_Query, QueryHandle);
+	}
+	QueryHandle.Reset();
 	if (UGameClockSubsystem* Clock = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameClockSubsystem>() : nullptr)
 	{
 		Clock->OnTimeRebased.RemoveDynamic(this, &UIncidentManager::HandleClockRebased);
@@ -457,7 +474,9 @@ FGuid UIncidentManager::CutPower(FGameplayTag Zone, int32 Floor)
 {
 	for (const FShipIncident& Existing : ActiveIncidents)
 	{
-		if (ShipIncidents::IsPowerIncident(Existing) && Existing.AffectedZone == Zone && Existing.AffectedFloor == Floor)
+		// By system and not by tag: a short circuit is an electrical fault that leaves the current on.
+		if (Existing.AffectedSystems.HasTagExact(ShipWorldTags::Incident_AffectsSystem_Power)
+			&& Existing.AffectedZone == Zone && Existing.AffectedFloor == Floor)
 		{
 			return Existing.IncidentID; // already dark: don't stack a second cut
 		}
@@ -488,6 +507,14 @@ FGuid UIncidentManager::CutPower(FGameplayTag Zone, int32 Floor)
 	Incident.Severity = EShipIncidentSeverity::Major;
 	ShipIncidents::AddPowerSystems(Incident.AffectedSystems);
 	return TriggerIncident(Incident);
+}
+
+bool UIncidentManager::CanRestorePower(FGameplayTag Zone, int32 Floor) const
+{
+	return !ActiveIncidents.ContainsByPredicate([&Zone, Floor](const FShipIncident& Incident)
+	{
+		return !ShipIncidents::IsPowerIncident(Incident) && DoesIncidentAffect(Incident, ShipWorldTags::Incident_AffectsSystem_Power, Zone, Floor);
+	});
 }
 
 int32 UIncidentManager::RestorePower(FGameplayTag Zone, int32 Floor, bool bIncludeSubZones)
@@ -606,7 +633,7 @@ FText UIncidentManager::GetZoneDisplayName(FGameplayTag Zone)
 {
 	if (!Zone.IsValid())
 	{
-		return NSLOCTEXT("ShipIncidents", "WholeShip", "Whole ship");
+		return GameText::Get(TEXT("ShipIncidents.WholeShip"), NSLOCTEXT("ShipIncidents", "WholeShip", "Whole ship"));
 	}
 	if (const FShipZoneInfo* Info = GetDefault<UShipWorldSettings>()->FindZone(Zone))
 	{
@@ -741,6 +768,19 @@ void UIncidentManager::Publish(const FGameplayTag& EventTag, const FShipIncident
 	Bus->Broadcast(EventTag, Context);
 }
 
+void UIncidentManager::PublishActiveIncidents() const
+{
+	// Copy: a receiver may start or resolve an incident.
+	const TArray<FShipIncident> Running = ActiveIncidents;
+	for (const FShipIncident& Incident : Running)
+	{
+		if (FindIncident(Incident.IncidentID))
+		{
+			Publish(ShipWorldTags::Event_Incident_Active, Incident);
+		}
+	}
+}
+
 void UIncidentManager::HandleClockRebased(double Delta)
 {
 	// Ages stay the same: start times move with the clock (scheduled calls are moved by the clock).
@@ -754,9 +794,17 @@ void UIncidentManager::HandleClockRebased(double Delta)
 // Save
 // ---------------------------------------------------------------------------------------------
 
+bool UIncidentManager::ClaimStartingProblem(FName Id)
+{
+	bool bAlreadyHappened = false;
+	StartingProblems.Add(Id, &bAlreadyHappened);
+	return !bAlreadyHappened;
+}
+
 FInstancedStruct UIncidentManager::CaptureState_Implementation() const
 {
 	FShipIncidentsSaveData Data;
+	Data.StartingProblems = StartingProblems;
 	UGameClockSubsystem* Clock = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameClockSubsystem>() : nullptr;
 
 	for (const FShipIncident& Incident : ActiveIncidents)
@@ -787,7 +835,10 @@ void UIncidentManager::RestoreState_Implementation(const FInstancedStruct& InSta
 		return;
 	}
 
+	StartingProblems = Data->StartingProblems;
+
 	// Receivers must see the current incidents go away before the saved ones come back.
+	bRestoring = true;
 	ResolveAllIncidents();
 
 	for (const FShipIncidentSaveRecord& Record : Data->Incidents)
@@ -801,6 +852,9 @@ void UIncidentManager::RestoreState_Implementation(const FInstancedStruct& InSta
 		OnIncidentTriggered.Broadcast(Incident);
 	}
 
+	bRestoring = false;
+
 	UE_LOG(LogShipWorld, Log, TEXT("[Incidents] Restored %d incident(s)."), ActiveIncidents.Num());
 	OnIncidentsRestored.Broadcast();
+	PublishActiveIncidents();
 }

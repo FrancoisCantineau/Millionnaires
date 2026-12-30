@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Inventory ↔ Save (bridge)",
+	"Description": "Saves the inventories of every persistent actor (player, body, companion) and the contents and lock of the placed item containers. Items are saved by asset path.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "InventorySaveBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
+	]
+}

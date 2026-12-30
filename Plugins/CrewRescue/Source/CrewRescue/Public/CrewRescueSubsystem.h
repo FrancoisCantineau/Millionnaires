@@ -5,6 +5,11 @@
 #include "Core/ISaveable.h"
 #include "CrewRescueSubsystem.generated.h"
 
+class AActor;
+class USoundBase;
+
+DECLARE_MULTICAST_DELEGATE_FourParams(FOnAnyCrewRescueLine, const FText& /*Speaker*/, const FText& /*Text*/, USoundBase* /*Voice*/, const AActor* /*Where*/);
+
 USTRUCT()
 struct CREWRESCUE_API FCrewRescueSaveData
 {
@@ -12,6 +17,10 @@ struct CREWRESCUE_API FCrewRescueSaveData
 
 	UPROPERTY()
 	TArray<FName> Recruited;
+
+	/** Hired and announced to the crew (Event.Crew.Arrived). Hired only: still on the way back. */
+	UPROPERTY()
+	TArray<FName> Arrived;
 
 	UPROPERTY()
 	TArray<FName> Found;
@@ -48,6 +57,16 @@ public:
 	TArray<FName> GetRecruitedCrew() const { return Data.Recruited; }
 
 	void MarkRecruited(FName CrewId) { if (!CrewId.IsNone()) { Data.Recruited.AddUnique(CrewId); } }
+	/** True the first time only: whoever gets it publishes Event.Crew.Arrived. */
+	bool MarkArrived(FName CrewId)
+	{
+		if (CrewId.IsNone() || Data.Arrived.Contains(CrewId))
+		{
+			return false;
+		}
+		Data.Arrived.Add(CrewId);
+		return true;
+	}
 	void MarkFound(FName CrewId) { if (!CrewId.IsNone()) { Data.Found.AddUnique(CrewId); } }
 
 	UFUNCTION(BlueprintPure, Category = "Crew")
@@ -64,6 +83,12 @@ public:
 	/** New run: forgets placements and who was taken (recruited crew stay recruited unless bAlsoRecruited). */
 	UFUNCTION(BlueprintCallable, Category = "Crew")
 	void ResetRun(bool bAlsoRecruited = false);
+
+	/** A save was loaded: a save comes back into a level that already runs, whoever stands in it is out of date. */
+	FSimpleMulticastDelegate OnRestored;
+
+	/** Every line said, whoever says it (a subtitle bridge). Bound = no debug text. */
+	FOnAnyCrewRescueLine OnAnyLineSpoken;
 
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;

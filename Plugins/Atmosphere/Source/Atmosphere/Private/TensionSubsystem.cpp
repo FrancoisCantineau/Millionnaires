@@ -365,6 +365,10 @@ void UTensionSubsystem::UpdateBand()
 void UTensionSubsystem::UpdatePacing(float DeltaTime)
 {
 	PhaseTime += DeltaTime;
+	if (bExternalPacing)
+	{
+		return;
+	}
 	switch (Phase)
 	{
 	case EAtmospherePacingPhase::BuildUp:

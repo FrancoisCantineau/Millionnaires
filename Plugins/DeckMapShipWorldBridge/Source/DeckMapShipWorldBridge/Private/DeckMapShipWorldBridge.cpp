@@ -3,7 +3,9 @@
 #include "DeckMapSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Map/Events/IncidentDefinition.h"
 #include "ShipWorldTags.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "DeckMapShipWorldBridge"
 
@@ -11,20 +13,24 @@ namespace
 {
 	const FName SourceName(TEXT("ShipWorld"));
 
-	FText DescribeIncident(const FShipIncident& Incident, bool bPower)
+	FText DescribeIncident(const FShipIncident& Incident)
 	{
-		if (bPower)
+		if (Incident.Definition && !Incident.Definition->Title.IsEmpty())
 		{
-			return LOCTEXT("PowerCut", "Coupure de courant");
+			return Incident.Definition->Title;
 		}
-		// Last part of the tag: Incident.Fire -> "Fire". Good enough until incidents carry a name.
+		if (Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power))
+		{
+			return GameText::Get(TEXT("DeckMapShipWorld.PowerCut"), LOCTEXT("PowerCut", "Power cut"));
+		}
+		// No definition: last part of the tag, Incident.Fire -> "Fire".
 		FString Name = Incident.IncidentTag.ToString();
 		int32 Dot = INDEX_NONE;
 		if (Name.FindLastChar(TEXT('.'), Dot))
 		{
 			Name.RightChopInline(Dot + 1);
 		}
-		return FText::Format(LOCTEXT("Incident", "Incident : {0}"), FText::FromString(Name));
+		return FText::Format(GameText::Get(TEXT("DeckMapShipWorld.Incident"), LOCTEXT("Incident", "Incident: {0}")), FText::FromString(Name));
 	}
 }
 
@@ -85,14 +91,15 @@ void UDeckMapShipWorldBridge::RefreshZoneStates()
 		{
 			continue; // ship-wide incidents have no place on a map
 		}
-		const bool bPower = Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power)
-			|| Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Power)
+		// By system, not by tag: a short circuit is an electrical fault that leaves the current on.
+		const bool bPower = Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Power)
 			|| Incident.AffectedSystems.HasTag(ShipWorldTags::Incident_AffectsSystem_Light);
 
 		FDeckMapZoneState& State = States.FindOrAdd(Incident.AffectedZone);
 		State.bPowerOff |= bPower;
-		State.bAlert |= !bPower;
-		const FText Note = DescribeIncident(Incident, bPower);
+		// A fire that ends up cutting the power is still a fire.
+		State.bAlert |= !bPower || !Incident.IncidentTag.MatchesTag(ShipWorldTags::Incident_Power);
+		const FText Note = DescribeIncident(Incident);
 		if (!State.Notes.ContainsByPredicate([&Note](const FText& T) { return T.EqualTo(Note); }))
 		{
 			State.Notes.Add(Note);

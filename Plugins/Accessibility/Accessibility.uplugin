@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Accessibility",
+	"Description": "What a player may need to play at all: colour vision correction, less camera shake, softer flashes, press once instead of holding a key, and the sounds that matter written on screen with an arrow. Works by itself, without any gameplay system; no menu included.",
+	"Category": "Gameplay|UI",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Accessibility",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

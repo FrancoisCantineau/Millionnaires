@@ -7,6 +7,8 @@
 #include "Data/KeyIconSet.h"
 #include "IconSubsystem.generated.h"
 
+class UTexture2D;
+
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnIconSystemReady);
 

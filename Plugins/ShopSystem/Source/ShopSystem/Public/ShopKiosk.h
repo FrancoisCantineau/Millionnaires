@@ -303,7 +303,8 @@ private:
 	FVector GripperLocal = FVector::ZeroVector;
 
 	FTimerHandle IdleLineTimer;
-	TMap<FGameplayTag, int32> CutZones;
+	/** Running incidents that cut our power (incident id = FEventContext::Name). */
+	TSet<FName> CuttingIncidents;
 	TArray<TPair<FGameplayTag, FDelegateHandle>> BusHandles;
 
 	UShopSubsystem* GetShopSubsystem() const;
@@ -321,7 +322,7 @@ private:
 	void SaveState();
 	void LoadState();
 	void ShowItemOn(UStaticMeshComponent* MeshComponent, const UItemDefinition* Item) const;
-	void HandleIncident(const FEventContext& Context, bool bStarted);
+	void HandleIncident(const FEventContext& Context, bool bActive);
 	void RefreshPower();
 	int32 GetSellValue(const AActor* Seller) const;
 	const AActor* GetLocalViewer() const;

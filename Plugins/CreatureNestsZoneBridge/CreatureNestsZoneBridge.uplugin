@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Creature Nests ↔ Zone Resources (bridge)",
+	"Description": "Nests weigh on their zone: pressure raises the zone's danger (Dispatch odds, loot) and mature nests eat the zone's stocks every game hour. Sites without a zone take the zone volume they stand in. Disable it and nests leave zones alone.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CreatureNestsZoneBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CreatureNests",
+			"Enabled": true
+		},
+		{
+			"Name": "ZoneResources",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayCore",
+			"Enabled": true
+		}
+	]
+}

@@ -18,6 +18,7 @@ Tune the numbers in the tables below and run it again with --overwrite.
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -101,7 +102,7 @@ def tags(*names):
 
 
 def text(s):
-    return unreal.Text(s)
+    return game_text.text(s)
 
 
 def make_asset(directory, name, cls):
@@ -380,13 +381,15 @@ def build_upgrade(asset_name, uid, name, desc, group, order, required, schematic
 
 def ranged_weapons():
     result = []
-    assets = unreal.EditorAssetLibrary.list_assets(WEAPON_DIR, recursive=False, include_folder=False)
+    assets = unreal.EditorAssetLibrary.list_assets(WEAPON_DIR, recursive=True, include_folder=False)
     for path in assets:
         data = unreal.load_asset(path)
         if not data or type(data).__name__ != "WeaponData":
             continue
         if getp(data, "WeaponType") != unreal.WeaponType.RANGED:
             continue
+        if "/Arsenal/" in str(path) and getp(data, "MaxAmmo", 0) < 4:
+            continue  # one or three shots: a longer magazine makes no sense
         result.append(data)
     return result
 
@@ -396,7 +399,7 @@ def build_upgrades():
     for row in UPGRADE_TABLE:
         build_upgrade(*row)
     for data in ranged_weapons():
-        short = data.get_name()
+        short = data.get_name().replace("DA_Weapon_", "")
         display = str(getp(data, "WeaponName", "")) or short
         build_upgrade("DA_Upg_Magazine_" + short, "Upgrade.Weapon.Magazine." + short, "Chargeur : " + display,
                       "Un chargeur rallongé pour cette arme. Plus de balles par chargeur, pas plus de balles au total.",
@@ -410,12 +413,16 @@ def build_upgrades():
 #   required upgrades, schematic
 RECIPE_TABLE = [
     ("DA_Rec_RepairWeapon", "Recipe.Repair.Weapon", "Rafistoler une arme",
-     "Remet en état l'arme la plus usée que vous portez (+35 de durabilité).",
+     "Remet en état l'arme en main, ou la plus usée (+35 de durabilité). À chaque rafistolage, elle remonte un peu moins haut.",
      "Upgrade.Group.Repair", 0, [("Tape", 1), ("Springs", 1)], [], "Upgrade.Action.RepairWeapon", 35.0, [], None),
     ("DA_Rec_OverhaulWeapon", "Recipe.Repair.WeaponOverhaul", "Révision complète",
-     "Démonte et remonte l'arme la plus usée : comme neuve.",
-     "Upgrade.Group.Repair", 1, [("Scrap", 2), ("Springs", 2), ("Tape", 1)], [], "Upgrade.Action.RepairWeapon", 0.0,
+     "Démonte et remonte l'arme la plus usée : comme neuve, vieux rafistolages compris.",
+     "Upgrade.Group.Repair", 1, [("Scrap", 2), ("Springs", 2), ("Tape", 1)], [], "Upgrade.Action.OverhaulWeapon", 0.0,
      ["Upgrade.Weapons.Maintenance"], "Schematic.Weapons.Overhaul"),
+    ("DA_Rec_StripWeapon", "Recipe.Salvage.Weapon", "Démonter une arme",
+     "Sacrifie une arme portée pour ses pièces : une cassée d'abord. Les balles restées dedans sont perdues.",
+     "Upgrade.Group.Repair", 2, [], [(MAT_DIR + "/DA_Mat_Springs", 2), (MAT_DIR + "/DA_Mat_Scrap", 1)],
+     "Upgrade.Action.StripWeapon", 0.0, [], None),
     ("DA_Rec_Battery", "Recipe.Supplies.Battery", "Pile de lampe",
      "Une cellule d'énergie, du câble, et la lampe repart.",
      "Upgrade.Group.Supplies", 0, [("PowerCell", 1), ("Wire", 1)], [(ITEM_DIR + "/DA_Item_Battery", 1)], None, 0.0, [], None),

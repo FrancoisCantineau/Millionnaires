@@ -17,6 +17,27 @@ enum class ERemoteMachineState : uint8
 	Destroyed
 };
 
+/** What a machine needs to come back as it was (its position is the pawn's business). */
+USTRUCT(BlueprintType)
+struct REMOTEOPERATION_API FRemoteMachineSaveData
+{
+	GENERATED_BODY()
+
+	/** Linked is never written: nobody holds the controller after a load. */
+	UPROPERTY(SaveGame)
+	ERemoteMachineState State = ERemoteMachineState::Idle;
+
+	/** 0..1. */
+	UPROPERTY(SaveGame)
+	float Battery = 1.0f;
+
+	UPROPERTY(SaveGame)
+	float Integrity = 0.0f;
+
+	UPROPERTY(SaveGame)
+	FTransform Dock = FTransform::Identity;
+};
+
 /** What the operator looks at while driving. */
 UENUM(BlueprintType)
 enum class ERemoteView : uint8

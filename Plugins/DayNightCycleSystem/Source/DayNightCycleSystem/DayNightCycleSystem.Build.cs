@@ -19,6 +19,7 @@ public class DayNightCycleSystem : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
+				"GameplayCore",
 				"InputCore",
 				"Slate",
 				"SlateCore",

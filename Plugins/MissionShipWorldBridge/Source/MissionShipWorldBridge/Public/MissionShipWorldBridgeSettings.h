@@ -27,4 +27,9 @@ public:
 	/** Succeeding the mission resolves the incidents it is linked to (tag + zone, sub-zones included). */
 	UPROPERTY(Config, EditAnywhere, Category = "Missions")
 	bool bSuccessResolvesIncident = true;
+
+	/** Leave out the missions whose objectives are not in the level (no Mission Objective component with
+	 *  their tag): they could never be finished. They come back as soon as the objectives are there. */
+	UPROPERTY(Config, EditAnywhere, Category = "Missions")
+	bool bOnlyPlacedMissions = true;
 };

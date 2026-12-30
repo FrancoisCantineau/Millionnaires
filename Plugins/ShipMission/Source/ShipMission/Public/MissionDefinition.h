@@ -35,7 +35,7 @@ enum class EMissionCueTrigger : uint8
  * Something that happens during a mission: a crew member speaking over the PA, a power cut,
  * power coming back... The mission plugin only fires it (delegate + event bus); what it does in the
  * world is done by whoever listens (MissionShipWorldBridge plays the voice on the ship speakers and
- * triggers/resolves power incidents; a HUD can show the subtitle).
+ * triggers/resolves power incidents, MissionDialogueBridge says the subtitle on the radio).
  */
 USTRUCT(BlueprintType)
 struct SHIPMISSION_API FMissionCue
@@ -73,6 +73,10 @@ struct SHIPMISSION_API FMissionCue
 	/** Subtitle for the voice line (shown by the HUD if it listens to OnMissionCue). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue|Voice", meta = (MultiLine = true))
 	FText Subtitle;
+
+	/** Who talks ("Meridian", "Mara"...): an id the radio bridge knows. None = ship announcement. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue|Voice")
+	FName SpeakerId;
 
 	/** Speakers of this zone play the voice (Zone.Command...). Empty = every speaker of the ship. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cue|Voice")
@@ -116,6 +120,31 @@ struct SHIPMISSION_API FMissionEventObjective
 	/** Dashboard / HUD text ("Rearmer le relais de la sous-station B"). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
 	FText Description;
+};
+
+/** Readable name of an objective of ObjectiveTags (event objectives have their own Description). */
+USTRUCT(BlueprintType)
+struct SHIPMISSION_API FMissionObjectiveText
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FGameplayTag ObjectiveTag;
+
+	/** "Repair the substation B relay". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Objective")
+	FText Description;
+};
+
+/** One step of a mission done in order: everything in it can be done now, in any order. */
+USTRUCT(BlueprintType)
+struct SHIPMISSION_API FMissionStep
+{
+	GENERATED_BODY()
+
+	/** Objectives of the mission that open together. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	FGameplayTagContainer Objectives;
 };
 
 /** What succeeding gives. The mission only publishes it (Event.Mission.Reward); bridges and the game grant it. */
@@ -175,6 +204,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives", meta = (TitleProperty = "ObjectiveTag"))
 	TArray<FMissionEventObjective> EventObjectives;
 
+	/** What the dashboard and the map call the objectives of Objective Tags. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives", meta = (TitleProperty = "ObjectiveTag"))
+	TArray<FMissionObjectiveText> ObjectiveTexts;
+
+	/** Order of the objectives: those of a step wait until every step before it is done (cut the gas,
+	 *  then change the valve). Objectives listed in no step can be done at any time. Empty = no order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Objectives")
+	TArray<FMissionStep> Steps;
+
+	/** True if the steps before this objective are done (Done = the completed objectives). */
+	bool IsObjectiveOpen(const FGameplayTag& ObjectiveTag, const FGameplayTagContainer& Done) const;
+
+	/** Text of an objective; without one, the end of its tag (Objective.SubstationB.Relay -> Relay). */
+	UFUNCTION(BlueprintPure, Category = "Mission")
+	FText GetObjectiveText(FGameplayTag ObjectiveTag) const;
+
 	/** Published on success (Event.Mission.Reward). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Reward")
 	FMissionReward Reward;
@@ -187,6 +232,22 @@ public:
 	/** Zone of that problem (hierarchical). Empty = any zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
 	FGameplayTag LinkedZone;
+
+	/** The problem only counts once it hits this system (Incident.AffectsSystem.Power...): a short circuit
+	 *  that leaves the current on does not bring a blackout mission yet. Empty = any problem of the kind. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	FGameplayTag LinkedSystem;
+
+	/** The problem was fixed another way (a Dispatch team, a power panel) while this mission runs:
+	 *  still in the start area = the mission is dropped; already out = its objectives count as done,
+	 *  come back. Off = the mission goes on without its problem. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	bool bEndsWithIncident = true;
+
+	/** The linked problem ends as soon as every objective is done, before the way back. Needed when the
+	 *  repaired things do not end it themselves (a mission of several repairs). Off = on success. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mission|Link")
+	bool bObjectivesEndIncident = false;
 
 	/** Every objective tag: ObjectiveTags plus the event objectives. */
 	FGameplayTagContainer GetRequiredObjectives() const

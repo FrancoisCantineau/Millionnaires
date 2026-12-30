@@ -22,6 +22,29 @@ FGameplayTag UAtmosphereSettings::GetIncidentEndedEvent() const
 	return TagOrDefault(IncidentEndedEvent, TEXT("Event.Incident.Resolved"));
 }
 
+FGameplayTagContainer UAtmosphereSettings::GetIncidentUpdatedEvents() const
+{
+	if (!IncidentUpdatedEvents.IsEmpty())
+	{
+		return IncidentUpdatedEvents;
+	}
+	FGameplayTagContainer Defaults;
+	for (const TCHAR* Name : { TEXT("Event.Incident.Escalated"), TEXT("Event.Incident.Active") })
+	{
+		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, false);
+		if (Tag.IsValid())
+		{
+			Defaults.AddTag(Tag);
+		}
+	}
+	return Defaults;
+}
+
+FGameplayTag UAtmosphereSettings::GetIncidentQueryEvent() const
+{
+	return TagOrDefault(IncidentQueryEvent, TEXT("Event.Incident.Query"));
+}
+
 FGameplayTag UAtmosphereSettings::GetZoneRootTag() const
 {
 	return TagOrDefault(ZoneRootTag, TEXT("Zone"));

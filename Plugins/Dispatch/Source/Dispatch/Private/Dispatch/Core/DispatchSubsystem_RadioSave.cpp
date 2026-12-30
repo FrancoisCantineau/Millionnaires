@@ -18,6 +18,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "Dispatch"
 
@@ -61,6 +62,27 @@ void UDispatchSubsystem::SayLine(const FGuid& MissionId, FName AgentId, const TA
 	const FDispatchRadioLine& Line = Lines[Rng.RandRange(0, Lines.Num() - 1)];
 	const FDispatchActiveMission* M = FindMissionMutable(MissionId);
 	const FDispatchMissionTarget Target = M ? M->target : FDispatchMissionTarget();
+
+	const FName List = OnWordLine.IsBound() && !AgentId.IsNone() ? GetRadioLines()->FindListName(Lines) : NAME_None;
+	if (!List.IsNone())
+	{
+		FDispatchLineRequest Request;
+		Request.List = List;
+		Request.AgentId = AgentId;
+		Request.SubjectId = SubjectAgentId;
+		Request.Zone = Target.Zone;
+		Request.ZoneName = Target.ZoneName;
+		Request.Resource = Target.Resource;
+		Request.ResourceName = !ResourceOverride.IsEmpty() ? ResourceOverride : (Target.Resource.IsValid() ? GetRadioLines()->GetResourceName(Target.Resource) : FText::GetEmpty());
+		Request.Amount = Amount;
+		if (OnWordLine.Execute(Request))
+		{
+			// The log shows who talks in front of the line, like the lines of the lists.
+			AddLog(MissionId, AgentId, FText::Format(GameText::Get(TEXT("Dispatch.Radio.SpokenLine"), LOCTEXT("SpokenLine", "{0}: {1}")), GetAgentDisplayName(AgentId), Request.Text), Kind, Request.Voice);
+			return;
+		}
+	}
+
 	const FText Text = FormatLine(Line.Text, SubjectAgentId.IsNone() ? AgentId : SubjectAgentId, M ? &Target : nullptr, Amount, ResourceOverride);
 	AddLog(MissionId, AgentId, Text, Kind, Line.Voice);
 }
@@ -117,6 +139,7 @@ void UDispatchSubsystem::PublishGameplayEvent(FGameplayTag EventTag, FName Agent
 
 	FEventContext Context;
 	Context.EventTag = EventTag;
+	Context.Name = AgentId;
 	if (APawn* Pawn = GetAgentPawn(AgentId))
 	{
 		Context.Sender = Pawn;
@@ -147,6 +170,12 @@ void UDispatchSubsystem::SetZoneService(UDispatchZoneService* Service)
 	ZoneService->Dispatch = this;
 }
 
+void UDispatchSubsystem::SetCrewService(UDispatchCrewService* Service)
+{
+	CrewService = Service ? Service : NewObject<UDispatchCrewService>(this);
+	CrewService->Dispatch = this;
+}
+
 void UDispatchSubsystem::SetLoadoutService(UDispatchLoadoutService* Service)
 {
 	LoadoutService = Service ? Service : NewObject<UDispatchLoadoutService>(this);
@@ -172,6 +201,23 @@ FDispatchSaveData UDispatchSubsystem::ExportSaveData() const
 	for (int32 i = RadioLog.Num() - LogKeep; i < RadioLog.Num(); ++i)
 	{
 		Data.Log.Add(RadioLog[i]);
+	}
+
+	for (const FDispatchMissionOffer& O : Offers)
+	{
+		FDispatchOfferSaveData& S = Data.Offers.AddDefaulted_GetRef();
+		S.OfferId = O.offerId;
+		S.Definition = O.definition.Get();
+		S.Mode = O.missionMode;
+		S.Location = O.missionLocation;
+		S.Target = O.target;
+		S.Difficulty = O.difficulty;
+		S.WorldLocation = O.worldLocation;
+		S.DayCreated = O.dayCreated;
+		S.Seed = O.seed;
+		S.TimeLimitSec = O.timeLimitSec;
+		S.TimeRemainingSec = O.timeRemainingSec;
+		S.bRequestedByPlayer = O.bRequestedByPlayer;
 	}
 
 	for (const FDispatchActiveMission& M : Missions)
@@ -224,6 +270,28 @@ void UDispatchSubsystem::ImportSaveData(const FDispatchSaveData& Data)
 	RadioLog = Data.Log;
 	OfferCounter = Data.OfferCounter;
 	CompletedOnce = Data.CompletedOnce;
+
+	for (const FDispatchOfferSaveData& S : Data.Offers)
+	{
+		UDispatchMissionDefinition* Def = S.Definition.LoadSynchronous();
+		if (!Def)
+		{
+			continue; // a mission the game no longer has
+		}
+		FDispatchMissionOffer& O = Offers.AddDefaulted_GetRef();
+		O.offerId = S.OfferId;
+		O.definition = Def;
+		O.missionMode = S.Mode;
+		O.missionLocation = S.Location;
+		O.target = S.Target;
+		O.difficulty = S.Difficulty;
+		O.worldLocation = S.WorldLocation;
+		O.dayCreated = S.DayCreated;
+		O.seed = S.Seed;
+		O.timeLimitSec = S.TimeLimitSec;
+		O.timeRemainingSec = S.TimeRemainingSec;
+		O.bRequestedByPlayer = S.bRequestedByPlayer;
+	}
 
 	for (const FDispatchMissionSaveData& S : Data.Missions)
 	{

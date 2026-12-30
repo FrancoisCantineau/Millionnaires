@@ -26,6 +26,7 @@ public :
 	
 	virtual void StartAttacking() override;
 	virtual void StopAttacking() override;
+	virtual void AbortAttacking() override { bIsCharging = false; Super::AbortAttacking(); }
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -33,6 +34,13 @@ public :
 
 	UPROPERTY(EditAnywhere)
 	float MaxChargeTime = 2.f;
+
+	/** Share of the damage of an attack released at once. */
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0.01", ClampMax = "1"))
+	float MinChargeDamage = 0.2f;
+
+	/** 0 to 1, while the trigger is held. */
+	float GetChargeRatio() const { return bIsCharging ? CurrentChargeRatio : 0.f; }
 
 protected:
 	

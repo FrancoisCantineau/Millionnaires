@@ -7,8 +7,8 @@ Reusable enemy AI: one AI controller (sight + hearing perception feeding the bla
 ## Reference (generated from the code)
 
 **Kind:** Reusable  
-**Copy into another project:** `Plugins/EnemyAI`, `Plugins/CombatCore`  
-**Engine plugins:** GameplayAbilities  
+**Copy into another project:** `Plugins/EnemyAI`, `Plugins/GameplayCore`, `Plugins/CombatCore`  
+**Engine plugins:** EnhancedInput, GameplayAbilities  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 
 ### Components to add (in Blueprint, on the actor that needs them)

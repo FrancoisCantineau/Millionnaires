@@ -144,6 +144,10 @@ struct SHIPWORLD_API FShipIncidentsSaveData
 
 	UPROPERTY(SaveGame)
 	TArray<FShipIncidentSaveRecord> Incidents;
+
+	/** Problems a level starts with and that already happened (see UIncidentManager::ClaimStartingProblem). */
+	UPROPERTY(SaveGame)
+	TSet<FName> StartingProblems;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnIncidentTriggered, FShipIncident, Incident);
@@ -233,15 +237,26 @@ public:
 
 	// ---- Power helpers ----
 
+	/**
+	 * For a problem placed in a level (a power panel that starts cut): true the first time in a game,
+	 * false ever after, also after a load or when the player comes back. Id: unique, the actor's path.
+	 */
+	bool ClaimStartingProblem(FName Id);
+
 	/** Cuts the power of Zone / Floor (lights to emergency, speakers, doors, elevators, metro). Uses
 	 *  the Power Cut Definition of Project Settings > Ship World when set. Returns the existing cut's id
 	 *  if that exact zone and floor are already cut. */
 	UFUNCTION(BlueprintCallable, Category = "Incidents|Power")
 	FGuid CutPower(FGameplayTag Zone, int32 Floor = -1);
 
-	/** Ends the power cuts of Zone (and its sub-zones), any floor if Floor is -1. Returns how many. */
+	/** Ends the electrical faults of Zone (and its sub-zones), any floor if Floor is -1. Returns how many.
+	 *  A fire or a growth that cuts the power is not ended: see CanRestorePower. */
 	UFUNCTION(BlueprintCallable, Category = "Incidents|Power")
 	int32 RestorePower(FGameplayTag Zone, int32 Floor = -1, bool bIncludeSubZones = true);
+
+	/** False while something no breaker can fix (a fire out of control, a swallowed zone) keeps Zone dark. */
+	UFUNCTION(BlueprintPure, Category = "Incidents|Power")
+	bool CanRestorePower(FGameplayTag Zone, int32 Floor = -1) const;
 
 	/** True while a cut reaches a powered device placed in Zone on Floor. */
 	UFUNCTION(BlueprintPure, Category = "Incidents|Power")
@@ -294,6 +309,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Incidents")
 	bool IsSystemAffected(FGameplayTag System, FGameplayTag Zone, int32 Floor = -1) const;
 
+	/**
+	 * True while a save is being loaded: the current incidents are resolved and the saved ones
+	 * triggered again, so that lamps and doors follow. Nothing was repaired and nothing new broke:
+	 * a listener with a one-time effect (damage, reward, log line) must ignore these calls and
+	 * catch up in OnIncidentsRestored.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Incidents")
+	bool IsRestoring() const { return bRestoring; }
+
 	//~ ISaveable
 	virtual FInstancedStruct CaptureState_Implementation() const override;
 	virtual void RestoreState_Implementation(const FInstancedStruct& InState) override;
@@ -316,6 +340,8 @@ private:
 
 	void Announce(USoundBase* Sound, const FGameplayTag& Zone) const;
 	void Publish(const FGameplayTag& EventTag, const FShipIncident& Incident) const;
+	/** Tells the bus which incidents are running, for systems that know them only by the bus. */
+	void PublishActiveIncidents() const;
 
 	UFUNCTION()
 	void HandleClockRebased(double Delta);
@@ -325,4 +351,10 @@ private:
 	/** Ship clock handles per incident (auto resolve, next escalation). */
 	TMap<FGuid, int32> DurationHandles;
 	TMap<FGuid, int32> EscalationHandles;
+
+	FDelegateHandle QueryHandle;
+
+	TSet<FName> StartingProblems;
+
+	bool bRestoring = false;
 };

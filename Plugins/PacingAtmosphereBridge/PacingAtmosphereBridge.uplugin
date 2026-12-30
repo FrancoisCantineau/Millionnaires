@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pacing Director ↔ Atmosphere (bridge)",
+	"Description": "The fear of the player tells the director how hard the moment is; the phases of the director replace the short ones of Atmosphere; a long silence gets a scare sound.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PacingAtmosphereBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Atmosphere", "Enabled": true },
+		{ "Name": "PacingDirector", "Enabled": true }
+	]
+}

@@ -171,6 +171,10 @@ struct ZONERESOURCES_API FZoneDangerModifier
 	/** Added to the zone's danger (can be negative: a cleared zone). */
 	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Zone Resources")
 	float Value = 0.f;
+
+	/** Goes back to 0 day after day (AddDangerModifier: something that happened). False = held by its source. */
+	UPROPERTY(SaveGame, VisibleAnywhere, BlueprintReadOnly, Category = "Zone Resources")
+	bool bFades = false;
 };
 
 /** Everything the subsystem saves. Self-contained: no pointers. */

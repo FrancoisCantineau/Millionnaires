@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Apex Creature ↔ Dispatch (bridge)",
+	"Description": "The dispatch log reports power surges when the apex creature wakes and moves; teams out in its zone work worse, get scared and say so on the radio.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ApexCreatureDispatchBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ApexCreature", "Enabled": true },
+		{ "Name": "Dispatch", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

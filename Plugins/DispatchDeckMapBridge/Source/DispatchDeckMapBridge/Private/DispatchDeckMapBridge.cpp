@@ -9,6 +9,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "DispatchDeckMapBridge"
 
@@ -23,9 +24,9 @@ namespace
 		switch (State)
 		{
 		case EDispatchMissionState::Accepted:
-		case EDispatchMissionState::Traveling: return LOCTEXT("Traveling", "en route");
-		case EDispatchMissionState::Working: return LOCTEXT("Working", "sur place");
-		case EDispatchMissionState::Returning: return LOCTEXT("Returning", "au retour");
+		case EDispatchMissionState::Traveling: return GameText::Get(TEXT("DispatchDeckMap.Traveling"), LOCTEXT("Traveling", "on the way"));
+		case EDispatchMissionState::Working: return GameText::Get(TEXT("DispatchDeckMap.Working"), LOCTEXT("Working", "on site"));
+		case EDispatchMissionState::Returning: return GameText::Get(TEXT("DispatchDeckMap.Returning"), LOCTEXT("Returning", "coming back"));
 		default: return FText::GetEmpty();
 		}
 	}
@@ -103,8 +104,8 @@ void UDispatchDeckMapBridge::Refresh()
 		Marker.Id = FName(*Offer.offerId.ToString());
 		Marker.Kind = TEXT("Offer");
 		Marker.Glyph = TEXT("?");
-		Marker.Label = Offer.definition ? Offer.definition->title : LOCTEXT("Offer", "Mission");
-		Marker.Detail = FText::Format(LOCTEXT("OfferDetail", "{0} - encore {1} s"),
+		Marker.Label = Offer.definition ? Offer.definition->title : GameText::Get(TEXT("DispatchDeckMap.Offer"), LOCTEXT("Offer", "Mission"));
+		Marker.Detail = FText::Format(GameText::Get(TEXT("DispatchDeckMap.OfferDetail"), LOCTEXT("OfferDetail", "{0} - {1} s left")),
 			Offer.target.ZoneName.IsEmpty() ? FText::FromString(Offer.target.Zone.ToString()) : Offer.target.ZoneName,
 			FText::AsNumber(FMath::CeilToInt(Offer.timeRemainingSec)));
 		Marker.Anchor.Zone = Offer.target.Zone;
@@ -150,7 +151,7 @@ void UDispatchDeckMapBridge::Refresh()
 		Marker.Kind = TEXT("Crew");
 		Marker.Glyph = TEXT("+");
 		Marker.Label = Dispatch->GetAgentDisplayName(Agent.AgentId);
-		Marker.Detail = LOCTEXT("Missing", "Disparu - dernier signal ici");
+		Marker.Detail = GameText::Get(TEXT("DispatchDeckMap.Missing"), LOCTEXT("Missing", "Missing - last signal here"));
 		Marker.Anchor.Zone = Agent.LastKnownZone;
 		Marker.Priority = 35;
 		Marker.bPulse = true;

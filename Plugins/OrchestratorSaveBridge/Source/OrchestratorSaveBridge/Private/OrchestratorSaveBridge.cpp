@@ -4,6 +4,7 @@
 #include "State/GameplayWorldStateSubsystem.h"
 #include "Event/GameplayEventSubsystem.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Engine/GameInstance.h"
 
 void UOrchestratorSaveBridge::Initialize(FSubsystemCollectionBase& Collection)
 {

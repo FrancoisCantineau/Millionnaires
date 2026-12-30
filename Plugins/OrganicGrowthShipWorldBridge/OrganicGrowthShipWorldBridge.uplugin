@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Organic Growth ↔ Ship World (bridge)",
+	"Description": "Ship incidents change the growth (power cuts and darkness speed it up, fire burns it back, hull breaches chill it), and the growth damages the ship: an overgrown zone gets an Incident.Growth that reaches its lights, then its doors and power once consumed. Repairing it buys a few hours. Zone neighbours of Ship World become growth links.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "OrganicGrowthShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "OrganicGrowth", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

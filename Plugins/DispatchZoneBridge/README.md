@@ -16,5 +16,12 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | Class | |
 |---|---|
 | `UDispatchZoneBridgeSubsystem` | Installs UDispatchZoneResourcesService in the Dispatch when the game instance starts. |
+| `UDispatchZoneScout` | The player scouts for the crew: walking into a zone nobody knew (a place with a Zone Definition and a Zone Volume) puts it on the map, and the teams can be sent there from then on. |
+
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`DispatchZone.Log.Discovered`
 
 <!-- END GENERATED -->

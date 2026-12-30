@@ -4,13 +4,14 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Event/GameplayEventBus.h"
-#include "GameFramework/Actor.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Character.h"
 #include "InventoryComponent.h"
 #include "InventoryFunctionLibrary.h"
 #include "ItemDefinition.h"
 #include "LootSystemLog.h"
 #include "LootTags.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "TimerManager.h"
 
 #define LOCTEXT_NAMESPACE "LootableBody"
@@ -73,6 +74,7 @@ void ULootableBodyComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void ULootableBodyComponent::SetSearchable(bool bInSearchable)
 {
 	bSearchable = bInSearchable;
+	GiveWayUntil = -1.0;
 	if (!bSearchable)
 	{
 		CancelSearch();
@@ -102,10 +104,10 @@ void ULootableBodyComponent::Interact_Implementation(AActor* Interactor)
 	}
 	Searcher = Interactor;
 
-	const FVector Location = GetOwner()->GetActorLocation();
+	const FVector Location = GetBodyLocation();
 	if (NoiseLoudness > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(this, Location, NoiseLoudness, Interactor, NoiseRange, TEXT("Loot"));
+		UGameplayNoiseSubsystem::Report(this, Location, NoiseLoudness, Interactor, NoiseRange, TEXT("Loot"));
 	}
 	Publish(LootTags::Event_Loot_Opened, Interactor, nullptr);
 
@@ -120,10 +122,18 @@ void ULootableBodyComponent::Interact_Implementation(AActor* Interactor)
 	}
 }
 
+FVector ULootableBodyComponent::GetBodyLocation() const
+{
+	// A ragdoll leaves the actor's root behind.
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	const USkeletalMeshComponent* Mesh = Character ? Character->GetMesh() : nullptr;
+	return Mesh && Mesh->IsSimulatingPhysics() ? Mesh->Bounds.Origin : GetOwner()->GetActorLocation();
+}
+
 void ULootableBodyComponent::WatchSearcher()
 {
 	const AActor* Who = Searcher.Get();
-	if (!Who || !GetOwner() || FVector::DistSquared(Who->GetActorLocation(), GetOwner()->GetActorLocation()) > FMath::Square(MaxSearchDistance))
+	if (!Who || !GetOwner() || FVector::DistSquared(Who->GetActorLocation(), GetBodyLocation()) > FMath::Square(MaxSearchDistance))
 	{
 		CancelSearch();
 	}
@@ -152,6 +162,7 @@ void ULootableBodyComponent::FinishSearch()
 	{
 		Publish(LootTags::Event_Loot_Empty, Who, nullptr);
 	}
+	GiveWayUntil = HasLoot() ? GetWorld()->GetTimeSeconds() + GiveWaySeconds : TNumericLimits<double>::Max();
 	OnSearched.Broadcast(GetOwner(), Who);
 	UE_LOG(LogLoot, Log, TEXT("%s searched %s: %d item(s) taken."), *GetNameSafe(Who), *GetNameSafe(GetOwner()), Moved);
 }
@@ -187,7 +198,7 @@ int32 ULootableBodyComponent::TransferAllTo(AActor* Receiver)
 
 FText ULootableBodyComponent::GetInteractionDisplayName_Implementation() const
 {
-	if (!bSearchable)
+	if (!bSearchable || (GetWorld() && GetWorld()->GetTimeSeconds() < GiveWayUntil))
 	{
 		return FText::GetEmpty();
 	}

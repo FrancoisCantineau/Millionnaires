@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Engine/GameInstance.h"
 
 void UQuestSaveBridge::Initialize(FSubsystemCollectionBase& Collection)
 {

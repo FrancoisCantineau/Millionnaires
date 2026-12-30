@@ -117,6 +117,31 @@ static FAutoConsoleCommandWithWorldAndArgs GMissionStatusCmd(
 		}
 	}));
 
+static FAutoConsoleCommandWithWorldAndArgs GMissionTakeCmd(
+	TEXT("mission.take"),
+	TEXT("mission.take [number]: lists the missions of the dashboard, or takes one of them."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		UMissionRunSubsystem* Missions = ShipMissionDebug::Get(World);
+		if (!Missions)
+		{
+			return;
+		}
+		const TArray<UMissionDefinition*> Offers = Missions->GetOfferedMissions();
+		if (Args.Num() == 0)
+		{
+			for (int32 Index = 0; Index < Offers.Num(); ++Index)
+			{
+				ShipMissionDebug::Print(FString::Printf(TEXT("%d. %s (%.0f s)"), Index + 1, *Offers[Index]->GetName(), Missions->GetTimeSinceProblem(Offers[Index])));
+			}
+			ShipMissionDebug::Print(FString::Printf(TEXT("%d mission(s) offered."), Offers.Num()));
+			return;
+		}
+		const int32 Index = FCString::Atoi(*Args[0]) - 1;
+		ShipMissionDebug::Print(Offers.IsValidIndex(Index) && Missions->TakeMission(Offers[Index])
+			? TEXT("Mission taken.") : TEXT("Could not take it (no such number, or already out on another one)."));
+	}));
+
 static FAutoConsoleCommandWithWorldAndArgs GMissionAbortCmd(
 	TEXT("mission.abort"),
 	TEXT("mission.abort: cancels the running mission."),

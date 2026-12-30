@@ -56,6 +56,6 @@ Player-facing texts default to English. Replace any of them in Project Settings 
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Incident.Resolved`, `Event.Incident.Triggered`
+`Event.Incident.Active`, `Event.Incident.Escalated`, `Event.Incident.Query`, `Event.Incident.Resolved`, `Event.Incident.Triggered`
 
 <!-- END GENERATED -->

@@ -1,11 +1,15 @@
 #include "System/MillionnaireSaveManager.h"
 
+#include "Core/PersistentActorComponent.h"
 #include "Core/SaveFrameworkSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Event/GameplayEventBus.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/Controller.h"
 #include "ShipWorldModule.h"
 #include "ShipWorldSettings.h"
 #include "TimerManager.h"
+#include "HAL/PlatformTime.h"
 
 const FString UMillionnaireSaveManager::ShipSlotName = TEXT("ShipSave_0");
 
@@ -16,6 +20,20 @@ void UMillionnaireSaveManager::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	const UShipWorldSettings* Settings = GetDefault<UShipWorldSettings>();
+	FTimerManager& Timers = GetGameInstance()->GetTimerManager();
+	GetGameInstance()->GetOnPawnControllerChanged().AddDynamic(this, &UMillionnaireSaveManager::HandlePawnControllerChanged);
+	if (Settings && Settings->bContinueOnStart)
+	{
+		// Once the first level is open: reopening one from here is not possible.
+		Timers.SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			ContinueGame();
+		}));
+	}
+	if (Settings && Settings->bAutosave && Settings->AutosaveEveryMinutes > 0.f)
+	{
+		Timers.SetTimer(PeriodicTimer, this, &UMillionnaireSaveManager::RequestAutosave, Settings->AutosaveEveryMinutes * 60.f, true);
+	}
 	UGameplayEventBus* Bus = GetGameInstance()->GetSubsystem<UGameplayEventBus>();
 	if (!Settings || !Settings->bAutosave || !Bus)
 	{
@@ -37,6 +55,12 @@ void UMillionnaireSaveManager::Initialize(FSubsystemCollectionBase& Collection)
 
 void UMillionnaireSaveManager::Deinitialize()
 {
+	if (UGameInstance* GameInstance = GetGameInstance())
+	{
+		GameInstance->GetOnPawnControllerChanged().RemoveDynamic(this, &UMillionnaireSaveManager::HandlePawnControllerChanged);
+		GameInstance->GetTimerManager().ClearTimer(PeriodicTimer);
+		GameInstance->GetTimerManager().ClearTimer(RetryTimer);
+	}
 	if (UGameplayEventBus* Bus = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGameplayEventBus>() : nullptr)
 	{
 		for (const TPair<FGameplayTag, FDelegateHandle>& Pair : AutosaveSubscriptions)
@@ -48,9 +72,27 @@ void UMillionnaireSaveManager::Deinitialize()
 	Super::Deinitialize();
 }
 
+void UMillionnaireSaveManager::HandlePawnControllerChanged(APawn* Pawn, AController* Controller)
+{
+	ACharacter* Character = Cast<ACharacter>(Pawn);
+	if (!Character || !Controller || !Controller->IsPlayerController() || Character->FindComponentByClass<UPersistentActorComponent>())
+	{
+		return;
+	}
+	UPersistentActorComponent* Persistent = NewObject<UPersistentActorComponent>(Character, TEXT("PersistentPlayer"));
+	Persistent->PersistentKey = TEXT("Player");
+	Character->AddInstanceComponent(Persistent);
+	Persistent->RegisterComponent();
+}
+
+USaveFrameworkSubsystem* UMillionnaireSaveManager::GetSaveFramework() const
+{
+	return GetGameInstance() ? GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>() : nullptr;
+}
+
 void UMillionnaireSaveManager::SaveAll()
 {
-	if (USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>())
+	if (USaveFrameworkSubsystem* SaveFramework = GetSaveFramework())
 	{
 		SaveFramework->SaveGame(ShipSlotName);
 	}
@@ -58,21 +100,35 @@ void UMillionnaireSaveManager::SaveAll()
 
 void UMillionnaireSaveManager::LoadAll()
 {
-	if (USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>())
+	if (USaveFrameworkSubsystem* SaveFramework = GetSaveFramework())
 	{
 		SaveFramework->LoadGame(ShipSlotName);
 	}
 }
 
+bool UMillionnaireSaveManager::ContinueGame()
+{
+	USaveFrameworkSubsystem* SaveFramework = GetSaveFramework();
+	return SaveFramework && HasSave() && SaveFramework->LoadGameInLevel(ShipSlotName);
+}
+
+void UMillionnaireSaveManager::NewGame(const FString& LevelName)
+{
+	if (USaveFrameworkSubsystem* SaveFramework = GetSaveFramework())
+	{
+		SaveFramework->StartNewGame(LevelName);
+	}
+}
+
 bool UMillionnaireSaveManager::HasSave() const
 {
-	const USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>();
+	const USaveFrameworkSubsystem* SaveFramework = GetSaveFramework();
 	return SaveFramework && SaveFramework->DoesSaveExist(ShipSlotName);
 }
 
 void UMillionnaireSaveManager::DeleteSave()
 {
-	if (USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>())
+	if (USaveFrameworkSubsystem* SaveFramework = GetSaveFramework())
 	{
 		SaveFramework->DeleteSave(ShipSlotName);
 	}
@@ -80,8 +136,8 @@ void UMillionnaireSaveManager::DeleteSave()
 
 void UMillionnaireSaveManager::RequestAutosave()
 {
-	const USaveFrameworkSubsystem* SaveFramework = GetGameInstance()->GetSubsystem<USaveFrameworkSubsystem>();
-	if (bAutosavePending || (SaveFramework && SaveFramework->IsLoading()))
+	const USaveFrameworkSubsystem* SaveFramework = GetSaveFramework();
+	if (bAutosavePending || !SaveFramework || SaveFramework->IsLoading() || SaveFramework->IsTravelPending())
 	{
 		return;
 	}
@@ -101,6 +157,15 @@ void UMillionnaireSaveManager::RequestAutosave()
 		if (UMillionnaireSaveManager* Self = WeakThis.Get())
 		{
 			Self->bAutosavePending = false;
+			const USaveFrameworkSubsystem* Framework = Self->GetSaveFramework();
+			FString Refusal;
+			if (Framework && !Framework->CanSaveNow(Refusal))
+			{
+				// A bad moment (the player is dying...): a little later.
+				UE_LOG(LogShipWorld, Log, TEXT("Autosave put off: %s."), *Refusal);
+				Self->GetGameInstance()->GetTimerManager().SetTimer(Self->RetryTimer, Self, &UMillionnaireSaveManager::RequestAutosave, 5.f, false);
+				return;
+			}
 			Self->LastAutosaveTime = FPlatformTime::Seconds();
 			UE_LOG(LogShipWorld, Log, TEXT("Autosave."));
 			Self->SaveAll();

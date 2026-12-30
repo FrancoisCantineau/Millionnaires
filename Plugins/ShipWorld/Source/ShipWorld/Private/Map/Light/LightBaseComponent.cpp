@@ -2,6 +2,7 @@
 
 
 #include "Map/Light/LightBaseComponent.h"
+#include "Comfort/PlayerComfort.h"
 #include "ShipWorldTags.h"
 #include "Map/Events/IncidentManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -10,6 +11,8 @@
 #include "TimerManager.h"
 #include "Components/MeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Sound/SoundBase.h"
+#include "Materials/MaterialInterface.h"
 
 ULightBaseComponent::ULightBaseComponent()
 {
@@ -311,7 +314,7 @@ void ULightBaseComponent::PlayTemporaryFlicker(float Duration, float FlickerRate
 void ULightBaseComponent::ForcedFlickerTick()
 {
     const bool bDim = FMath::FRand() < 0.5f;
-    const float TargetIntensity = bDim ? Intensity * ForcedFlickerMinRatio : Intensity;
+    const float TargetIntensity = bDim ? PlayerComfort::SoftenFlash(Intensity * ForcedFlickerMinRatio, Intensity) : Intensity;
     const float NormalizedIntensity = TargetIntensity / FMath::Max(Intensity, 1.f);
 
     for (ULightComponent* Light : ControlledLights)
@@ -375,7 +378,7 @@ void ULightBaseComponent::TriggerFlicker()
     if (Roll < Config.Flicker.FlickerChance)
     {
         float MinIntensity = Intensity * Config.Flicker.FlickerMinIntensityRatio;
-        float RandomIntensity = FMath::RandRange(MinIntensity, Intensity);
+        float RandomIntensity = PlayerComfort::SoftenFlash(FMath::RandRange(MinIntensity, Intensity), Intensity);
         float NormalizedIntensity = RandomIntensity / FMath::Max(Intensity, 1.f);
 
         for (ULightComponent* Light : ControlledLights)

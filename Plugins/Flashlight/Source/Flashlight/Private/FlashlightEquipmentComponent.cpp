@@ -1,15 +1,22 @@
 #include "FlashlightEquipmentComponent.h"
 
 #include "Camera/CameraComponent.h"
+#include "Comfort/PlayerComfort.h"
 #include "Components/SpotLightComponent.h"
 #include "FlashlightModule.h"
 #include "GameFramework/Actor.h"
 #include "InputTriggers.h"
+#include "Interfaces/ForwardedInputFilter.h"
 #include "NativeGameplayTags.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Event/GameplayEventBus.h"
 #include "Engine/World.h"
 
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Flashlight_Toggle, "Action.Flashlight.Toggle");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Flashlight_Dim, "Action.Flashlight.Dim");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Action_Flashlight_Crank, "Action.Flashlight.Crank");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_Dimmed, "Event.Flashlight.Dimmed");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_Crank, "Event.Flashlight.Crank");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_On, "Event.Flashlight.On");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_Off, "Event.Flashlight.Off");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Flashlight_BatteryLow, "Event.Flashlight.BatteryLow");
@@ -22,10 +29,12 @@ UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_Event_Threat_Disturb, "Event.Threat.Disturb");
 UFlashlightEquipmentComponent::UFlashlightEquipmentComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	PrimaryComponentTick.bStartWithTickEnabled = false; // ticks only while the light is on
+	PrimaryComponentTick.bStartWithTickEnabled = false; // ticks only while the light is on or cranked
 	PrimaryComponentTick.TickInterval = 0.f; // every frame while on: flicker must be smooth
 
 	ToggleInputTag = TAG_Action_Flashlight_Toggle;
+	DimInputTag = TAG_Action_Flashlight_Dim;
+	CrankInputTag = TAG_Action_Flashlight_Crank;
 }
 
 void UFlashlightEquipmentComponent::BeginPlay()
@@ -99,7 +108,7 @@ void UFlashlightEquipmentComponent::CreateLightComponent()
 	SpotLightComponent->SetIntensity(MaxIntensity);
 	SpotLightComponent->SetOuterConeAngle(OuterConeAngle);
 	SpotLightComponent->SetInnerConeAngle(InnerConeAngle);
-	SpotLightComponent->SetAttenuationRadius(AttenuationRadius);
+	ApplyRange();
 	SpotLightComponent->SetVisibility(false);
 	SpotLightComponent->RegisterComponent();
 }
@@ -111,10 +120,88 @@ void UFlashlightEquipmentComponent::ApplyLightSettings()
 	{
 		SpotLightComponent->SetOuterConeAngle(OuterConeAngle);
 		SpotLightComponent->SetInnerConeAngle(FMath::Min(InnerConeAngle, OuterConeAngle));
-		SpotLightComponent->SetAttenuationRadius(AttenuationRadius);
+		ApplyRange();
 	}
 	UpdateLightIntensity();
 	BroadcastBattery();
+}
+
+void UFlashlightEquipmentComponent::ApplyRange()
+{
+	if (SpotLightComponent)
+	{
+		SpotLightComponent->SetAttenuationRadius(AttenuationRadius * (bDimmed ? DimRangeScale : 1.f));
+	}
+}
+
+void UFlashlightEquipmentComponent::SetDimmed(bool bNewDimmed)
+{
+	if (bDimmed == bNewDimmed)
+	{
+		return;
+	}
+	bDimmed = bNewDimmed;
+	ApplyRange();
+	UpdateLightIntensity();
+	if (bPublishOnEventBus && bIsEquipped)
+	{
+		if (UGameplayEventBus* Bus = UGameplayEventBus::Get(this))
+		{
+			// Magnitude: 1 = dimmed, 0 = full beam again.
+			Bus->PublishEventWithDetails(TAG_Event_Flashlight_Dimmed, GetOwner(), FGameplayTagContainer(), bDimmed ? 1.f : 0.f, NAME_None, GetOwner());
+		}
+	}
+}
+
+bool UFlashlightEquipmentComponent::StartCrank()
+{
+	if (!bIsEquipped || CrankPerSecond <= 0.f || GetBatteryPercentage() >= CrankMaxPercent)
+	{
+		return false;
+	}
+	if (!bCranking)
+	{
+		bCranking = true;
+		CrankNoiseCountdown = 0.f;
+		SetComponentTickEnabled(true);
+	}
+	return true;
+}
+
+void UFlashlightEquipmentComponent::StopCrank()
+{
+	bCranking = false; // the tick stops by itself if the light is off
+	ForwardedInput::NotifyHoldEnded(GetOwner(), CrankInputTag);
+}
+
+void UFlashlightEquipmentComponent::TickCrank(float DeltaTime)
+{
+	const float OldPercent = GetBatteryPercentage();
+	if (!bIsEquipped || OldPercent >= CrankMaxPercent)
+	{
+		StopCrank();
+		return;
+	}
+	CurrentBatteryCharge = FMath::Min(CurrentBatteryCharge + CrankPerSecond * DeltaTime * MaxBatteryCharge / 100.f,
+		MaxBatteryCharge * CrankMaxPercent / 100.f);
+	if (FMath::FloorToInt(OldPercent) != FMath::FloorToInt(GetBatteryPercentage()))
+	{
+		BroadcastBattery();
+	}
+
+	CrankNoiseCountdown -= DeltaTime;
+	if (CrankNoiseCountdown <= 0.f)
+	{
+		CrankNoiseCountdown = FMath::Max(0.1f, CrankNoiseInterval);
+		if (const AActor* Owner = GetOwner())
+		{
+			UGameplayNoiseSubsystem::Report(this, Owner->GetActorLocation(), CrankLoudness, GetOwner(), 0.f, TEXT("Crank"));
+		}
+		if (UGameplayEventBus* Bus = bPublishOnEventBus ? UGameplayEventBus::Get(this) : nullptr)
+		{
+			Bus->PublishEvent(TAG_Event_Flashlight_Crank, GetOwner(), GetOwner());
+		}
+	}
 }
 
 void UFlashlightEquipmentComponent::EquipFlashlight(float InitialBatteryCharge)
@@ -127,6 +214,7 @@ void UFlashlightEquipmentComponent::EquipFlashlight(float InitialBatteryCharge)
 void UFlashlightEquipmentComponent::UnequipFlashlight()
 {
 	TurnOff();
+	StopCrank();
 	bIsEquipped = false;
 }
 
@@ -134,14 +222,18 @@ void UFlashlightEquipmentComponent::TickComponent(float DeltaTime, ELevelTick Ti
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+	if (bCranking)
+	{
+		TickCrank(DeltaTime);
+	}
 	if (!bIsOn)
 	{
-		SetComponentTickEnabled(false);
+		SetComponentTickEnabled(bCranking);
 		return;
 	}
 
 	const float OldCharge = CurrentBatteryCharge;
-	CurrentBatteryCharge = FMath::Max(0.0f, CurrentBatteryCharge - DrainRate * DeltaTime);
+	CurrentBatteryCharge = FMath::Max(0.0f, CurrentBatteryCharge - DrainRate * (bDimmed ? DimDrainScale : 1.f) * DeltaTime);
 
 	if (CurrentBatteryCharge <= 0.0f)
 	{
@@ -167,7 +259,7 @@ void UFlashlightEquipmentComponent::UpdateLightIntensity()
 	{
 		// A real battery stays bright for most of its life and drops near the end.
 		const float Alpha = FMath::Sqrt(FMath::Clamp(CurrentBatteryCharge / MaxBatteryCharge, 0.f, 1.f));
-		SpotLightComponent->SetIntensity(FMath::Lerp(MinIntensity, MaxIntensity, Alpha) * DipFactor);
+		SpotLightComponent->SetIntensity(FMath::Lerp(MinIntensity, MaxIntensity, Alpha) * DipFactor * (bDimmed ? DimIntensityScale : 1.f));
 	}
 }
 
@@ -205,6 +297,7 @@ float UFlashlightEquipmentComponent::ComputeFlicker(float DeltaTime)
 		const bool bCut = FMath::FRand() < CutChance;
 		DipFactor = bCut ? 0.f : FMath::FRandRange(0.15f, 0.6f);
 		DipEndTime = Now + (bCut ? FMath::FRandRange(0.08f, 0.3f) : FMath::FRandRange(0.04f, 0.16f));
+		DipFactor = PlayerComfort::SoftenFlash(DipFactor, 1.f);
 		return DipFactor;
 	}
 	return 1.f;
@@ -330,7 +423,7 @@ void UFlashlightEquipmentComponent::TurnOff()
 	{
 		SpotLightComponent->SetVisibility(false);
 	}
-	SetComponentTickEnabled(false);
+	SetComponentTickEnabled(bCranking);
 	OnToggled.Broadcast(false);
 	PublishToggle(false);
 }
@@ -372,6 +465,24 @@ void UFlashlightEquipmentComponent::HandleInput_Implementation(FGameplayTag Tag,
 	{
 		ToggleFlashlight();
 	}
+	else if (DimInputTag.IsValid() && Tag == DimInputTag && DimPress.IsNewPress(TriggerEvent))
+	{
+		SetDimmed(!bDimmed);
+	}
+	else if (CrankInputTag.IsValid() && Tag == CrankInputTag)
+	{
+		if (TriggerEvent == ETriggerEvent::Completed || TriggerEvent == ETriggerEvent::Canceled)
+		{
+			StopCrank();
+		}
+		else if (TriggerEvent == ETriggerEvent::Started)
+		{
+			if (!StartCrank())
+			{
+				ForwardedInput::NotifyHoldEnded(GetOwner(), CrankInputTag);
+			}
+		}
+	}
 }
 
 FInstancedStruct UFlashlightEquipmentComponent::CaptureState_Implementation() const
@@ -380,6 +491,7 @@ FInstancedStruct UFlashlightEquipmentComponent::CaptureState_Implementation() co
 	Data.BatteryCharge = CurrentBatteryCharge;
 	Data.bEquipped = bIsEquipped;
 	Data.bOn = bIsOn;
+	Data.bDimmed = bDimmed;
 	return FInstancedStruct::Make(Data);
 }
 
@@ -390,6 +502,9 @@ void UFlashlightEquipmentComponent::RestoreState_Implementation(const FInstanced
 	{
 		return;
 	}
+	StopCrank();
+	bDimmed = Data->bDimmed;
+	ApplyRange();
 	if (Data->bEquipped)
 	{
 		EquipFlashlight(Data->BatteryCharge);

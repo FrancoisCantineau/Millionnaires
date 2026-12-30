@@ -16,6 +16,7 @@ Docs/Sabotage/README.md).
 import re
 import sys
 
+import game_text
 import unreal
 
 DRY = "--dry" in sys.argv
@@ -87,7 +88,7 @@ def tags(*names):
 
 
 def text(s):
-    return unreal.Text(s)
+    return game_text.text(s)
 
 
 def make_asset(directory, name, cls):
@@ -298,7 +299,7 @@ def build_case():
 # 3. Survivors
 # --------------------------------------------------------------------------------------------
 def deal(outer, deal_id, summary, offer, condition, rewards, done, min_trust=0.0, trust_gain=15.0,
-         can_break=True, broken_rewards=None, broken_line=None):
+         can_break=True, broken_rewards=None, broken_line=None, once_known=None, until_known=None):
     d = unreal.SurvivorDeal()
     setp(d, "DealId", unreal.Name(deal_id))
     setp(d, "Summary", text(summary))
@@ -313,6 +314,10 @@ def deal(outer, deal_id, summary, offer, condition, rewards, done, min_trust=0.0
     setp(d, "BrokenRewards", broken_rewards or [])
     if broken_line:
         setp(d, "BrokenLine", line(broken_line))
+    if once_known:
+        setp(d, "OnceKnown", tag(once_known))
+    if until_known:
+        setp(d, "UntilKnown", tag(until_known))
     return d
 
 
@@ -425,9 +430,17 @@ def build_survivors():
             deal(a, "Log", "La page du journal du capitaine",
                  "J'ai trouvé une page arrachée du journal du capitaine. Je vous la donne contre une trousse de soin.",
                  give_item(a, medkit, 1, "Je me suis coupée en barricadant la porte. Une trousse de soin, s'il vous plaît."),
-                 [reward_teach(a, "Sabotage.Hint")],
+                 [reward_teach(a, "Sabotage.Hint", "Knowledge.Story.CaptainPage")],
                  "Tenez. Le capitaine savait quelque chose.",
                  min_trust=40.0, can_break=False),
+            # The end of the game (ship_story/endings.py): only once the player knows what the message waits for.
+            deal(a, "Signature", "Sa signature sur l'appel de détresse",
+                 "Vous avez trouvé son message... Il attend mon nom, c'est ça ? Papa aurait signé tout de suite. Laissez-moi une minute.",
+                 None,
+                 [reward_teach(a, "Knowledge.Story.Signature")],
+                 "Voilà. Lenoir, siège numéro quatre. Dites-leur qu'on aurait dû appeler plus tôt.",
+                 min_trust=40.0, can_break=False,
+                 once_known="Knowledge.Ending.SignatureWanted", until_known="Knowledge.Ending.CallSettled"),
         ])
         setp(a, "GreetingLines", lines("Il y a quelqu'un ? Ne partez pas, s'il vous plaît !"))
         setp(a, "IdleLines", lines("Revenez me voir. Je me sens moins seule quand vous passez."))

@@ -11,7 +11,7 @@ if that list is empty too (never a whole-ship incident by accident).
 ## Reference (generated from the code)
 
 **Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
-**Copy into another project:** `Plugins/PlanetWeatherShipWorldBridge`, `Plugins/ShipWorld`, `Plugins/GameplayCore`, `Plugins/InteractionContracts`, `Plugins/SaveFramework`, `Plugins/PlanetWeather`  
+**Copy into another project:** `Plugins/PlanetWeatherShipWorldBridge`, `Plugins/SaveFramework`, `Plugins/ShipWorld`, `Plugins/GameplayCore`, `Plugins/InteractionContracts`, `Plugins/PlanetWeather`  
 **Engine plugins:** EnhancedInput, Niagara  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.
 

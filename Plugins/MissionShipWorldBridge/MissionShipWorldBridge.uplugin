@@ -17,6 +17,8 @@
 	],
 	"Plugins": [
 		{ "Name": "ShipMission", "Enabled": true },
-		{ "Name": "ShipWorld", "Enabled": true }
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true }
 	]
 }

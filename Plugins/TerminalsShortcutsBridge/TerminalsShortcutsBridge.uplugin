@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Terminals ↔ Ship Shortcuts (bridge)",
+	"Description": "A list of the known shortcuts for the ship terminals: open, shut or blocked, and how to open the ones still shut.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "TerminalsShortcutsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "Terminals", "Enabled": true },
+		{ "Name": "ShipShortcuts", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

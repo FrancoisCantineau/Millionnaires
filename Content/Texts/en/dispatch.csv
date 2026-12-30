@@ -1,0 +1,174 @@
+Namespace,Key,Source,Translation,Where
+Game,5f53dfd95b14,Cuisines du restaurant,Restaurant kitchens,dispatch_content.py
+Game,9963772f4031,"Les cuisines de service, derrière le restaurant. Encore des vivres.","The service kitchens, behind the restaurant. Still some food.",dispatch_content.py
+Game,1beb260d803f,Chambre froide,Cold store,dispatch_content.py
+Game,4217d2d4831f,Glaciale et sans lumière depuis la coupure. Le plus gros stock de frais.,Freezing and dark since the outage. The largest stock of fresh food.,dispatch_content.py
+Game,94b40c431b2d,Réserve du pont équipage,Crew deck storeroom,dispatch_content.py
+Game,b842719c43a0,Étagères de conserves et caisses de pièces.,Shelves of canned food and crates of parts.,dispatch_content.py
+Game,ee8cac82fbfc,Serres hydroponiques,Hydroponic greenhouses,dispatch_content.py
+Game,12a6a37e30e8,"Les cultures repoussent tant que l'eau circule. De quoi nourrir tout le monde, si on les garde.","The crops grow back as long as the water flows. Enough to feed everyone, if we can hold them.",dispatch_content.py
+Game,2112298d354f,Restaurant Le Zénith,Le Zénith restaurant,dispatch_content.py
+Game,0dc943d7f593,Tables dressées pour un diner qui n'a jamais eu lieu.,Tables set for a dinner that never took place.,dispatch_content.py
+Game,6ce8cfd1ff8b,Galerie marchande,Shopping arcade,dispatch_content.py
+Game,db7f083b4138,"Vitrines éteintes, quelques kiosques encore alimentés.","Dark shop windows, a few kiosks still powered.",dispatch_content.py
+Game,709e96a5c999,Suites passagers,Passenger suites,dispatch_content.py
+Game,2feeb7b55a92,"Couloirs feutrés, portes ouvertes. Personne ne répond.","Hushed corridors, open doors. Nobody answers.",dispatch_content.py
+Game,e761d4efd9ee,Atelier de maintenance,Maintenance workshop,dispatch_content.py
+Game,8bf2ee77dcde,"Établis, outillage, pièces détachées.","Workbenches, tools, spare parts.",dispatch_content.py
+Game,101f504aba22,Sous-station B,Substation B,dispatch_content.py
+Game,4613115d2e58,Le cœur électrique de la section. Quelque chose y vit.,The electrical heart of the section. Something lives there.,dispatch_content.py
+Game,38d76def201e,Gaines techniques,Service ducts,dispatch_content.py
+Game,10a4b91e764a,"Étroites, brûlantes, pleines de bruits.","Narrow, scorching, full of noises.",dispatch_content.py
+Game,8478e32b52a5,Pharmacie de l'infirmerie,Infirmary pharmacy,dispatch_content.py
+Game,132e5eb9a25a,Armoires à médicaments sous scellés.,Sealed medicine cabinets.,dispatch_content.py
+Game,4b86e90346ed,Poste de sécurité,Security post,dispatch_content.py
+Game,29c42e064330,Armurerie et caméras. Verrouillé depuis l'incident.,Armory and cameras. Locked since the incident.,dispatch_content.py
+Game,b96cfd8414ac,Soute cargo,Cargo hold,dispatch_content.py
+Game,50483980fd86,"Immense, froide, noire. Des tonnes de réserves.","Huge, cold, black. Tons of supplies.",dispatch_content.py
+Game,015d4ce2ed13,Pistolet de service,Service pistol,dispatch_content.py
+Game,bc8771651185,Fusil à pompe,Pump-action shotgun,dispatch_content.py
+Game,f879eb061441,Pied-de-biche,Crowbar,dispatch_content.py
+Game,56537e12dee2,Trousse de secours,First aid kit,dispatch_content.py
+Game,56da525878db,Gilet de protection,Protective vest,dispatch_content.py
+Game,3e1a30b8e771,Lampe frontale,Headlamp,dispatch_content.py
+Game,7e2f70ec3dd0,Sac d'expédition,Expedition pack,dispatch_content.py
+Game,87451baf9dfc,Mara Okafor,Mara Okafor,dispatch_content.py
+Game,a4296802de28,Mécanicienne,Mechanic,dispatch_content.py
+Game,32e348564e50,"Douze ans dans les coursives techniques. Parle aux machines, moins aux gens.","Twelve years in the service corridors. Talks to machines, less to people.",dispatch_content.py
+Game,e6e45d999074,Ilya Varga,Ilya Varga,dispatch_content.py
+Game,2069e7df524e,Agent de sécurité,Security officer,dispatch_content.py
+Game,c7a0fc0b8da0,Ancien militaire. Le seul à avoir déjà tiré sur quelque chose de vivant.,Ex-military. The only one who has ever fired at something alive.,dispatch_content.py
+Game,dd1beda7f053,Sofia Lind,Sofia Lind,dispatch_content.py
+Game,8d983fde3292,Infirmière,Nurse,dispatch_content.py
+Game,714370727b59,"Elle a recousu la moitié de l'équipage. Elle tremble, mais elle y va.","She has stitched up half the crew. She shakes, but she goes.",dispatch_content.py
+Game,f717b4be11b9,Théo Marchal,Théo Marchal,dispatch_content.py
+Game,56584be5caf6,Commis de cuisine,Kitchen hand,dispatch_content.py
+Game,23c57fd0622b,Connaît chaque réserve du vaisseau. Déteste les espaces confinés.,Knows every storeroom on the ship. Hates tight spaces.,dispatch_content.py
+Game,aa524f2da3b6,Nadia Ferrand,Nadia Ferrand,dispatch_content.py
+Game,05de427f48df,Pilote de navette,Shuttle pilot,dispatch_content.py
+Game,81b5b4dc52fe,Disparue près des suites au début de l'incident.,Went missing near the suites when the incident began.,dispatch_content.py
+Game,92bd1378e865,Bram Keller,Bram Keller,dispatch_content.py
+Game,2c2dc3d4ede3,Steward en chef,Chief steward,dispatch_content.py
+Game,0dfe486b8e8c,Il a enfermé des passagers pour les protéger. Il ne sait plus où.,He locked passengers away to protect them. He no longer knows where.,dispatch_content.py
+Game,cc1f449b6d5d,L'Officier,The Officer,dispatch_content.py
+Game,4ea8001ba92d,Officier de quart,Officer of the watch,dispatch_content.py
+Game,2b9318fcf056,De quart en salle de commandes quand tout a commencé.,On watch in the control room when it all began.,dispatch_content.py
+Game,07c701648966,{Agent} : On part. Gardez la ligne ouverte.,{Agent}: We're off. Keep the line open.,dispatch_content.py
+Game,161a0d69c374,{Agent} : En route pour {Zone}.,{Agent}: On our way to {Zone}.,dispatch_content.py
+Game,edbd6e656324,{Agent} : Bien reçu. On y va.,{Agent}: Copy that. Here we go.,dispatch_content.py
+Game,ceb09ffe6d6f,{Agent} : On est a {Zone}. Ca sent mauvais ici.,{Agent}: We're at {Zone}. It smells bad in here.,dispatch_content.py
+Game,ecc09c899f09,{Agent} : Arrivés. Pas un bruit.,{Agent}: We're there. Not a sound.,dispatch_content.py
+Game,681de6b4d9e7,{Agent} : {Zone}. Les lumières sont mortes.,{Agent}: {Zone}. The lights are dead.,dispatch_content.py
+Game,03060e358a50,"{Agent} : C'est bon, on a {Amount} de {Resource}. On rentre.","{Agent}: All good, we've got {Amount} of {Resource}. Heading home.",dispatch_content.py
+Game,0aa802748091,{Agent} : Sacs pleins. Retour.,{Agent}: Bags full. Coming back.,dispatch_content.py
+Game,50495de57696,"{Agent} : On n'a pas tout. {Amount} de {Resource}, c'est mieux que rien.","{Agent}: We didn't get it all. {Amount} of {Resource}, better than nothing.",dispatch_content.py
+Game,9c0aa2680fe4,{Agent} : On a dû laisser des choses. On rentre.,{Agent}: We had to leave some behind. Heading home.,dispatch_content.py
+Game,788cf698f301,{Agent} : Rien. On n'a rien pu prendre.,{Agent}: Nothing. We couldn't take a thing.,dispatch_content.py
+Game,5b059e288d90,{Agent} : C'est fichu ici. On decroche.,{Agent}: It's a bust here. We're pulling out.,dispatch_content.py
+Game,303bb6b6e968,{Agent} : Il ne reste presque plus rien a {Zone}. Faudra chercher ailleurs.,{Agent}: There's almost nothing left at {Zone}. We'll have to look somewhere else.,dispatch_content.py
+Game,b8477ee1ee2d,{Agent} : {Zone} est à sec.,{Agent}: {Zone} is dry.,dispatch_content.py
+Game,3ca14bbd1a01,{Agent} : Sas franchi. On est rentrés.,{Agent}: Through the airlock. We're home.,dispatch_content.py
+Game,12c7ea10e73c,{Agent} : De retour. Quelqu'un ferme derrière nous ?,{Agent}: We're back. Somebody close the door behind us?,dispatch_content.py
+Game,acc8d85a5d65,{Agent} ne répond plus.,{Agent} isn't answering anymore.,dispatch_content.py
+Game,9fad6af01ecd,On a perdu le contact avec {Agent}.,We've lost contact with {Agent}.,dispatch_content.py
+Game,3c8af0db9323,"{Agent}... {Agent}, tu m'entends ?","{Agent}... {Agent}, can you hear me?",dispatch_content.py
+Game,3b3abe708b24,Plus aucun signal de l'équipe.,No more signal from the team.,dispatch_content.py
+Game,3e4ac7c67ca6,Le canal grésille. Puis plus rien.,The channel crackles. Then nothing.,dispatch_content.py
+Game,a99f6b9a958c,"{Agent} : Compris, on fait demi-tour.","{Agent}: Understood, we're turning around.",dispatch_content.py
+Game,4621f19574e3,{Agent} : On rentre. Tant pis.,{Agent}: We're coming home. Too bad.,dispatch_content.py
+Game,b1fa90a98f1e,{Agent} : Non. Pas cette fois. Envoyez quelqu'un d'autre.,{Agent}: No. Not this time. Send somebody else.,dispatch_content.py
+Game,787736546836,{Agent} : Je ne retourne pas là-bas.,{Agent}: I'm not going back there.,dispatch_content.py
+Game,f797abf379ea,"Réserves de {Resource} : {Amount} jours, pas plus.","Stores of {Resource}: {Amount} days, no more.",dispatch_content.py
+Game,cad55a86d2f5,Il faudra bientôt aller chercher du {Resource}.,We'll have to go and find some {Resource} soon.,dispatch_content.py
+Game,3ccb1118d2bb,{Agent} a rejoint l'équipage.,{Agent} has joined the crew.,dispatch_content.py
+Game,da078318dd40,{Agent} est avec nous maintenant.,{Agent} is with us now.,dispatch_content.py
+Game,2b2f2e83f144,{Agent} est blessé !,{Agent} is hurt!,dispatch_content.py
+Game,1c665ab39cb2,{Agent} : Ah ! Je suis touché...,{Agent}: Ah! I'm hit...,dispatch_content.py
+Game,c34c1f9d868f,{Agent} : Mon {Resource} vient de lâcher.,{Agent}: My {Resource} just gave out.,dispatch_content.py
+Game,f2774ad74dc8,"{Agent} : {Resource}, hors service.","{Agent}: {Resource}, out of action.",dispatch_content.py
+Game,c1abe21a391e,Plus de {Resource}. L'équipage a faim.,No more {Resource}. The crew is hungry.,dispatch_content.py
+Game,3bc73a83a552,Réserves de {Resource} vides.,Stores of {Resource} empty.,dispatch_content.py
+Game,1df32920ad93,{Agent} est vivant ! On l'a ramené.,{Agent} is alive! We brought them back.,dispatch_content.py
+Game,7d12fbf5ae61,On a retrouvé {Agent}.,We found {Agent}.,dispatch_content.py
+Game,f564c502b235,"{Agent} : Je peux pas... je peux plus respirer ici. Ça bouge, là-bas !",{Agent}: I can't... I can't breathe in here anymore. Something's moving over there!,dispatch_content.py
+Game,da26bd3cb63f,{Agent} : On n'a rien à faire ici. On rentre. MAINTENANT.,{Agent}: We've got no business being here. We're going home. NOW.,dispatch_content.py
+Game,720887396a89,"{Agent} vient de partir en courant, droit dans le noir.","{Agent} just took off running, straight into the dark.",dispatch_content.py
+Game,b5549f443255,"{Agent} a lâché sa lampe et a filé. Quelque part par là, dans la zone.","{Agent} dropped their lamp and bolted. Somewhere around there, in the zone.",dispatch_content.py
+Game,3f4b7bd1475d,{Agent} : Réveillez-moi s'il se passe quoi que ce soit. N'importe quoi.,{Agent}: Wake me if anything happens. Anything at all.,dispatch_content.py
+Game,f166636eb401,{Agent} : Juste deux heures. Juste deux.,{Agent}: Just two hours. Just two.,dispatch_content.py
+Game,f9c1f4c4d83b,vivres,food,dispatch_content.py
+Game,b51cad5edc18,vivres frais,fresh food,dispatch_content.py
+Game,e8bd6d8e5a74,conserves,canned food,dispatch_content.py
+Game,849ddd456f56,eau,water,dispatch_content.py
+Game,c81a8d919d9c,médicaments,medicine,dispatch_content.py
+Game,301ea2fae52d,munitions,ammunition,dispatch_content.py
+Game,3ae93e3c265c,armes,weapons,dispatch_content.py
+Game,02e0fe9163cd,pièces,parts,dispatch_content.py
+Game,0b5f89080de5,cellules d'énergie,power cells,dispatch_content.py
+Game,665b9bcea56d,carburant,fuel,dispatch_content.py
+Game,1edbf3da8cde,outils,tools,dispatch_content.py
+Game,ba33fb908377,objets de valeur,valuables,dispatch_content.py
+Game,9c27dd571fd0,données,data,dispatch_content.py
+Game,c0601a5b30b2,compost,compost,dispatch_content.py
+Game,a2dbbbc9601e,Ravitaillement : vivres,Supply run: food,dispatch_content.py
+Game,b24580998c2f,Ramener de quoi nourrir l'équipage. L'équipe ira là où il en reste.,Bring back enough to feed the crew. The team will go wherever there's some left.,dispatch_content.py
+Game,ea01f773bc90,{Agent} : Il y a quelque chose... ça bouge !,{Agent}: There's something... it's moving!,dispatch_content.py
+Game,aac70eec9b8e,{Agent} : CONTACT ! Il nous fonce dessus !,{Agent}: CONTACT! It's coming right at us!,dispatch_content.py
+Game,563c9e8ac004,{Agent} : On l'a vu. Il nous a vus aussi.,{Agent}: We saw it. It saw us too.,dispatch_content.py
+Game,7339e40e5e74,{Agent} : Coupure. On avance à la lampe.,{Agent}: Power's out. We're moving by lamplight.,dispatch_content.py
+Game,ce89e8e851a5,{Agent} : Noir complet ici. On ralentit.,{Agent}: Pitch black in here. We're slowing down.,dispatch_content.py
+Game,8818ad0b43f9,{Agent} : Porte coincée. On force.,{Agent}: Door's jammed. We're forcing it.,dispatch_content.py
+Game,3b1c39babc6f,"{Agent} : Le sas ne répond plus, on passe par la gaine.","{Agent}: The airlock isn't responding, we're going through the duct.",dispatch_content.py
+Game,d8515d6838d8,{Agent} : Un panneau s'est effondré. Rien de grave... je crois.,{Agent}: A panel came down. Nothing serious... I think.,dispatch_content.py
+Game,7e363ed1e732,"{Agent} : Attendez, il y a autre chose ici. On prend.","{Agent}: Hold on, there's something else here. We're taking it.",dispatch_content.py
+Game,5a0d0b969d79,{Agent} : Un casier oublié. Bonne pioche.,{Agent}: A forgotten locker. Nice find.,dispatch_content.py
+Game,1726c4fd4785,{Agent} : Je peux pas... je peux plus respirer ici...,{Agent}: I can't... I can't breathe in here anymore...,dispatch_content.py
+Game,973e9742f834,{Agent} s'est mis à courir. On l'a perdu de vue.,{Agent} started running. We lost sight of them.,dispatch_content.py
+Game,15d016dab532,{Agent} : Ils sont plusieurs ! Repli ! REPLI !,{Agent}: There's more than one! Fall back! FALL BACK!,dispatch_content.py
+Game,afae1536be0f,Ravitaillement : médicaments,Supply run: medicine,dispatch_content.py
+Game,38cdc58f5670,Les blessés ne guérissent pas sans soins.,The wounded don't heal without care.,dispatch_content.py
+Game,7824ae2dc9d5,Recuperer des pièces,Salvage parts,dispatch_content.py
+Game,1d3670a40e2f,Pieces détachées pour les reparations et l'etabli.,Spare parts for repairs and for the workbench.,dispatch_content.py
+Game,b356356da307,Trouver des munitions,Find ammunition,dispatch_content.py
+Game,f762cbdc61e2,Les armes ne servent à rien sans munitions.,Weapons are useless without ammunition.,dispatch_content.py
+Game,24e3a9b3d0fb,Reconnaissance : serres,Recon: greenhouses,dispatch_content.py
+Game,2603fd58b39e,"Si les serres tournent encore, on a de quoi tenir.","If the greenhouses are still running, we have enough to hold out.",dispatch_content.py
+Game,78405b00f27a,{Agent} : On y est. Je vous envoie ce qu'on voit.,{Agent}: We're here. I'm sending you what we see.,dispatch_content.py
+Game,85bf0a1614b0,{Agent} : Zone repérée. On pourra y revenir.,{Agent}: Zone scouted. We can come back to it.,dispatch_content.py
+Game,6470251e292d,Reconnaissance : soute cargo,Recon: cargo hold,dispatch_content.py
+Game,5521c119b655,La soute est immense. Personne n'y est retourné.,The hold is huge. Nobody has been back there.,dispatch_content.py
+Game,e0b80bbdf0fe,Reconnaissance : poste de sécurité,Recon: security post,dispatch_content.py
+Game,3136b4df370d,L'armurerie est verrouillée depuis l'incident.,The armory has been locked since the incident.,dispatch_content.py
+Game,a05347a370a9,Reconnaissance : suites,Recon: suites,dispatch_content.py
+Game,b965c80f1abb,Des passagers s'y sont peut-être enfermés.,Some passengers may have locked themselves in.,dispatch_content.py
+Game,c65d695989f8,Réparation : courant,Repair: power,dispatch_content.py
+Game,121efa7c9b35,Une sous-station a lâché. Quelqu'un doit aller réarmer les disjoncteurs.,A substation has failed. Somebody has to go and reset the breakers.,dispatch_content.py
+Game,ab510a5387cc,Intervention : incendie,Response: fire,dispatch_content.py
+Game,71f5f1c520ce,"Un feu gagne une zone. Extincteurs, portes coupe-feu, et vite.","A fire is spreading through a zone. Extinguishers, fire doors, and quickly.",dispatch_content.py
+Game,e40c8e88096e,Colmater une brèche,Seal a breach,dispatch_content.py
+Game,e54d8e37166f,La coque fuit. Il faut sceller la section avant qu'elle se vide.,The hull is leaking. The section has to be sealed before it empties.,dispatch_content.py
+Game,7af272c7e2c8,Relancer la gravité,Restart the gravity,dispatch_content.py
+Game,b6dc96f89978,Le générateur de gravité de la zone a décroché.,The zone's gravity generator has lost its hold.,dispatch_content.py
+Game,989818b636fc,Dépanner une rame,Rescue a train,dispatch_content.py
+Game,5bb3594d63ca,Une rame est immobilisée dans le tunnel. Il faut descendre la remettre en marche.,A train is stuck in the tunnel. Somebody has to go down and get it running.,dispatch_content.py
+Game,0f11ebf08f82,Dégager la voie,Clear the track,dispatch_content.py
+Game,8bb615862b26,Débris et rail tordu dans le tunnel : la ligne est coupée jusqu'à ce qu'on dégage.,Debris and a twisted rail in the tunnel: the line is cut until it's cleared.,dispatch_content.py
+Game,f580368b1f60,Brûler la végétation,Burn the growth,dispatch_content.py
+Game,aa453c9f4665,"Ça pousse dans les gaines et ça étouffe les installations. Chalumeaux, gants, et on ne touche à rien.","It's growing in the ducts and choking the systems. Torches, gloves, and nobody touches anything.",dispatch_content.py
+Game,fc2846f28a21,Relancer la serre,Restart the greenhouse,dispatch_content.py
+Game,f542165b3cd7,"Pompes noyées, rampes éteintes. Une heure de travail, et on mange à nouveau quelque chose qui pousse.","Pumps flooded, lamps out. An hour's work, and we're eating something that grows again.",dispatch_content.py
+Game,67b62cb521f7,Entretenir la serre,Tend the greenhouse,dispatch_content.py
+Game,f6a53191f428,"Arracher ce qui est mort et ce qui n'a rien à faire là, verser le compost. Ingrat, et nécessaire.","Pull up what's dead and what doesn't belong there, pour in the compost. Thankless, and necessary.",dispatch_content.py
+Game,963e0543ee33,Récolter la serre,Harvest the greenhouse,dispatch_content.py
+Game,c0adc49a8375,"C'est mûr. Dans un jour ou deux, ce sera perdu.","It's ripe. In a day or two, it'll be lost.",dispatch_content.py
+Game,eb734b68c58a,Purger les nids,Purge the nests,dispatch_content.py
+Game,0388154d87e9,"Des nids grossissent dans la zone. Lance-flammes, charges, et ne rien laisser.","Nests are swelling in the zone. Flamethrowers, charges, and leave nothing behind.",dispatch_content.py
+Game,25f07e3352e6,Chercher des survivants,Look for survivors,dispatch_content.py
+Game,ddd098e09321,Des appels faibles sur le canal des passagers.,Faint calls on the passenger channel.,dispatch_content.py
+Game,e8e18a7da1b6,{Agent} : On a quelqu'un ! Vivant ! On le ramène.,{Agent}: We've got someone! Alive! We're bringing them back.,dispatch_content.py
+Game,114b9adeeadc,Arme de bord codée,Coded service weapon,dispatch_supplies_content.py
+Game,3e5194483775,"Arme de service verrouillée sur les empreintes de l'équipage. Inutile dans vos mains, précieuse dans les leurs.","Service weapon locked to the crew's fingerprints. Useless in your hands, precious in theirs.",dispatch_supplies_content.py
+Game,0bd040816330,Matraque électrique codée,Coded stun baton,dispatch_supplies_content.py
+Game,f36762e43e3b,"Même serrure d'empreintes que les armes de bord. Une décharge, puis on court.","Same fingerprint lock as the service weapons. One shock, then you run.",dispatch_supplies_content.py
+Game,129c1540c627,Gilet pare-lames de la sécurité,Security stab vest,dispatch_supplies_content.py
+Game,8b7209095af0,Taillé pour quelqu'un d'autre. Quelqu'un de l'équipage en aura l'usage.,Cut for someone else. Somebody in the crew will have a use for it.,dispatch_supplies_content.py

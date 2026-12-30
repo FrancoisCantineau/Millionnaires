@@ -124,6 +124,9 @@ public:
 	/** Same as above, for a waiting custom state. */
 	bool ClaimCustomState(const FGuid& TargetId, FInstancedStruct& OutState);
 
+	/** Forgets everything waiting here (new game, or another save about to be loaded). */
+	void ClearPendingStates();
+
 	/** Read-only access so USaveFrameworkSubsystem can persist state left here for actors that haven't loaded yet. */
 	const TMap<FGuid, FSaveableGenericState>& GetAllPendingStates() const { return PendingStates; }
 	const TMap<FGuid, FInstancedStruct>& GetAllPendingCustomStates() const { return PendingCustomStates; }

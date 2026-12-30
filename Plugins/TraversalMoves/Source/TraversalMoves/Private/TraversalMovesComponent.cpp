@@ -15,7 +15,7 @@
 #include "GameFramework/Controller.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 #include "Sound/SoundBase.h"
 
 namespace TraversalMovesComponentPrivate
@@ -264,7 +264,7 @@ void UTraversalMovesComponent::ReportNoise(float Loudness, const FVector& Locati
 	{
 		return;
 	}
-	UAISense_Hearing::ReportNoiseEvent(World, Location, Loudness, GetOwner(), NoiseRange, TEXT("Traversal"));
+	UGameplayNoiseSubsystem::Report(World, Location, Loudness, GetOwner(), NoiseRange, TEXT("Traversal"));
 }
 
 void UTraversalMovesComponent::PlaySound(USoundBase* Sound) const
@@ -626,7 +626,7 @@ FTraversalLedge UTraversalMovesComponent::FindLedge(FVector Direction, bool bInA
 	const bool bRefusesMantle = HasRefusalTag(TopHit, NoMantleTag) || HasRefusalTag(WallHit, NoMantleTag);
 
 	// 4. Room on top (standing, else crouched), with floor under the feet, and a clear path.
-	const bool bCrouchedNow = OwnerCharacter->bIsCrouched;
+	const bool bCrouchedNow = OwnerCharacter->IsCrouched();
 	const float StandHalf = bCrouchedNow ? HalfHeight : GetStandingHalfHeight();
 	const float CrouchHalf = GetCrouchedHalfHeightScaled();
 	const FVector StandXY = LipPoint + Into * (Radius + 4.0f);
@@ -772,11 +772,11 @@ bool UTraversalMovesComponent::StartMantleFromLedge(const FTraversalLedge& Ledge
 
 	// Crouch first if only a crouched body fits on top, then plan from where the capsule really is.
 	bool bCrouchedForMantle = false;
-	if (Ledge.bNeedsCrouch && !OwnerCharacter->bIsCrouched)
+	if (Ledge.bNeedsCrouch && !OwnerCharacter->IsCrouched())
 	{
 		OwnerCharacter->Crouch();
 		Movement->Crouch(false);
-		if (!OwnerCharacter->bIsCrouched)
+		if (!OwnerCharacter->IsCrouched())
 		{
 			OwnerCharacter->UnCrouch();
 			return false;
@@ -1235,7 +1235,9 @@ bool UTraversalMovesComponent::TryGrabLadder()
 	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
 	const FVector Location = OwnerCharacter->GetActorLocation();
 
-	for (const TWeakObjectPtr<ATraversalLadderVolume>& Weak : NearbyLadders)
+	// A copy: swinging onto the rungs from the top moves the body, which can add or remove nearby ladders.
+	const TArray<TWeakObjectPtr<ATraversalLadderVolume>> Candidates = NearbyLadders;
+	for (const TWeakObjectPtr<ATraversalLadderVolume>& Weak : Candidates)
 	{
 		ATraversalLadderVolume* Ladder = Weak.Get();
 		if (!Ladder || !Ladder->bEnabled)
@@ -1573,7 +1575,7 @@ bool UTraversalMovesComponent::ResizeCrouchedCapsule(float NewUnscaledHalfHeight
 		return false;
 	}
 	NewUnscaledHalfHeight = FMath::Max(NewUnscaledHalfHeight, Capsule->GetUnscaledCapsuleRadius());
-	if (!OwnerCharacter->bIsCrouched)
+	if (!OwnerCharacter->IsCrouched())
 	{
 		Movement->SetCrouchedHalfHeight(NewUnscaledHalfHeight);
 		return true;
@@ -1649,7 +1651,7 @@ bool UTraversalMovesComponent::SetProne(bool bInProne, bool bToCrouch)
 		}
 		ProneSavedCrouchedHalfHeight = Movement->GetCrouchedHalfHeight();
 		ProneSavedCrouchedSpeed = Movement->MaxWalkSpeedCrouched;
-		if (OwnerCharacter->bIsCrouched)
+		if (OwnerCharacter->IsCrouched())
 		{
 			if (!ResizeCrouchedCapsule(ProneHalfHeight))
 			{
@@ -1661,7 +1663,7 @@ bool UTraversalMovesComponent::SetProne(bool bInProne, bool bToCrouch)
 			Movement->SetCrouchedHalfHeight(FMath::Max(ProneHalfHeight, GetCapsule()->GetUnscaledCapsuleRadius()));
 			OwnerCharacter->Crouch();
 			Movement->Crouch(false);
-			if (!OwnerCharacter->bIsCrouched)
+			if (!OwnerCharacter->IsCrouched())
 			{
 				Movement->SetCrouchedHalfHeight(ProneSavedCrouchedHalfHeight);
 				return false;
@@ -1787,7 +1789,7 @@ void UTraversalMovesComponent::HandleJumpPressed()
 		StopSlide(true);
 		Movement->UnCrouch(false);
 		OwnerCharacter->UnCrouch();
-		if (!OwnerCharacter->bIsCrouched)
+		if (!OwnerCharacter->IsCrouched())
 		{
 			OwnerCharacter->Jump();
 		}

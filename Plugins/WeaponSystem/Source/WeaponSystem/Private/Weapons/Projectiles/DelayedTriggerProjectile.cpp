@@ -9,6 +9,7 @@
  */
 
 #include "Weapons/Projectiles/DelayedTriggerProjectile.h"
+#include "TimerManager.h"
 
 void ADelayedTriggerProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	FVector NormalImpulse, const FHitResult& Hit)

@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Pause Menu",
+	"Description": "Pause menu and options in C++, for mouse, keyboard and gamepad: look sensitivity and inversion, key rebinding for Enhanced Input, volumes, field of view, brightness, window, quality, language. Kept from one session to the next. Bridges add the save and their own options.",
+	"Category": "Gameplay|UI",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "PauseMenu",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

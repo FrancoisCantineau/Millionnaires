@@ -4,7 +4,10 @@
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
 #include "InputAction.h"
+#include "InputCoreTypes.h"
 #include "IconProvider.generated.h"
+
+class UTexture2D;
 
 UINTERFACE()
 class UIconProvider : public UInterface

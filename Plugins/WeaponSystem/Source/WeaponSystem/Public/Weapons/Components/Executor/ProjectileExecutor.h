@@ -16,6 +16,9 @@
 #include "Weapons/Projectiles/ProjectileBase.h"
 #include "ProjectileExecutor.generated.h"
 
+class UParticleSystem;
+class USoundBase;
+
 
 
 /** Attack executor that spawns projectiles (UProjectileData). */
@@ -32,7 +35,7 @@ protected:
 		
 	
 
-	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
+	UPROPERTY(EditAnywhere, Category = "Projectile")
 	TSubclassOf<AProjectileBase> ProjectileClass;
     
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile|Spread")

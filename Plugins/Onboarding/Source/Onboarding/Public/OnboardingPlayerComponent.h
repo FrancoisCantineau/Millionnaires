@@ -49,5 +49,5 @@ private:
 	TObjectPtr<UOnboardingHintWidget> HintWidget;
 
 	TMap<FGameplayTag, FInputPressFilter> PressFilters;
-	bool bRegistered = false;
+	bool bPlayerRegistered = false;
 };

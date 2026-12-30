@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Apex Creature",
+	"Description": "One rare creature for the whole game, on top of the ordinary ones. It sleeps, gets hungry on the game clock, then travels from zone to zone along links, drawn by what each zone offers, even with no level loaded. When it reaches the player's zone, omens build up before it takes a body. It leaves when fed, starved, driven off or bored, and rests for a long time. Rarity, omens, lures, glow and saves are here; what draws it and what it does come from bridges.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ApexCreature",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true }
+	]
+}

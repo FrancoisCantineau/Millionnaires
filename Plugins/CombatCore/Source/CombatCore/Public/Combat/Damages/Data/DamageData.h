@@ -38,4 +38,12 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FGameplayTag ExplosionCueTag;
+
+	/** What the damage does (Damage.Kind.Blade, .Fire...). Read by UDamageStatic::OnModifyDamage listeners. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FGameplayTagContainer DamageKinds;
+
+	/** The object that dealt it (the weapon), when it is not SourceActor itself. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<AActor> Causer = nullptr;
 };

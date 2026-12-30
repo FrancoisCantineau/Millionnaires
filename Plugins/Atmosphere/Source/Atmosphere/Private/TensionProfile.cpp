@@ -44,6 +44,13 @@ TArray<FTensionEventRule> UTensionProfile::MakeDefaultEventRules()
 	Rules.Add(MakeRule(TEXT("Event.Service.Malfunction"), 0.1f, 2000.f)); // ServiceAutomata: a robot goes wrong
 	Rules.Add(MakeRule(TEXT("Event.Sabotage.Committed"), 0.15f));       // Sabotage: someone did this
 	Rules.Add(MakeRule(TEXT("Event.Crew.Taken"), 0.3f));                // CrewRescue: a crewmate went silent
+	Rules.Add(MakeRule(TEXT("Event.Nest.Discovered"), 0.3f, 3000.f));   // CreatureNests: the player finds a nest
+	Rules.Add(MakeRule(TEXT("Event.Nest.CreatureSpawned"), 0.35f, 3000.f)); // CreatureNests: something came out of it
+	Rules.Add(MakeRule(TEXT("Event.Nest.Destroyed"), -0.15f, 3000.f));  // CreatureNests: relief, it burns
+	Rules.Add(MakeRule(TEXT("Event.Growth.Spread"), 0.12f));           // OrganicGrowth: the growth reached another zone
+	Rules.Add(MakeRule(TEXT("Event.Growth.BreachOpened"), 0.3f, 3000.f)); // OrganicGrowth: a panel tears open nearby
+	Rules.Add(MakeRule(TEXT("Event.Growth.Regrown"), 0.1f, 2500.f));    // OrganicGrowth: what was cut is back
+	Rules.Add(MakeRule(TEXT("Event.Growth.HeartDestroyed"), -0.2f, 4000.f)); // OrganicGrowth: a heart dies, relief
 	// The player's own noise.
 	Rules.Add(MakeRule(TEXT("Event.Loot.Opened"), 0.03f, 800.f));
 

@@ -2,7 +2,8 @@
 """Plugin layering (no Unreal needed): keeps reusable plugins reusable.
 
 - No plugin dependency cycle.
-- A bridge (Category "Gameplay|Bridges") is never a dependency of another plugin.
+- A bridge (Category "Gameplay|Bridges") is never a dependency of another plugin, except of one made only of development modules
+  (Type "DeveloperTool": tests, absent from the game).
 - A reusable plugin never depends on a plugin specific to this game (GAME_LAYER below), nor on
   the game module.
 - No module of a plugin depends on the game module (Source/).
@@ -14,7 +15,7 @@ import json, os, re, sys
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', '..'))
 # Plugins that only make sense in Millionnaires (kept reusable as examples, but nothing generic may need them).
-GAME_LAYER = {'ShipWorld', 'ShipMission', 'ShipShortcuts', 'ShipLife', 'CrewRescue'}
+GAME_LAYER = {'ShipWorld', 'ShipMission', 'MissionCampaign', 'ShipShortcuts', 'ShipLife', 'CrewRescue'}
 
 def read(p):
     with open(p, 'rb') as f:
@@ -29,7 +30,8 @@ for name in os.listdir(os.path.join(ROOT, 'Plugins')):
         if fn.endswith('.uplugin'):
             data = json.loads(read(os.path.join(d, fn)))
             plugins[fn[:-8]] = {'dir': d, 'deps': [p['Name'] for p in data.get('Plugins', [])],
-                                'bridge': 'Bridges' in data.get('Category', '')}
+                                'bridge': 'Bridges' in data.get('Category', ''),
+                                'dev': bool(data.get('Modules')) and all(m.get('Type') == 'DeveloperTool' for m in data['Modules'])}
 
 game_modules = set()
 src = os.path.join(ROOT, 'Source')
@@ -40,8 +42,10 @@ if os.path.isdir(src):
 problems = []
 for p, info in plugins.items():
     for dep in info['deps']:
-        if dep in plugins and plugins[dep]['bridge']:
+        if dep in plugins and plugins[dep]['bridge'] and not info['dev']:
             problems.append(f'{p} depends on the bridge {dep}: bridges are leaves')
+        if dep in plugins and plugins[dep]['dev']:
+            problems.append(f'{p} depends on {dep}, which is not in the game')
         if dep in GAME_LAYER and not info['bridge'] and p not in GAME_LAYER:
             problems.append(f'{p} (reusable) depends on {dep}, which is specific to this game: go through a bridge')
 

@@ -13,6 +13,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "NavigationSystem.h"
+#include "BehaviorTree/BehaviorTreeComponent.h"
 
 UBTTask_TeleportToLocation::UBTTask_TeleportToLocation()
 {

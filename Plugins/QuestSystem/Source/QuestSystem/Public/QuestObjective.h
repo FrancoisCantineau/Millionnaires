@@ -155,9 +155,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Quest", meta = (EditCondition = "bHasTimeLimit", ClampMin = "0.1"))
 	float TimeLimitSeconds = 60.0f;
 
-private:
+	/** Fails the objective by default. Override when running out of time means something else. */
+	virtual void OnTimeLimitExpired();
 
-	void OnTimeLimitExpired();
+private:
 
 	FTimerHandle TimeLimitHandle;
 };

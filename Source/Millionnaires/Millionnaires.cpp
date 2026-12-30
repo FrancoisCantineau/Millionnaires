@@ -5,4 +5,4 @@
 
 IMPLEMENT_PRIMARY_GAME_MODULE( FDefaultGameModuleImpl, Millionnaires, "Millionnaires" );
 
-DEFINE_LOG_CATEGORY(LogMillionnaires)
+DEFINE_LOG_CATEGORY(LogMillionnaires);

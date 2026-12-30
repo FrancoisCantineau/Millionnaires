@@ -42,6 +42,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "SaveFramework")
 	FString GetSaveIdString() const { return SaveId.ToString(); }
 
+	/** False: position and visibility of this actor are its own business (see the class comment). */
+	bool TracksGenericState() const { return bAutoTrackGenericState; }
+
 	/** Moves the owner. Called either immediately by USaveFrameworkWorldState (actor already loaded), or by this component itself on load if a move was pending. */
 	void ApplyTransform(const FTransform& NewTransform);
 

@@ -14,8 +14,12 @@ public class MissionShipWorldBridge : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"ShipMission",
+			"SaveFramework",
 			"ShipWorld",
 			"DeveloperSettings"
 		});
+
+		// Private/Tests only.
+		PrivateDependencyModuleNames.Add("GameplayCore");
 	}
 }

@@ -119,9 +119,15 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `UDispatchSettings` | Project Settings > Game > Dispatch. |
 
+### Game texts
+
+Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
+
+`Dispatch.Chance.Complication`, `Dispatch.Chance.Loot`, `Dispatch.Chance.Monster`, `Dispatch.ControlRoom`, `Dispatch.Mission`, `Dispatch.Radio.SpokenLine`, `Dispatch.TermAffinity`, `Dispatch.TermBase`, `Dispatch.TermCondition`, `Dispatch.TermDanger`, `Dispatch.TermDifficulty`, `Dispatch.TermGear`, `Dispatch.TermSkills`, `Dispatch.TermTeam`, `Dispatch.Why.Dead`, `Dispatch.Why.Duplicate`, `Dispatch.Why.Missing`, `Dispatch.Why.NoMissionFor`, `Dispatch.Why.NoResource`, `Dispatch.Why.NoZone`, `Dispatch.Why.NoZoneWith`, `Dispatch.Why.NotRecruited`, `Dispatch.Why.NothingToScout`, `Dispatch.Why.OfferGone`, `Dispatch.Why.OnMission`, `Dispatch.Why.Recovering`, `Dispatch.Why.Resting`, `Dispatch.Why.TeamSize`, `Dispatch.Why.TooStressed`, `Dispatch.Why.TooWounded`, `Dispatch.Why.UnknownAgent`
+
 ### Gameplay tags it defines
 
-`Dispatch.Condition.Shaken`, `Dispatch.Condition.Wounded`, `Dispatch.Gear.Armor`, `Dispatch.Gear.Tool`, `Dispatch.Gear.Weapon`, `Dispatch.Log.Alert`, `Dispatch.Log.Radio`, `Dispatch.Log.Report`, `Dispatch.Log.System`, `Dispatch.Mission.Explore`, `Dispatch.Mission.Repair`, `Dispatch.Mission.Rescue`, `Dispatch.Mission.Scavenge`, `Event.Dispatch.Agent.Dead`, `Event.Dispatch.Agent.Fled`, `Event.Dispatch.Agent.Found`, `Event.Dispatch.Agent.Injured`, `Event.Dispatch.Agent.Missing`, `Event.Dispatch.Agent.Panicked`, `Event.Dispatch.Agent.Recruited`, `Event.Dispatch.Agent.Resting`, `Event.Dispatch.Agent.Returned`, `Event.Dispatch.Mission.Accepted`, `Event.Dispatch.Mission.Completed`, `Event.Dispatch.Mission.Failed`, `Event.Dispatch.Offer.Added`, `Event.Dispatch.Supply.Low`, `Event.Dispatch.Supply.Out`, `Resource.Food`, `Resource.Medical`
+`Dispatch.Condition.Shaken`, `Dispatch.Condition.Wounded`, `Dispatch.Gear.Armor`, `Dispatch.Gear.Tool`, `Dispatch.Gear.Weapon`, `Dispatch.Log.Alert`, `Dispatch.Log.Radio`, `Dispatch.Log.Report`, `Dispatch.Log.System`, `Dispatch.Mission.Explore`, `Dispatch.Mission.Repair`, `Dispatch.Mission.Rescue`, `Dispatch.Mission.Scavenge`, `Event.Dispatch.Agent.Dead`, `Event.Dispatch.Agent.Fled`, `Event.Dispatch.Agent.Found`, `Event.Dispatch.Agent.Injured`, `Event.Dispatch.Agent.Missing`, `Event.Dispatch.Agent.Panicked`, `Event.Dispatch.Agent.Recruited`, `Event.Dispatch.Agent.Resting`, `Event.Dispatch.Agent.Returned`, `Event.Dispatch.Mission.Accepted`, `Event.Dispatch.Mission.Completed`, `Event.Dispatch.Mission.Failed`, `Event.Dispatch.Offer.Added`, `Event.Dispatch.Supply.Deposited`, `Event.Dispatch.Supply.Low`, `Event.Dispatch.Supply.Out`, `Resource.Food`, `Resource.Medical`
 
 ### Event bus tags it reacts to or sends by name
 

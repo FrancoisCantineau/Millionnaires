@@ -55,7 +55,8 @@ void UMetroAnnouncerComponent::PlayAnnouncement(const FMetroAnnouncement& Announ
 		return;
 	}
 
-	const float Delay = (Chime && Chime->GetDuration() < INDEFINITELY_LOOPING_DURATION ? Chime->GetDuration() : 0.f) + GapAfterChime;
+	// A looping sound reports a duration of 10000 s: treated as unknown.
+	const float Delay = (Chime && Chime->GetDuration() < 1000.f ? Chime->GetDuration() : 0.f) + GapAfterChime;
 	if (Delay <= KINDA_SMALL_NUMBER)
 	{
 		PlaySound(Voice);

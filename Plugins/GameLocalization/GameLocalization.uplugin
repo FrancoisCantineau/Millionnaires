@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Game Localization",
+	"Description": "Translations of the game read from CSV files, one folder per language: no localization pass, no asset to touch. Without it the game speaks the language it was written in.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GameLocalization",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

@@ -18,7 +18,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBodySearched, AActor*, Body, AAc
  * for corpses placed in the level. No dependency on who publishes.
  *
  * Event.Loot.Opened then Event.Loot.Taken (Sender = body, AdditionalTags = Container.Body) are
- * published: weapons held outside the inventory can be handed over by a weapon-side listener.
+ * published. Once searched, the prompt gives way to what else can be done with the body (carry it):
+ * for good when nothing is left, for GiveWaySeconds when the searcher could not take everything.
+ * Weapons held outside the inventory can be handed over by a weapon-side listener.
  */
 UCLASS(ClassGroup = (Loot), meta = (BlueprintSpawnableComponent))
 class LOOTSYSTEM_API ULootableBodyComponent : public UActorComponent, public IInteractionInterface
@@ -38,7 +40,7 @@ public:
 
 	/** Bus events (by name, looked up at runtime) that make the owner searchable when it is their Sender. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	TArray<FName> ActivateOnEvents = { TEXT("Event.Crew.MemberDown") };
+	TArray<FName> ActivateOnEvents = { TEXT("Event.Crew.MemberDown"), TEXT("Event.Crew.BodyRestored") };
 
 	/** Bus events that make it unsearchable again (revived, carried away). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
@@ -50,6 +52,10 @@ public:
 	/** The search stops if the searcher moves farther than this. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = "50.0"))
 	float MaxSearchDistance = 300.f;
+
+	/** Search prompt hidden this long after a search that left something behind (full pockets). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = "0.0", Units = "s"))
+	float GiveWaySeconds = 8.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot|Noise", meta = (ClampMin = "0.0"))
 	float NoiseLoudness = 0.4f;
@@ -82,11 +88,14 @@ protected:
 
 private:
 	bool bSearchable = false;
+	/** World time the search prompt comes back at; < 0 = never searched. */
+	double GiveWayUntil = -1.0;
 	TWeakObjectPtr<AActor> Searcher;
 	FTimerHandle SearchTimer;
 	FTimerHandle WatchTimer;
 	TArray<TPair<FGameplayTag, FDelegateHandle>> BusHandles;
 
+	FVector GetBodyLocation() const;
 	void FinishSearch();
 	void WatchSearcher();
 	void CancelSearch();

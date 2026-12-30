@@ -14,6 +14,7 @@ public class SurvivorsSabotageBridge : ModuleRules
 			"Engine",
 			"GameplayTags",
 			"GameplayCore",  // event bus, game texts
+			"SaveFramework",
 			"Survivors",
 			"Sabotage"
 		});

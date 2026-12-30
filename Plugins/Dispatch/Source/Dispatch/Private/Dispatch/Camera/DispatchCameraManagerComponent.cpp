@@ -15,6 +15,7 @@
 #include "DispatchModule.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/GameViewportClient.h"
 
 UDispatchCameraManagerComponent::UDispatchCameraManagerComponent()
 {

@@ -15,10 +15,5 @@ public class TraversalMoves : ModuleRules
 			"EnhancedInput", // FInputActionValue, ETriggerEvent (input receiver)
 			"GameplayCore",  // IInputReceiverInterface, IActionGateInterface, event bus
 		});
-
-		PrivateDependencyModuleNames.AddRange(new string[]
-		{
-			"AIModule",      // UAISense_Hearing: creatures hear the moves
-		});
 	}
 }

@@ -9,6 +9,7 @@
 #include "Map/Music/MusicBroadcastSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
+#include "TimerManager.h"
 
 namespace
 {

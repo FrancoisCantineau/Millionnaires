@@ -2,7 +2,7 @@
 
 Retro control terminals with a CRT look (amber, green or white phosphor, scanlines, flicker, glow, rolling band, typed-out text) used with the keyboard only. A terminal is a data asset (`UTerminalDefinition`) placed on an `ATerminalActor`:
 
-- **Pages**: a title, a body and entries (open a page, read a document, send a command, watch a camera, log in, log out, back, exit). An entry can ask for confirmation, stay hidden until the player knows a knowledge tag, and carry an optional `UTerminalStep` (extension slot for future in-terminal steps; `UTerminalStep_Wait` = progress bar).
+- **Pages**: a title, a body and entries (open a page, read a document, send a command, a live list filled by a command handler, watch a camera, log in, log out, back, exit). An entry can ask for confirmation, stay hidden until the player knows a knowledge tag, and carry an optional `UTerminalStep` (extension slot for future in-terminal steps; `UTerminalStep_Wait` = progress bar).
 - **Documents**: mails, logs and files. Reading one can teach knowledge tags (codes, clues) published on the bus (`Event.Knowledge.Learned` by default).
 - **Locks** on a page, a document or an entry: a password, a knowledge tag that gives the password (the player found it in the world: Tab types it), or account rights. Wrong attempts lead to a lockout and an alarm (AI noise). Opened locks are saved.
 - **Accounts and badges**: login with user name and password, or with a badge held by the player (credential providers from bridges). Rights open locked pages.
@@ -70,7 +70,7 @@ Player-facing texts default to English. Replace any of them in Project Settings 
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Knowledge.Learned`
+`Event.Crew.MemberDown`, `Event.Ending.Begins`, `Event.Knowledge.Learned`, `Event.Player.KnockedOut`
 
 ### Console commands
 

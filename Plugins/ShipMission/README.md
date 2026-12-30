@@ -37,7 +37,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 ### Gameplay tags it defines
 
-`Area.ControlRoom`, `Event.Mission.Aborted`, `Event.Mission.Cue`, `Event.Mission.Failed`, `Event.Mission.LeftStartArea`, `Event.Mission.ObjectiveCompleted`, `Event.Mission.Offered`, `Event.Mission.PressureRaised`, `Event.Mission.Returning`, `Event.Mission.Reward`, `Event.Mission.Started`, `Event.Mission.Succeeded`
+`Area.ControlRoom`, `Event.Mission.Aborted`, `Event.Mission.Cue`, `Event.Mission.Failed`, `Event.Mission.LeftStartArea`, `Event.Mission.Lost`, `Event.Mission.ObjectiveCompleted`, `Event.Mission.Offered`, `Event.Mission.PressureRaised`, `Event.Mission.Returning`, `Event.Mission.Reward`, `Event.Mission.Started`, `Event.Mission.Succeeded`
 
 ### Event bus tags it reacts to or sends by name
 
@@ -47,6 +47,6 @@ Soft links: looked up at runtime, harmless if the other plugin is absent. Most a
 
 ### Console commands
 
-`mission.abort`, `mission.advance`, `mission.complete`, `mission.fail`, `mission.start`, `mission.status`
+`mission.abort`, `mission.advance`, `mission.complete`, `mission.fail`, `mission.start`, `mission.status`, `mission.take`
 
 <!-- END GENERATED -->

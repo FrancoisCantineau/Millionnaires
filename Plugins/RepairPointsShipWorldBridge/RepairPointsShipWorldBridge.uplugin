@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Repair Points ↔ Ship World (bridge)",
+	"Description": "A repair point is broken while a ship incident of its Problem Tag lasts in its Zone; repairing it resolves the incident (power back, alarm off).",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "RepairPointsShipWorldBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "RepairPoints", "Enabled": true },
+		{ "Name": "ShipWorld", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

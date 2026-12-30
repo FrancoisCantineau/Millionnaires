@@ -14,6 +14,8 @@ class UDispatchMissionDefinition;
 class UDispatchAgentProfile;
 class UDispatchZoneService;
 class UDispatchLoadoutService;
+class UDispatchPlayerService;
+class UDispatchCrewService;
 class UDispatchRadioLines;
 class UDispatchMissionEvent;
 class APawn;
@@ -27,9 +29,31 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchAgentEvent, FName, AgentId)
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchLogEvent, const FDispatchLogEntry&, Entry);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FDispatchStockpileEvent, FGameplayTag, Resource, float, NewAmount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDispatchStockpileItemsEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDispatchUpkeepEvent, FGameplayTag, Resource, float, FullNeed, float, Got);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchDayEvent, int32, NewDay);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDispatchPausedEvent, bool, bPaused);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDispatchRestoredEvent);
+
+/** A radio line about to be said, for another plugin to word (UDispatchSubsystem::OnWordLine). */
+struct DISPATCH_API FDispatchLineRequest
+{
+	/** Which list of UDispatchRadioLines ("Departure"). */
+	FName List;
+	/** Who says it. */
+	FName AgentId;
+	/** Who it is about, when it is not the speaker (someone lost). */
+	FName SubjectId;
+	FGameplayTag Zone;
+	FText ZoneName;
+	FGameplayTag Resource;
+	FText ResourceName;
+	float Amount = 0.f;
+
+	/** Out: the line, without the speaker's name. */
+	FText Text;
+	TSoftObjectPtr<USoundBase> Voice;
+};
+DECLARE_DELEGATE_RetVal_OneParam(bool, FDispatchWordLine, FDispatchLineRequest& /*Request*/);
 
 /**
  * The Dispatch itself: the crew, the control room stockpile, the offers and the missions running
@@ -214,6 +238,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Stockpile")
 	float GetDaysOfSupply(FGameplayTag Resource) const;
 
+	/**
+	 * Portions: what the crew uses of Resource each day is multiplied by Multiplier, for Source (a
+	 * rationing system, a mission...). The same Source and Resource replace the old value; 1 removes
+	 * it; sources multiply together. Eating less by choice is not a shortage: what it does to people
+	 * is up to whoever asked for it (see OnUpkeepApplied). Not saved: sources give it again.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Stockpile")
+	void SetUpkeepMultiplier(FName Source, FGameplayTag Resource, float Multiplier);
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Stockpile")
+	float GetUpkeepMultiplier(FGameplayTag Resource) const;
+
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Stockpile")
 	TArray<FDispatchStockpileItem> GetStockpileItems() const { return StockpileItems; }
 
@@ -259,6 +295,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
 	FGuid RequestMissionForResource(FGameplayTag Resource, FText& OutReason);
 
+	/** Some mission can bring Resource back (now or later in the game). */
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Offers")
+	bool CanRequestResource(FGameplayTag Resource) const;
+
+	/**
+	 * Nothing left within reach: offers to scout the nearest place nobody knows yet (a mission of type
+	 * Dispatch.Mission.Explore). Returns the one already offered if there is one. Invalid guid if
+	 * everything is known or every scout is out (OutReason says why).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
+	FGuid RequestExploration(FText& OutReason);
+
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Offers")
 	bool DeclineOffer(const FGuid& OfferId);
 
@@ -291,6 +339,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	bool RecallMission(const FGuid& MissionId);
 
+	/** The work was done by someone else (the player): a team not done yet turns around, with a success. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
+	bool FinishWorkEarly(const FGuid& MissionId);
+
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
 	TArray<FDispatchActiveMission> GetActiveMissions() const { return Missions; }
 
@@ -312,7 +364,8 @@ public:
 	/**
 	 * Travel time to Zone (and its sub-zones) and back is multiplied by Multiplier, for Source (a
 	 * bridge: "Metro", a shortcut system...). The same Source and Zone replace the old value;
-	 * 1 removes it. Several sources multiply together. Read when a team sets off or turns home.
+	 * 1 removes it. Between several faster ways (below 1) the team takes the best; slowdowns
+	 * (above 1) multiply together. Read when a team sets off or turns home.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	void SetTravelTimeMultiplier(FName Source, FGameplayTag Zone, float Multiplier);
@@ -321,7 +374,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
 	void ClearTravelTimeMultipliers(FName Source);
 
-	/** Product, over sources, of the most specific multiplier reaching Zone (1 = none). */
+	/**
+	 * Every mission's success chance changes by Delta01, for Source (hunger, a ship-wide panic...).
+	 * Shown under Label in the breakdown. The same Source replaces the old value; 0 removes it.
+	 * Not saved: sources give it again.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Missions")
+	void SetCrewSuccessModifier(FName Source, float Delta01, const FText& Label);
+
+	/** What applies to Zone now, each source counting for its most specific zone that reaches it (1 = none). */
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Missions")
 	float GetTravelTimeMultiplier(FGameplayTag Zone) const;
 
@@ -330,8 +391,8 @@ public:
 	FDispatchActiveMission* FindMissionMutable(const FGuid& MissionId);
 	/** Hurts an agent on a mission (toughness and armour applied). Takes him down at 0. */
 	void DamageAgent(FName AgentId, float Damage01, const FGuid& MissionId, FGameplayTag Condition, bool bCanTakeDown = true);
-	/** Takes an agent out of a mission: missing or dead. */
-	void LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead);
+	/** Takes an agent out of a mission: missing or dead. KnownZone = where, for a loss outside any mission. */
+	void LoseAgent(FName AgentId, const FGuid& MissionId, bool bDead, FGameplayTag KnownZone = FGameplayTag());
 	void DelayMission(const FGuid& MissionId, float Seconds);
 	void AddMissionSuccessModifier(const FGuid& MissionId, float Delta01);
 	/** Rolls a reward entry and adds it to a mission's haul. */
@@ -343,7 +404,9 @@ public:
 	void AddLog(const FGuid& MissionId, FName AgentId, const FText& Text, FGameplayTag Kind, const TSoftObjectPtr<USoundBase>& Voice = nullptr);
 	/** Says a random line of Lines ({Agent}, {Zone}, {Resource}, {Amount} replaced). */
 	void SayLine(const FGuid& MissionId, FName AgentId, const TArray<FDispatchRadioLine>& Lines, FRandomStream& Rng, FGameplayTag Kind, float Amount = 0.f, FName SubjectAgentId = NAME_None, const FText& ResourceOverride = FText::GetEmpty());
-	/** Publishes Event.Dispatch.* on the gameplay event bus (when enabled). */
+	/** Words the lines of the crew: true = Text and Voice are filled. Unbound or false = UDispatchRadioLines. */
+	FDispatchWordLine OnWordLine;
+	/** Publishes Event.Dispatch.* on the gameplay event bus (when enabled). Name = AgentId. */
 	void PublishGameplayEvent(FGameplayTag EventTag, FName AgentId, FGameplayTag Zone, FGameplayTag Extra = FGameplayTag()) const;
 
 	// =========================================================================================
@@ -355,6 +418,37 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Dispatch|Services")
 	void SetLoadoutService(UDispatchLoadoutService* Service);
+
+	/** Plugs the first person game: the player can take offers in person. Null = back to the default (no). */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Services")
+	void SetPlayerService(UDispatchPlayerService* Service);
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
+	UDispatchPlayerService* GetPlayerService() const { return PlayerService; }
+
+	/** Plugs what makes each crew member different (talents, fears...). Null = back to the default (nothing). */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Services")
+	void SetCrewService(UDispatchCrewService* Service);
+
+	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
+	UDispatchCrewService* GetCrewService() const { return CrewService; }
+
+	// =========================================================================================
+	// The player
+
+	/** True if the player can do this offer in person now. False without a reason = never. */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Player")
+	bool CanPlayerTakeOffer(const FGuid& OfferId, FText& OutReason) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Player")
+	bool PlayerTakeOffer(const FGuid& OfferId, FText& OutMessage);
+
+	/**
+	 * The player hands over what they carry: Item, or every supply when Item is empty (gear is kept
+	 * unless named). Returns what moved. Publishes Event.Dispatch.Supply.Deposited per resource.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Dispatch|Player")
+	TArray<FDispatchHaulEntry> DepositFromPlayer(AActor* Player, const TSoftObjectPtr<UObject>& Item);
 
 	UFUNCTION(BlueprintPure, Category = "Dispatch|Services")
 	UDispatchZoneService* GetZoneService() const { return ZoneService; }
@@ -410,11 +504,19 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchStockpileEvent OnStockpileChanged;
 
+	/** The player gave units of a resource to the control room (not the hauls of the teams). */
+	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
+	FDispatchStockpileEvent OnPlayerDeposited;
+
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchStockpileItemsEvent OnStockpileItemsChanged;
 
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchDayEvent OnDayChanged;
+
+	/** Once a day per upkeep rule. FullNeed = what everyone would use without portions, Got = what they had. */
+	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
+	FDispatchUpkeepEvent OnUpkeepApplied;
 
 	UPROPERTY(BlueprintAssignable, Category = "Dispatch|Events")
 	FDispatchPausedEvent OnPausedChanged;
@@ -434,6 +536,8 @@ private:
 	void CheckLowSupplies();
 
 	void GenerateOffer();
+	/** An exploration of a place that is already known. */
+	bool IsScoutingKnownPlace(const UDispatchMissionDefinition* Definition) const;
 	bool BuildOffer(UDispatchMissionDefinition* Definition, int32 Seed, bool bRequestedByPlayer, FDispatchMissionOffer& OutOffer, FText* OutReason = nullptr);
 	TArray<FGameplayTag> GetBusyZones() const;
 	float GetOfferWeight(const UDispatchMissionDefinition* Definition) const;
@@ -472,6 +576,9 @@ private:
 
 	void LoadSettingsContent();
 	void ListenToRecruitEvents();
+
+	UFUNCTION()
+	void HandleGameClockJumped(double SecondsSkipped);
 	void ListenToMoraleEvents();
 	/** Panic / flight of the most stressed members of a team (on arrival: bCanFlee). */
 	void CheckTeamNerve(const FGuid& MissionId, bool bCanFlee);
@@ -512,10 +619,20 @@ private:
 	TObjectPtr<UDispatchLoadoutService> LoadoutService;
 
 	UPROPERTY(Transient)
+	TObjectPtr<UDispatchPlayerService> PlayerService;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UDispatchCrewService> CrewService;
+
+	UPROPERTY(Transient)
 	TObjectPtr<UDispatchRadioLines> RadioLines;
 
 	/** Source -> zone -> travel time multiplier (not saved: sources give them again). */
 	TMap<FName, TMap<FGameplayTag, float>> TravelMultipliers;
+	/** Source -> resource -> share of the daily use (not saved). */
+	TMap<FName, TMap<FGameplayTag, float>> UpkeepMultipliers;
+	/** Source -> label and change of every success chance (not saved). */
+	TMap<FName, TPair<FText, float>> CrewSuccessModifiers;
 	TMap<FName, TWeakObjectPtr<APawn>> AgentPawns;
 	TSet<FName> PauseReasons;
 	TSet<FGameplayTag> LowSupplyAlerted;

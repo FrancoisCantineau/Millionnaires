@@ -2,6 +2,8 @@
 
 Data-driven dialogue plugin: linear and branching conversations, subtitles, and voice lines. Decoupled from UI/audio playback by design.
 
+The radio (`UCommsSubsystem`) shows its subtitles by itself, in a plain native widget: Project Settings > Game > Radio Subtitles (size, margins, own widget class, or off). Other voices add a line with `UCommsSubtitleSubsystem::ShowLine`.
+
 <!-- BEGIN GENERATED -->
 
 ## Reference (generated from the code)
@@ -29,13 +31,21 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 | Class | |
 |---|---|
 | `UCommsSubsystem` | The radio: one message at a time, by priority, so crew calls, mission voice lines and ship announcements never talk over each other. |
+| `UCommsSubtitleSubsystem` | Shows the subtitles of the radio (UCommsSubsystem) by itself. |
 
 ### Widgets
 
 | Class | |
 |---|---|
+| `UCommsSubtitleWidget` | Subtitles at the bottom of the screen. |
 | `UDialogueChoiceButtonBase` | Base for a single choice button, spawned automatically by UDialogueWidgetBase — one instance per available choice. |
 | `UDialogueWidgetBase` | Base class for a widget UDialogueComponent creates/updates/destroys automatically (opt-in — only used if you assign a subclass to UDialogueComponent::WidgetClass). |
+
+### Project Settings pages
+
+| Class | |
+|---|---|
+| `UCommsSubtitleSettings` | Project Settings > Game > Radio Subtitles. |
 
 ### Gameplay tags it defines
 

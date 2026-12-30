@@ -9,7 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "PassageCrawlVolume.h"
 #include "PassagesTags.h"
-#include "Perception/AISense_Hearing.h"
+#include "Noise/GameplayNoiseSubsystem.h"
 
 UPassageCrawlComponent::UPassageCrawlComponent()
 {
@@ -94,7 +94,7 @@ void UPassageCrawlComponent::ApplyCrawl()
 
 	// Already crouched at the normal crouch height: stand up for a frame at the mouth (there is room
 	// there) so that crouching again uses the crawl height.
-	if (Character->bIsCrouched)
+	if (Character->IsCrouched())
 	{
 		Movement->UnCrouch(false);
 	}
@@ -194,7 +194,7 @@ void UPassageCrawlComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 
 	// The character resets its mesh height when it crouches again: put our drop back.
-	if (MeshDrop > 0.f && Character->bIsCrouched)
+	if (MeshDrop > 0.f && Character->IsCrouched())
 	{
 		USkeletalMeshComponent* Mesh = Character->GetMesh();
 		if (Mesh && (!bMeshDropped || !FMath::IsNearlyEqual(Mesh->GetRelativeLocation().Z, ExpectedMeshZ, 0.5f)))
@@ -231,7 +231,7 @@ void UPassageCrawlComponent::Knock()
 	}
 	if (KnockLoudness > 0.f && Multiplier > 0.f)
 	{
-		UAISense_Hearing::ReportNoiseEvent(GetWorld(), Where, KnockLoudness * Multiplier, GetOwner(), KnockRange, TEXT("Crawl"));
+		UGameplayNoiseSubsystem::Report(GetWorld(), Where, KnockLoudness * Multiplier, GetOwner(), KnockRange, TEXT("Crawl"));
 	}
 }
 

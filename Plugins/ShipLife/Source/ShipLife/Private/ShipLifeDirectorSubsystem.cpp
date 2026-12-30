@@ -1,5 +1,6 @@
 #include "ShipLifeDirectorSubsystem.h"
 
+#include "Beat/GameplayBeatSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -133,30 +134,55 @@ void UShipLifeDirectorSubsystem::SubscribeBus()
 	}
 
 	// Incidents (ShipWorld): their tags (incident, zone, severity, systems) while active.
-	const FGameplayTag IncidentStarted = RuntimeTag(TEXT("Event.Incident.Triggered"));
-	const FGameplayTag IncidentEnded = RuntimeTag(TEXT("Event.Incident.Resolved"));
-	if (IncidentStarted.IsValid() && IncidentEnded.IsValid())
+	// Escalated changes them; Active says what was already running (level start, save restored).
+	for (const TCHAR* EventName : { TEXT("Event.Incident.Triggered"), TEXT("Event.Incident.Escalated"), TEXT("Event.Incident.Active") })
 	{
-		BusHandles.Emplace(IncidentStarted, Bus->SubscribeNative(IncidentStarted, this, [WeakThis](const FEventContext& Context)
+		const FGameplayTag Changed = RuntimeTag(EventName);
+		if (Changed.IsValid())
 		{
-			if (UShipLifeDirectorSubsystem* Self = WeakThis.Get())
+			BusHandles.Emplace(Changed, Bus->SubscribeNative(Changed, this, [WeakThis](const FEventContext& Context)
 			{
-				for (const FGameplayTag& Tag : Context.AdditionalTags)
+				if (UShipLifeDirectorSubsystem* Self = WeakThis.Get())
 				{
-					Self->AddStateTag(Tag);
+					Self->SetIncidentTags(Context.Name, Context.AdditionalTags);
 				}
-			}
-		}));
+			}));
+		}
+	}
+	const FGameplayTag IncidentEnded = RuntimeTag(TEXT("Event.Incident.Resolved"));
+	if (IncidentEnded.IsValid())
+	{
 		BusHandles.Emplace(IncidentEnded, Bus->SubscribeNative(IncidentEnded, this, [WeakThis](const FEventContext& Context)
 		{
 			if (UShipLifeDirectorSubsystem* Self = WeakThis.Get())
 			{
-				for (const FGameplayTag& Tag : Context.AdditionalTags)
-				{
-					Self->RemoveStateTag(Tag);
-				}
+				Self->SetIncidentTags(Context.Name, FGameplayTagContainer());
 			}
 		}));
+	}
+	const FGameplayTag IncidentQuery = RuntimeTag(TEXT("Event.Incident.Query"));
+	if (IncidentQuery.IsValid())
+	{
+		Bus->Broadcast(IncidentQuery, FEventContext::Make(IncidentQuery, nullptr));
+	}
+}
+
+void UShipLifeDirectorSubsystem::SetIncidentTags(FName IncidentId, const FGameplayTagContainer& Tags)
+{
+	// Exactly what this incident had added goes away: its severity and systems change as it gets worse.
+	FGameplayTagContainer Old;
+	IncidentTags.RemoveAndCopyValue(IncidentId, Old);
+	for (const FGameplayTag& Tag : Old)
+	{
+		RemoveStateTag(Tag);
+	}
+	if (!Tags.IsEmpty())
+	{
+		for (const FGameplayTag& Tag : Tags)
+		{
+			AddStateTag(Tag);
+		}
+		IncidentTags.Add(IncidentId, Tags);
 	}
 }
 
@@ -353,6 +379,12 @@ void UShipLifeDirectorSubsystem::Tick(float DeltaTime)
 	NextEventIn -= DeltaTime;
 	if (NextEventIn <= 0.f)
 	{
+		const float Wait = UGameplayBeatSubsystem::GetWait(this, TEXT("Life"), TEXT("ShipLife"));
+		if (Wait > 0.f)
+		{
+			NextEventIn = Wait;
+			return;
+		}
 		TriggerRandomEvent();
 		ScheduleNext();
 	}
@@ -421,6 +453,7 @@ bool UShipLifeDirectorSubsystem::TriggerRandomEvent()
 			}
 		}
 		Play(*Event, Marker, Listener, ViewLocation);
+		UGameplayBeatSubsystem::Report(this, TEXT("Life"), TEXT("ShipLife"));
 		return true;
 	}
 	return false;

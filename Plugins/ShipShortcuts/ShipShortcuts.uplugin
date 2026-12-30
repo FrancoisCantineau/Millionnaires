@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "Ship Shortcuts",
-	"Description": "Shortcuts unlocked once and kept: one-way doors, ladder hatches, metro gates. Saved through SaveFramework (global record \"Shortcuts\").",
+	"Description": "Shortcuts opened once and kept: doors barred on one side, folding ladders to drop, debris to clear. Knows which ones the player spotted and opened, and how far each zone is now. Saved.",
 	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
@@ -17,6 +17,7 @@
 	],
 	"Plugins": [
 		{ "Name": "SaveFramework", "Enabled": true },
-		{ "Name": "GameplayCore", "Enabled": true }
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true }
 	]
 }

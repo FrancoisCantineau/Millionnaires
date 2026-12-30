@@ -75,7 +75,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Upgrades.Done.Crafted`, `Upgrades.Done.Installed`, `Upgrades.Done.Salvaged`, `Upgrades.Done.Started`, `Upgrades.Money`, `Upgrades.Reason.CannotSalvage`, `Upgrades.Reason.Installing`, `Upgrades.Reason.Maxed`, `Upgrades.Reason.Missing`, `Upgrades.Reason.NoRoom`, `Upgrades.Reason.PaymentFailed`, `Upgrades.Reason.Requires`, `Upgrades.Reason.Schematic`, `Upgrades.Reason.Station`, `Upgrades.Reason.Unavailable`, `Upgrades.Reason.WorkshopBusy`, `Upgrades.Screen.Close`, `Upgrades.Screen.Crafting`, `Upgrades.Screen.Empty`, `Upgrades.Screen.Hint`, `Upgrades.Screen.Hours`, `Upgrades.Screen.Money`, `Upgrades.Screen.Salvage`, `Upgrades.Screen.SalvageLine`, `Upgrades.Screen.Title`, `Upgrades.Screen.Upgrades`, `Upgrades.Workbench.DefaultName`, `Upgrades.Workbench.Prompt`
+`Upgrades.Done.Crafted`, `Upgrades.Done.Installed`, `Upgrades.Done.Salvaged`, `Upgrades.Done.Started`, `Upgrades.Money`, `Upgrades.Reason.CannotSalvage`, `Upgrades.Reason.Installing`, `Upgrades.Reason.Maxed`, `Upgrades.Reason.Missing`, `Upgrades.Reason.NoRoom`, `Upgrades.Reason.PaymentFailed`, `Upgrades.Reason.Requires`, `Upgrades.Reason.Schematic`, `Upgrades.Reason.Station`, `Upgrades.Reason.Unavailable`, `Upgrades.Reason.WorkshopBusy`, `Upgrades.Screen.Close`, `Upgrades.Screen.Crafting`, `Upgrades.Screen.Empty`, `Upgrades.Screen.Hint`, `Upgrades.Screen.HintPad`, `Upgrades.Screen.Hours`, `Upgrades.Screen.Money`, `Upgrades.Screen.Salvage`, `Upgrades.Screen.SalvageLine`, `Upgrades.Screen.Title`, `Upgrades.Screen.Upgrades`, `Upgrades.Workbench.DefaultName`, `Upgrades.Workbench.Prompt`
 
 ### Gameplay tags it defines
 
@@ -85,7 +85,7 @@ Player-facing texts default to English. Replace any of them in Project Settings 
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Knowledge.Learned`
+`Event.Crew.MemberDown`, `Event.Ending.Begins`, `Event.Knowledge.Learned`, `Event.Player.KnockedOut`
 
 ### Console commands
 

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "GameplayTagContainer.h"
 #include "MetroCreatureBridge.generated.h"
 
 class ACreatureTerritoryVolume;

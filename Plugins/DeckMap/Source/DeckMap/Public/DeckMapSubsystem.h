@@ -100,6 +100,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Deck Map")
 	bool IsLinkBlocked(FName LinkId) const { return BlockedLinks.Contains(LinkId); }
 
+	/** The link is taken both ways, even if the plan says it opens from one side (a door barred on one
+	 *  side, now open for good). */
+	UFUNCTION(BlueprintCallable, Category = "Deck Map")
+	void SetLinkBothWays(FName LinkId, bool bBothWays);
+
+	UFUNCTION(BlueprintPure, Category = "Deck Map")
+	bool IsLinkBothWays(FName LinkId) const { return BothWaysLinks.Contains(LinkId); }
+
 	/** Can the route take this link on this map? */
 	bool IsLinkUsable(const UDeckMapDefinition& Map, const struct FDeckMapLink& Link) const;
 
@@ -166,6 +174,7 @@ private:
 	TSet<FName> RevealedMarks;
 	TSet<FName> OpenedLinks;
 	TSet<FName> BlockedLinks;
+	TSet<FName> BothWaysLinks;
 	TWeakObjectPtr<AActor> TrackedActor;
 	uint32 Revision = 0;
 };

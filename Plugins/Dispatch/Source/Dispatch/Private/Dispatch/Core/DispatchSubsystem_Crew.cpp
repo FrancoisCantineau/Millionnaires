@@ -18,6 +18,7 @@
 #include "Event/GameplayEventBus.h"
 #include "GameFramework/Pawn.h"
 #include "StructUtils/InstancedStruct.h"
+#include "Text/GameTextSettings.h"
 
 #define LOCTEXT_NAMESPACE "Dispatch"
 
@@ -107,7 +108,7 @@ FText UDispatchSubsystem::GetAgentDisplayName(FName AgentId) const
 {
 	if (AgentId.IsNone())
 	{
-		return LOCTEXT("ControlRoom", "Control room");
+		return GameText::Get(TEXT("Dispatch.ControlRoom"), LOCTEXT("ControlRoom", "Control room"));
 	}
 	if (const UDispatchAgentProfile* Profile = GetAgentProfile(AgentId))
 	{
@@ -122,27 +123,27 @@ bool UDispatchSubsystem::CanAgentGo(FName AgentId, FText& OutReason) const
 	const FDispatchAgentState* Agent = FindAgent(AgentId);
 	if (!Agent)
 	{
-		OutReason = LOCTEXT("UnknownAgent", "Unknown crew member.");
+		OutReason = GameText::Get(TEXT("Dispatch.Why.UnknownAgent"), LOCTEXT("UnknownAgent", "Unknown crew member."));
 		return false;
 	}
 	switch (Agent->Status)
 	{
-	case EDispatchAgentStatus::OnMission: OutReason = LOCTEXT("OnMission", "Out on a mission."); return false;
-	case EDispatchAgentStatus::Recovering: OutReason = LOCTEXT("Recovering", "Recovering from wounds."); return false;
-	case EDispatchAgentStatus::Missing: OutReason = LOCTEXT("Missing", "Missing."); return false;
-	case EDispatchAgentStatus::Dead: OutReason = LOCTEXT("Dead", "Dead."); return false;
-	case EDispatchAgentStatus::NotRecruited: OutReason = LOCTEXT("NotRecruited", "Not in the crew."); return false;
-	case EDispatchAgentStatus::Resting: OutReason = LOCTEXT("Resting", "Asleep."); return false;
+	case EDispatchAgentStatus::OnMission: OutReason = GameText::Get(TEXT("Dispatch.Why.OnMission"), LOCTEXT("OnMission", "Out on a mission.")); return false;
+	case EDispatchAgentStatus::Recovering: OutReason = GameText::Get(TEXT("Dispatch.Why.Recovering"), LOCTEXT("Recovering", "Recovering from wounds.")); return false;
+	case EDispatchAgentStatus::Missing: OutReason = GameText::Get(TEXT("Dispatch.Why.Missing"), LOCTEXT("Missing", "Missing.")); return false;
+	case EDispatchAgentStatus::Dead: OutReason = GameText::Get(TEXT("Dispatch.Why.Dead"), LOCTEXT("Dead", "Dead.")); return false;
+	case EDispatchAgentStatus::NotRecruited: OutReason = GameText::Get(TEXT("Dispatch.Why.NotRecruited"), LOCTEXT("NotRecruited", "Not in the crew.")); return false;
+	case EDispatchAgentStatus::Resting: OutReason = GameText::Get(TEXT("Dispatch.Why.Resting"), LOCTEXT("Resting", "Asleep.")); return false;
 	default: break;
 	}
 	if (Agent->Health01 < Settings->MinHealthToGo01)
 	{
-		OutReason = LOCTEXT("TooWounded", "Too badly hurt to go out.");
+		OutReason = GameText::Get(TEXT("Dispatch.Why.TooWounded"), LOCTEXT("TooWounded", "Too badly hurt to go out."));
 		return false;
 	}
 	if (Agent->Stress01 >= Settings->RefuseMissionStress01)
 	{
-		OutReason = LOCTEXT("TooStressed", "Refuses to go out: too scared.");
+		OutReason = GameText::Get(TEXT("Dispatch.Why.TooStressed"), LOCTEXT("TooStressed", "Refuses to go out: too scared."));
 		return false;
 	}
 	OutReason = FText::GetEmpty();
@@ -217,6 +218,10 @@ void UDispatchSubsystem::AddAgentStress(FName AgentId, float Amount01)
 		if (const UDispatchAgentProfile* Profile = Agent->Profile.LoadSynchronous())
 		{
 			Amount *= 1.f - FMath::Clamp(Profile->Composure01, 0.f, 0.9f);
+		}
+		if (CrewService)
+		{
+			Amount *= FMath::Max(0.f, CrewService->GetStressMultiplier(AgentId));
 		}
 	}
 	Agent->Stress01 = FMath::Clamp(Agent->Stress01 + Amount, 0.f, 1.f);

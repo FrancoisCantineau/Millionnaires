@@ -13,6 +13,7 @@ public class PassagesShortcutsBridge : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"SaveFramework",
 			"Passages",
 			"ShipShortcuts"
 		});
