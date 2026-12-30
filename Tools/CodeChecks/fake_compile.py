@@ -321,6 +321,8 @@ def main():
                 write(unity, ''.join(f'#include "{p}"\n' for p in files))
                 jobs.append((unity, inc, name))
     base = ['clang++', '-std=c++20', '-fsyntax-only', '-ferror-limit=0', '-Wno-everything', '-Wshadow', '-Wshadow-uncaptured-local', '-Wshadow-field-in-constructor',
+             # Unreal stops on these too: a path without return, a variable read before it is set, delete on a class only declared.
+             '-Wreturn-type', '-Wuninitialized', '-Wsometimes-uninitialized', '-Wdelete-incomplete',
              '-fno-caret-diagnostics', '-fms-extensions', '-ftemplate-backtrace-limit=4']
     if linking:
         base[base.index('-fsyntax-only')] = '-c'
