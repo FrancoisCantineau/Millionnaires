@@ -99,7 +99,8 @@ python3 Tools/CodeChecks/fake_compile.py --link         # also what the linker w
 It also compiles a stand-in `.gen.cpp` for every reflected header (the header alone, function parameters, copy and destruction of
 every struct) and one unity file per module, as UnrealBuildTool does: two files of a module that are fine alone can clash there.
 
-It finds missing declarations and includes, wrong signatures, wrong types and shadowed variables. An
+It finds missing declarations and includes, wrong signatures, wrong types, shadowed variables, paths without a
+return and variables read before they are set. An
 alert on an engine function means either a mistake in the code or a gap in the stubs: check the engine
 documentation, then fix the right one. No alert does not prove that the real engine accepts the code:
 the stubs are only as right as they were written. Not part of `check_all.py`, since it needs clang.
