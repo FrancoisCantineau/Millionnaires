@@ -9,6 +9,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "EndingScreenSubsystem.h"
 #include "EndingsSettings.h"
+#include "Input/PlayerDevice.h"
 #include "InputCoreTypes.h"
 #include "Styling/CoreStyle.h"
 #include "Text/GameTextSettings.h"
@@ -108,7 +109,9 @@ void UEndingWidget::ShowPage()
 		Paragraph = AddText(0, TextColor, 0.f);
 		Paragraph->SetText(Content.Pages[PageIndex]);
 		Note = AddText(-8, DimColor, 48.f);
-		Note->SetText(GameText::Get(TEXT("Ending.Next"), LOCTEXT("Next", "Enter, or click, to go on")));
+		Note->SetText(PlayerDevice::IsUsingGamepad()
+			? FText::Format(GameText::Get(TEXT("Ending.Next.Pad"), LOCTEXT("NextPad", "{0} to go on")), PlayerDevice::GetKeyName(EKeys::Gamepad_FaceButton_Bottom))
+			: GameText::Get(TEXT("Ending.Next"), LOCTEXT("Next", "Enter, or click, to go on")));
 		return;
 	}
 	Paragraph = AddText(22, TextColor, 0.f);

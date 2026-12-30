@@ -8,6 +8,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Input/PlayerDevice.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 
@@ -42,6 +43,7 @@ void UEndingScreenSubsystem::Deinitialize()
 	if (Widget)
 	{
 		Widget->RemoveFromParent();
+		PlayerDevice::SetScreenReadsGamepad(Widget, false);
 		Widget = nullptr;
 	}
 	Super::Deinitialize();
@@ -84,6 +86,7 @@ void UEndingScreenSubsystem::OpenScreen()
 	Widget->SetIsFocusable(true);
 	Widget->Start(Current, Endings && Endings->CanStartNewGame());
 	Widget->AddToViewport(Settings->ZOrder);
+	PlayerDevice::SetScreenReadsGamepad(Widget, true);
 
 	// Keys held now are released on the screen: the game must not keep them down.
 	Player->FlushPressedKeys();
@@ -110,6 +113,7 @@ void UEndingScreenSubsystem::GoOn()
 		return;
 	}
 	Widget->RemoveFromParent();
+	PlayerDevice::SetScreenReadsGamepad(Widget, false);
 	Widget = nullptr;
 	GiveInputBack();
 	if (bPausedByUs)

@@ -48,7 +48,7 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Ending.GoOn`, `Ending.NewGame`, `Ending.NewGame.Confirm`, `Ending.NewGame.Error`, `Ending.NewGame.Warning`, `Ending.Next`
+`Ending.GoOn`, `Ending.NewGame`, `Ending.NewGame.Confirm`, `Ending.NewGame.Error`, `Ending.NewGame.Warning`, `Ending.Next`, `Ending.Next.Pad`
 
 ### Gameplay tags it defines
 

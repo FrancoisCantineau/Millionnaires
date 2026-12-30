@@ -40,6 +40,7 @@ manette en main ; cela se change dans les options.
 | Fiche d'expédition du Dispatch | croix, A choisir ou donner, B retour |
 | Caméras du Dispatch | LB, RB caméra ; LT zoom ; le stick gauche déplace le pointeur, A clique |
 | Établi | haut, bas, A lancer, B partir |
+| Épilogue | A page suivante ; croix, A choisir |
 | Choix de la relève | haut, bas, A |
 | Carte du vaisseau | croix tourner et zoomer, LT et RT zoomer, LB et RB changer de pont, Y tous les ponts, X cible suivante, A valider, B retour |
 | Drone et engins | [Télépilotage](../Telepilotage/README.md) |
