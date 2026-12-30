@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Endings",
+	"Description": "How a game ends, as data: a decision that opens once the player knows enough, choices tied to places and to what is known, a wait on the game clock, and an epilogue whose pages depend on what happened. The player can always go on afterwards. Saved.",
+	"Category": "Gameplay",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "Endings",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "SaveFramework", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

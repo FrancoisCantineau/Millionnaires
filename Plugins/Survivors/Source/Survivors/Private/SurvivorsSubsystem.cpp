@@ -4,17 +4,35 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Event/GameplayEventBus.h"
 #include "StructUtils/InstancedStruct.h"
 #include "SurvivorComponent.h"
 
 void USurvivorsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	UGlobalSaveableRegistrySubsystem* Registry = Collection.InitializeDependency<UGlobalSaveableRegistrySubsystem>();
+	UGameplayEventBus* Bus = Collection.InitializeDependency<UGameplayEventBus>();
 	Super::Initialize(Collection);
 	if (Registry)
 	{
 		Registry->RegisterGlobalSaveable(TEXT("Survivors"), this);
 	}
+	KnowledgeTag = FGameplayTag::RequestGameplayTag(TEXT("Event.Knowledge.Learned"), /*ErrorIfNotFound*/ false);
+	if (Bus && KnowledgeTag.IsValid())
+	{
+		KnowledgeHandle = Bus->SubscribeNative(KnowledgeTag, this, [this](const FEventContext& Context) { Data.Known.AppendTags(Context.AdditionalTags); });
+	}
+}
+
+void USurvivorsSubsystem::Deinitialize()
+{
+	const UGameInstance* GI = GetGameInstance();
+	if (UGameplayEventBus* Bus = GI && KnowledgeHandle.IsValid() ? GI->GetSubsystem<UGameplayEventBus>() : nullptr)
+	{
+		Bus->Unsubscribe(KnowledgeTag, KnowledgeHandle);
+	}
+	KnowledgeHandle.Reset();
+	Super::Deinitialize();
 }
 
 USurvivorsSubsystem* USurvivorsSubsystem::Get(const UObject* WorldContextObject)
@@ -63,7 +81,7 @@ void USurvivorsSubsystem::WriteEntry(FName SurvivorId, const FSurvivorSaveEntry&
 
 void USurvivorsSubsystem::ResetAll()
 {
-	Data.Survivors.Reset();
+	Data = FSurvivorsSaveData();
 	for (USurvivorComponent* Survivor : GetLoadedSurvivors())
 	{
 		Survivor->ApplySavedState();

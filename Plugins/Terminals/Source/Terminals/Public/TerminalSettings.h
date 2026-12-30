@@ -50,7 +50,7 @@ public:
 	/** Bus events that throw the user out of the terminal when he is their Sender or Instigator
 	 *  (went down, blacked out, got hit...). Names, so that the plugin that publishes them may be off. */
 	UPROPERTY(Config, EditAnywhere, Category = "Use")
-	TArray<FName> ExitOnEvents = { TEXT("Event.Crew.MemberDown"), TEXT("Event.Player.KnockedOut") };
+	TArray<FName> ExitOnEvents = { TEXT("Event.Crew.MemberDown"), TEXT("Event.Player.KnockedOut"), TEXT("Event.Ending.Begins") };
 
 	/** "PROCESSING..." time of a command that does not set its own. */
 	UPROPERTY(Config, EditAnywhere, Category = "Use", meta = (ClampMin = "0.0"))

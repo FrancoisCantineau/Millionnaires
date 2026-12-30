@@ -2,7 +2,7 @@
 
 The story of the ship, from Content/Python/ship_story (no level is touched):
   /Game/30-Game_Settings/Data/Story/DA_Story_Ship              every fragment and every question
-  /Game/30-Game_Settings/Data/Terminals/DA_Terminal_*          Hydroponics, Infirmary, Concierge, Security, Captain
+  /Game/30-Game_Settings/Data/Terminals/DA_Terminal_*          Hydroponics, Infirmary, Concierge, Security, Captain, Beacon
 
 The engineering terminal comes from terminals_content.py, with files of the same story. What to place by hand, and
 what really happened: Docs/Histoire/README.md. After a change of the texts: python3 Tools/CodeChecks/check_story.py,
@@ -160,6 +160,22 @@ def entry(label, k, target=None, cmd=None, lck=None, confirm="", revealed_by=Non
     return e
 
 
+def ending_choices(label, place):
+    """The choices of the end of the game from this place (endings.py), or nothing without the Endings plugins."""
+    if not hasattr(unreal, "EndingScriptAsset") or not hasattr(unreal, "TerminalEndingHandler"):
+        return None
+    cmd = unreal.TerminalCommand()
+    setp(cmd, "Command", tag("Terminal.Command.Ending.Choices"))
+    setp(cmd, "Link", place)
+    return entry(label, "LIST", cmd=cmd)
+
+
+def make_entry(label, k, target, revealed):
+    if k == "ENDING":
+        return ending_choices(label, target)
+    return entry(label, k, target=target, revealed_by=revealed)
+
+
 def page(pid, title, body, entries, lck=None, back=True):
     p = unreal.TerminalPage()
     setp(p, "Id", pid)
@@ -261,7 +277,7 @@ def build_terminal(row):
         if code:
             lck = lock(code=code["code"], knowledge=code["knowledge"], hint=plain(code["hint"]), lock_id=code["lock_id"])
         pages.append(page(pid, plain(title), plain(body),
-                          [entry(plain(label), k, target=target, revealed_by=revealed) for label, k, target, revealed in entries],
+                          [e for e in (make_entry(plain(label), k, target, revealed) for label, k, target, revealed in entries) if e],
                           lck=lck, back=number > 0))
     setp(asset, "Pages", pages)
     setp(asset, "Documents", [document(did, title, sender, date, body, teaches=teaches)

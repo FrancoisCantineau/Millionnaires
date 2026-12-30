@@ -397,6 +397,9 @@ c568db2226ff,Je n'oublierai jamais ça.
 6b4161d70096,La page du journal du capitaine
 fffa68fe393a,J'ai trouvé une page arrachée du journal du capitaine. Je vous la donne contre une trousse de soin.
 9d93404c809d,Tenez. Le capitaine savait quelque chose.
+55fd60176b6c,Sa signature sur l'appel de détresse
+f7bbebf5c728,"Vous avez trouvé son message... Il attend mon nom, c'est ça ? Papa aurait signé tout de suite. Laissez-moi une minute."
+caa6a5f4ed0d,"Voilà. Lenoir, siège numéro quatre. Dites-leur qu'on aurait dû appeler plus tôt."
 aee74f1b9a96,"Il y a quelqu'un ? Ne partez pas, s'il vous plaît !"
 1b1b8ef39b9b,Revenez me voir. Je me sens moins seule quand vous passez.
 d31324211148,Je vous fais confiance. Entrez.
@@ -1988,6 +1991,32 @@ f2da1234b24f,"Quarante secondes pour tout fermer. On était si contents, le jour
 986b4527b132,"Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demandez pas tout de suite."
 c1934520e264,"Lina est sur Europe. Alors non, je ne sais pas ce que je veux. Ne me le demande pas tout de suite."
 8d1bf6b3d18b,"Le capitaine est descendu avec cette question tout seul. On est plusieurs, nous. C'est déjà mieux."
+56a855793592,"Je ne vote pas. Un vote, on a vu ce que ça donne."
+ede9d2fc52e6,"Quoi qu'on décide, on ne le décide pas à jeun, tout seul, au milieu de la nuit. C'est tout ce que je demande."
+00e36f52bbfe,"Je fais du café. Les grandes décisions, ça se prend avec quelque chose de chaud dans les mains."
+f28861984e08,"Nous suivrons. C'est un métier, suivre. On y met plus de soi qu'on ne croit."
+16c71927f858,"Le vaisseau ne dit rien. D'habitude, il a un avis sur tout."
+8e447f7b8e12,"Onze fois, il a posé la question. Moi, je n'ai même pas pensé à demander si quelqu'un avait appelé."
+37aa1fc9d6db,"Une signature dans les suites, ou une balise au fond des machines. Le capitaine a pris le second chemin. Il n'est pas remonté."
+035a8ecff056,"La balise des machines tourne sur l'auxiliaire. Je l'ai graissée moi-même, il y a deux ans. Elle partira."
+8c8adfbb114c,"Mademoiselle Lenoir a peur du noir, pas des gens. Il faut juste rester assez longtemps derrière sa porte."
+cfefaeb05d36,"Bel amarrage. Rien n'a tremblé. Ce sont de bons pilotes, et je voudrais qu'ils repartent entiers."
+160c9bc94023,"Il y a des gens derrière cette porte. Des gens normaux, qui ont mangé ce matin. Je ne sais plus comment on leur parle."
+f172479c03b2,"Une porte, deux côtés. Je tiens celui-ci tant que rien n'est décidé."
+77bac4fbef15,Des visiteurs. Je n'ai plus une seule nappe présentable.
+337f21ac412b,C'est fait. On vit avec.
+3557ca69cc87,"D'accord. Je respire. On respire tous, c'est déjà ça."
+3ac7a776286c,Je n'aurais pas su choisir. Je suis content qu'on ne m'ait pas demandé.
+4d91267a4ba5,Très bien. Je préviens les autres. Je chercherai une façon élégante de le dire.
+62fc0546515e,"Il est parti. La porteuse est propre. J'avais oublié ce que ça fait, d'entendre quelqu'un écouter."
+db638cf92db8,Donc quelqu'un vient. On a une journée pour décider de ce qu'on lui ouvre.
+b30365ef7d0a,Message transmis tel que rédigé par le capitaine. Il n'est plus conservé.
+9a551642f276,"Accoster dans le noir complet, aux instruments. S'ils acceptent, ce sont des fous, ou les meilleurs."
+063bcc673172,"Une phrase. Il lui manquait une phrase, au capitaine, et elle était dans le carnet du chef."
+b877821070a0,"Message transmis, avec un ajout. L'ajout est plus long que la demande."
+268e06420fb9,Lina ne saura pas. Personne ne viendra lui dire. Je vais marcher un peu.
+5abbd0dd86e6,"Personne n'entrera, rien ne sortira. C'est une consigne. J'ai connu pire, je crois."
+eb4cf07ebae5,Message supprimé. Il ne reste aucun élément en attente.
 060621b00936,Manette de télépilotage
 1d50b444acf6,Petite manette à câble. Se branche sur un poste ou une prise pour piloter un drone ou un engin.
 2e0035f57383,poste de télépilotage
@@ -2244,6 +2273,22 @@ bdc6e17aec43,J+216
 561d5c2d2a3f,J+217 04:20
 8baab7cbc6ae,"« La balise marche. Elle prend son courant sur l'auxiliaire, elle ne demande la permission à personne. J'ai la main dessus.\n\nSi j'appuie, quelqu'un vient. Des gens bien. Ils s'amarrent, ils ouvrent la porte, ils demandent où sont les blessés. Et ce qui respire ici repart avec eux, vers Europe, vers des ports pleins de lumière.\n\nSi je n'appuie pas, je laisse mourir ceux qui restent.\n\nJ'ai cherché une phrase à ajouter au message. Une phrase qui les ferait venir sans qu'ils entrent. Je ne l'ai pas trouvée.\n\n(Long silence.)\n\nTiens. Les lampes montent. »"
 b873c8f32191,"Le capitaine est descendu aux machines, où la balise de secours a son propre courant. Il n'est pas remonté."
+59377e2e1cf8,Note de MERIDIAN sur l'appel
+6f35656c1792,"Le message du capitaine attend toujours.\n\nIl peut partir de la messagerie du capitaine, avec la signature d'un membre du comité. Isadora Lenoir a hérité de ce siège.\n\nLa balise de secours, aux machines, a son propre courant. Elle ne vérifie pas les signatures.\n\n« On m'a demandé ce que je recommandais. Ma conception ne prévoit pas de recommandation. »"
+55e5e96ebb29,"Le message du capitaine attend toujours. Il peut partir de sa messagerie, avec la signature d'Isadora Lenoir."
+f92950ed405e,"La balise de secours, aux machines, ne vérifie pas les signatures."
+805e39152cd7,Réponse du remorqueur Orphée
+50d45dca994b,Remorqueur Orphée
+3f1ea99e03e6,"« Eurydice, ici l'Orphée. On vous croyait en vacances. On arrive, une journée de route. Gardez vos lampes allumées, qu'on vous voie de loin. »"
+256713ea86f9,"Eurydice, ici le remorqueur Orphée. On vous croyait en vacances."
+3e50caee28c8,"On arrive, une journée de route. Gardez vos lampes allumées, qu'on vous voie de loin."
+8acf45174fa8,"« Eurydice, ici l'Orphée. Message reçu, en entier. On ne comprend pas tout. On arrive quand même, une journée de route.\n\nTous feux éteints, comme demandé. »"
+bb2852849870,"Eurydice, ici le remorqueur Orphée. Message reçu, en entier. On ne comprend pas tout."
+136c211d6425,"On arrive quand même, une journée de route. Tous feux éteints, comme demandé."
+26a654349b49,Note de MERIDIAN sur le sas
+c4ac95d5d44f,"Le remorqueur Orphée est amarré au sas principal. Quatre personnes à bord.\n\nL'ouverture se commande depuis la messagerie du capitaine, ou depuis la balise de secours.\n\n« Ils demandent s'il y a quelqu'un. J'ai répondu : cela dépend de la méthode. »"
+0e999ae51f83,"Le remorqueur Orphée est amarré. L'ouverture du sas se commande chez le capitaine, ou à la balise de secours."
+39b12cad0899,Ils demandent s'il y a quelqu'un. J'ai répondu que cela dépendait de la méthode.
 3751c20a73bd,MERIDIAN OS 4.1 - SERRES
 fce6b9a1d831,LIAISON RESEAU . STATION HYD-02
 41fede2b1154,"Journal de culture, bacs 1 a 12"
@@ -2295,6 +2340,7 @@ a67562cd1307,LIAISON RESEAU . STATION CMD-00
 824cee584cf6,STATION CMD-00
 3a6795cfb80f,"Bonsoir, capitaine. Derniere session : J+216."
 7686d6104f3c,"Son nom, et le jour ou nous sommes partis. Jour puis mois."
+11560c120e36,"Copie du message de J+214, 22:03"
 2296f6931501,Re: demande de retour anticipe
 4746ea1fd813,Rapport quotidien a la compagnie
 13ca551483c6,Journal de bord
@@ -2306,6 +2352,78 @@ fc6c8c99e73e,"Capitaine,\n\nNous avons bien recu vos trois messages.\n\nVos rapp
 4e9b68ef7b6e,"A. CORVIN, CAPITAINE"
 14f307889e5b,"J+133. J'ai signe la derivation. Deux semaines, a dit l'atelier.\n\nJ+171. Quatre contre trois. J'aurais pu desobeir. J'ai regarde l'heure du cocktail.\n\nJ+211. Brandt est venu. Je l'ai cru tout de suite. C'est ce qui m'a fait le plus peur.\n\nJ+214. Je n'ai pas eu le temps de dire ma premiere phrase.\n\nJ+215. J'ai rouvert les cloisons une par une, a la main. Derriere certaines, il n'y avait personne. Derriere d'autres, il y avait trop de monde.\n\nLe siege de Lenoir est passe a sa fille. La signature qu'il me faut est donc a bord. Je ne lui ai encore rien demande."
 4bec2d79cfc4,"A TOUT NAVIRE. ICI L'EURYDICE, ORBITE DE SATURNE. CINQ CENTS PERSONNES A BORD. PERTE DE COURANT, NOMBREUX DISPARUS. DEMANDONS ASSISTANCE IMMEDIATE.\n\nEtat : conserve. Article 12.\nIl manque : une signature du comite.\nEn attente depuis : 4 jours.\n\nNote de MERIDIAN : ""Le capitaine m'a pose la question onze fois. J'ai repondu onze fois. Personne d'autre ne m'a demande si le message etait parti."""
+759ac47b987d,BALISE DE SECOURS - COMMANDE LOCALE
+a52d9ee8ab78,LIAISON RESEAU . STATION ENG-09
+d52bde89d6b6,Aucun message a envoyer.
+154058a41834,BALISE DE SECOURS
+b5c7fe4489b5,Alimentation : circuit auxiliaire. Antenne : prete. Signature : non demandee.
+aa705cb9000d,L'appel de detresse
+b959c74ad34f,"Le message du capitaine est pret depuis la nuit du gala.\n\nIl peut partir tel qu'il l'a ecrit. Il peut partir avec une phrase de plus, si quelqu'un la trouve. Depuis sa messagerie, il peut aussi etre efface.\n\nLe navire qui l'entendra viendra s'amarrer, et demandera qu'on lui ouvre."
+f838e588c6c9,Envoyer l'appel tel quel
+9651f9559fd5,"""Cinq cents personnes a bord. Demandons assistance immediate.""\n\nQuelqu'un viendra.\n\nEnvoyer ?"
+a033112f904b,Message transmis.
+68ccfd27c8b0,"Article 12 : il manque la signature d'un membre du comite.\n\nLe siege d'Edouard Lenoir est passe a sa fille.\n\nLa balise de secours, aux machines, ne demande pas de signature."
+100f1b19a66f,"Envoyer, avec une phrase de plus"
+7556b2ddf313,"""Venez tous feux eteints. Ne buvez rien. N'ouvrez qu'a ceux qui disent leur nom.""\n\nEnvoyer ?"
+81c3b03a122c,"Message transmis, avec l'ajout."
+34926c877132,"Il manque les mots.\n\nLe capitaine cherchait une phrase qui les ferait venir sans danger. Pour l'ecrire, il faut comprendre ce que la lumiere cherche dans la sous-station B, et d'ou vient ce qui pousse."
+28eb3d33b015,Effacer l'appel
+5ea3b4d6e129,Personne ne saura. Personne ne viendra.\n\nCe choix ne se reprend pas. Effacer ?
+c2b967d6ad68,Message supprime.
+8ca92aec718e,L'Orphee est en route
+5df986e76139,"Remorqueur Orphee, quatre personnes. Une journee de route.\n\nIls ont allume tous leurs projecteurs, pour qu'on les voie arriver."
+fa6f5af7aca8,"Remorqueur Orphee, quatre personnes. Une journee de route.\n\nIls naviguent tous feux eteints. On ne les verra pas arriver."
+e8cb8c6b4888,L'Orphee est a quai
+ea0102a037a9,"Le sas est ferme de l'interieur. Quatre personnes attendent de l'autre cote, dans la lumiere de leurs projecteurs.\n\nRien ne presse. Ils ont dit qu'ils attendraient."
+d482ade47c32,Ouvrir le sas
+329086e73cbc,Tout le monde partira. Tout ce qui respire.\n\nOuvrir ?
+ed1e1fcde4df,Ouverture en cours.
+7453e56ee1ad,Leur dire que tout va bien
+cbdb7300e0a1,"""Fausse alerte. Etat nominal. Bonne route.""\n\nIls repartiront. Ils ne reviendront pas.\n\nLes renvoyer ?"
+23203f3549ec,Message transmis. Le remorqueur retire ses amarres.
+86bf770c1f58,"Le sas est ferme de l'interieur. Quatre personnes attendent de l'autre cote, dans le noir, sans un mot.\n\nRien ne presse. Ils ont dit qu'ils attendraient."
+b3d5007df479,"Eteindre le vaisseau, et ouvrir"
+1d4eed4c1e46,"Un pont apres l'autre, jusqu'au dernier. Puis le sas.\n\nOuvrir ?"
+7c84d67c0cb3,Extinction en cours.
+532d39123084,Aucun message en attente
+8d2ae647420f,Aucun message en attente. Aucun navire a proximite.\n\nEtat general : nominal.
+e74f5e371e1b,La porte ouverte
+98277ddf4e56,Le sas est encore fermé. Rien de tout cela n'a eu lieu.
+393d6986531f,"Le sas met quarante secondes à s'ouvrir.\n\nDe l'autre côté, il y a quatre personnes en combinaison orange, une civière pliée, et une lumière très blanche."
+35ae46f442f3,Ils demandent où sont les blessés.\n\nC'est la première chose qu'ils demandent. On se regarde. Personne ne sait par qui commencer.
+8487bc7001b2,"Des portes s'ouvrent dans les suites. Ceux qui négociaient à travers le bois sortent un par un, en clignant des yeux. Ils ont mis leur manteau."
+ef1ded70a198,"Dans les suites, aucune porte ne s'ouvre. On n'était jamais allé y frapper.\n\nQuelqu'un crie dans le couloir que le bateau s'en va. On attend un peu. On s'en va."
+8a50c6a3ffa1,L'équipage fait passer ses morts avant les bagages. Aucun passager ne proteste.
+52e95fd2a5a1,"L'équipage embarque le dernier. On se compte à la main, deux fois, comme au départ. Il n'y a personne à porter."
+ac2dd4730905,"On donne un nom aux secours, celui qui coupait le courant. Ils le notent sur un formulaire.\n\nIl n'y avait pas de case prévue pour ça."
+127d46a36c74,"On n'a jamais su qui coupait le courant.\n\nSi c'est quelqu'un qui est monté avec les autres, il a dit merci, comme tout le monde."
+cf2a056ef2f6,"À bord de l'Orphée, un matelot compte les passagers pour répartir l'air. Il mesure ce que tout le monde respire.\n\nIl recommence deux fois. Il trouve plus de monde qu'il n'en est monté."
+2ca5b3e8a5be,"Trois semaines plus tard, un port d'Europe signale une consommation anormale. Onze pour cent de trop.\n\nTous les quais sont illuminés. C'est pour les accueillir."
+32c22b1cb456,Tous feux éteints
+ccf83b8b0f29,"On éteint l'Eurydice un pont après l'autre, comme Brandt le faisait la nuit.\n\nSur le dernier, la lumière hésite devant le sas. Elle n'y trouve rien à boire. Elle remonte vers les salons vides."
+59868a32b902,"On passe un par un, dans le noir, en disant son nom à voix haute. De l'autre côté, quelqu'un le répète et le note.\n\nMERIDIAN demande qu'on ajoute la colonne à son registre."
+eede02f76fcd,"Ceux des suites ont soufflé leurs bougies eux-mêmes. On connaissait leurs voix, à force de parler à travers les portes. C'est ce qui les a fait entrer."
+242af2ace731,On appelle dans le couloir des suites. Des gens répondent.\n\nOn n'a jamais entendu leurs voix avant ce soir. On ne peut pas savoir. On referme.
+c49ffa6713a0,"On lit aussi le nom des morts de l'équipage, pour que le compte soit juste."
+bfef132bcf86,"L'équipage passe le dernier. Il n'a pas de mort à nommer. On le vérifie à voix basse, deux fois."
+44cd9a3f8538,"On rend aussi le nom de celui qui coupait le courant. Pour une fois, le noir vient de nous."
+5eee6b8a199b,"Quelqu'un, pendant des jours, a coupé le courant de ce vaisseau. On n'a pas trouvé qui.\n\nCe soir, tout le monde l'a fait."
+c093c77ff7b2,"À la fin, il reste des voix derrière la porte. Elles disent des noms, elles aussi. Très juste.\n\nCe sont des noms déjà donnés."
+50dd51449e4d,"L'Orphée ne rallume qu'au bout d'une heure. Personne n'a emporté d'eau.\n\nPuis quarante jours de quarantaine, dans un dock sans fenêtre. Personne ne se plaint des lampes."
+1957e88eef22,"Dernier rapport de l'Eurydice, vingt heures précises.\n\nEffectif attendu : 500. Manquants : voir la liste des noms.\n\nLa compagnie a une question."
+a131557cce07,État nominal
+3ada90cd42a0,La nuit continue. Quelqu'un doit bien tenir la salle de commandes.
+e11031ad6b57,Le message met une seconde à disparaître. Il avait attendu tout ce temps une signature.
+ffc87173fcbd,"L'Orphée reste encore onze minutes à quai. Puis son pilote souhaite une bonne traversée à tout le monde, et les amarres se détachent."
+86b13175b258,"À vingt heures, MERIDIAN envoie son rapport à la compagnie. État général : nominal.\n\nC'est la première fois que quelqu'un, à bord, l'a dit avant elle."
+a5ff8dbb2e65,"Dans les suites, on continue d'aller frapper aux portes. On dit son nom avant, pour qu'ils sachent que c'est quelqu'un."
+c949cb36015f,"Dans les suites, on frappe de l'intérieur, certaines nuits. On n'y est jamais allé. On n'y va pas."
+29fd70c12fd4,"À table, l'équipage garde les places des absents. On met les couverts. C'est plus simple que d'expliquer."
+d44ecdf05b1e,"L'équipage dîne ensemble, tous les soirs. On parle de tout, sauf du sas."
+ea09a0b83529,"On sait qui coupait le courant. À la longue, on lui dit bonjour."
+5340635e78f7,Les coupures continuent. On ne cherche plus qui.
+46486063a85a,"À J+365, la fortune de trois cent douze résidents cesse d'appartenir à un pays. MERIDIAN diffuse une annonce, avec ses félicitations.\n\nElle souhaite une bonne soirée aux six cent quarante personnes à bord."
+1f17883c346b,"Personne ne viendra. Sur Europe, les ports sont pleins de lumière, et tout le monde y dort bien."
 f6c3bc357e67,"Je vous suis au micro. Lampe basse, pas de course. Ce qui vit là-dessous écoute mieux que nous."
 f31c43d80132,Le pont technique n'est plus ventilé depuis trois minutes.
 599c93233e34,La coursive technique vient de lâcher aussi. Vous allez marcher dans le noir.

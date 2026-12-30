@@ -269,7 +269,7 @@ public:
 // Deal
 // ---------------------------------------------------------------------------------------------
 
-/** One deal a survivor offers. Deals are offered in order, each once. */
+/** One deal a survivor offers. Deals are offered in order, each once, except those that wait for a knowledge (OnceKnown). */
 USTRUCT(BlueprintType)
 struct SURVIVORS_API FSurvivorDeal
 {
@@ -299,6 +299,15 @@ struct SURVIVORS_API FSurvivorDeal
 	/** Not offered before the survivor trusts the player this much. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal", meta = (ClampMin = "0", ClampMax = "100"))
 	float MinTrust = 0.f;
+
+	/** Something that comes up during the game: not offered before the player knows this, and then before any other
+	 *  deal (it needs MinTrust; meanwhile the others go on). None = an ordinary deal, in its turn. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	FGameplayTag OnceKnown;
+
+	/** Not offered any more once the player knows this: the matter is settled. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")
+	FGameplayTag UntilKnown;
 
 	/** Trust gained once done. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Deal")

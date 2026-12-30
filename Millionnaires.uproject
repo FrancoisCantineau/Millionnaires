@@ -1072,6 +1072,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Endings",
+			"Enabled": true
+		},
+		{
+			"Name": "EndingsTerminalsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "EndingsShipWorldBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PacingDirector",
 			"Enabled": true
 		},

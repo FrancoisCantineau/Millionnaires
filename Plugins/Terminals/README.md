@@ -70,7 +70,7 @@ Player-facing texts default to English. Replace any of them in Project Settings 
 
 Soft links: looked up at runtime, harmless if the other plugin is absent. Most are settings you can change.
 
-`Event.Crew.MemberDown`, `Event.Knowledge.Learned`, `Event.Player.KnockedOut`
+`Event.Crew.MemberDown`, `Event.Ending.Begins`, `Event.Knowledge.Learned`, `Event.Player.KnockedOut`
 
 ### Console commands
 

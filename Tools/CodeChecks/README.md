@@ -43,6 +43,8 @@ when code is written without the editor (cloud sessions):
   elision, length, duplicates. `-v` counts them.
 - `check_story.py`: the story (`Content/Python/ship_story`): ids, tags, dates, lengths, leads, files and terminals, passwords that can
   be found, and every question can be answered without a fragment the player may miss. `-v` lists them by zone.
+- `check_endings.py`: the end of the game (`ship_story/endings.py`): ids, tags, lengths, and every game that can lead there, with or
+  without the signature. `-v` prints the epilogues.
 - `check_texts.py`: every text of the game exists in every language (`Docs/Localisation`): files up to date, translated, same
   {placeholders}, French words for every Game Texts key, no sentence written straight into the C++. Fix with `Tools/Localization/update_texts.py`.
 - `check_content_scripts.py`: runs the content scripts and the test gallery against a stand-in for the `unreal`
@@ -73,6 +75,7 @@ python3 Tools/CodeChecks/check_onboarding.py
 python3 Tools/CodeChecks/check_shortcuts.py
 python3 Tools/CodeChecks/check_sounds.py
 python3 Tools/CodeChecks/check_story.py
+python3 Tools/CodeChecks/check_endings.py
 python3 Tools/CodeChecks/check_texts.py
 python3 Tools/CodeChecks/check_content_scripts.py
 python3 Tools/CodeChecks/check_all.py

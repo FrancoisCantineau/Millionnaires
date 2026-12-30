@@ -846,6 +846,15 @@ Millionnaires,StoryTerminals.Status.Ready,À CONCLURE,READY,DefaultGame.ini
 Millionnaires,StoryTerminals.Status.Deduced,COMPRIS,UNDERSTOOD,DefaultGame.ini
 Millionnaires,HUD.Story.Found,Versé au dossier de bord : {0},Added to the file: {0},DefaultGame.ini
 Millionnaires,HUD.Story.Ready,Il y a de quoi conclure : {0},Everything is there: {0},DefaultGame.ini
+Millionnaires,Ending.Next,"Entrée, ou un clic, pour continuer","Enter, or click, to go on",DefaultGame.ini
+Millionnaires,Ending.GoOn,Rester à bord,Go on playing,DefaultGame.ini
+Millionnaires,Ending.NewGame,Nouvelle partie,New game,DefaultGame.ini
+Millionnaires,Ending.NewGame.Confirm,Tout recommencer,Start over,DefaultGame.ini
+Millionnaires,Ending.NewGame.Warning,La partie sauvegardée sera remplacée. Appuyer encore une fois pour recommencer.,The saved game will be replaced. Press again to start over.,DefaultGame.ini
+Millionnaires,Ending.NewGame.Error,Impossible de lancer une nouvelle partie.,A new game could not be started.,DefaultGame.ini
+Millionnaires,EndingTerminals.Held,RETENU,HELD,DefaultGame.ini
+Millionnaires,EndingTerminals.Hours,DANS {0} H,IN {0} H,DefaultGame.ini
+Millionnaires,EndingTerminals.Waiting,À DÉCIDER,TO DECIDE,DefaultGame.ini
 Millionnaires,CrewTalents.Friends,Bons amis,Good friends,DefaultGame.ini
 Millionnaires,CrewTalents.Rivals,Tensions dans l'équipe,Bad blood,DefaultGame.ini
 Millionnaires,CrewTalentsDispatch.Title,"{0}, niveau {1}","{0}, level {1}",DefaultGame.ini

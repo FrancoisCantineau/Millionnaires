@@ -23,13 +23,15 @@ THREADS = [
      "needed": 4, "must": ["b_readings", "b_notebook", "mail_night"],
      "conclusion": "Le réacteur n'avait rien. Brandt coupait le courant pour affamer ce qui venait le boire dans la sous-station B, et il l'avait caché "
                    "derrière une histoire de délestage. Sans courant, cette lumière s'en va. Mais elle ne disparaît pas : elle va ailleurs, là où c'est allumé.\n\n"
-                   "Une nuit avant le gala, quelqu'un a coupé la sous-station avec le compte de Brandt. Lui écrit qu'il dormait."},
+                   "Une nuit avant le gala, quelqu'un a coupé la sous-station avec le compte de Brandt. Lui écrit qu'il dormait.",
+     "teaches": ["Knowledge.Story.Dark"]},
     {"id": "Water", "title": "Ce qui pousse",
      "question": "D'où vient ce qui pousse dans les gaines ?",
      "needed": 4, "must": ["w_barge", "w_filters"],
      "conclusion": "La compagnie a supprimé le ravitaillement. Le vaisseau a bu la glace des anneaux de Saturne. Quand les filtres ont manqué, on les a "
                    "contournés, avec une signature en bas de la page. L'eau est allée aux serres d'abord, puis partout où passent les gaines.\n\n"
-                   "Était-ce vivant dans la glace, ou est-ce né ici, de la chaleur et du courant ? Rien de ce qui est à bord ne permet de le dire."},
+                   "Était-ce vivant dans la glace, ou est-ce né ici, de la chaleur et du courant ? Rien de ce qui est à bord ne permet de le dire.",
+     "teaches": ["Knowledge.Story.Water"]},
     {"id": "Vote", "title": "Le vote",
      "question": "Le danger était connu. Pourquoi ne pas être rentrés ?",
      "needed": 5, "must": ["v_brochure", "v_minutes", "v_lenoir", "m_lenoir"],
@@ -61,7 +63,8 @@ THREADS = [
      "conclusion": "Personne ne vient, parce que personne ne sait. L'appel de détresse est écrit depuis la nuit du gala, 22 h 03. "
                    "Il attend une signature du comité des résidents.\n\n"
                    "Cette signature est à bord : Isadora Lenoir a hérité du siège de son père. Le capitaine le savait. Il savait aussi que celui qui viendra "
-                   "devra s'amarrer, et ouvrir la porte. Il est descendu à la balise avec cette idée, et il n'est pas remonté."},
+                   "devra s'amarrer, et ouvrir la porte. Il est descendu à la balise avec cette idée, et il n'est pas remonté.",
+     "teaches": ["Knowledge.Story.Call"]},      # opens the final decision (endings.py)
 ]
 
 # Where the words are:
@@ -392,6 +395,32 @@ FRAGMENTS = [
              "vers Europe, vers des ports pleins de lumière.\n\n"
              "Si je n'appuie pas, je laisse mourir ceux qui restent.\n\nJ'ai cherché une phrase à ajouter au message. Une phrase qui les ferait venir sans qu'ils entrent. "
              "Je ne l'ai pas trouvée.\n\n(Long silence.)\n\nTiens. Les lampes montent. »"},
+
+    # ---- The end (endings.py) ----------------------------------------------------------------------------------------------
+    {"id": "e_decision", "threads": [], "kind": "Announcement", "zone": "Zone.Command.ControlRoom", "when": ("Event.Ending.Stage", ["Ending.Stage.Decision"]),
+     "delay": 25.0, "title": "Note de MERIDIAN sur l'appel", "author": "MERIDIAN",
+     "body": "Le message du capitaine attend toujours.\n\nIl peut partir de la messagerie du capitaine, avec la signature d'un membre du comité. Isadora Lenoir a hérité "
+             "de ce siège.\n\nLa balise de secours, aux machines, a son propre courant. Elle ne vérifie pas les signatures.\n\n"
+             "« On m'a demandé ce que je recommandais. Ma conception ne prévoit pas de recommandation. »",
+     "spoken": [("Meridian", "Le message du capitaine attend toujours. Il peut partir de sa messagerie, avec la signature d'Isadora Lenoir."),
+                ("Meridian", "La balise de secours, aux machines, ne vérifie pas les signatures.")]},
+    {"id": "e_answer_plain", "threads": [], "kind": "Announcement", "zone": "Zone.Command.ControlRoom", "when": ("Event.Ending.Chosen", ["Ending.Choice.Plain"]),
+     "delay": 45.0, "title": "Réponse du remorqueur Orphée", "author": "Remorqueur Orphée",
+     "body": "« Eurydice, ici l'Orphée. On vous croyait en vacances. On arrive, une journée de route. Gardez vos lampes allumées, qu'on vous voie de loin. »",
+     "spoken": [("", "Eurydice, ici le remorqueur Orphée. On vous croyait en vacances."),
+                ("", "On arrive, une journée de route. Gardez vos lampes allumées, qu'on vous voie de loin.")]},
+    {"id": "e_answer_dark", "threads": [], "kind": "Announcement", "zone": "Zone.Command.ControlRoom", "when": ("Event.Ending.Chosen", ["Ending.Choice.Dark"]),
+     "delay": 45.0, "title": "Réponse du remorqueur Orphée", "author": "Remorqueur Orphée",
+     "body": "« Eurydice, ici l'Orphée. Message reçu, en entier. On ne comprend pas tout. On arrive quand même, une journée de route.\n\n"
+             "Tous feux éteints, comme demandé. »",
+     "spoken": [("", "Eurydice, ici le remorqueur Orphée. Message reçu, en entier. On ne comprend pas tout."),
+                ("", "On arrive quand même, une journée de route. Tous feux éteints, comme demandé.")]},
+    {"id": "e_docked", "threads": [], "kind": "Announcement", "zone": "Zone.Command.ControlRoom", "when": ("Event.Ending.Stage", ["Ending.Stage.Docked"]),
+     "delay": 3.0, "title": "Note de MERIDIAN sur le sas", "author": "MERIDIAN",
+     "body": "Le remorqueur Orphée est amarré au sas principal. Quatre personnes à bord.\n\nL'ouverture se commande depuis la messagerie du capitaine, ou depuis la "
+             "balise de secours.\n\n« Ils demandent s'il y a quelqu'un. J'ai répondu : cela dépend de la méthode. »",
+     "spoken": [("Meridian", "Le remorqueur Orphée est amarré. L'ouverture du sas se commande chez le capitaine, ou à la balise de secours."),
+                ("Meridian", "Ils demandent s'il y a quelqu'un. J'ai répondu que cela dépendait de la méthode.")]},
 ]
 
 # Words the crew has for it: crew_voices/lines_story.py.

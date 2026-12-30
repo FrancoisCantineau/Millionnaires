@@ -19,6 +19,7 @@ SYSTEMS = {
     "Weapons": "Armes",
     "CrewTalents": "Talents de l'équipage",
     "Pacing": "Rythme de la partie",
+    "Endings": "Fin de la partie",
 }
 
 TITLES = {
@@ -63,4 +64,7 @@ TITLES = {
     "GameCheck.CrewTalents.Stats": "Métiers, peurs et blessures changent le travail",
     "GameCheck.CrewTalents.Experience": "Expérience, affinités et leur sauvegarde",
     "GameCheck.Pacing.Hold": "Les pannes et créatures attendent leur tour",
+    "GameCheck.Endings.Decision": "L'appel part signé, ou de la balise ; le remorqueur arrive un jour après",
+    "GameCheck.Endings.Epilogue": "L'épilogue ne raconte que cette partie, puis le jeu continue",
+    "GameCheck.Endings.Save": "Le remorqueur en route revient avec la sauvegarde",
 }

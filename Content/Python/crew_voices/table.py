@@ -105,6 +105,10 @@ TRIGGERS = [
     # What the player learns of the story
     ("Event.Story.FragmentFound", "Story.Found", None, 0.4, True, 180, 7.0, 25),
     ("Event.Story.Deduced", "Story.Deduced", None, 1.0, True, 0, 6.0, 46),
+
+    # The end of the game (Docs/Fin). MERIDIAN and the tug speak first, on the radio: see the delays of ship_story/table.py.
+    ("Event.Ending.Stage", "Ending.Stage", None, 1.0, True, 0, 50.0, 46),
+    ("Event.Ending.Chosen", "Ending.Chosen", None, 1.0, True, 0, 8.0, 46),
 ]
 
 # event, seconds everyone holds their breath (chatter only).
