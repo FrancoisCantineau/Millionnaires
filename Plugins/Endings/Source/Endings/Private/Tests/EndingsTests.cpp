@@ -8,6 +8,8 @@
 #include "EndingsSettings.h"
 #include "EndingsTags.h"
 #include "Event/GameplayEventBus.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "NativeGameplayTags.h"
 #include "StructUtils/InstancedStruct.h"
 #include "Time/GameClockSubsystem.h"
@@ -170,7 +172,23 @@ bool FGameCheckEndingsEpilogue::RunTest(const FString& Parameters)
 	});
 	TestTrue(TEXT("The door opens"), Endings->Choose(TEXT("Open"), Office, nullptr, Answer));
 	TestTrue(TEXT("Time to read the answer, nothing else to choose"), Shown == 0 && Endings->GetOffers(Office).IsEmpty());
+
+	const APawn* Player = Test.AddPlayer();
+	if (!TestNotNull(TEXT("A player"), Player))
+	{
+		return false;
+	}
+	bool bAboutPlayer = false;
+	Bus->SubscribeNative(EndingsTags::Event_Ending_Begins, Bus, [&bAboutPlayer, Player](const FEventContext& Context)
+	{
+		bAboutPlayer = Context.Instigator.Get() == Player;
+	});
+	Test.GetPlayer()->SetIgnoreMoveInput(true);
 	Test.Tick(1.5f);
+	TestEqual(TEXT("Fallen meanwhile: it waits"), Shown, 0);
+	Test.GetPlayer()->SetIgnoreMoveInput(false);
+	Test.Tick(1.5f);
+	TestTrue(TEXT("What the player was using lets go"), bAboutPlayer);
 	TestTrue(TEXT("The epilogue comes, once"), Shown == 1 && Endings->HasSeen(TEXT("Door")));
 	TestTrue(TEXT("Only what is true in this game"), Pages == TArray<FString>({ TEXT("Always"), TEXT("Two lost"), TEXT("Sent") }));
 	TestTrue(TEXT("The game goes on: the door is still closed"), IsAt(*Endings, TEXT("Docked")) && Endings->GetOffers(Office).Num() == 1);

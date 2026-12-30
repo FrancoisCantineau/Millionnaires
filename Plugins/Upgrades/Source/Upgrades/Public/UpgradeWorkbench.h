@@ -49,9 +49,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workbench")
 	bool bLearnCarriedSchematics = true;
 
-	/** Bus events that close the screen when the user is their Sender or Instigator: they went down, they blacked out. */
+	/** Bus events that close the screen when the user is their Sender or Instigator: they went down, they blacked out, the epilogue begins. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Workbench")
-	TArray<FName> CloseOnEvents = { TEXT("Event.Crew.MemberDown"), TEXT("Event.Player.KnockedOut") };
+	TArray<FName> CloseOnEvents = { TEXT("Event.Crew.MemberDown"), TEXT("Event.Player.KnockedOut"), TEXT("Event.Ending.Begins") };
 
 	/** Opens the screen for User (a pawn controlled by a local player). */
 	UFUNCTION(BlueprintCallable, Category = "Workbench")

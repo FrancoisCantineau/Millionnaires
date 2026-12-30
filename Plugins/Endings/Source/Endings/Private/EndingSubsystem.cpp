@@ -9,7 +9,8 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Event/GameplayEventBus.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "StructUtils/InstancedStruct.h"
 #include "Time/GameClockSubsystem.h"
@@ -318,8 +319,22 @@ void UEndingSubsystem::ArmEpilogue()
 	}
 }
 
+APlayerController* UEndingSubsystem::GetPlayer() const
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
+	return World ? World->GetFirstPlayerController() : nullptr;
+}
+
 void UEndingSubsystem::ShowPending()
 {
+	// Fallen or blacked out since the choice: someone else is about to stand up, the end waits for them.
+	const APlayerController* Player = GetPlayer();
+	if (Player && Player->IsMoveInputIgnored())
+	{
+		ArmEpilogue();
+		return;
+	}
 	const FName Epilogue = Data.Pending;
 	Data.Pending = NAME_None;
 	Show(Epilogue);
@@ -336,7 +351,9 @@ bool UEndingSubsystem::Show(FName Epilogue)
 	Data.Seen.AddUnique(Epilogue);
 	if (UGameplayEventBus* Bus = GetBus())
 	{
-		Bus->PublishEventWithDetails(EndingsTags::Event_Ending_Begins, nullptr, FGameplayTagContainer(), 0.f, Epilogue);
+		// The player is its Instigator: terminals and workbenches only let go of the one an event is about.
+		const APlayerController* Player = GetPlayer();
+		Bus->PublishEventWithDetails(EndingsTags::Event_Ending_Begins, nullptr, FGameplayTagContainer(), 0.f, Epilogue, Player ? Player->GetPawn() : nullptr);
 	}
 	OnShow.Broadcast(What);
 	return true;

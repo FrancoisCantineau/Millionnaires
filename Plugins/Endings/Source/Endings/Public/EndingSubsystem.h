@@ -156,6 +156,7 @@ private:
 	/** Shows Data.Pending after the delay of the settings. */
 	void ArmEpilogue();
 	void ShowPending();
+	APlayerController* GetPlayer() const;
 	void Apply(const FEndingSaveData& NewData);
 	UGameplayEventBus* GetBus() const;
 

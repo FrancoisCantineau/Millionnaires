@@ -15,7 +15,7 @@ l'appel de détresse du capitaine. Il peut aussi ne rien décider, et continuer 
 3. **Attendre.** Le remorqueur *Orphée* met 24 h du vaisseau, soit 30 minutes de jeu.
 4. **Ouvrir, ou pas.** Il est à quai et attend sans limite. Le joueur ouvre le sas, ou dit que tout va bien et le remorqueur repart.
 5. **L'épilogue.** Sept ou huit pages de texte sur fond noir. Ensuite : « Rester à bord » reprend la partie là où elle en était,
-   « Nouvelle partie » recommence.
+   « Nouvelle partie » recommence. Il ferme le terminal ou l'établi en cours, et si le joueur vient de tomber, il attend la relève.
 
 | Choix | Ce qu'il faut | Fin |
 |---|---|---|
