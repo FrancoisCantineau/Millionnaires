@@ -11,6 +11,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint. Dans l'�
 |---|---|---|
 | Accessibilité | couleurs, flashs, secousses, sons écrits, appuyer une fois au lieu de maintenir : [Accessibilité](../Accessibilite/README.md) | `PauseMenuAccessibilityBridge` |
 | Souris et manette | sensibilité, inversion haut/bas, séparément pour la souris et le stick | `PauseMenu` |
+| | manette : nom des boutons, vibrations, courir et s'accroupir en un appui : [Manette](../Manette/README.md) | `PauseMenuGamepadBridge` |
 | Touches | toutes les touches de `IMC_Default`, clavier et manette ; une touche déjà prise est échangée | `PauseMenu` |
 | Affichage | champ de vision (70 à 110°), luminosité, fenêtre, résolution, synchronisation, limite d'images | `PauseMenu` |
 | | balancement de la caméra | `PauseMenuCameraFeelBridge` |
@@ -21,7 +22,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint. Dans l'�
 | | aide de MERIDIAN (voix et textes, voix seule, aucune), passer l'introduction, réentendre les conseils | `PauseMenuOnboardingBridge` |
 | Langue | français, anglais | `PauseMenu` |
 
-Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses six ponts retire tout.
+Sauvegarder et Charger viennent de `PauseMenuShipWorldBridge`. Désactiver `PauseMenu` et ses sept ponts retire tout.
 
 Chaque page a sa ligne « Revenir aux réglages d'origine ». Les choix sont gardés dans `GameUserSettings.ini` : ils suivent le
 joueur, pas la partie.

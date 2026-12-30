@@ -61,6 +61,7 @@ Rules:
 | PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
 | PauseMenu | Pause menu (resume, save, load, options, quit) and the player's options, all in C++, no asset to edit: look sensitivity and inversion, keys to change in any Enhanced Input context, volumes, field of view, brightness, window, quality, language. Kept in GameUserSettings. Bridges add the save and their own options. | GameplayCore |
 | Accessibility | What a player may need to play at all: colour vision correction, less camera shake, softer flashes, press once instead of holding, sounds written on screen with an arrow. No menu included; kept in GameUserSettings. | GameplayCore |
+| GamepadSupport | A gamepad for the whole game: buttons beside the keys, a held button for second uses, names and pictures of the buttons, steady stick look, vibration, pointer on mouse screens. Assets are not changed. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
 | TraversalMoves | First-person traversal read from the level geometry, no animation needed: mantle (crouched under low headroom), vault, catch and hang from ledges (shimmy, climb, leap to the catwalk across), free ladders (a volume on any ladder mesh), sprint slide, prone, coyote time and jump buffer, rolls and hard landings. Rule volumes, actor tags, gates and filters forbid moves; AI noises and bus events. | GameplayCore |
 | MovementSpeedSystem | Speed profiles and modifiers for player and AI, hold-to-run. | GameplayCore |
@@ -69,7 +70,7 @@ Rules:
 | NeedsSystem | Needs on the game clock (stages, decay, modifiers, saved); hunger preset. | GameplayCore, SaveFramework |
 | PlayerRecovery | No game over: during a mission take over the next crew member (body stays, can be carried to an infirmary), otherwise wake up at a recovery point. | GameplayCore |
 | InputChallenge | Quick-time challenges (spam, hold, sequence). | GameplayCore, InputGlyphCore |
-| InputGlyphCore | Key and action icons. | none |
+| InputGlyphCore | Key and action icons, of the device in hand. | GameplayCore |
 | QuestSystem | Quests and objectives, driven by the event bus. | GameplayCore |
 | DialogueSystem | Linear and branching dialogues, subtitles, voice lines. | none |
 | GameplayOrchestrator | Data-driven scripting on the event bus. | GameplayCore |
@@ -241,6 +242,7 @@ Rules:
 | PlayerHUDMissionBridge | The running mission: steps to do and done, way back, parts to bring. The time left is the word of the dashboard notes, never a countdown. PlayerHUD + ShipMission. |
 | PlayerHUDInteractionBridge | What the player can do with what they look at, with its key, in place of the prompt widget of the Interaction component. Disable it and that widget comes back. Choose the input action in Project Settings > Game > Player HUD Interaction. PlayerHUD + InteractionSystem. |
 | PlayerHUDShortcutsBridge | HUD and shortcuts: a bar while the player opens one. |
+| PlayerHUDConsumablesBridge | HUD and quick use: says why the key to heal, eat or change the battery did nothing. |
 | PlayerHUDStoryBridge | A line on the HUD when a fragment joins the file, or when a question can be answered. PlayerHUD + StoryArchive. |
 | StoryShipLifeBridge | Story and ship life: notes and recorders open on the page of the story reader; Story Document, a note whose words come from the archive. |
 | StoryTerminalsBridge | Story and terminals: the file (questions, leads, timeline, putting the pieces together). |
@@ -255,6 +257,7 @@ Rules:
 | PauseMenuCameraFeelBridge | An option to stop the camera from swaying. PauseMenu + CameraFeel. |
 | PauseMenuOnboardingBridge | The tutorial in the options: how much help, skip the opening, be told again; pages shown published on the bus. PauseMenu + Onboarding. |
 | PauseMenuAccessibilityBridge | The Accessibility page of the options. PauseMenu + Accessibility. |
+| PauseMenuGamepadBridge | The gamepad in the options: names of the buttons, vibration, one-press run and crouch, buttons to change. PauseMenu + GamepadSupport. |
 | AccessibilityIntercomBridge | A ringing intercom console, written on screen with an arrow. Accessibility + Intercom. |
 | AccessibilitySoundBridge | What Sound Reactions plays, written on screen for players who do not hear it. Accessibility + SoundReactions. |
 | PlayerHUDOnboardingBridge | The on-screen hints of the tutorial as notices, unless the tutorial has its own hint widget; key names for the device in use; the check key as a lesson. PlayerHUD + Onboarding. |

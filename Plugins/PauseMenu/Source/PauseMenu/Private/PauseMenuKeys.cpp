@@ -5,6 +5,8 @@
 #include "EnhancedActionKeyMapping.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/PlayerController.h"
+#include "Input/HeldKeyTrigger.h"
+#include "Input/PlayerDevice.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
@@ -19,38 +21,75 @@ void UPauseMenuKeys::Start()
 	Rows.RemoveAll([](const FPauseMenuKeyRow& Row) { return !Row.Apply; });
 	for (const TSoftObjectPtr<UInputMappingContext>& Soft : GetDefault<UPauseMenuSettings>()->RebindableContexts)
 	{
-		UInputMappingContext* Context = Soft.IsNull() ? nullptr : Soft.LoadSynchronous();
-		if (!Context || Contexts.Contains(Context))
+		ReadContext(Soft.IsNull() ? nullptr : Soft.LoadSynchronous());
+	}
+	WriteChoices();
+}
+
+void UPauseMenuKeys::AddContext(UInputMappingContext* Context)
+{
+	if (ReadContext(Context))
+	{
+		WriteChoices();
+	}
+}
+
+bool UPauseMenuKeys::ReadContext(UInputMappingContext* Context)
+{
+	if (!Context || Contexts.Contains(Context))
+	{
+		return false;
+	}
+	const int32 ContextIndex = Contexts.Add(Context);
+	const TArray<FEnhancedActionKeyMapping>& Mappings = Context->GetMappings();
+	for (int32 Index = 0; Index < Mappings.Num(); ++Index)
+	{
+		const FEnhancedActionKeyMapping& Mapping = Mappings[Index];
+		if (!Mapping.Action)
 		{
 			continue;
 		}
-		const int32 ContextIndex = Contexts.Add(Context);
-		const TArray<FEnhancedActionKeyMapping>& Mappings = Context->GetMappings();
-		for (int32 Index = 0; Index < Mappings.Num(); ++Index)
+		const FString ActionName = Mapping.Action->GetName();
+		const FString Part = GetPart(Mapping);
+		const FString Prefix = ActionName + Part + TEXT("|");
+		// Already in another context, where the player may have changed it since.
+		FPauseMenuKeyRow* Row = Rows.FindByPredicate([&Prefix, &Mapping](const FPauseMenuKeyRow& Other)
 		{
-			const FEnhancedActionKeyMapping& Mapping = Mappings[Index];
-			if (!Mapping.Action || !IsAllowed(Mapping.Key, Mapping.Key.IsGamepadKey()))
+			return !Other.Apply && Other.Id == Prefix + Mapping.Key.ToString();
+		});
+		if (!Row)
+		{
+			if (!IsAllowed(Mapping.Key, Mapping.Key.IsGamepadKey()))
 			{
 				continue;
 			}
-			const FString ActionName = Mapping.Action->GetName();
-			const FString Part = GetPart(Mapping);
-			const FString Id = ActionName + Part + TEXT("|") + Mapping.Key.ToString();
-			FPauseMenuKeyRow* Row = Rows.FindByPredicate([&Id](const FPauseMenuKeyRow& Other) { return Other.Id == Id; });
-			if (!Row)
-			{
-				Row = &Rows.AddDefaulted_GetRef();
-				Row->Id = Id;
-				Row->Label = MakeLabel(ActionName, Part);
-				Row->Default = Mapping.Key;
-				Row->Current = Mapping.Key;
-			}
-			Row->Mappings.Emplace(ContextIndex, Index);
+			Row = &Rows.AddDefaulted_GetRef();
+			Row->Id = Prefix + Mapping.Key.ToString();
+			Row->Label = MakeLabel(ActionName, Part);
+			Row->Default = Mapping.Key;
+			Row->Current = Mapping.Key;
 		}
+		for (const TObjectPtr<UInputTrigger>& Trigger : Mapping.Triggers)
+		{
+			const UHeldKeyTrigger* Held = Cast<UHeldKeyTrigger>(Trigger.Get());
+			if (Held && Held->bWithHeldKey)
+			{
+				Row->HeldKey = Held->HeldKey;
+			}
+		}
+		Row->Mappings.Emplace(ContextIndex, Index);
 	}
+	return true;
+}
+
+void UPauseMenuKeys::WriteChoices()
+{
 	for (FPauseMenuKeyRow& Row : Rows)
 	{
-		Write(Row, GetChosenKey(Row));
+		if (!Row.Apply)
+		{
+			Write(Row, GetChosenKey(Row));
+		}
 	}
 	RefreshInput();
 }
@@ -117,15 +156,20 @@ FText UPauseMenuKeys::SetKey(const FString& Id, const FKey& Key)
 	{
 		return FText::GetEmpty();
 	}
+	if (Rows.ContainsByPredicate([&Key](const FPauseMenuKeyRow& Other) { return Other.HeldKey == Key && Key.IsValid(); }))
+	{
+		return FText::Format(GameText::Get(TEXT("PauseMenu.Key.Reserved"), LOCTEXT("Reserved", "{0} is held to give the other buttons their second use.")),
+			PlayerDevice::GetKeyName(Key));
+	}
 	const FKey Old = Row->Current;
 	FText Told;
 	for (FPauseMenuKeyRow& Other : Rows)
 	{
-		if (&Other != Row && Other.Current == Key)
+		if (&Other != Row && Other.Current == Key && Other.HeldKey == Row->HeldKey)
 		{
 			Write(Other, Old);
 			Told = FText::Format(GameText::Get(TEXT("PauseMenu.Key.Swapped"), LOCTEXT("Swapped", "{0} was on this key. It is now on {1}.")),
-				Other.Label, Old.GetDisplayName());
+				Other.Label, PlayerDevice::GetKeyName(Old, Other.HeldKey));
 		}
 	}
 	Write(*Row, Key);

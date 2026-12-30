@@ -27,6 +27,6 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`CrewRelayChoice.Keys`, `CrewRelayChoice.Time`, `CrewRelayChoice.Title`
+`CrewRelayChoice.Keys`, `CrewRelayChoice.KeysPad`, `CrewRelayChoice.Time`, `CrewRelayChoice.Title`
 
 <!-- END GENERATED -->

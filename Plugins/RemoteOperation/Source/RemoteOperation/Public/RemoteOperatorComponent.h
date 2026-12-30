@@ -62,6 +62,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Remote Operator|Input")
 	TObjectPtr<UInputAction> MoveAction;
 
+	/** The machine is driven with the keys the player walks with: those of Walk Action in Walk Mapping, read each time the
+	 *  controller is plugged in (another keyboard, keys changed in a menu). Empty: W, A, S, D and the left stick. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Remote Operator|Input")
+	TObjectPtr<UInputMappingContext> WalkMapping;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Remote Operator|Input")
+	TObjectPtr<UInputAction> WalkAction;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Remote Operator|Input")
 	TObjectPtr<UInputAction> LookAction;
 
@@ -83,7 +91,7 @@ public:
 	TObjectPtr<UInputMappingContext> DirectMapping;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Remote Operator|Input")
-	FKey ToggleViewKey = EKeys::Q;
+	FKey ToggleViewKey = EKeys::C;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Remote Operator|Input")
 	FKey SwitchMachineKey = EKeys::Tab;

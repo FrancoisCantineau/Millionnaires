@@ -8,6 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Input/PlayerDevice.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "PauseMenuKeys.h"
@@ -56,6 +57,7 @@ void UPauseMenuSubsystem::Deinitialize()
 	if (Widget)
 	{
 		Widget->RemoveFromParent();
+		PlayerDevice::SetScreenReadsGamepad(Widget, false);
 		Widget = nullptr;
 		OnPageShown.Broadcast(NAME_None);
 	}
@@ -160,6 +162,7 @@ bool UPauseMenuSubsystem::Show(FName RootPage)
 	Widget->SetIsFocusable(true);
 	Widget->Start(this, RootPage);
 	Widget->AddToViewport(Settings->ZOrder);
+	PlayerDevice::SetScreenReadsGamepad(Widget, true);
 
 	// Keys held now will be released in the menu: the game must not keep them down.
 	Player->FlushPressedKeys();
@@ -215,6 +218,7 @@ void UPauseMenuSubsystem::Close()
 	}
 	NotifyPageLeft(Widget->GetPage(), NAME_None);
 	Widget->RemoveFromParent();
+	PlayerDevice::SetScreenReadsGamepad(Widget, false);
 	Widget = nullptr;
 	GiveInputBack();
 	if (bPausedByUs)

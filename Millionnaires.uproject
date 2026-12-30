@@ -900,6 +900,18 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GamepadSupport",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDConsumablesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PauseMenuGamepadBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},

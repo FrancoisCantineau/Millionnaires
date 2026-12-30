@@ -24,7 +24,7 @@ FVector2f TransformPoint(const FSlateRenderTransform&,const FVector2f&); FVector
 #pragma once
 #include "InputCoreTypes.h"
 #include "Layout/Geometry.h"
-struct FInputEvent { bool IsRepeat() const; bool IsShiftDown() const; bool IsControlDown() const; bool IsAltDown() const; }; struct FKeyEvent : FInputEvent { FKeyEvent(const FKey,const struct FModifierKeysState&,const uint32,const bool,const uint32,const uint32); FKey GetKey() const; uint32 GetCharacter() const; }; struct FCharacterEvent : FInputEvent { TCHAR GetCharacter() const; }; struct FPointerEvent : FInputEvent { UE::Slate::FDeprecateVector2DResult GetScreenSpacePosition() const; UE::Slate::FDeprecateVector2DResult GetLastScreenSpacePosition() const; UE::Slate::FDeprecateVector2DResult GetCursorDelta() const; FKey GetEffectingButton() const; float GetWheelDelta() const; bool IsMouseButtonDown(FKey) const; uint32 GetPointerIndex() const; uint32 GetUserIndex() const; }; struct FFocusEvent : FInputEvent{ };
+struct FInputEvent { bool IsRepeat() const; bool IsShiftDown() const; bool IsControlDown() const; bool IsAltDown() const; }; struct FKeyEvent : FInputEvent { FKeyEvent(const FKey,const struct FModifierKeysState&,const uint32,const bool,const uint32,const uint32); FKey GetKey() const; uint32 GetCharacter() const; }; struct FAnalogInputEvent : FKeyEvent { float GetAnalogValue() const; }; struct FCharacterEvent : FInputEvent { TCHAR GetCharacter() const; }; struct FPointerEvent : FInputEvent { FPointerEvent(uint32,const UE::Slate::FDeprecateVector2DParameter&,const UE::Slate::FDeprecateVector2DParameter&,const TSet<FKey>&,FKey,float,const struct FModifierKeysState&); UE::Slate::FDeprecateVector2DResult GetScreenSpacePosition() const; UE::Slate::FDeprecateVector2DResult GetLastScreenSpacePosition() const; UE::Slate::FDeprecateVector2DResult GetCursorDelta() const; FKey GetEffectingButton() const; float GetWheelDelta() const; bool IsMouseButtonDown(FKey) const; uint32 GetPointerIndex() const; uint32 GetUserIndex() const; }; struct FFocusEvent : FInputEvent{ };
 //@file Input/Reply.h
 #pragma once
 #include "Input/Events.h"
@@ -92,11 +92,20 @@ class SCompoundWidget : public SWidget { public: virtual int32 OnPaint(const FPa
 //@file Widgets/DeclarativeSyntaxSupport.h
 #pragma once
 #include "Widgets/SWidget.h"
+//@file GenericPlatform/GenericWindow.h
+#pragma once
+#include "CoreMinimal.h"
+class FGenericWindow { public: virtual ~FGenericWindow(); };
+//@file Framework/Application/IInputProcessor.h
+#pragma once
+#include "CoreMinimal.h"
+class FSlateApplication; class ICursor; struct FKeyEvent; struct FAnalogInputEvent; struct FPointerEvent;
+class IInputProcessor { public: virtual ~IInputProcessor(){} virtual void Tick(const float,FSlateApplication&,TSharedRef<ICursor>)=0; virtual bool HandleKeyDownEvent(FSlateApplication&,const FKeyEvent&); virtual bool HandleKeyUpEvent(FSlateApplication&,const FKeyEvent&); virtual bool HandleAnalogInputEvent(FSlateApplication&,const FAnalogInputEvent&); virtual bool HandleMouseMoveEvent(FSlateApplication&,const FPointerEvent&); virtual bool HandleMouseButtonDownEvent(FSlateApplication&,const FPointerEvent&); virtual bool HandleMouseButtonUpEvent(FSlateApplication&,const FPointerEvent&); virtual const TCHAR* GetDebugName() const; };
 //@file Framework/Application/SlateApplication.h
 #pragma once
 #include "Widgets/SWidget.h"
 #include "Rendering/SlateRenderer.h"
-struct FModifierKeysState { bool IsShiftDown() const; }; class SWindow; class FSlateUser { public: TSharedPtr<SWidget> GetFocusedWidget() const; }; class IInputProcessor; class FSlateApplication { public: static FSlateApplication& Get(); static bool IsInitialized(); FSlateRenderer* GetRenderer() const; TSharedPtr<SWidget> GetKeyboardFocusedWidget() const; bool SetKeyboardFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void ClearKeyboardFocus(const EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocusToGameViewport(EFocusCause=EFocusCause::SetDirectly); void SetUserFocus(uint32,const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); TSharedPtr<class SViewport> GetGameViewport() const; double GetCurrentTime() const; float GetDeltaTime() const; FVector2D GetCursorPos() const; FModifierKeysState GetModifierKeys() const; bool RegisterInputPreProcessor(TSharedPtr<IInputProcessor>,const int32=-1); void UnregisterInputPreProcessor(TSharedPtr<IInputProcessor>); };
+struct FModifierKeysState { bool IsShiftDown() const; }; class SWindow; class FSlateUser { public: TSharedPtr<SWidget> GetFocusedWidget() const; }; class IInputProcessor; class FGenericWindow; class FSlateApplication { public: static FSlateApplication& Get(); static bool IsInitialized(); FSlateRenderer* GetRenderer() const; TSharedPtr<SWidget> GetKeyboardFocusedWidget() const; bool SetKeyboardFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void ClearKeyboardFocus(const EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocus(const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); void SetAllUserFocusToGameViewport(EFocusCause=EFocusCause::SetDirectly); void SetUserFocus(uint32,const TSharedPtr<SWidget>&,EFocusCause=EFocusCause::SetDirectly); TSharedPtr<class SViewport> GetGameViewport() const; double GetCurrentTime() const; float GetDeltaTime() const; FVector2D GetCursorPos() const; static const uint32 CursorPointerIndex; void SetCursorPos(const FVector2D&); bool ProcessMouseMoveEvent(const FPointerEvent&,bool=false); bool ProcessMouseButtonDownEvent(const TSharedPtr<FGenericWindow>&,const FPointerEvent&); bool ProcessMouseButtonUpEvent(const FPointerEvent&); FModifierKeysState GetModifierKeys() const; bool RegisterInputPreProcessor(TSharedPtr<IInputProcessor>,const int32=-1); void UnregisterInputPreProcessor(TSharedPtr<IInputProcessor>); };
 //@file Widgets/SViewport.h
 #pragma once
 #include "Widgets/SCompoundWidget.h"

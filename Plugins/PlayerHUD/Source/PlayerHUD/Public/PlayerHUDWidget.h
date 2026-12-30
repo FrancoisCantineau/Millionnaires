@@ -155,6 +155,10 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> PromptKey;
 
+	/** Picture of the key, in place of the plate. */
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> PromptIcon;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> PromptText;
 

@@ -1,8 +1,10 @@
 #include "TerminalSession.h"
 
 #include "Event/GameplayEventBus.h"
+#include "Input/PlayerDevice.h"
 #include "TerminalActor.h"
 #include "TerminalDefinition.h"
+#include "TerminalLetterGrid.h"
 #include "TerminalSettings.h"
 #include "TerminalStep.h"
 #include "TerminalSubsystem.h"
@@ -68,6 +70,8 @@ void UTerminalSession::Setup(ATerminalActor* InTerminal, UTerminalDefinition* In
 void UTerminalSession::Open(AActor* InUser)
 {
 	User = InUser;
+	PlayerDevice::OnChanged().Remove(DeviceHandle);
+	DeviceHandle = PlayerDevice::OnChanged().AddUObject(this, &UTerminalSession::HandleDeviceChanged);
 	if (Mode == ETerminalMode::Off)
 	{
 		RebuildScreen(false);
@@ -84,8 +88,19 @@ void UTerminalSession::Open(AActor* InUser)
 	RebuildScreen(false);
 }
 
+void UTerminalSession::HandleDeviceChanged()
+{
+	if (User.IsValid())
+	{
+		RebuildScreen(false);
+		RevealedChars = (float)Screen.CountBodyChars();
+	}
+}
+
 void UTerminalSession::Close()
 {
+	PlayerDevice::OnChanged().Remove(DeviceHandle);
+	DeviceHandle.Reset();
 	StopCamera();
 	if (Mode == ETerminalMode::Prompt || Mode == ETerminalMode::Confirm || Mode == ETerminalMode::Step
 		|| Mode == ETerminalMode::Message || Mode == ETerminalMode::Camera || Mode == ETerminalMode::Document)
@@ -635,57 +650,25 @@ void UTerminalSession::HandleKey(ETerminalKey Key, const FString& Char)
 	}
 
 	case ETerminalMode::Prompt:
-		switch (Key)
+	{
+		ETerminalKey PickedKey = Key;
+		FString PickedChar;
+		if (PickLetter(Key, PickedKey, PickedChar))
 		{
-		case ETerminalKey::Char:
-			if (Typed.Len() < 32)
+			if (PickedKey == ETerminalKey::None)
 			{
-				Typed += Char;
-				PromptError.Reset();
-			}
-			RebuildScreen(false);
-			RevealedChars = (float)Screen.CountBodyChars();
-			return;
-		case ETerminalKey::Erase:
-			if (Typed.Len() > 0)
-			{
-				Typed.LeftChopInline(1);
 				RebuildScreen(false);
 				RevealedChars = (float)Screen.CountBodyChars();
-				return;
-			}
-			// fall through: Backspace on an empty prompt cancels
-		case ETerminalKey::Cancel:
-		{
-			Typed.Reset();
-			OnPromptGranted = nullptr;
-			const bool bLoginWall = Definition && Definition->bRequireLogin && AccountId.IsNone();
-			if (bLoginWall)
-			{
-				OnExitRequested.Broadcast();
-				StartLogin();
 			}
 			else
 			{
-				ReturnToMenu();
+				TypeInPrompt(PickedKey, PickedChar);
 			}
 			return;
 		}
-		case ETerminalKey::Complete:
-			if (UTerminalSettings::Get()->bOfferKnownCodes && PromptKind != EPromptKind::UserName
-				&& PromptLock.CodeKnowledge.IsValid() && GetTerminalSubsystem() && GetTerminalSubsystem()->Knows(PromptLock.CodeKnowledge))
-			{
-				Typed = PromptLock.Code;
-				RebuildScreen(false);
-				RevealedChars = (float)Screen.CountBodyChars();
-			}
-			return;
-		case ETerminalKey::Enter:
-			SubmitPrompt();
-			return;
-		default:
-			return;
-		}
+		TypeInPrompt(Key, Char);
+		return;
+	}
 
 	case ETerminalMode::Confirm:
 	{
@@ -772,6 +755,91 @@ void UTerminalSession::HandleKey(ETerminalKey Key, const FString& Char)
 
 	default:
 		return;
+	}
+}
+
+void UTerminalSession::TypeInPrompt(ETerminalKey Key, const FString& Char)
+{
+	switch (Key)
+	{
+	case ETerminalKey::Char:
+		if (Typed.Len() < 32)
+		{
+			Typed += Char;
+			PromptError.Reset();
+		}
+		RebuildScreen(false);
+		RevealedChars = (float)Screen.CountBodyChars();
+		return;
+	case ETerminalKey::Erase:
+		if (Typed.Len() > 0)
+		{
+			Typed.LeftChopInline(1);
+			RebuildScreen(false);
+			RevealedChars = (float)Screen.CountBodyChars();
+			return;
+		}
+		// fall through: Backspace on an empty prompt cancels
+	case ETerminalKey::Cancel:
+	{
+		Typed.Reset();
+		OnPromptGranted = nullptr;
+		const bool bLoginWall = Definition && Definition->bRequireLogin && AccountId.IsNone();
+		if (bLoginWall)
+		{
+			OnExitRequested.Broadcast();
+			StartLogin();
+		}
+		else
+		{
+			ReturnToMenu();
+		}
+		return;
+	}
+	case ETerminalKey::Complete:
+		if (UTerminalSettings::Get()->bOfferKnownCodes && PromptKind != EPromptKind::UserName
+			&& PromptLock.CodeKnowledge.IsValid() && GetTerminalSubsystem() && GetTerminalSubsystem()->Knows(PromptLock.CodeKnowledge))
+		{
+			Typed = PromptLock.Code;
+			RebuildScreen(false);
+			RevealedChars = (float)Screen.CountBodyChars();
+		}
+		return;
+	case ETerminalKey::Enter:
+		SubmitPrompt();
+		return;
+	default:
+		return;
+	}
+}
+
+bool UTerminalSession::PickLetter(ETerminalKey Key, ETerminalKey& OutKey, FString& OutChar)
+{
+	if (!PlayerDevice::IsUsingGamepad())
+	{
+		return false;
+	}
+	if (!Letters)
+	{
+		Letters = MakeShared<FTerminalLetterGrid>();
+	}
+	OutKey = ETerminalKey::None;
+	switch (Key)
+	{
+	case ETerminalKey::Up: Letters->Move(0, -1); return true;
+	case ETerminalKey::Down: Letters->Move(0, 1); return true;
+	case ETerminalKey::Left: Letters->Move(-1, 0); return true;
+	case ETerminalKey::Right: Letters->Move(1, 0); return true;
+	case ETerminalKey::Enter:
+		switch (Letters->GetCell())
+		{
+		case FTerminalLetterGrid::ECell::Erase: OutKey = Typed.IsEmpty() ? ETerminalKey::None : ETerminalKey::Erase; break;
+		case FTerminalLetterGrid::ECell::Validate: OutKey = ETerminalKey::Enter; break;
+		default: OutKey = ETerminalKey::Char; OutChar = Letters->GetCharacter(); break;
+		}
+		return true;
+	default:
+		return false;
 	}
 }
 

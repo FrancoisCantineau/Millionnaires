@@ -72,4 +72,5 @@ private:
 	void Save() const;
 
 	TSharedPtr<FHoldToToggle> HoldToToggle;
+	FDelegateHandle DeviceHandle;
 };

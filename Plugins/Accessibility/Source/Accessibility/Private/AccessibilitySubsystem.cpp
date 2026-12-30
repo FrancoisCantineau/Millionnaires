@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameplayTagContainer.h"
 #include "HoldToToggle.h"
+#include "Input/PlayerDevice.h"
 #include "SteadyCameraModifiers.h"
 #include "Text/GameTextSettings.h"
 
@@ -31,6 +32,7 @@ void UAccessibilitySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Super::OnWorldBeginPlay(InWorld);
 	HoldToToggle = MakeShared<FHoldToToggle>();
 	ForwardedInput::SetFilter(HoldToToggle.Get());
+	DeviceHandle = PlayerDevice::OnChanged().AddUObject(this, &UAccessibilitySubsystem::ApplyHoldActions);
 	ApplyHoldActions();
 	ApplyColors();
 	ApplyFlashes();
@@ -38,6 +40,7 @@ void UAccessibilitySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 void UAccessibilitySubsystem::Deinitialize()
 {
+	PlayerDevice::OnChanged().Remove(DeviceHandle);
 	if (HoldToToggle)
 	{
 		// In the editor, these three outlive the end of Play.
@@ -208,7 +211,10 @@ void UAccessibilitySubsystem::ApplyHoldActions()
 	if (HoldToToggle)
 	{
 		HoldToToggle->SetActions(GetDefault<UAccessibilitySettings>()->HoldActions.FilterByPredicate(
-			[this](const FAccessibilityHoldAction& Action) { return IsPressOnce(Action.Action); }));
+			[this](const FAccessibilityHoldAction& Action)
+			{
+				return IsPressOnce(Action.Action) || (Action.bOnceWithGamepad && PlayerDevice::WantsPressOnce());
+			}));
 	}
 }
 

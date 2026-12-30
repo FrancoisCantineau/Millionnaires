@@ -10,7 +10,7 @@ Steps
  2. DA_PlayerSpeed (MovementSpeedConfig): walk 400, run 650.
  3. Item definitions DA_Item_Medkit / DA_Item_Ration / DA_Item_Battery with a Consumable fragment.
  4. DA_InputMapping_Character: Run -> Action.Sprint, ToggleFlashlight -> Action.Flashlight.Toggle,
-    Crouch -> Action.Crouch (with the events each needs).
+    Crouch -> Action.Crouch, UseHealth / UseFood / UseBattery -> Action.Use.* (with the events each needs).
 """
 import sys
 
@@ -202,6 +202,10 @@ INPUTS = [
     ("IA_Run", "Action.Sprint", [unreal.TriggerEvent.STARTED, unreal.TriggerEvent.COMPLETED]),
     ("IA_ToggleFlashlight", "Action.Flashlight.Toggle", [unreal.TriggerEvent.STARTED]),
     ("IA_Crouch", "Action.Crouch", [unreal.TriggerEvent.STARTED, unreal.TriggerEvent.COMPLETED]),
+    ("IA_UseHealth", "Action.Use.Health", [unreal.TriggerEvent.STARTED]),
+    ("IA_UseFood", "Action.Use.Food", [unreal.TriggerEvent.STARTED]),
+    ("IA_UseBattery", "Action.Use.Battery", [unreal.TriggerEvent.STARTED]),
+    ("IA_Inventory", "Action.Inventory.Open", [unreal.TriggerEvent.STARTED]),
 ]
 
 

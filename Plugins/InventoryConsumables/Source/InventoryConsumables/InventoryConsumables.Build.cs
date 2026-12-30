@@ -12,6 +12,8 @@ public class InventoryConsumables : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameplayTags",
+			"GameplayCore",
+			"EnhancedInput",
 			"InventorySystem",
 			"Consumables",
 		});
