@@ -215,6 +215,8 @@ EVENTS = [
     event("stomach_growl", "Event.Need.Growl", "stomach_growl", place="ON_SENDER", cooldown=5.0),
     event("weapon_taken", "Event.Weapon.Taken", "item_take", cooldown=0.3),
     event("weapon_dropped", "Event.Weapon.Dropped", "machine_drop", cooldown=0.3),
+    event("bag_open", "Event.Bag.Opened", "item_take", place="LISTENER", cooldown=0.3, volume=(0.3, 0.35), pitch=(0.8, 0.85)),
+    event("item_dropped", "Event.Item.Dropped", "machine_drop", cooldown=0.3, volume=(0.3, 0.35), pitch=(1.2, 1.3)),
     event("weapon_hit", "Event.Weapon.Hit", "weapon_hit", cooldown=0.03, max_at_once=6),
 
     # Repairs held together (a valve that slips back must be heard from the other one), and the campaign.

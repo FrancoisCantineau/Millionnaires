@@ -912,6 +912,30 @@
 			"Enabled": true
 		},
 		{
+			"Name": "BagScreen",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenConsumablesBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenItemsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenWeaponsBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "BagScreenCombatBridge",
+			"Enabled": true
+		},
+		{
+			"Name": "PlayerHUDItemsBridge",
+			"Enabled": true
+		},
+		{
 			"Name": "PlayerHUDCombatBridge",
 			"Enabled": true
 		},

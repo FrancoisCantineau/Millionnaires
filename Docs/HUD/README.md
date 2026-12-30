@@ -22,6 +22,7 @@ Il n'y a rien à poser dans le niveau ni à modifier dans un Blueprint : tout es
 | Réparation | `Prompt` | sous le centre | pendant le travail, et tant qu'un point « tient » | `PlayerHUDRepairBridge` |
 | Derniers messages radio | `Radio` | haut droite | seulement avec la touche V | `PlayerHUDDialogueBridge` |
 | Conseils du tutoriel | `Notices` | haut centre | tant que le conseil est utile | `PlayerHUDOnboardingBridge` |
+| Plus de place dans le sac | `Notices` | haut centre | quand un objet ramassé ne rentre pas, ou pas en entier | `PlayerHUDItemsBridge` |
 | Arme trouvée mise dans le dos | `Notices` | haut centre | quand une autre est déjà en main | `PlayerHUDWeaponsBridge` |
 
 Désactiver `PlayerHUD` et ses ponts retire tout : l'ancienne invite d'interaction revient, l'arme

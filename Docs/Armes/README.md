@@ -11,7 +11,7 @@ chiffres viennent du simulateur (`Tools/Balance`) et de suppositions.
 | Usure | `WeaponSystem` | Chaque tir, ou chaque coup qui touche, use l'arme. Usée, elle disperse et s'enraye (**R** pour la débloquer). Une lame émoussée frappe moins fort. Cassée, une arme à feu ne tire plus et une arme de mêlée ne fait plus qu'une fraction de ses dégâts. |
 | Défauts | `WeaponSystem` (`WeaponQuirk`) | Une arme trouvée sur trois a un trait : mire tordue, canon scié, étouffée au feutre, lestée... Dix traits, qui se combinent avec toutes les armes. |
 | Munitions | `InventoryWeapons` | Une balle = un objet dans le sac. Les fouilles puisent dans le stock `Resource.Ammo` des zones, le même que les expéditions du Dispatch. |
-| Porter | `WeaponSystem` | Deux armes au plus (`MaxCarriedWeapons`). Une troisième reste dans le sac. Une arme posée garde son état. |
+| Porter | `WeaponSystem` | Deux armes au plus (`MaxCarriedWeapons`). Une troisième reste dans le [sac](../Sac/README.md), où on peut l'échanger. Une arme posée garde son état. |
 | Réparer | `WeaponUpgradesBridge` | À l'établi. **Rafistoler** : +35, mais l'arme remonte un peu moins haut à chaque fois (45 % au plus bas). **Révision complète** : comme neuve, avec le manuel de l'armurier. **Démonter** : sacrifier une arme pour ses pièces. |
 | Équipage | `DispatchWeaponsBridge` | Une arme tenue se donne à l'équipage depuis le terminal du Dispatch ou au râtelier (`DispatchArmoryRack`), et se reprend avec la même usure. Une caisse (`DispatchSupplyLocker`) rend au joueur les balles que l'équipage rapporte. |
 | Corps | `WeaponSystem` | Un équipier tombé garde ses armes. Fouiller son corps les reprend ; celles qui n'ont plus de place tombent à côté. |

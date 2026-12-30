@@ -38,6 +38,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapons")
 	int32 UnpackWeapons();
 
+	/** Turns the weapon item of this slot into a carried weapon, now. False without room or if it is not one. */
+	UFUNCTION(BlueprintCallable, Category = "Weapons")
+	bool UnpackSlot(UInventoryComponent* Inventory, int32 SlotIndex);
+
 	/** Moves the rounds left in Weapon into its holder's inventories (Ammo Item of the weapon item it came
 	 *  from). Rounds without room stay in the weapon. Returns how many moved. */
 	UFUNCTION(BlueprintCallable, Category = "Weapons")

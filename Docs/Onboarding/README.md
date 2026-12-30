@@ -63,7 +63,7 @@ Ce que MERIDIAN a expliqué reste au terminal de la salle de commandes, page **C
 | Partir réparer | Une panne grave se répare sur place. L'horloge du vaisseau tourne pendant le trajet. On peut rentrer sans avoir réparé. |
 | Se vérifier | Ce qui compte apparaît quand ça change, puis s'efface. Tout revoir, vie, piles, munitions et objectif : {HudKey}. |
 | Fouiller | Casiers, armoires et corps cachent piles, vivres, pièces et codes. Une salle fouillée le reste. |
-| Ce qu'on porte | Sac : {Key}. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal. |
+| Ce qu'on porte | Sac : {Key}. On y utilise, on y équipe, on y pose. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal. |
 | Les codes | Un code s'apprend : documents, équipage, interphone, poches des morts. Forcer une porte s'entend de loin. |
 | Passer en dessous | S'accroupir : {Key}. Pour les gaines et les conduites, et pour qu'on vous entende moins. |
 | Les échelles | Les échelles et les puits relient les ponts quand les ascenseurs sont morts. |

@@ -17,10 +17,20 @@ Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags regi
 |---|---|
 | `AItemActor` | An item lying in the world. |
 
+### Project Settings pages
+
+| Class | |
+|---|---|
+| `UItemSystemSettings` | Project Settings > Game > Item System. |
+
 ### Game texts
 
 Player-facing texts default to English. Replace any of them in Project Settings > Game > Game Texts (`[/Script/GameplayCore.GameTextSettings]` in DefaultGame.ini), keeping the `{0}` arguments:
 
-`Item.Unknown`
+`Item.Pile`, `Item.Unknown`
+
+### Gameplay tags it defines
+
+`Event.Item.Dropped`, `Event.Item.NoRoom`
 
 <!-- END GENERATED -->

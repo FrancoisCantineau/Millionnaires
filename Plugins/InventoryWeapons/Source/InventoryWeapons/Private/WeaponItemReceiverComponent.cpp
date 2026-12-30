@@ -79,39 +79,50 @@ int32 UWeaponItemReceiverComponent::UnpackWeapons()
 	{
 		return 0;
 	}
-	FRandomStream Random;
-	Random.GenerateNewSeed();
 	int32 Unpacked = 0;
 	for (UInventoryComponent* Inventory : WatchedInventories)
 	{
 		for (int32 SlotIndex = 0; Inventory && Inventory->IsValidSlotIndex(SlotIndex) && Manager->HasRoomForWeapon(); )
 		{
 			const FInventorySlot Slot = Inventory->GetSlot(SlotIndex);
-			const UItemDefinition* Item = Slot.ItemDef;
-			if (Slot.Quantity <= 0 || !UWeaponItemFragment::Find(Item))
+			if (Slot.Quantity <= 0 || !UWeaponItemFragment::Find(Slot.ItemDef))
 			{
 				++SlotIndex;
 				continue;
 			}
-			// The item leaves the bag only once the weapon is there.
-			const bool bEquip = bEquipWhenEmptyHanded && !Manager->GetEquippedWeapon();
-			FWeaponState State;
-			if (!ResolveItemState.IsBound() || !ResolveItemState.Execute(Item, State))
-			{
-				State = UWeaponItemFragment::RollFound(Item, Random);
-			}
-			if (!Manager->GiveWeaponFromState(State, bEquip))
+			if (!UnpackSlot(Inventory, SlotIndex))
 			{
 				return Unpacked;
 			}
 			++Unpacked;
-			if (!Inventory->RemoveOneFromSlot(SlotIndex))
-			{
-				++SlotIndex; // never the same item twice
-			}
 		}
 	}
 	return Unpacked;
+}
+
+bool UWeaponItemReceiverComponent::UnpackSlot(UInventoryComponent* Inventory, int32 SlotIndex)
+{
+	UWeaponsManagerComponent* Manager = GetOwner() ? GetOwner()->FindComponentByClass<UWeaponsManagerComponent>() : nullptr;
+	if (!Manager || !Inventory || !Inventory->IsValidSlotIndex(SlotIndex) || !Manager->HasRoomForWeapon())
+	{
+		return false;
+	}
+	const FInventorySlot Slot = Inventory->GetSlot(SlotIndex);
+	const UItemDefinition* Item = Slot.ItemDef;
+	if (Slot.Quantity <= 0 || !UWeaponItemFragment::Find(Item))
+	{
+		return false;
+	}
+	const bool bEquip = bEquipWhenEmptyHanded && !Manager->GetEquippedWeapon();
+	FWeaponState State;
+	if (!ResolveItemState.IsBound() || !ResolveItemState.Execute(Item, State))
+	{
+		FRandomStream Random;
+		Random.GenerateNewSeed();
+		State = UWeaponItemFragment::RollFound(Item, Random);
+	}
+	// The item leaves the bag only once the weapon is there.
+	return Manager->GiveWeaponFromState(State, bEquip) && Inventory->RemoveOneFromSlot(SlotIndex);
 }
 
 int32 UWeaponItemReceiverComponent::UnloadIntoInventory(AWeaponBase* Weapon)

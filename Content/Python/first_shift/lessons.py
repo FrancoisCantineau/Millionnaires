@@ -105,7 +105,7 @@ LESSONS = [
                hint(12, screen="Fouiller : {Key}", key="IA_Interact"))),
 
     lesson("Inventory", "Ce qu'on porte",
-           "Sac : {Key}. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal.",
+           "Sac : {Key}. On y utilise, on y équipe, on y pose. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal.",
            order=24, key="IA_Inventory", priority=5,
            when=(event("Event.Loot.Taken"),), proof=(pressed("Action.Inventory.Open"),), hints=(
                hint(20, screen="Sac : {Key}", key="IA_Inventory", seconds=8),)),
@@ -307,7 +307,7 @@ LESSONS = [
     lesson("Heal", "Se soigner",
            "Se soigner : {Key}, avec ce qu'on a sur soi. Une blessure ne se referme pas toute seule.",
            order=38, key="IA_UseHealth", priority=28,
-           when=(when(hurt(0.5), 4.0),), close=(when(no(hurt(0.5)), 2.0),), proof=(pressed("Action.Use.Health"),), hints=(
+           when=(when(hurt(0.5), 4.0),), close=(when(no(hurt(0.5)), 2.0),), proof=(pressed("Action.Use.Health"), event("Event.Consumable.Used", "Consumable.Health")), hints=(
                hint(5, say="Vous perdez du sang. Je l'entends à vos pas. Soignez-vous avant de repartir."),
                hint(6, screen="Se soigner : {Key}", key="IA_UseHealth", seconds=8)),
            reminder=(1200.0, hint(0, screen="Se soigner : {Key}", key="IA_UseHealth", seconds=6))),
@@ -315,7 +315,7 @@ LESSONS = [
     lesson("Food", "Manger",
            "Manger : {Key}. La faim affaiblit, et un ventre qui gronde s'entend.",
            order=39, key="IA_UseFood",
-           when=(event("Event.Need.Growl"),), proof=(pressed("Action.Use.Food"),), hints=(
+           when=(event("Event.Need.Growl"),), proof=(pressed("Action.Use.Food"), event("Event.Consumable.Used", "Consumable.Food")), hints=(
                hint(5, say="Votre glycémie baisse. Mangez quelque chose. Je ne peux pas le faire pour vous."),
                hint(20, screen="Manger : {Key}", key="IA_UseFood", seconds=8))),
 

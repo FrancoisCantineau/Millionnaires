@@ -4,7 +4,7 @@
 	"VersionName": "1.0",
 	"FriendlyName": "Inventory Consumables (bridge)",
 	"Description": "Bridge between InventorySystem and Consumables: a Consumable item fragment (effects to apply) and functions to use an item from an inventory slot. Disable it and items simply cannot be used.",
-	"Category": "Gameplay|Bridges",
+	"Category": "Gameplay",
 	"CreatedBy": "François",
 	"CanContainContent": false,
 	"Installed": false,

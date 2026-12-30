@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Bag Screen ↔ Consumables (bridge)",
+	"Description": "Use a consumable from the bag screen: treat a wound, eat, change the battery. Says why when there is no need for it.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "BagScreenConsumablesBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "BagScreen", "Enabled": true },
+		{ "Name": "InventoryConsumables", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "Consumables", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}
