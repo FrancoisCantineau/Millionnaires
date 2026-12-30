@@ -21,6 +21,7 @@ SYSTEMS = {
     "Pacing": "Rythme de la partie",
     "Endings": "Fin de la partie",
     "Gamepad": "Manette",
+    "Bag": "Sac du joueur",
     "Terminals": "Terminaux",
 }
 
@@ -72,5 +73,7 @@ TITLES = {
     "GameCheck.Gamepad.HeldKey": "Un bouton, deux usages avec LB",
     "GameCheck.Gamepad.Look": "Le stick tourne la vue à vitesse constante",
     "GameCheck.Gamepad.Keys": "Les boutons affichés et leurs images",
+    "GameCheck.Bag.List": "Le sac montre ce que porte le joueur, et la place prise",
+    "GameCheck.Bag.Drop": "Poser un objet, puis la pile, et tout reprendre",
     "GameCheck.Terminals.LetterGrid": "Écrire un mot de passe à la manette",
 }

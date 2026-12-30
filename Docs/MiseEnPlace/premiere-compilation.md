@@ -16,6 +16,7 @@ Le code écrit depuis le 6 décembre 2026 n'a jamais été compilé dans Unreal 
 | 9 | `GameplayCore/Private/Testing/GameTestWorld.cpp` (banc d'essai des tests automatiques) | Créer et détruire un monde de jeu à la main : ordre des appels (`CreateWorld`, `InitWorld`, `UpdateWorldComponents`, `SetGameMode`, puis `BeginTearingDown`, `DestroyWorldContext`, `DestroyWorld`). | S'il ne compile pas, corriger ce fichier seul. S'il compile mais que `GameCheck.Core.World` échoue ou plante, le banc est en faute, pas le jeu : ne pas lire les autres échecs avant. |
 | 10 | `Accessibility` | `UCameraModifier` (ordre des priorités, `ModifyCamera`) écrit de mémoire ; correction des couleurs (`SetColorVisionDeficiencyType`) lue dans la documentation en ligne. | Le plugin et ses trois ponts se désactivent sans rien casser d'autre. |
 | 11 | `GamepadSupport`, `GameplayCore/Input` | Écoute des entrées avant Slate (`IInputProcessor`, clic de souris simulé), déclencheur et modificateur Enhanced Input écrits sans le moteur, `PlayDynamicForceFeedback`. | `GamepadSupport` et `PauseMenuGamepadBridge` se désactivent : clavier et souris inchangés. |
+| 12 | `BagScreen` | Écran construit en C++ (UMG) sur le modèle du menu pause : mêmes doutes que la ligne 5, sans les réglages vidéo. | Le plugin et ses quatre ponts se désactivent : la touche du sac ne fait plus rien. |
 
 Les avertissements de fonctions dépréciées n'arrêtent pas la compilation : les noter et les traiter après.
 

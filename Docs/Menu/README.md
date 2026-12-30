@@ -30,7 +30,7 @@ joueur, pas la partie.
 ## Comment ça se comporte
 
 - La pause arrête vraiment le vaisseau : horloge, incidents, créatures. C'est la seule façon d'arrêter le temps.
-- Un terminal ou l'établi gardent Échap pour eux : le premier appui les ferme, le suivant ouvre le menu.
+- Un terminal, l'établi ou le sac gardent Échap pour eux : le premier appui les ferme, le suivant ouvre le menu.
 - Fermer le menu rend la souris et le clavier à ce qui les avait avant.
 - Charger demande confirmation. Quitter propose de sauvegarder d'abord, si le moment le permet.
 - Une nouvelle résolution revient toute seule en arrière au bout de 15 secondes si on ne la garde pas.

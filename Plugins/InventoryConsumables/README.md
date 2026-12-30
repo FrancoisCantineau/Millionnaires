@@ -1,12 +1,12 @@
 # InventoryConsumables
 
-Bridge between InventorySystem and Consumables: a Consumable item fragment (effects to apply) and functions to use an item from an inventory slot. Disable it and items simply cannot be used.
+Consumables as items, between InventorySystem and Consumables: a Consumable item fragment (effects to apply) and functions to use an item from an inventory slot. Disable it and items simply cannot be used.
 
 <!-- BEGIN GENERATED -->
 
 ## Reference (generated from the code)
 
-**Kind:** Bridge (glue between two plugins: disable it and they stop talking)  
+**Kind:** Reusable  
 **Copy into another project:** `Plugins/InventoryConsumables`, `Plugins/Consumables`, `Plugins/InventorySystem`, `Plugins/GameplayCore`  
 **Engine plugins:** EnhancedInput  
 Then enable it in the `.uproject` (or Edit > Plugins). Native gameplay tags register themselves: nothing to add to the tag tables.

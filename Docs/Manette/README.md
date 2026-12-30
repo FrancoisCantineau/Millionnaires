@@ -39,6 +39,7 @@ manette en main ; cela se change dans les options.
 | Terminal | croix, A ouvrir, B retour. Un mot de passe s'écrit sur une grille de lettres : A taper, X effacer. Y tape un code déjà trouvé |
 | Fiche d'expédition du Dispatch | croix, A choisir ou donner, B retour |
 | Caméras du Dispatch | LB, RB caméra ; LT zoom ; le stick gauche déplace le pointeur, A clique |
+| [Sac](../Sac/README.md) | haut, bas : objet ; gauche, droite : action ; A faire, B ou View fermer |
 | Établi | haut, bas, A lancer, B partir |
 | Épilogue | A page suivante ; croix, A choisir |
 | Choix de la relève | haut, bas, A |
@@ -82,4 +83,3 @@ appelle `PlayerDevice::SetScreenReadsGamepad`, sinon le pointeur vient par-dessu
 ## À vérifier en jeu
 
 - La vitesse du regard : si la vue tourne deux fois et demie trop vite ou trop lentement, `Degrees Per Unit` vaut 1 au lieu de 2,5.
-- Le sac : le bouton et la touche envoient bien l'ordre, mais **aucun écran de sac n'existe encore** pour l'afficher.

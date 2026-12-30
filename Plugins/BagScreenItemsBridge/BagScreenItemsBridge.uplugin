@@ -1,0 +1,25 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Bag Screen ↔ Items (bridge)",
+	"Description": "Put down things from the bag screen, one or the whole pile. They lie in front of the player and can be picked up again.",
+	"Category": "Gameplay|Bridges",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "BagScreenItemsBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "BagScreen", "Enabled": true },
+		{ "Name": "ItemSystem", "Enabled": true },
+		{ "Name": "InteractionContracts", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "GameplayCore", "Enabled": true }
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Bag Screen",
+	"Description": "The screen of what the player carries, in C++, for mouse, keyboard and gamepad: every inventory of the pawn, the room left, a description, and what can be done with each thing. The clock goes on meanwhile. It only shows: bridges bring the actions (use, take in hand, put down) and other things carried (weapons).",
+	"Category": "Gameplay|UI",
+	"CreatedBy": "François",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "BagScreen",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "GameplayCore", "Enabled": true },
+		{ "Name": "InventorySystem", "Enabled": true },
+		{ "Name": "EnhancedInput", "Enabled": true }
+	]
+}

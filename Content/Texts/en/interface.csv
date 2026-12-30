@@ -1060,3 +1060,31 @@ Millionnaires,TerminalsDispatch.File.FooterGear.Pad,{0} : DONNER / REPRENDRE   G
 Millionnaires,TerminalsDispatch.File.FooterResult.Pad,{0} : RETOUR,{0}: BACK,DefaultGame.ini
 Millionnaires,TerminalsDispatch.File.FooterTeam.Pad,{0} : CHOISIR   DROITE : MATÉRIEL   GAUCHE : RETOUR,{0}: CHOOSE   RIGHT: GEAR   LEFT: BACK,DefaultGame.ini
 Millionnaires,Upgrades.Screen.HintPad,"Haut, bas : choisir. {0} : lancer. {1} : partir. L'horloge du vaisseau continue de tourner.","Up, down: choose. {0}: do it. {1}: leave. The ship's clock keeps running.",DefaultGame.ini
+Millionnaires,Bag.Drop,Poser,Put down,DefaultGame.ini
+Millionnaires,Bag.Drop.All,Tout poser,Put them all down,DefaultGame.ini
+Millionnaires,Bag.Drop.Done,Posé au sol : {0},On the floor: {0},DefaultGame.ini
+Millionnaires,Bag.Drop.Failed,Impossible ici.,Not here.,DefaultGame.ini
+Millionnaires,Bag.Drop.One,En poser un,Put one down,DefaultGame.ini
+Millionnaires,Bag.Empty,Rien dedans.,Nothing in it.,DefaultGame.ini
+Millionnaires,Bag.Hint,Flèches : choisir    Entrée : faire    Échap : fermer    Le temps continue,Arrows: choose    Enter: do it    Escape: close    Time goes on,DefaultGame.ini
+Millionnaires,Bag.Hint.Pad,"Gauche, droite : que faire    {0} : faire    {1} : fermer    Le temps continue","Left, right: what to do    {0}: do it    {1}: close    Time goes on",DefaultGame.ini
+Millionnaires,Bag.NoRoom,Pas de place pour ça dans le sac.,No room for that in the bag.,DefaultGame.ini
+Millionnaires,Bag.Quantity,x{0},x{0},DefaultGame.ini
+Millionnaires,Bag.Room,{0} places prises sur {1},{0} of {1} slots taken,DefaultGame.ini
+Millionnaires,Bag.Title,SAC,BAG,DefaultGame.ini
+Millionnaires,Bag.Use,Utiliser,Use,DefaultGame.ini
+Millionnaires,Bag.Use.Battery,Changer la pile,Change the battery,DefaultGame.ini
+Millionnaires,Bag.Use.Food,Manger,Eat,DefaultGame.ini
+Millionnaires,Bag.Use.Health,Se soigner,Treat a wound,DefaultGame.ini
+Millionnaires,Bag.Use.NotNeeded,Pas besoin de ça pour l'instant.,No need for that now.,DefaultGame.ini
+Millionnaires,Bag.Weapon.Drop,Poser,Put down,DefaultGame.ini
+Millionnaires,Bag.Weapon.Equip,Prendre en main,Take in hand,DefaultGame.ini
+Millionnaires,Bag.Weapon.Exchange,"La prendre, poser celle en main","Take it, put down the one in hand",DefaultGame.ini
+Millionnaires,Bag.Weapon.HandsFull,Vous portez déjà autant d'armes que possible. Prenez en main celle à laisser ici.,You carry as many weapons as you can. Take in hand the one to leave here.,DefaultGame.ini
+Millionnaires,Bag.Weapon.InHand,{0} (en main),{0} (in hand),DefaultGame.ini
+Millionnaires,Bag.Weapon.Rounds,chargées : {0},loaded: {0},DefaultGame.ini
+Millionnaires,Bag.Weapon.State,"{0}, {1}","{0}, {1}",DefaultGame.ini
+Millionnaires,Bag.Weapon.Stow,Ranger,Put away,DefaultGame.ini
+Millionnaires,Bag.Weapon.Unload,Retirer les balles,Take the rounds out,DefaultGame.ini
+Millionnaires,HUD.Item.NoRoom,Plus de place dans le sac,No room left in the bag,DefaultGame.ini
+Millionnaires,Item.Pile,{0} x{1},{0} x{1},DefaultGame.ini

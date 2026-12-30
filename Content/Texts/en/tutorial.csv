@@ -35,7 +35,7 @@ Game,eb8d12fffc17,Fouiller,Searching,onboarding_setup.py
 Game,0ebdf67fff12,"Casiers, armoires et corps cachent piles, vivres, pièces et codes. Une salle fouillée le reste.","Lockers, cabinets and bodies hide batteries, food, parts and codes. A searched room stays searched.",onboarding_setup.py
 Game,7e60f3e43d79,Sac : {Key},Bag: {Key},onboarding_setup.py
 Game,5c1bb9c59f4a,Ce qu'on porte,What you carry,onboarding_setup.py
-Game,8f6aaad7ef60,Sac : {Key}. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal.,Bag: {Key}. Space is limited. Whatever feeds or arms the crew is handed over at the terminal.,onboarding_setup.py
+Game,d8ae942833fe,"Sac : {Key}. On y utilise, on y équipe, on y pose. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal.","Bag: {Key}. Use things, equip them, put them down. Room is limited. What feeds or arms the crew is handed over at the terminal.",onboarding_setup.py
 Game,7bed07d8e9db,Verrouillé. Les codes sont dans la tête de l'équipage. Et dans les poches des morts.,Locked. The codes are in the crew's heads. And in the pockets of the dead.,onboarding_setup.py
 Game,43667dcf4b4f,"Un code s'apprend : documents, équipage, interphone","A code is learned: documents, crew, intercom",onboarding_setup.py
 Game,c93b839e5813,Les codes,Codes,onboarding_setup.py

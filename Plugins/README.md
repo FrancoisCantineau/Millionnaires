@@ -55,11 +55,13 @@ Rules:
 | EnemyAI | One AI controller with sight and hearing, behavior tree nodes, look-at, disappear, camera-frustum visibility, teleport task, player noise emitter. | CombatCore |
 | CreatureAI | Creatures driven by a brain of scored behaviours set in a data asset (archetype): frozen in light, hide when seen and reappear behind, flank, watch, lure, hunt, attack. Shadow spot finder, threat director (aggression, reveal and attack tokens, rare signature creature). | EnemyAI, LightSense, GameplayCore, CombatCore |
 | InventorySystem | Slots, stacking, restricted pockets, item definitions with fragments, containers, save contract. | none |
+| InventoryConsumables | Consumables as items: use one from a slot, one key to heal, eat or change the battery. | GameplayCore, InventorySystem, Consumables |
 | InventoryWeapons | Weapons as items: each found worn and different, with a few rounds; ammo items the weapons reload from. | InventorySystem, WeaponSystem |
 | InteractionSystem | Focus trace, interact input, prompt widget. | GameplayCore, InteractionContracts |
 | GameLocalization | Translations read from CSV files, one folder per language: no localization pass, no asset to touch, reloaded while playing. | none |
 | PlayerHUD | On-screen display of the player (gauges, weapon, objective, prompt, notices, radio log), all in C++: elements come up when they change, everything can be hidden. Fed by bridges. | GameplayCore |
 | PauseMenu | Pause menu (resume, save, load, options, quit) and the player's options, all in C++, no asset to edit: look sensitivity and inversion, keys to change in any Enhanced Input context, volumes, field of view, brightness, window, quality, language. Kept in GameUserSettings. Bridges add the save and their own options. | GameplayCore |
+| BagScreen | What the player carries, in C++: every inventory, room left, description, actions; mouse, keyboard, gamepad; the clock goes on. Bridges bring the actions. | GameplayCore, InventorySystem |
 | Accessibility | What a player may need to play at all: colour vision correction, less camera shake, softer flashes, press once instead of holding, sounds written on screen with an arrow. No menu included; kept in GameUserSettings. | GameplayCore |
 | GamepadSupport | A gamepad for the whole game: buttons beside the keys, a held button for second uses, names and pictures of the buttons, steady stick look, vibration, pointer on mouse screens. Assets are not changed. | GameplayCore |
 | TraversalSystem | Ladders, gaps, ducts on top of contexts. | ContextFramework, InteractionContracts |
@@ -128,7 +130,6 @@ Rules:
 | Plugin | Connects |
 |---|---|
 | ItemSystem | Inventory and interaction: pickups in the world. |
-| InventoryConsumables | Inventory and consumables: use an item from a slot. |
 | FlashlightConsumables | Flashlight and consumables: a battery recharges the flashlight. |
 | NeedsConsumables | Needs and consumables: food restores satiety. |
 | MissionShipWorldBridge | Mission cues and the ship (speakers, power cuts). |
@@ -243,6 +244,11 @@ Rules:
 | PlayerHUDInteractionBridge | What the player can do with what they look at, with its key, in place of the prompt widget of the Interaction component. Disable it and that widget comes back. Choose the input action in Project Settings > Game > Player HUD Interaction. PlayerHUD + InteractionSystem. |
 | PlayerHUDShortcutsBridge | HUD and shortcuts: a bar while the player opens one. |
 | PlayerHUDConsumablesBridge | HUD and quick use: says why the key to heal, eat or change the battery did nothing. |
+| PlayerHUDItemsBridge | A line on the HUD when something picked up does not fit in the bag. |
+| BagScreenConsumablesBridge | Bag and consumables: treat a wound, eat, change the battery. |
+| BagScreenItemsBridge | Bag and items: put down one, or the pile. |
+| BagScreenWeaponsBridge | Bag and weapons: wear, rounds, take in hand, put away, unload, put down, exchange. |
+| BagScreenCombatBridge | Bag and combat: a hit closes it. |
 | PlayerHUDStoryBridge | A line on the HUD when a fragment joins the file, or when a question can be answered. PlayerHUD + StoryArchive. |
 | StoryShipLifeBridge | Story and ship life: notes and recorders open on the page of the story reader; Story Document, a note whose words come from the archive. |
 | StoryTerminalsBridge | Story and terminals: the file (questions, leads, timeline, putting the pieces together). |

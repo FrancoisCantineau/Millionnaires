@@ -707,7 +707,7 @@ eb8d12fffc17,Fouiller
 0ebdf67fff12,"Casiers, armoires et corps cachent piles, vivres, pièces et codes. Une salle fouillée le reste."
 7e60f3e43d79,Sac : {Key}
 5c1bb9c59f4a,Ce qu'on porte
-8f6aaad7ef60,Sac : {Key}. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal.
+d8ae942833fe,"Sac : {Key}. On y utilise, on y équipe, on y pose. La place est comptée. Ce qui nourrit ou arme l'équipage se dépose au terminal."
 7bed07d8e9db,Verrouillé. Les codes sont dans la tête de l'équipage. Et dans les poches des morts.
 43667dcf4b4f,"Un code s'apprend : documents, équipage, interphone"
 c93b839e5813,Les codes
